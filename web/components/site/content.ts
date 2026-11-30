@@ -169,7 +169,7 @@ export const FAQS: readonly Faq[] = [
   { q: "Are e-signatures legally valid?", a: "At launch the product targets Canada outside Quebec, where e-signature law follows the UECA model. You own your contract wording and confirm its validity under your province. The starter wording is pending review by a lawyer, so have your own lawyer confirm it before you rely on it." },
   { q: "What about Quebec?", a: "Quebec has its own e-signature framework and language rules. It is a later, separate item." },
   { q: "How does billing work?", a: `Pick a plan and pay by card at checkout. Billing is monthly or annual (annual saves ${ANNUAL_DISCOUNT_PERCENT}%), and you can cancel any time. Stripe handles payment.` },
-  { q: "What is a live agreement?", a: "One that is in progress, or sent and waiting for the customer. Plans limit volume only: features, templates and reports are the same on every plan." },
+  { q: "What is a live agreement?", a: "One that is in progress, or sent and waiting for the customer. Plans differ in volume and in the API and AI connection: the app's features, templates and reports are the same on every plan." },
   { q: "Do you charge per seat?", a: `Each plan includes some seats (${PLANS.map((plan) => `${plan.name} ${plan.includedSeats}`).join(", ")}). Every extra seat is ${formatPlanPrice(EXTRA_SEAT_CENTS)} a month.` },
   { q: "What does it not do?", a: "Dispatch, GPS, payroll, construction or project contracts, and a Word-style document editor." },
   { q: "Where is my data hosted?", a: `${HOSTING_DATABASE} ${HOSTING_APP}` },
