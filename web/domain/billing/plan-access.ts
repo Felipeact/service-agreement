@@ -47,5 +47,15 @@ export function planAccessMessage(door: AccessDoor, access: "read" | "write", pl
   return `${what} is available on the ${cheapestPlanFor(door, access)} plan and above${plan ? `; your company is on ${PLANS.find((p) => p.key === plan)?.name ?? plan}` : ""}. An owner can change the plan in Settings → Billing.`;
 }
 
+/** What the public pages say a level means, in the order they list it: the same words on the cards, the comparison table and the site chat. */
+export const ACCESS_WORDS: Record<AccessLevel, string> = {
+  none: "Not included",
+  read: "Read your data",
+  write: "Read, and add customers, sites and units",
+};
+
+/** Whole numbers the way the public pages write them (1,000). */
+export const formatCount = (count: number): string => count.toLocaleString("en-CA");
+
 /** Whether a plan includes the developer area (API reference, MCP guide, activity log): any plan that reaches either door. */
 export const hasDeveloperAccess = (plan: string | null | undefined): boolean => planAllows(plan, "api", "read") || planAllows(plan, "mcp", "read");

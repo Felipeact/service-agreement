@@ -3,6 +3,7 @@ import * as motion from "motion/react-client";
 import { ITEM, STAGGER, VIEWPORT } from "@/components/motion/variants";
 import { EXTRA_SEAT_CENTS, PLANS, formatPlanPrice, perMonthCents, type BillingInterval, type Plan, type PlanKey } from "@/domain/billing";
 import { billedNote, priceOf, registerHref } from "@/components/site/plan-pricing";
+import { ACCESS_WORDS, PLAN_ACCESS, formatCount } from "@/domain/billing/plan-access";
 
 /**
  * The plan cards and comparison table shared by the home page and /pricing. Every figure is read from `PLANS` in
@@ -29,6 +30,7 @@ const ICON: Record<PlanKey, string> = { starter: "bolt", team: "electric_bolt", 
 /** One plan: name, price, the three limits that differ, and the button into /register. The featured plan is dark. */
 function PlanCard({ plan, interval }: CardProps) {
   const isFeatured = plan.key === FEATURED;
+  const access = PLAN_ACCESS[plan.key];
   const tone = isFeatured
     ? { card: "bg-[#0f172a] border-2 border-blue-500 shadow-2xl shadow-blue-500/20 text-white md:-translate-y-2", icon: "bg-blue-500/20 text-blue-300 border-blue-400/30", name: "text-white", blurb: "text-slate-300", price: "text-white", unit: "text-blue-200", note: "text-slate-400", rule: "border-slate-800", list: "text-slate-200", strong: "text-white", check: "text-emerald-400", button: "bg-blue-600 hover:bg-blue-500 text-white" }
     : { card: "bg-white border border-slate-200/90 shadow-xs hover:shadow-xl hover:border-blue-300", icon: "bg-blue-50 text-blue-600 border-blue-100", name: "text-slate-900", blurb: "text-slate-500", price: "text-slate-900", unit: "text-slate-500", note: "text-slate-500", rule: "border-slate-100", list: "text-slate-700", strong: "text-slate-900", check: "text-blue-600", button: "bg-slate-900 hover:bg-slate-800 text-white" };
@@ -36,6 +38,8 @@ function PlanCard({ plan, interval }: CardProps) {
     <><strong className={tone.strong}>{plan.liveAgreements}</strong> live agreements at a time</>,
     <><strong className={tone.strong}>{plan.aiImports}</strong> AI imports a month</>,
     <><strong className={tone.strong}>{plural(plan.includedSeats, "seat", "seats")}</strong> included</>,
+    <><strong className={tone.strong}>{formatCount(access.assistantQuestionsPerMonth)}</strong> Ask AI questions a month</>,
+    ...(access.api === "none" ? [] : [<><strong className={tone.strong}>API and AI connection</strong>: {ACCESS_WORDS[access.api].toLowerCase()}</>]),
     <>Every feature, template and report, the same on every plan</>,
   ];
   return (
@@ -89,7 +93,7 @@ export function PlanCards({ interval = "month" }: { interval?: BillingInterval }
         ))}
       </motion.div>
       <p className="mt-6 text-center text-xs text-slate-600">
-        Extra seats {formatPlanPrice(perMonthCents(EXTRA_SEAT_CENTS, interval))} CAD a month on any plan. Plans limit volume only.
+        Extra seats {formatPlanPrice(perMonthCents(EXTRA_SEAT_CENTS, interval))} CAD a month on any plan. Every app feature is on every plan; plans differ in volume and in the API and AI connection.
       </p>
     </>
   );
@@ -99,8 +103,12 @@ const ROWS: readonly { label: string; value: (plan: Plan) => string }[] = [
   { label: "Live agreements at a time", value: (plan) => String(plan.liveAgreements) },
   { label: "AI imports a month", value: (plan) => String(plan.aiImports) },
   { label: "Seats included", value: (plan) => String(plan.includedSeats) },
+  { label: "Ask AI questions a month (whole company)", value: (plan) => formatCount(PLAN_ACCESS[plan.key].assistantQuestionsPerMonth) },
+  { label: "AI connection (MCP) for Claude and other AI clients", value: (plan) => ACCESS_WORDS[PLAN_ACCESS[plan.key].mcp] },
+  { label: "API for your own software", value: (plan) => ACCESS_WORDS[PLAN_ACCESS[plan.key].api] },
+  { label: "API and AI calls a minute", value: (plan) => (PLAN_ACCESS[plan.key].callsPerMinute === 0 ? "Not included" : String(PLAN_ACCESS[plan.key].callsPerMinute)) },
   { label: "Each extra seat", value: () => `${formatPlanPrice(EXTRA_SEAT_CENTS)} CAD a month` },
-  { label: "Features, templates and reports", value: () => "Same on every plan" },
+  { label: "App features, templates and reports", value: () => "Same on every plan" },
 ];
 
 /** What differs between the plans, read from the catalog. */
