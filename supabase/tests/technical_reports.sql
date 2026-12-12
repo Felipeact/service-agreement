@@ -173,7 +173,17 @@ begin
   perform tests.act_as('uA');
   perform tests.ok('T9 owner reads events', tests.count(format('select count(*) from public.technical_report_events where report_id = %L', tests.id('rep1'))) >= 3, 'owner cannot read events');
   perform tests.expect_error('T9 no direct event insert', format($q$insert into public.technical_report_events (org_id, report_id, kind) values (%L, %L, 'viewed')$q$, tests.id('orgA'), tests.id('rep1')), '42501');
-  perform tests.expect_error('T9 no event update', $q$update public.technical_report_events set kind = 'created'$q$, '42501');
+  -- Events are append-only: the privilege is gone (slice 3 migration) or, before it, row level security finds no row to change.
+  begin
+    update public.technical_report_events set kind = 'created';
+    perform tests.ok('T9 no event update', (select count(*) from public.technical_report_events where kind = 'created' and report_id = tests.id('rep1')) = 1, 'an event was rewritten');
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    delete from public.technical_report_events;
+    perform tests.ok('T9 no event delete', (select count(*) from public.technical_report_events) > 0, 'events were deleted');
+  exception when insufficient_privilege then null;
+  end;
   reset role;
   perform tests.act_as('uB');
   perform tests.ok('T9 other org reads no events', tests.count('select count(*) from public.technical_report_events') = 0, 'org B read events');

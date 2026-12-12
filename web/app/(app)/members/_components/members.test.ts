@@ -152,9 +152,9 @@ describe("invitation controls", () => {
 });
 
 describe("invite form", () => {
-  test("C1519: the four roles are offered and Viewer is the one selected", () => {
+  test("C1519: the five roles are offered and Viewer is the one selected", () => {
     const html = renderToStaticMarkup(createElement(InviteFields, { state: { status: "idle" } }));
-    expect([...html.matchAll(/<option value="(\w+)"/g)].map((m) => m[1])).toEqual(["owner", "admin", "estimator", "viewer"]);
+    expect([...html.matchAll(/<option value="(\w+)"/g)].map((m) => m[1])).toEqual(["owner", "admin", "estimator", "viewer", "technician"]);
     expect(html).toMatch(/<option value="viewer"[^>]*selected/);
     for (const other of ["owner", "admin", "estimator"]) expect(html).not.toMatch(new RegExp(`<option value="${other}"[^>]*selected`));
   });
@@ -204,11 +204,11 @@ describe("row controls", () => {
     }
   });
 
-  test("C1543: a role control offers the four roles with the member's own selected", () => {
+  test("C1543: a role control offers the five roles with the member's own selected", () => {
     const byId = rows(page("owner"), "data-member");
     for (const one of MEMBERS.slice(1)) {
       const markup = byId[one.userId];
-      expect([...markup.matchAll(/<option value="(\w+)"/g)].map((m) => m[1]), one.email).toEqual(["owner", "admin", "estimator", "viewer"]);
+      expect([...markup.matchAll(/<option value="(\w+)"/g)].map((m) => m[1]), one.email).toEqual(["owner", "admin", "estimator", "viewer", "technician"]);
       expect(markup, one.email).toMatch(new RegExp(`<option value="${one.role}"[^>]*selected`));
       expect(markup, one.email).toMatch(new RegExp(`<input type="hidden" name="userId" value="${one.userId}"`));
     }

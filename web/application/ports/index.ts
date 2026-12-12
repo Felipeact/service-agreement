@@ -70,7 +70,7 @@ export interface AuthGateway {
   signOut(): Promise<void>;
 }
 
-export type MemberRole = "owner" | "admin" | "estimator" | "viewer";
+export type MemberRole = "owner" | "admin" | "estimator" | "viewer" | "technician";
 
 /** Who is signed in, and the org they act for (door 2). */
 export type CurrentMember =

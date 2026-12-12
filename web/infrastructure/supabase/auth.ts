@@ -70,7 +70,7 @@ export function supabaseMemberDirectory(client: Client, accessToken?: string): M
         email,
         orgId: row.org_id,
         orgName: row.orgs.name,
-        role: frozen === true ? "viewer" : role,
+        role: frozen === true && role !== "technician" ? "viewer" : role,
         billingRole: role,
         frozen: frozen === true,
       };

@@ -28,10 +28,10 @@ describe("validateInvitation", () => {
     expect(validateInvitation({ email: "pat@example.com", role })).toEqual({ ok: false });
   });
 
-  test("C1506: the form starts on viewer and offers exactly the four roles", () => {
+  test("C1506: the form starts on viewer and offers exactly the five roles", () => {
     expect(DEFAULT_INVITE_ROLE).toBe("viewer");
-    expect([...ROLES]).toEqual(["owner", "admin", "estimator", "viewer"]);
-    expect(ROLE_LABELS).toEqual({ owner: "Owner", admin: "Admin", estimator: "Estimator", viewer: "Viewer" });
+    expect([...ROLES]).toEqual(["owner", "admin", "estimator", "viewer", "technician"]);
+    expect(ROLE_LABELS).toEqual({ owner: "Owner", admin: "Admin", estimator: "Estimator", viewer: "Viewer", technician: "Technician" });
   });
 });
 

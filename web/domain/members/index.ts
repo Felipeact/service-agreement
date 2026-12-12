@@ -1,8 +1,8 @@
 /** The four roles of a member, in the order the roster lists them (members-page). */
-export const ROLES = ["owner", "admin", "estimator", "viewer"] as const;
+export const ROLES = ["owner", "admin", "estimator", "viewer", "technician"] as const;
 export type Role = (typeof ROLES)[number];
 
-export const ROLE_LABELS: Record<Role, string> = { owner: "Owner", admin: "Admin", estimator: "Estimator", viewer: "Viewer" };
+export const ROLE_LABELS: Record<Role, string> = { owner: "Owner", admin: "Admin", estimator: "Estimator", viewer: "Viewer", technician: "Technician" };
 
 /** The role the invite form starts on: the least privilege (members-page Assumptions). */
 export const DEFAULT_INVITE_ROLE: Role = "viewer";
