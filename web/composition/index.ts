@@ -286,6 +286,7 @@ export async function getContainer() {
     reportContractPrefill: supabaseTechnicalReportContracts(supabase).prefill,
     sendReport: supabaseTechnicalReportLifecycle(supabase).send,
     createReportVersion: supabaseTechnicalReportLifecycle(supabase).createVersion,
+    logReportExport: supabaseTechnicalReportLifecycle(supabase).logExport,
     createReportLink: supabaseTechnicalReportLifecycle(supabase).createLink,
     listMembers: memberRoster.members,
     listInvitations: memberRoster.invitations,

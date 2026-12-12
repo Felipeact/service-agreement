@@ -140,6 +140,12 @@ export function supabaseTechnicalReportLifecycle(client: Client): TechnicalRepor
       }
       return { expiresAt: new Date(data as string) };
     },
+
+    async logExport(id) {
+      const { error } = await client.rpc("log_report_export", { p_report: id });
+      if (error) console.error(`An export could not be logged: ${error.code} ${error.message}`);
+      return !error;
+    },
   };
 }
 

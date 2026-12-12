@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/shell/page-header";
+import { LinkButton } from "@/components/ui/link-button";
 import { StatusPill } from "@/components/ui/status-pill";
 import { SIGNOFF_MODES, STATUS_LABELS, formatReportNumber, readyToSend, type SignoffMode } from "@/domain/technical-reports";
 import { createVersionAction, resendConfirmLinkAction, sendReportAction } from "../_actions/report-lifecycle";
@@ -22,7 +23,7 @@ export default async function TechnicalReportPage({ params }: { params: Promise<
   const data = await loadReport(id);
   if (!data.enabled) return <ModuleOff />;
   if (!data.report) notFound();
-  const { report, canEdit, canCorrect, canResend } = data;
+  const { report, canEdit, canCorrect, canResend, canExport } = data;
   const reasonsByMode = Object.fromEntries(SIGNOFF_MODES.map((mode) => {
     const check = readyToSend(report, mode);
     return [mode, check.ok ? [] : check.reasons];
@@ -38,6 +39,12 @@ export default async function TechnicalReportPage({ params }: { params: Promise<
       ) : (
         <>
           <ReportDetail report={report} />
+          {canExport && (
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <LinkButton href={`/technical-reports/${report.id}/export?format=json`} prefetch={false}>Download JSON</LinkButton>
+              <LinkButton href={`/technical-reports/${report.id}/export?format=csv`} prefetch={false}>Download CSV</LinkButton>
+            </div>
+          )}
           {canResend && <ResendLinkButton reportId={report.id} resend={resendConfirmLinkAction} />}
           {canCorrect && <CorrectionButton reportId={report.id} authorName={data.memberName} createVersion={createVersionAction} />}
         </>

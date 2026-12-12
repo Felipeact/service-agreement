@@ -1584,6 +1584,8 @@ export interface TechnicalReportLifecycle {
   createVersion(id: string, authorName: string): Promise<VersionReportResult>;
   /** Stores the hash of a confirmation token for a report awaiting confirmation; returns when it expires, or null when refused. */
   createLink(id: string, tokenHash: string): Promise<{ expiresAt: Date } | null>;
+  /** Writes an `exported` event to the audit trail; false when refused (a draft, or no access). */
+  logExport(id: string): Promise<boolean>;
 }
 
 /** One accepted contract a report can start from. No prices. */
