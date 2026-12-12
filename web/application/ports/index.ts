@@ -1553,8 +1553,6 @@ export type ReportRecord = import("@/domain/technical-reports").StoredReport & {
   agreementId: string | null;
   /** Where the stored PDF is, once there is one. */
   pdfPath: string | null;
-  /** Where the drawn on-site signature is, once there is one. */
-  signaturePath: string | null;
 };
 
 /** Why a report write was refused; anything else is an outage and reads as `unavailable`. */
@@ -1665,8 +1663,6 @@ export type ReportPhotoData = ReportPhoto & { data: Uint8Array };
 
 /** What the PDF is drawn from: the company letterhead, the report as sent, and its photos. */
 export type ReportPdfDocument = {
-  /** The client's drawn signature (PNG), when the sign-off was on site and one was stored. */
-  signature?: Uint8Array;
   tenant: { name: string; address: string | null; phone: string | null; accent: string; logo?: TenantLogo };
   report: ReportRecord;
   photos: ReportPhotoData[];
@@ -1693,14 +1689,4 @@ export interface TechnicalReportRetention {
   years(orgId: string): Promise<number>;
   setYears(orgId: string, years: number): Promise<{ ok: true } | { ok: false; reason: ReportFailure }>;
   redact(reportId: string, reason: string): Promise<RedactResult>;
-}
-
-/** The drawn signature of an on-site sign-off: a PNG uploaded while the report is a draft, recorded once it is signed. */
-export interface TechnicalReportSignatures {
-  upload(reportId: string, fileId: string, png: Uint8Array): Promise<{ ok: true; path: string } | { ok: false; reason: ReportFailure }>;
-  attach(reportId: string, path: string): Promise<{ ok: true } | { ok: false; reason: ReportFailure | "exists" }>;
-  /** Removes an uploaded signature that was never attached (the send failed). Best effort. */
-  discard(path: string): Promise<void>;
-  /** The stored signature image of a sent report, or null when it has none. */
-  load(reportId: string): Promise<Uint8Array | null>;
 }

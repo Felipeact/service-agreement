@@ -27,7 +27,7 @@ function photoFormat(photo: ReportPhotoData): "jpg" | "png" | null {
 
 /** A sent report as a Letter-size document: letterhead, the facts, each unit with its checklist and photos, and the sign-off. */
 export function TechnicalReportPdf({ document }: { document: ReportPdfDocument }) {
-  const { tenant, report, photos, signature } = document;
+  const { tenant, report, photos } = document;
   const accent = { color: tenant.accent };
   const number = formatReportNumber(report.number);
   return (
@@ -94,11 +94,6 @@ export function TechnicalReportPdf({ document }: { document: ReportPdfDocument }
         {report.signoff && (
           <View wrap={false}>
             <Text style={[styles.h2, accent]}>{report.signoff.mode === "on_site" ? "Signed on site" : "Confirmed by the client"}</Text>
-            {signature && (
-              // A react-pdf Image draws into the PDF; it is not an HTML img and has no alt prop.
-              // eslint-disable-next-line jsx-a11y/alt-text
-              <Image src={{ data: Buffer.from(signature), format: "png" }} style={{ width: 180, height: 60, objectFit: "contain", marginBottom: 4 }} />
-            )}
             <Text>{`${report.signoff.name}${report.signoff.role ? `, ${report.signoff.role}` : ""} · ${date.format(new Date(report.signoff.at))}`}</Text>
           </View>
         )}

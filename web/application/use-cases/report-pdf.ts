@@ -5,8 +5,6 @@ export type ReportPdfResult = { ok: true; bytes: Uint8Array; name: string } | { 
 type Deps = {
   getReport: (id: string) => Promise<ReportRecord | null>;
   photos: Pick<TechnicalReportPhotos, "load">;
-  /** The stored signature image of the report, or null. */
-  signature: (reportId: string) => Promise<Uint8Array | null>;
   store: TechnicalReportPdfStore;
   renderer: ReportPdfRenderer;
   /** The company letterhead for the signed-in member's own organization. */
@@ -31,8 +29,8 @@ export function makeReportPdf(deps: Deps) {
     if (stored.reason !== "none") return { ok: false, reason: stored.reason };
 
     try {
-      const [tenant, photos, signature] = await Promise.all([deps.tenant(), deps.photos.load(reportId).catch(() => []), deps.signature(reportId).catch(() => null)]);
-      const bytes = await deps.renderer.render({ tenant, report, photos, ...(signature ? { signature } : {}) });
+      const [tenant, photos] = await Promise.all([deps.tenant(), deps.photos.load(reportId).catch(() => [])]);
+      const bytes = await deps.renderer.render({ tenant, report, photos });
       const written = await deps.store.store(reportId, bytes, deps.sha256(bytes));
       if (written.ok) return { ok: true, bytes, name };
       if (written.reason === "exists") {

@@ -64,7 +64,6 @@ import { reactPdfTechnicalReportRenderer } from "@/infrastructure/documents/tech
 import { makeReportPdf } from "@/application/use-cases/report-pdf";
 import { NEUTRAL_ACCENT } from "@/domain/agreement/document";
 import { formatReportNumber } from "@/domain/technical-reports";
-import { supabaseTechnicalReportSignatures } from "@/infrastructure/supabase/technical-report-signatures";
 import { supabaseTechnicalReportRetention } from "@/infrastructure/supabase/technical-report-retention";
 import { supabaseTechnicalReportPhotos } from "@/infrastructure/supabase/technical-report-photos";
 import { assemblyAiTranscriber } from "@/infrastructure/assemblyai/transcriber";
@@ -296,7 +295,6 @@ export async function getContainer() {
     reportPdf: makeReportPdf({
       getReport: supabaseTechnicalReportReader(supabase).get,
       photos: supabaseTechnicalReportPhotos(supabase),
-      signature: supabaseTechnicalReportSignatures(supabase).load,
       store: supabaseTechnicalReportPdfs(supabase),
       renderer: reactPdfTechnicalReportRenderer,
       tenant: async () => {
@@ -308,9 +306,6 @@ export async function getContainer() {
       sha256: sha256Hex,
       nameOf: (report) => formatReportNumber(report.number),
     }),
-    uploadReportSignature: supabaseTechnicalReportSignatures(supabase).upload,
-    attachReportSignature: supabaseTechnicalReportSignatures(supabase).attach,
-    discardReportSignature: supabaseTechnicalReportSignatures(supabase).discard,
     reportsDue: supabaseTechnicalReportRetention(supabase).due,
     redactReport: supabaseTechnicalReportRetention(supabase).redact,
     reportRetentionYears: supabaseTechnicalReportRetention(supabase).years,

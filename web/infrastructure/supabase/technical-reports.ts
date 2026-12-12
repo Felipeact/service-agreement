@@ -13,7 +13,7 @@ type ReportRow = {
   client_name: string; site_address: string | null; client_email: string | null; summary: string; description: string;
   recommended_work: string[]; author_id: string; author_name: string; customer_id: string | null; site_id: string | null;
   agreement_id: string | null; signoff_mode: "on_site" | "link" | null; signoff_name: string | null; signoff_role: string | null;
-  signoff_at: string | null; pdf_sha256: string | null; pdf_path: string | null; signoff_signature_path: string | null;
+  signoff_at: string | null; pdf_sha256: string | null; pdf_path: string | null;
   technical_report_units?: UnitRow[];
 };
 type UnitRow = {
@@ -45,7 +45,7 @@ function toRecord(row: ReportRow): ReportRecord {
     number: row.number, version: row.version, status: row.status, kind: row.kind, workDate: row.work_date,
     clientName: row.client_name, siteAddress: row.site_address, clientEmail: row.client_email, summary: row.summary,
     description: row.description, recommendedWork: row.recommended_work, technicianName: row.author_name,
-    agreementNumber: null, signoff, pdfSha256: row.pdf_sha256, pdfPath: row.pdf_path, signaturePath: row.signoff_signature_path,
+    agreementNumber: null, signoff, pdfSha256: row.pdf_sha256, pdfPath: row.pdf_path,
     units: units.map((unit) => ({
       id: unit.id, tag: unit.tag, type: unit.type, model: unit.model, serial: unit.serial, assetId: unit.asset_id, photoCaptions: [],
       items: [...(unit.technical_report_items ?? [])].sort((a, b) => a.position - b.position).map((item) => ({ description: item.description, result: item.result, note: item.note })),
