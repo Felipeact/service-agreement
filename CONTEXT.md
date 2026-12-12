@@ -860,3 +860,4 @@ Newest first. Use one line per completed change: date, what was done, and the ke
 - **2026-12-12:** Technical reports: stored PDF (renderer, store, download route, migration 20261212160000 to apply); 20 new tests.
 - **2026-12-12:** Technical reports: data retention screen and per-report removal of personal data; 11 new tests; not run in a browser.
 - **2026-12-12:** Technical reports: retention period setting (1 to 15 years) on the retention page; 9 new tests. Not run in a browser.
+- **2026-12-12 decision:** no client signature is drawn on site; the report goes out attached to the invoice. The drawn-signature work (commit 1f318cd) was reverted before its migration reached the hosted project. The earlier send choices (on-site name, confirmation link, none) are unchanged for now and under review.
