@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Export and integrations | Technical reports | Service Pacts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"/>
+<link rel="stylesheet" href="tokens.css"/>
+<style>
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  @media (max-width: 1099px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  .fmt { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--muted-surface); flex-wrap: wrap; }
+  .fmt:last-child { border-bottom: 0; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+</svg>
+
+<header class="topbar"><div class="row"><span class="logo">SP</span><b>Export</b></div><button class="icon-btn" aria-label="Open menu"><svg><use href="#i-menu"/></svg></button></header>
+
+<div class="shell">
+  <aside class="side" aria-label="Main">
+    <div class="ws"><span class="logo">SP</span><div><b>Northshore Mechanical</b><div class="small muted">Owner</div></div></div>
+    <nav><ul class="nav">
+      <li><a href="#"><svg><use href="#i-grid"/></svg>Pipeline</a></li>
+      <li><a href="#"><svg><use href="#i-doc"/></svg>Agreements <span class="count">24</span></a></li>
+      <li><a href="#"><svg><use href="#i-users"/></svg>Customers</a></li>
+      <li><a href="02-reports-list.html" aria-current="page"><svg><use href="#i-clip"/></svg>Technical reports <span class="count">38</span></a></li>
+    </ul></nav>
+  </aside>
+
+  <main class="main">
+    <div class="crumbs"><a href="02-reports-list.html">Technical reports</a> / <a href="04-report-detail.html">TR-0142</a> / Export</div>
+    <div class="page-head"><div><h1>Export TR-0142</h1><p>Take the report to any other system. Every format comes from the same signed record.</p></div></div>
+
+    <div class="two">
+      <div class="stack">
+        <section class="panel pad-lg"><h2>Download</h2>
+          <div class="fmt"><div><b>PDF</b><div class="small muted">The branded report the client received.</div></div><button class="btn secondary"><svg><use href="#i-download"/></svg>Download PDF</button></div>
+          <div class="fmt"><div><b>JSON</b><div class="small muted">Structured data, schema version 1. Photos as links that expire in 1 hour.</div></div><button class="btn secondary"><svg><use href="#i-download"/></svg>Download JSON</button></div>
+          <div class="fmt"><div><b>CSV</b><div class="small muted">One row per checklist item, for spreadsheets.</div></div><button class="btn secondary"><svg><use href="#i-download"/></svg>Download CSV</button></div></section>
+
+        <section class="panel pad-lg stack-sm"><h2>Share a link</h2>
+          <p class="muted">Anyone with the link can read this report until it expires. The link carries no internal IDs.</p>
+          <div class="row wrap"><div class="field" style="flex:1 1 220px"><label for="ex">Expires after</label><select id="ex" class="select"><option>14 days</option><option>7 days</option><option>30 days</option></select></div>
+            <button class="btn" style="align-self:end">Create link</button></div></section>
+
+        <section class="panel pad-lg stack-sm"><h2>Send to another system</h2>
+          <div class="fmt" style="padding-top:0"><div><b>Webhook</b><div class="small muted">Sent when a report is signed or confirmed.</div></div><span class="badge b-done">On</span></div>
+          <dl class="kv small"><dt>Address</dt><dd class="tnum">https://hooks.example.com/reports</dd><dt>Events</dt><dd>report.signed, report.confirmed</dd><dt>Signed with</dt><dd>HMAC secret ending …7f2a</dd></dl>
+          <div class="actions"><button class="btn secondary">Edit webhook</button><button class="btn secondary">Send a test</button></div>
+          <div class="note info"><svg><use href="#i-info"/></svg><span>Reports are also available through the API and the MCP server for members whose workspace has Technical reports on.</span></div></section>
+      </div>
+
+      <section class="panel pad-lg stack-sm"><div class="row between"><h2>JSON preview</h2><span class="badge b-off">schema 1</span></div>
+<pre class="code" tabindex="0" aria-label="JSON preview">{
+  "schema": 1,
+  "report": "TR-0142",
+  "version": 1,
+  "status": "signed_on_site",
+  "work_date": "2026-12-11",
+  "type": "preventive_maintenance",
+  "technician": { "name": "Marcus Lee" },
+  "client": { "name": "Tidewater Hotel",
+    "site": "1200 Harbour Rd, Vancouver" },
+  "links": { "agreement": "AG-1031" },
+  "summary": "Both rooftop units were serviced…",
+  "equipment": [{
+    "tag": "RTU-3",
+    "type": "Rooftop unit",
+    "model": "Carrier 48TC-D14",
+    "serial": "3819K22841",
+    "checklist": [
+      { "item": "Replace filters", "result": "done" },
+      { "item": "Inspect fan belt", "result": "needs_work" }
+    ],
+    "photos": [{ "caption": "Belt", "url": "…", "expires": "…" }]
+  }],
+  "recommended_work": ["Replace supply fan belt, RTU-3"],
+  "signoff": { "name": "Dana Reyes", "at": "2026-12-11T11:42:00-08:00" },
+  "pdf_sha256": "9f2c…"
+}</pre></section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>New report, mobile flow | Service Pacts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"/>
+<link rel="stylesheet" href="tokens.css"/>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.7 1.2A3.5 3.5 0 0 1 17 18zM3 3l18 18"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<div class="canvas touch">
+  <div class="page-head" style="margin:0 auto;max-width:760px;display:block;text-align:center">
+    <h1>New report: phone flow</h1>
+    <p class="designnote" style="margin:8px auto 0">Five steps, one thumb. Linking to a contract is a shortcut, never a requirement. Everything saves on the phone first, so a basement with no signal doesn't lose the report.</p>
+  </div>
+
+  <div class="frames">
+
+    <!-- 1 Details -->
+    <section aria-labelledby="f1"><p class="frame-cap" id="f1">1. Client and type <span>step 1 of 5</span></p>
+    <div class="phone">
+      <div class="ph-head"><button class="icon-btn" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>New report</h2><span class="badge b-draft">Draft saved</span></div>
+      <div class="ph-body">
+        <div class="steps" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <div class="stack-sm"><span class="lbl">Where is this report for?</span>
+          <div class="seg" role="radiogroup" aria-label="Source of client details"><label><span class="on">From a contract</span></label><label><span>Type it in</span></label></div></div>
+        <div class="field"><label for="c1">Client or contract</label><input id="c1" class="input" value="Tidewater"/></div>
+        <div class="tile sel" role="radio" aria-checked="true"><span class="radio"></span><div><b>Tidewater Hotel</b><div class="small muted">AG-1031 · 1200 Harbour Rd, Vancouver</div></div></div>
+        <div class="tile"><span class="radio"></span><div><b>Tidewater Hotel, Annex</b><div class="small muted">AG-1044 · 1204 Harbour Rd, Vancouver</div></div></div>
+        <div class="stack-sm"><span class="lbl">Type of visit</span>
+          <div class="tile sel"><span class="radio"></span><div><b>Preventive maintenance</b><div class="small muted">Checklist comes from what the client is paying for.</div></div></div>
+          <div class="tile"><span class="radio"></span><div><b>Diagnostic or repair</b><div class="small muted">Description only. No checklist.</div></div></div></div>
+        <div class="field"><label for="d1">Work date</label><input id="d1" class="input" value="Dec 11, 2026"/></div>
+        <div class="note info"><svg><use href="#i-info"/></svg><span>No contract? Choose “Type it in” and add the client and address yourself.</span></div>
+      </div>
+      <div class="ph-bar"><button class="btn lg block">Choose equipment</button></div>
+    </div></section>
+
+    <!-- 2 Equipment -->
+    <section aria-labelledby="f2"><p class="frame-cap" id="f2">2. Equipment <span>step 2 of 5</span></p>
+    <div class="phone">
+      <div class="ph-head"><button class="icon-btn" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>What did you work on?</h2></div>
+      <div class="ph-body">
+        <div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+        <p class="muted">Units on contract AG-1031. Tap to select.</p>
+        <div class="tile sel"><span class="check on"><svg><use href="#i-check"/></svg></span><div><b>RTU-3 · Rooftop unit</b><div class="small muted">Carrier 48TC-D14 · SN 3819K22841</div></div></div>
+        <div class="tile sel"><span class="check on"><svg><use href="#i-check"/></svg></span><div><b>RTU-4 · Rooftop unit</b><div class="small muted">Carrier 48TC-D14 · SN 3819K22846</div></div></div>
+        <div class="tile"><span class="check"></span><div><b>AHU-1 · Air handler</b><div class="small muted">Trane CSAA · SN 2204A17730</div></div></div>
+        <div class="tile"><span class="check"></span><div><b>CH-1 · Chiller</b><div class="small muted">York YVAA · SN 1108B00412</div></div></div>
+        <button class="btn secondary block"><svg><use href="#i-plus"/></svg>Add a unit not on the contract</button>
+        <div class="ai"><span class="tag"><svg><use href="#i-spark"/></svg>Read a nameplate</span><p style="margin-top:6px">Photograph a unit's nameplate and the model and serial number are filled in for you to confirm.</p><button class="btn secondary" style="margin-top:10px"><svg><use href="#i-cam"/></svg>Scan nameplate</button></div>
+      </div>
+      <div class="ph-bar"><button class="btn lg block">Next: describe the work · 2 units</button></div>
+    </div></section>
+
+    <!-- 3 Describe -->
+    <section aria-labelledby="f3"><p class="frame-cap" id="f3">3. Describe the work <span>step 3 of 5</span></p>
+    <div class="phone">
+      <div class="ph-head"><button class="icon-btn" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>What was done?</h2></div>
+      <div class="ph-body">
+        <div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="note warn"><svg><use href="#i-cloud"/></svg><span><b>No signal.</b> Saved on this phone. It uploads when you're back online.</span></div>
+        <div style="text-align:center" class="stack-sm">
+          <button class="mic" aria-label="Stop dictating"><svg><use href="#i-mic"/></svg></button>
+          <div class="wave" aria-hidden="true"><i style="height:6px"></i><i style="height:14px"></i><i style="height:24px"></i><i style="height:10px"></i><i style="height:20px"></i><i style="height:28px"></i><i style="height:12px"></i><i style="height:18px"></i><i style="height:8px"></i></div>
+          <span class="small muted tnum">Listening · 0:42</span>
+        </div>
+        <div class="field"><label for="tx">Your words</label><textarea id="tx" class="textarea" style="min-height:112px">changed the filters on three and four, belt on three is cracked so I quoted a new one, checked the coils they're pretty dirty on four…</textarea></div>
+        <div class="ai"><span class="tag"><svg><use href="#i-spark"/></svg>AI draft. Review before using.</span>
+          <p style="margin-top:6px">Replaced filters on RTU-3 and RTU-4. Found a cracked supply fan belt on RTU-3. Condenser coil on RTU-4 is heavily soiled.</p>
+          <div class="note warn" style="margin-top:10px;background:#fff"><span><b>Recommended work:</b> replace RTU-3 fan belt; clean RTU-4 coil.</span></div>
+          <div class="actions" style="margin-top:10px"><button class="btn">Use this draft</button><button class="btn secondary">Keep my words</button></div></div>
+      </div>
+      <div class="ph-bar"><button class="btn lg block">Next: checklist</button></div>
+    </div></section>
+
+    <!-- 4 Checklist -->
+    <section aria-labelledby="f4"><p class="frame-cap" id="f4">4. Checklist and photos <span>step 4 of 5</span></p>
+    <div class="phone">
+      <div class="ph-head"><button class="icon-btn" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>RTU-3 checklist</h2><span class="badge b-draft tnum">9 of 14</span></div>
+      <div class="ph-body">
+        <div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+        <p class="muted">From the contract's scope. Mark what you did, skip what doesn't apply.</p>
+        <div class="card pad stack-sm"><div class="between row"><b>Replace filters</b><span class="badge b-done">Done</span></div>
+          <div class="ai" style="padding:8px 10px"><span class="tag"><svg><use href="#i-spark"/></svg>Suggested from your notes</span></div></div>
+        <div class="card pad stack-sm"><div class="between row"><b>Inspect fan belt</b><span class="badge b-bad">Needs work</span></div><span class="small muted">Cracked. Added to recommended work.</span></div>
+        <div class="card pad stack-sm"><b>Clean condenser coil</b>
+          <div class="seg" role="group" aria-label="Condenser coil result"><label><span>Done</span></label><label><span>N/A</span></label><label><span class="on">Not done</span></label></div>
+          <div class="field"><label for="n1" class="small">Note</label><input id="n1" class="input" placeholder="Why not done"/></div></div>
+        <div class="card pad stack-sm"><b>Check refrigerant pressures</b>
+          <div class="seg" role="group" aria-label="Pressures result"><label><span>Done</span></label><label><span>N/A</span></label><label><span>Not done</span></label></div></div>
+        <div class="stack-sm"><span class="lbl">Photos for RTU-3</span>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><div class="photo">Belt<b>RTU-3</b></div><div class="photo">Filters<b>RTU-3</b></div><button class="photo" style="border:1px dashed var(--field);background:#fff;color:var(--primary);min-height:44px"><svg style="width:24px;height:24px"><use href="#i-cam"/></svg></button></div>
+          <span class="hint">Location data is removed from photos before they are saved.</span></div>
+      </div>
+      <div class="ph-bar"><button class="btn secondary block">Next unit: RTU-4</button><button class="btn lg block">Review report</button></div>
+    </div></section>
+
+    <!-- 5 Review and send -->
+    <section aria-labelledby="f5"><p class="frame-cap" id="f5">5. Review and send <span>step 5 of 5</span></p>
+    <div class="phone">
+      <div class="ph-head"><button class="icon-btn" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Review</h2></div>
+      <div class="ph-body">
+        <div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <div class="card pad stack-sm"><b>Preventive maintenance · Tidewater Hotel</b>
+          <dl class="kv small"><dt>Units</dt><dd>RTU-3, RTU-4</dd><dt>Checklist</dt><dd>25 of 28 items done, 2 N/A</dd><dt>Photos</dt><dd>5</dd><dt>Recommended</dt><dd>2 items</dd></dl></div>
+        <div class="stack-sm"><span class="lbl">How does the client sign off?</span>
+          <div class="tile sel"><span class="radio"></span><div><b>Client signs now on this phone</b><div class="small muted">Hand the phone to the site contact.</div></div></div>
+          <div class="tile"><span class="radio"></span><div><b>Email a confirmation link</b><div class="small muted">Client confirms from their own device. Link expires in 14 days.</div></div></div>
+          <div class="tile"><span class="radio"></span><div><b>Send without sign-off</b><div class="small muted">The report is sent as is.</div></div></div></div>
+        <div class="note info"><svg><use href="#i-info"/></svg><span>Once signed or sent, a report can't be changed. Fixes become a new version.</span></div>
+      </div>
+      <div class="ph-bar"><button class="btn lg block">Continue to signature</button><button class="btn secondary block">Save as draft</button></div>
+    </div></section>
+
+  </div>
+</div>
+</body>
+</html>

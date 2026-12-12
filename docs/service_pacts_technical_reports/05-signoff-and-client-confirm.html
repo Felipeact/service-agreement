@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Sign-off and client confirmation | Service Pacts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"/>
+<link rel="stylesheet" href="tokens.css"/>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+</svg>
+
+<div class="canvas touch">
+  <div class="page-head" style="margin:0 auto;max-width:760px;display:block;text-align:center">
+    <h1>Sign-off and client confirmation</h1>
+    <p class="designnote" style="margin:8px auto 0">Two routes to the same record. The site contact signs on the technician's phone, or the client confirms from an emailed link that expires and carries no internal IDs. Each ends with a timestamp.</p>
+  </div>
+
+  <div class="frames">
+
+    <section aria-labelledby="g1"><p class="frame-cap" id="g1">A. Sign on site <span>technician's phone</span></p>
+    <div class="phone">
+      <div class="ph-head"><button class="icon-btn" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Client sign-off</h2></div>
+      <div class="ph-body">
+        <div class="note info"><svg><use href="#i-info"/></svg><span>Hand the phone to the site contact. They can read the report before signing.</span></div>
+        <div class="card pad stack-sm"><b>Preventive maintenance · TR-0142</b><p class="muted">Tidewater Hotel · RTU-3, RTU-4 · Dec 11, 2026</p><a href="#">Read the full report</a></div>
+        <div class="field"><label for="nm">Your name</label><input id="nm" class="input" value="Dana Reyes"/></div>
+        <div class="field"><label for="rl">Role</label><input id="rl" class="input" value="Facility manager"/></div>
+        <div class="stack-sm"><span class="lbl" id="sl">Sign here</span>
+          <div class="sigpad" role="img" aria-labelledby="sl"><svg viewBox="0 0 220 80" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"><path d="M6 56c10-38 18-42 20-24s-8 30 2 24 14-32 22-24-6 28 4 22 18-26 24-12-4 18 6 12 20-22 30-10 24 4 40 0"/></svg><span class="small muted">Draw with your finger</span></div>
+          <button class="btn secondary" style="justify-self:start">Clear</button></div>
+        <p class="small muted">By signing, I confirm the work described in this report was carried out. This is not a contract.</p>
+      </div>
+      <div class="ph-bar"><button class="btn lg block">Sign and finish</button></div>
+    </div></section>
+
+    <section aria-labelledby="g2"><p class="frame-cap" id="g2">B. Sent, awaiting client <span>technician's phone</span></p>
+    <div class="phone">
+      <div class="ph-head"><button class="icon-btn" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>TR-0141</h2><span class="badge b-wait">Awaiting confirmation</span></div>
+      <div class="ph-body">
+        <div class="card pad stack-sm" style="text-align:center"><span class="logo" style="margin:0 auto;width:48px;height:48px"><svg style="width:24px;height:24px"><use href="#i-mail"/></svg></span>
+          <h3>Sent to Dr. Chen</h3><p class="muted">chen@bayviewdental.example · Dec 11 at 15:20</p></div>
+        <ol class="timeline" aria-label="Progress">
+          <li class="now"><b>Sent</b><div class="small muted tnum">Dec 11, 15:20</div></li>
+          <li><b>Viewed by client</b><div class="small muted">Not yet</div></li>
+          <li><b>Confirmed</b><div class="small muted">Not yet</div></li>
+        </ol>
+        <div class="note warn"><svg><use href="#i-info"/></svg><span>The link expires on Dec 25. After that you can send a new one.</span></div>
+        <div class="actions"><button class="btn secondary">Resend email</button><button class="btn secondary">Copy link</button></div>
+      </div>
+      <div class="ph-bar"><button class="btn secondary block">Back to reports</button></div>
+    </div></section>
+
+    <section aria-labelledby="g3"><p class="frame-cap" id="g3">C. Client confirms <span>page opened from the email</span></p>
+    <div class="phone">
+      <div class="ph-head" style="padding:0 16px"><span class="logo">NM</span><h2 style="margin-left:8px">Northshore Mechanical</h2></div>
+      <div class="ph-body">
+        <div><h1 style="font-size:22px;line-height:28px">Service report for Bayview Dental</h1><p class="muted" style="margin-top:4px">Diagnostic visit on Dec 11, 2026 · Priya Nair</p></div>
+        <div class="card pad stack-sm"><b>What was found</b><p>The treatment room air handler was not cooling. The condenser fan motor had failed. A new motor was ordered and fitted.</p></div>
+        <div class="card pad"><div class="row between"><div><b>Full report</b><div class="small muted">PDF · 2 pages</div></div><a class="btn secondary" href="#">Open</a></div></div>
+        <div class="field"><label for="cm">Comment (optional)</label><textarea id="cm" class="textarea"></textarea></div>
+      </div>
+      <div class="ph-bar"><button class="btn lg block">Confirm the work was done</button><button class="btn secondary block">Ask for a change</button></div>
+    </div></section>
+
+    <section aria-labelledby="g4"><p class="frame-cap" id="g4">D. Confirmed <span>client sees this next</span></p>
+    <div class="phone">
+      <div class="ph-head" style="padding:0 16px"><span class="logo">NM</span><h2 style="margin-left:8px">Northshore Mechanical</h2></div>
+      <div class="ph-body" style="align-content:center;text-align:center">
+        <span class="logo" style="margin:0 auto;width:56px;height:56px;background:var(--ok);border-radius:50%"><svg style="width:28px;height:28px"><use href="#i-check"/></svg></span>
+        <div class="stack-sm"><h1 style="font-size:22px;line-height:28px">Thanks, it's confirmed</h1><p class="muted">Northshore Mechanical has your confirmation, recorded Dec 11, 2026 at 16:02.</p></div>
+        <a class="btn secondary" href="#" style="justify-self:center"><span>Download your copy (PDF)</span></a>
+        <p class="small muted">This link stays open until Dec 25, 2026.</p>
+      </div>
+    </div></section>
+
+  </div>
+</div>
+</body>
+</html>

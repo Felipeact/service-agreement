@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>TR-0142 | Technical reports | Service Pacts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"/>
+<link rel="stylesheet" href="tokens.css"/>
+<style>
+  .detail { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+  @media (max-width: 1099px) { .detail { grid-template-columns: minmax(0, 1fr); } }
+  .doc { padding: 40px 44px; max-width: 820px; }
+  @media (max-width: 767px) { .doc { padding: 20px 16px; } }
+  .doc h2 { font-size: 16px; margin: 28px 0 8px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .doc-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .unit { border: 1px solid var(--border); border-radius: 8px; margin-top: 12px; overflow: hidden; }
+  .unit header { padding: 10px 14px; background: var(--layer0); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .items { list-style: none; margin: 0; padding: 0; } .items li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; border-bottom: 1px solid var(--muted-surface); } .items li:last-child { border-bottom: 0; }
+  .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; padding: 12px 14px; }
+  .sig { height: 64px; width: 220px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+</svg>
+
+<header class="topbar"><div class="row"><span class="logo">SP</span><b>TR-0142</b></div><button class="icon-btn" aria-label="Open menu"><svg><use href="#i-menu"/></svg></button></header>
+
+<div class="shell">
+  <aside class="side" aria-label="Main">
+    <div class="ws"><span class="logo">SP</span><div><b>Northshore Mechanical</b><div class="small muted">Owner</div></div></div>
+    <nav><ul class="nav">
+      <li><a href="#"><svg><use href="#i-grid"/></svg>Pipeline</a></li>
+      <li><a href="#"><svg><use href="#i-doc"/></svg>Agreements <span class="count">24</span></a></li>
+      <li><a href="#"><svg><use href="#i-users"/></svg>Customers</a></li>
+      <li><a href="02-reports-list.html" aria-current="page"><svg><use href="#i-clip"/></svg>Technical reports <span class="count">38</span></a></li>
+    </ul></nav>
+  </aside>
+
+  <main class="main">
+    <div class="crumbs"><a href="02-reports-list.html">Technical reports</a> / TR-0142</div>
+    <div class="page-head">
+      <div class="row wrap"><h1>Preventive maintenance report</h1><span class="badge b-signed">Signed on site</span></div>
+      <div class="actions"><a class="btn secondary" href="06-export.html"><svg><use href="#i-download"/></svg>Export</a><button class="btn"><svg><use href="#i-download"/></svg>Download PDF</button></div>
+    </div>
+
+    <div class="detail">
+      <article class="paper doc" aria-label="Report preview">
+        <div class="doc-head">
+          <div><div class="row"><span class="logo">NM</span><b style="font-size:16px">Northshore Mechanical</b></div><div class="small muted" style="margin-top:6px">240 Cambie St, Vancouver · 604 555 0142</div></div>
+          <div style="text-align:right"><b class="tnum">TR-0142</b><div class="small muted">Work date Dec 11, 2026</div><div class="small muted">Technician Marcus Lee</div></div>
+        </div>
+
+        <h2 style="border-top:0;margin-top:24px;padding-top:0">Client and site</h2>
+        <dl class="kv"><dt>Client</dt><dd>Tidewater Hotel</dd><dt>Site</dt><dd>1200 Harbour Rd, Vancouver</dd><dt>Contract</dt><dd><a href="#">AG-1031</a> · preventive maintenance, quarterly</dd></dl>
+
+        <h2>Summary</h2>
+        <p>Both rooftop units were serviced and are running. The supply fan belt on RTU-3 is cracked and should be replaced soon. The condenser coil on RTU-4 is heavily soiled and needs cleaning.</p>
+
+        <h2>Work performed</h2>
+        <p>Replaced filters on RTU-3 and RTU-4. Inspected fan belts, coils and refrigerant pressures. Found a cracked supply fan belt on RTU-3 and quoted a replacement. Condenser coil on RTU-4 is heavily soiled; not cleaned on this visit.</p>
+
+        <h2>Equipment</h2>
+        <div class="unit"><header><b>RTU-3 · Rooftop unit</b><span class="small muted tnum">Carrier 48TC-D14 · SN 3819K22841</span></header>
+          <ul class="items"><li>Replace filters<span class="badge b-done">Done</span></li><li>Inspect fan belt<span class="badge b-bad">Needs work</span></li><li>Check refrigerant pressures<span class="badge b-done">Done</span></li><li>Inspect heat exchanger<span class="badge b-off">N/A</span></li></ul>
+          <div class="photos"><div class="photo">Belt<b>RTU-3</b></div><div class="photo">Filters<b>RTU-3</b></div></div></div>
+        <div class="unit"><header><b>RTU-4 · Rooftop unit</b><span class="small muted tnum">Carrier 48TC-D14 · SN 3819K22846</span></header>
+          <ul class="items"><li>Replace filters<span class="badge b-done">Done</span></li><li>Clean condenser coil<span class="badge b-bad">Not done</span></li></ul>
+          <div class="photos"><div class="photo">Coil<b>RTU-4</b></div></div></div>
+
+        <h2>Recommended work</h2>
+        <ul style="margin:0;padding-left:20px"><li>Replace supply fan belt, RTU-3.</li><li>Clean condenser coil, RTU-4.</li></ul>
+
+        <h2>Sign-off</h2>
+        <div class="row" style="align-items:flex-end;gap:24px;flex-wrap:wrap">
+          <svg class="sig" viewBox="0 0 220 64" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" role="img" aria-label="Signature of Dana Reyes"><path d="M6 44c10-30 18-34 20-20s-8 24 2 20 14-26 22-20-6 22 4 18 18-20 24-10-4 14 6 10 20-18 30-8 24 4 40 0"/></svg>
+          <div><b>Dana Reyes</b>, site contact<div class="small muted tnum">Signed on site, Dec 11, 2026 at 11:42</div></div>
+        </div>
+      </article>
+
+      <aside class="stack" aria-label="Report details">
+        <section class="panel pad stack-sm"><h3>Status</h3>
+          <ol class="timeline">
+            <li><b>Created</b> by Marcus Lee<div class="small muted tnum">Dec 11, 10:05</div></li>
+            <li><b>Edited</b> by Marcus Lee<div class="small muted tnum">Dec 11, 11:20</div></li>
+            <li class="now"><b>Signed on site</b> by Dana Reyes<div class="small muted tnum">Dec 11, 11:42</div></li>
+            <li><b>PDF sent</b> to dana@tidewater.example<div class="small muted tnum">Dec 11, 11:43</div></li>
+            <li><b>Viewed</b> by client<div class="small muted tnum">Dec 11, 14:08</div></li>
+          </ol></section>
+
+        <section class="panel pad stack-sm"><h3>Versions</h3>
+          <div class="row between"><span>Version 1</span><span class="badge b-signed">Current</span></div>
+          <div class="note info"><svg><use href="#i-info"/></svg><span>This report is signed and can't be edited. To fix a mistake, create a corrected version. The signed one stays on record.</span></div>
+          <button class="btn secondary block">Create corrected version</button></section>
+
+        <section class="panel pad stack-sm"><h3>Linked to</h3>
+          <div class="row between"><span>Contract AG-1031</span><a href="#">Open</a></div>
+          <div class="row between"><span>Customer Tidewater Hotel</span><a href="#">Open</a></div>
+          <span class="hint">Links are optional. This report keeps its own copy of the client, site and equipment details.</span></section>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Technical reports | Service Pacts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"/>
+<link rel="stylesheet" href="tokens.css"/>
+<style>
+  body { background: var(--canvas); }
+  .wrapper { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .nav-pub { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 12px; }
+  .nav-pub nav { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; } .nav-pub a.l { color: var(--text-2); text-decoration: none; padding: 0 12px; min-height: 44px; display: inline-flex; align-items: center; font-weight: 500; }
+  .nav-pub a.l[aria-current="page"] { color: var(--primary); font-weight: 600; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; align-items: center; padding: 56px 0 72px; }
+  .hero h1 { font: 700 44px/50px Inter, system-ui, sans-serif; letter-spacing: -.03em; max-width: 16ch; }
+  .hero p.lede { font-size: 18px; line-height: 28px; color: var(--text-2); margin: 16px 0 28px; max-width: 46ch; }
+  @media (max-width: 899px) { .hero { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 32px 0 48px; } .hero h1 { font-size: 32px; line-height: 38px; } }
+  .said { padding: 16px 18px; background: #fff; border: 1px solid var(--border); border-radius: var(--r-panel); box-shadow: var(--shadow-card); }
+  .said blockquote { margin: 8px 0 0; font-size: 16px; line-height: 24px; color: var(--text-2); }
+  .arrowdown { display: grid; place-items: center; height: 28px; color: var(--primary); } .arrowdown svg { width: 22px; height: 22px; }
+  .made { padding: 22px; font-size: 13px; line-height: 20px; }
+  .made h3 { font-size: 15px; } .made ul { margin: 6px 0 0; padding-left: 18px; color: var(--text-2); }
+  .made .pillrow { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  section.band { padding: 56px 0; border-top: 1px solid var(--border); }
+  section.band > h2 { font: 700 28px/36px Inter, system-ui, sans-serif; letter-spacing: -.02em; max-width: 24ch; }
+  section.band > p.sub { color: var(--text-2); margin-top: 8px; max-width: 60ch; font-size: 16px; line-height: 24px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+  @media (max-width: 899px) { .grid3, .grid2 { grid-template-columns: minmax(0, 1fr); } section.band { padding: 40px 0; } }
+  .step { padding: 20px; } .step .n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--primary-subtle); color: var(--primary); font-weight: 700; margin-bottom: 10px; }
+  .step p, .opt p { color: var(--text-2); margin-top: 6px; }
+  .opt { padding: 24px; } .opt h3 { font-size: 18px; }
+  .contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+  @media (max-width: 899px) { .contact { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+  footer.pub { padding: 28px 0 48px; border-top: 1px solid var(--border); color: var(--text-3); font-size: 13px; }
+  .form .btn { min-height: 44px; }
+  .form .input, .form .select, .form .textarea { min-height: 44px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15m0 0-6-6m6 6 6-6"/></symbol>
+</svg>
+<div class="wrapper">
+  <header class="nav-pub">
+    <div class="row"><span class="logo">SP</span><b>Service Pacts</b></div>
+    <nav aria-label="Main"><a class="l" href="#">Product</a><a class="l" href="#">Trades</a><a class="l" href="#" aria-current="page">Technical reports</a><a class="l" href="#">Sign in</a><a class="btn" href="#contact" style="min-height:44px">Contact sales</a></nav>
+  </header>
+
+  <section class="hero" aria-labelledby="h">
+    <div>
+      <h1 id="h">Tell us what you did. We write the report.</h1>
+      <p class="lede">Technicians talk through the job. Technical reports turns it into a clean, signed service report the client can read, and you can send anywhere.</p>
+      <div class="actions"><a class="btn lg" href="#contact">Contact sales</a><a class="btn secondary lg" href="#how">See how it works</a></div>
+      <p class="small muted" style="margin-top:14px">Add it to Service Pacts, or use it on its own.</p>
+    </div>
+
+    <div aria-label="Example: a spoken note becomes a report">
+      <div class="said"><span class="label-sm">What the technician said on the roof</span>
+        <blockquote>“Changed the filters on three and four. Belt on three is cracked, so I quoted a new one. Coils on four are pretty dirty.”</blockquote></div>
+      <div class="arrowdown" aria-hidden="true"><svg><use href="#i-down"/></svg></div>
+      <div class="paper made">
+        <div class="row between"><h3>Preventive maintenance report</h3><span class="badge b-signed">Signed on site</span></div>
+        <div class="small muted">Tidewater Hotel · Dec 11, 2026 · RTU-3, RTU-4</div>
+        <div class="pillrow"><span class="badge b-done">Filters replaced, RTU-3</span><span class="badge b-done">Filters replaced, RTU-4</span><span class="badge b-bad">Cracked belt, RTU-3</span><span class="badge b-wait">Dirty coil, RTU-4</span></div>
+        <b>Recommended work</b>
+        <ul><li>Replace supply fan belt, RTU-3</li><li>Clean condenser coil, RTU-4</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="how" aria-labelledby="how-h">
+    <h2 id="how-h">From the rooftop to the client's inbox</h2>
+    <div class="grid3">
+      <div class="card step"><span class="n">1</span><h3>Say it</h3><p>Pick the client and the units, then speak or type what you did. Photos attach to the unit they show. No signal in the mechanical room? It saves on the phone and uploads later.</p></div>
+      <div class="card step"><span class="n">2</span><h3>Check it</h3><p>The AI tidies your words and suggests checklist ticks. You review and decide. Nothing is added to the report that you didn't approve.</p></div>
+      <div class="card step"><span class="n">3</span><h3>Send it</h3><p>The site contact signs on your phone, or confirms from an emailed link. The client gets a clean PDF with your logo on it.</p></div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="fit-h">
+    <h2 id="fit-h">Use it with Service Pacts, or by itself</h2>
+    <p class="sub">A report never needs a contract behind it. When there is one, we fill in the client, site, equipment and the checklist your client is paying for.</p>
+    <div class="grid2">
+      <div class="card opt"><h3>Added to Service Pacts</h3><p>Pick the contract and its equipment. The preventive maintenance checklist comes from the scope you sold, and the report links back to the agreement.</p></div>
+      <div class="card opt"><h3>On its own</h3><p>Type the client and equipment, or reuse them from your past reports. You get the same signed, branded report without running contracts here.</p></div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="trust-h">
+    <h2 id="trust-h">Reports you can stand behind, and take with you</h2>
+    <div class="grid3">
+      <div class="card step"><h3>Locked once signed</h3><p>A signed report can't be edited. A correction becomes a new version, and the original stays on record with who did what and when.</p></div>
+      <div class="card step"><h3>Private by default</h3><p>Photos and signatures stay in private storage. Location data is removed from photos. Links to reports expire.</p></div>
+      <div class="card step"><h3>Yours to export</h3><p>PDF, JSON and CSV for every report, plus a webhook and API access so reports can flow into the tools you already use.</p></div>
+    </div>
+  </section>
+
+  <section class="band" id="contact" aria-labelledby="c-h">
+    <div class="contact">
+      <div><h2 id="c-h" style="font:700 28px/36px Inter,system-ui,sans-serif;letter-spacing:-.02em">Talk to us about Technical reports</h2>
+        <p class="sub" style="color:var(--text-2);margin-top:8px;font-size:16px;line-height:24px">Tell us how many technicians you have and whether you already use Service Pacts. We'll set it up for your team and reply within one business day.</p></div>
+      <form class="panel pad-lg stack form" action="#" onsubmit="return false">
+        <div class="field"><label for="fn">Your name</label><input id="fn" class="input" autocomplete="name"/></div>
+        <div class="field"><label for="fe">Work email</label><input id="fe" class="input" type="email" autocomplete="email"/></div>
+        <div class="field"><label for="fc">Company</label><input id="fc" class="input" autocomplete="organization"/></div>
+        <div class="field"><label for="fu">I want to</label><select id="fu" class="select"><option>Add it to Service Pacts</option><option>Use it on its own</option><option>Not sure yet</option></select></div>
+        <div class="field"><label for="ft">Technicians on your team</label><input id="ft" class="input" inputmode="numeric"/></div>
+        <div class="field"><label for="fm">Anything we should know?</label><textarea id="fm" class="textarea"></textarea></div>
+        <button class="btn lg block" type="submit">Contact sales</button>
+        <p class="hint">We use these details only to reply to you.</p>
+      </form>
+    </div>
+  </section>
+
+  <footer class="pub">Service Pacts · Maintenance agreements and technical reports for trade contractors</footer>
+</div>
+</body>
+</html>
