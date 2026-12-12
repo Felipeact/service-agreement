@@ -448,6 +448,21 @@ One secure backend, three doors: the in-app assistant, the public site agent and
 - [ ] Show the AI and API access in the pricing cards and the site agent's knowledge once the plan prices are confirmed
 - [ ] Prompt-injection and cross-org test pass against a staging project with two orgs
 
+### Phase 5.8: Technical reports module (plan of 2026-12-12, [.specs/features/technical-reports/plan.md](.specs/features/technical-reports/plan.md))
+A service report a technician writes on a phone, signed on site or confirmed from a link, exported anywhere. A module sold by contact sales, not a plan tier; not tied to a visit; links to contracts are optional. Design: [docs/service_pacts_technical_reports/](docs/service_pacts_technical_reports/).
+- [x] Design: seven mockups following DESIGN.md, checked at 375, 768 and 1440 px (2026-12-12)
+- [x] Slice 1, domain rules: states, validation, checklist from the sold scope, permissions, export schema 1, CSV formula guard ([domain/technical-reports](web/domain/technical-reports/index.ts), 31 tests)
+- [ ] Slice 2, database: `org_modules`, report tables, RLS, immutability triggers, audit events, `send_report`, `create_report_version` ([migration](supabase/migrations/20261212100000_technical_reports.sql), recipe `technical_reports`). Written and proven on a scratch Postgres 16 (the recipe passes; four deliberate breaks are caught). **Owner: apply the migration to the hosted project and run `npm run test:db technical_reports`**
+- [ ] Slice 3: technician role and fail-closed read isolation (a technician must not read customers' prices; redefine `is_org_member`), price-free prefill functions
+- [ ] Slice 4: private storage for photos, signatures and PDFs; GPS metadata removed
+- [ ] Slice 5: screens (list, five-step phone flow, detail, module-off state), nav item
+- [ ] Slice 6: PDF, email, public confirm page with an expiring link
+- [ ] Slice 7: JSON and CSV export, API and MCP read tools, webhook
+- [ ] Slice 8: public product page with Contact sales and no price
+- [ ] Slice 9: AI drafting from dictation, checklist suggestions, nameplate reading (needs the speech-to-text decision)
+- [ ] Slice 10: offline drafts on the phone
+- [ ] Owner decisions: speech-to-text vendor, image handling for GPS removal, retention and deletion (PIPEDA, LGPD), whether estimators and viewers see reports, technician seat price
+
 ### Phase 6: Post-contract operations (M16)
 No visit scheduling and no per-visit invoicing (decision 23). Nothing here is started or planned in detail; each item waits for a pilot customer who needs it.
 - [ ] Annual CPI adjustment on the contract anniversary, capped by the contract (n8n W6)

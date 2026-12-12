@@ -1,0 +1,343 @@
+/**
+ * Technical reports: the rules a service report follows, with no I/O (spec: .specs/features/technical-reports/plan.md).
+ *
+ * A report stands alone. It stores its own snapshot of client, site, units, checklist and work date; links to a customer, an
+ * agreement or an asset are optional shortcuts, never requirements. It is not tied to a visit (decision 23).
+ */
+
+/** The module key an org needs before it can reach reports. Sold by contact sales, not a plan tier. */
+export const TECHNICAL_REPORTS_MODULE = "technical_reports";
+export type ModuleKey = typeof TECHNICAL_REPORTS_MODULE;
+
+/** Whether the org's enabled modules include this one. An unknown or missing list means no. */
+export function hasModule(enabled: readonly string[] | null | undefined, key: ModuleKey): boolean {
+  return !!enabled && enabled.includes(key);
+}
+
+export const REPORT_KINDS = ["preventive_maintenance", "diagnostic", "other"] as const;
+export type ReportKind = (typeof REPORT_KINDS)[number];
+
+export const KIND_LABELS: Record<ReportKind, string> = {
+  preventive_maintenance: "Preventive maintenance",
+  diagnostic: "Diagnostic or repair",
+  other: "Other",
+};
+
+/** `draft` is the only editable state. `sent` is a report sent without sign-off. */
+export const REPORT_STATUSES = ["draft", "sent", "awaiting_confirmation", "signed_on_site", "confirmed"] as const;
+export type ReportStatus = (typeof REPORT_STATUSES)[number];
+
+export const STATUS_LABELS: Record<ReportStatus, string> = {
+  draft: "Draft",
+  sent: "Sent",
+  awaiting_confirmation: "Awaiting confirmation",
+  signed_on_site: "Signed on site",
+  confirmed: "Confirmed",
+};
+
+/** How the client signs off when the report is sent. */
+export const SIGNOFF_MODES = ["on_site", "link", "none"] as const;
+export type SignoffMode = (typeof SIGNOFF_MODES)[number];
+
+export const CHECKLIST_RESULTS = ["done", "not_done", "needs_work", "na"] as const;
+export type ChecklistResult = (typeof CHECKLIST_RESULTS)[number];
+
+/** Sizes the database and the forms both hold to; one place so they cannot drift. */
+export const LIMITS = {
+  description: 10_000,
+  summary: 2_000,
+  note: 500,
+  name: 200,
+  recommended: 25,
+  units: 50,
+  itemsPerUnit: 100,
+  photosPerUnit: 20,
+  photoBytes: 10 * 1024 * 1024,
+} as const;
+
+/** How long a client confirmation link works. The database sets the real expiry from this. */
+export const CONFIRM_LINK_DAYS = 14;
+
+/** The version of the exported JSON. Bump it only for a breaking change; other systems read this. */
+export const EXPORT_SCHEMA_VERSION = 1;
+
+export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic"] as const;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Lifecycle
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** Who may edit at each stage: only a draft. Anything sent or signed is a record; a correction is a new version. */
+export function isEditable(status: ReportStatus): boolean {
+  return status === "draft";
+}
+
+const TRANSITIONS: Record<ReportStatus, readonly ReportStatus[]> = {
+  draft: ["sent", "awaiting_confirmation", "signed_on_site"],
+  sent: [],
+  awaiting_confirmation: ["confirmed"],
+  signed_on_site: [],
+  confirmed: [],
+};
+
+export function canTransition(from: ReportStatus, to: ReportStatus): boolean {
+  return TRANSITIONS[from].includes(to);
+}
+
+/** The status a draft takes when it is sent with this sign-off mode. */
+export function statusAfterSend(mode: SignoffMode): ReportStatus {
+  return mode === "on_site" ? "signed_on_site" : mode === "link" ? "awaiting_confirmation" : "sent";
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Report data
+// ---------------------------------------------------------------------------------------------------------------------
+
+export type ChecklistItem = { description: string; result: ChecklistResult | null; note: string | null };
+
+export type ReportUnit = {
+  /** The unit tag the client reads, e.g. "RTU-3". */
+  tag: string | null;
+  /** Equipment type name, e.g. "Rooftop unit". */
+  type: string;
+  model: string | null;
+  serial: string | null;
+  /** The linked asset, when picked from a contract; null for a unit typed in. */
+  assetId: string | null;
+  items: ChecklistItem[];
+  /** Photo captions in order; the files live in private storage. */
+  photoCaptions: string[];
+};
+
+export type ReportDraft = {
+  kind: ReportKind;
+  /** `YYYY-MM-DD`. The day the work was done; not a visit record. */
+  workDate: string;
+  clientName: string;
+  siteAddress: string | null;
+  clientEmail: string | null;
+  summary: string;
+  description: string;
+  recommendedWork: string[];
+  units: ReportUnit[];
+};
+
+const DATE_SHAPE = /^\d{4}-\d{2}-\d{2}$/;
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Control characters, line and paragraph separators and bidirectional overrides (they can disguise text in a PDF or an email). Written as escapes so the source stays plain ASCII. */
+const UNSAFE_CHARACTERS = new RegExp("[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069]", "g");
+
+/** Text safe to store and to print in a PDF or an email: normalised, control characters removed, trimmed, capped. */
+export function cleanText(value: string | null | undefined, max: number): string {
+  if (!value) return "";
+  const stripped = value.normalize("NFC").replace(/\r\n?/g, "\n").replace(UNSAFE_CHARACTERS, "");
+  return stripped.replace(/\n{3,}/g, "\n\n").trim().slice(0, max);
+}
+
+function cleanOptional(value: string | null | undefined, max: number): string | null {
+  const text = cleanText(value, max);
+  return text === "" ? null : text;
+}
+
+function validDate(value: string): boolean {
+  if (!DATE_SHAPE.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  if (year < 2000 || year > 2099 || month < 1 || month > 12) return false;
+  const daysInMonth = [31, year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  return day >= 1 && day <= daysInMonth;
+}
+
+export type DraftResult = { ok: true; value: ReportDraft } | { ok: false; errors: Record<string, string> };
+
+/**
+ * Checks and cleans a draft the technician is saving. A draft may be unfinished (no units yet), so only what would corrupt
+ * the record is refused here; `readyToSend` holds the stricter bar.
+ */
+export function validateReportDraft(input: Partial<ReportDraft> & { kind?: string }): DraftResult {
+  const errors: Record<string, string> = {};
+  const kind = input.kind;
+  if (!kind || !(REPORT_KINDS as readonly string[]).includes(kind)) errors.kind = "Choose the type of report.";
+  const workDate = (input.workDate ?? "").trim();
+  if (!validDate(workDate)) errors.workDate = "Enter the work date as a real date.";
+  const clientName = cleanText(input.clientName, LIMITS.name);
+  if (clientName === "") errors.clientName = "Enter the client's name.";
+  const clientEmail = cleanOptional(input.clientEmail, 254);
+  if (clientEmail && !EMAIL_SHAPE.test(clientEmail)) errors.clientEmail = "Enter a valid email address or leave it empty.";
+
+  const unitsIn = input.units ?? [];
+  if (unitsIn.length > LIMITS.units) errors.units = `A report holds up to ${LIMITS.units} units.`;
+  const units: ReportUnit[] = unitsIn.slice(0, LIMITS.units).map((unit, index) => {
+    const type = cleanText(unit.type, LIMITS.name);
+    if (type === "") errors[`units.${index}.type`] = "Enter the equipment type.";
+    if (unit.items.length > LIMITS.itemsPerUnit) errors[`units.${index}.items`] = `A unit holds up to ${LIMITS.itemsPerUnit} checklist items.`;
+    if (unit.photoCaptions.length > LIMITS.photosPerUnit) errors[`units.${index}.photos`] = `A unit holds up to ${LIMITS.photosPerUnit} photos.`;
+    return {
+      tag: cleanOptional(unit.tag, 60),
+      type,
+      model: cleanOptional(unit.model, 120),
+      serial: cleanOptional(unit.serial, 120),
+      assetId: unit.assetId,
+      items: unit.items.slice(0, LIMITS.itemsPerUnit).map((item) => {
+        if (item.result !== null && !(CHECKLIST_RESULTS as readonly string[]).includes(item.result)) errors[`units.${index}.items`] = "A checklist result is not recognised.";
+        return { description: cleanText(item.description, LIMITS.name), result: item.result, note: cleanOptional(item.note, LIMITS.note) };
+      }),
+      photoCaptions: unit.photoCaptions.slice(0, LIMITS.photosPerUnit).map((caption) => cleanText(caption, LIMITS.name)),
+    };
+  });
+
+  if ((input.recommendedWork ?? []).length > LIMITS.recommended) errors.recommendedWork = `Up to ${LIMITS.recommended} recommended items.`;
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+
+  return {
+    ok: true,
+    value: {
+      kind: kind as ReportKind,
+      workDate,
+      clientName,
+      siteAddress: cleanOptional(input.siteAddress, 300),
+      clientEmail,
+      summary: cleanText(input.summary, LIMITS.summary),
+      description: cleanText(input.description, LIMITS.description),
+      recommendedWork: (input.recommendedWork ?? []).map((line) => cleanText(line, LIMITS.name)).filter((line) => line !== ""),
+      units,
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Checklist from the sold scope
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** One task of an equipment type's maintenance checklist. `visitMonths` null means every visit; else only those months (1 to 12). */
+export type ScopeTask = { description: string; visitMonths: readonly number[] | null };
+
+/** The checklist items for a unit worked on in `workMonth` (1 to 12): tasks for every visit, plus seasonal ones due this month. */
+export function checklistFromScope(tasks: readonly ScopeTask[], workMonth: number): ChecklistItem[] {
+  return tasks
+    .filter((task) => task.visitMonths === null || task.visitMonths.includes(workMonth))
+    .map((task) => ({ description: cleanText(task.description, LIMITS.name), result: null, note: null }));
+}
+
+export function checklistProgress(items: readonly ChecklistItem[]): { answered: number; total: number } {
+  return { answered: items.filter((item) => item.result !== null).length, total: items.length };
+}
+
+export type SendCheck = { ok: true } | { ok: false; reasons: string[] };
+
+/**
+ * What a report needs before it can be sent. A diagnostic or "other" report needs a description; a preventive maintenance
+ * report needs at least one unit and an answer on every checklist item; a link sign-off needs the client's email.
+ */
+export function readyToSend(draft: ReportDraft, mode: SignoffMode): SendCheck {
+  const reasons: string[] = [];
+  if (draft.description === "") reasons.push("Describe the work that was done.");
+  if (draft.kind === "preventive_maintenance") {
+    if (draft.units.length === 0) reasons.push("Choose the equipment you worked on.");
+    for (const unit of draft.units) {
+      const { answered, total } = checklistProgress(unit.items);
+      if (answered < total) reasons.push(`${unit.tag ?? unit.type}: ${total - answered} checklist item${total - answered === 1 ? "" : "s"} still unanswered.`);
+    }
+  }
+  if (mode === "link" && !draft.clientEmail) reasons.push("Add the client's email to send a confirmation link.");
+  return reasons.length === 0 ? { ok: true } : { ok: false, reasons };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Who may do what
+// ---------------------------------------------------------------------------------------------------------------------
+
+export type ReportRole = "owner" | "admin" | "estimator" | "viewer" | "technician";
+export type ReportAction = "create" | "edit_draft" | "send" | "view" | "export" | "manage_integrations" | "create_version";
+
+/**
+ * Owners and admins act on every report; a technician acts only on their own, and never exports or manages integrations;
+ * estimators and viewers have no access (owner's assumption of 2026-12-12, open for confirmation).
+ */
+export function canReport(role: ReportRole, action: ReportAction, isAuthor: boolean): boolean {
+  if (role === "owner" || role === "admin") return true;
+  if (role !== "technician") return false;
+  if (action === "create") return true;
+  if (action === "view" || action === "edit_draft" || action === "send" || action === "create_version") return isAuthor;
+  return false;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Numbers, links, expiry
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** `TR-0142`: the number a client and the technician both read. */
+export function formatReportNumber(number: number): string {
+  return `TR-${String(number).padStart(4, "0")}`;
+}
+
+/** Whether a confirmation link has expired; both are ISO 8601 UTC strings of the same shape, so they compare as text. */
+export function isLinkExpired(expiresAt: string, now: string): boolean {
+  return now >= expiresAt;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Export (schema 1)
+// ---------------------------------------------------------------------------------------------------------------------
+
+export type SignoffRecord = { name: string; role: string | null; at: string; mode: "on_site" | "link" };
+
+export type StoredReport = ReportDraft & {
+  number: number;
+  version: number;
+  status: ReportStatus;
+  technicianName: string;
+  agreementNumber: string | null;
+  signoff: SignoffRecord | null;
+  pdfSha256: string | null;
+};
+
+/** The JSON other systems read. Field names are a contract: change them only with a new `schema`. */
+export function buildReportExport(report: StoredReport) {
+  return {
+    schema: EXPORT_SCHEMA_VERSION,
+    report: formatReportNumber(report.number),
+    version: report.version,
+    status: report.status,
+    work_date: report.workDate,
+    type: report.kind,
+    technician: { name: report.technicianName },
+    client: { name: report.clientName, site: report.siteAddress },
+    links: { agreement: report.agreementNumber },
+    summary: report.summary,
+    description: report.description,
+    equipment: report.units.map((unit) => ({
+      tag: unit.tag,
+      type: unit.type,
+      model: unit.model,
+      serial: unit.serial,
+      checklist: unit.items.map((item) => ({ item: item.description, result: item.result, note: item.note })),
+      photos: unit.photoCaptions.map((caption) => ({ caption })),
+    })),
+    recommended_work: report.recommendedWork,
+    signoff: report.signoff ? { name: report.signoff.name, role: report.signoff.role, at: report.signoff.at, mode: report.signoff.mode } : null,
+    pdf_sha256: report.pdfSha256,
+  };
+}
+
+export type ReportExport = ReturnType<typeof buildReportExport>;
+
+/** A cell safe to open in a spreadsheet: a leading = + - @ tab or return would run as a formula, so it gets a leading quote. */
+export function csvCell(value: string | number | null): string {
+  const text = value === null ? "" : String(value);
+  const guarded = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  return /[",\n\r]/.test(guarded) ? `"${guarded.replace(/"/g, '""')}"` : guarded;
+}
+
+const CSV_HEADER = ["report", "version", "status", "work_date", "type", "client", "site", "unit_tag", "unit_type", "model", "serial", "item", "result", "note"];
+
+/** One row per checklist item (a unit with no items still gets a row), for a spreadsheet. */
+export function reportCsv(report: StoredReport): string {
+  const rows: (string | number | null)[][] = [];
+  for (const unit of report.units) {
+    const base = [formatReportNumber(report.number), report.version, report.status, report.workDate, report.kind, report.clientName, report.siteAddress, unit.tag, unit.type, unit.model, unit.serial];
+    if (unit.items.length === 0) rows.push([...base, null, null, null]);
+    for (const item of unit.items) rows.push([...base, item.description, item.result, item.note]);
+  }
+  return [CSV_HEADER, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+}
