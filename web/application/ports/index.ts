@@ -1570,3 +1570,16 @@ export interface TechnicalReportReader {
 export interface TechnicalReportWriter {
   save(id: string | null, draft: import("@/domain/technical-reports").ReportDraft & { authorName: string; customerId?: string | null; siteId?: string | null; agreementId?: string | null }): Promise<SaveReportResult>;
 }
+
+/** Why a send or a correction was refused. `not_ready` carries the database's hint so the screen can say what is missing. */
+export type SendReportResult =
+  | { ok: true; status: import("@/domain/technical-reports").ReportStatus }
+  | { ok: false; reason: ReportFailure | "not_ready"; hint: string | null };
+
+export type VersionReportResult = { ok: true; id: string } | { ok: false; reason: ReportFailure | "already_draft" | "not_latest" };
+
+/** Moves a draft out of draft, or copies a sent report into a correction. The database is the only path for both. */
+export interface TechnicalReportLifecycle {
+  send(id: string, mode: import("@/domain/technical-reports").SignoffMode, signoffName: string | null, signoffRole: string | null): Promise<SendReportResult>;
+  createVersion(id: string, authorName: string): Promise<VersionReportResult>;
+}

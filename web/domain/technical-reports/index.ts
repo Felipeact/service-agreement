@@ -96,6 +96,8 @@ export function statusAfterSend(mode: SignoffMode): ReportStatus {
 export type ChecklistItem = { description: string; result: ChecklistResult | null; note: string | null };
 
 export type ReportUnit = {
+  /** The stored unit's id; absent for a unit not saved yet. Carried through saves so a unit keeps its photos. */
+  id?: string | null;
   /** The unit tag the client reads, e.g. "RTU-3". */
   tag: string | null;
   /** Equipment type name, e.g. "Rooftop unit". */
@@ -173,6 +175,7 @@ export function validateReportDraft(input: Partial<ReportDraft> & { kind?: strin
     if (unit.items.length > LIMITS.itemsPerUnit) errors[`units.${index}.items`] = `A unit holds up to ${LIMITS.itemsPerUnit} checklist items.`;
     if (unit.photoCaptions.length > LIMITS.photosPerUnit) errors[`units.${index}.photos`] = `A unit holds up to ${LIMITS.photosPerUnit} photos.`;
     return {
+      id: unit.id ?? null,
       tag: cleanOptional(unit.tag, 60),
       type,
       model: cleanOptional(unit.model, 120),

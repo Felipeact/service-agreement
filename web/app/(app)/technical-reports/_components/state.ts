@@ -19,7 +19,7 @@ export function valuesFromReport(report: ReportRecord): EditorValues {
     kind: report.kind, workDate: report.workDate, clientName: report.clientName, siteAddress: report.siteAddress ?? "", clientEmail: report.clientEmail ?? "",
     authorName: report.technicianName, summary: report.summary, description: report.description, recommended: report.recommendedWork.join("\n"),
     units: report.units.map((unit) => ({
-      tag: unit.tag ?? "", type: unit.type, model: unit.model ?? "", serial: unit.serial ?? "", assetId: unit.assetId,
+      id: unit.id ?? null, tag: unit.tag ?? "", type: unit.type, model: unit.model ?? "", serial: unit.serial ?? "", assetId: unit.assetId,
       items: unit.items.map((item) => ({ description: item.description, result: item.result, note: item.note ?? "" })),
     })),
   };

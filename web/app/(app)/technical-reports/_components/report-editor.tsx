@@ -28,8 +28,9 @@ const formSchema = z.object({
   recommended: z.string().max(LIMITS.name * LIMITS.recommended),
   units: z.array(
     z.object({
+      id: z.string().nullable().optional(),
       tag: z.string().max(60),
-      type: z.string().trim().min(1, "Enter the equipment type.").max(LIMITS.name),
+      type: z.string().trim().min(1, "Enter the type of unit.").max(LIMITS.name),
       model: z.string().max(120),
       serial: z.string().max(120),
       assetId: z.string().nullable(),
@@ -59,7 +60,7 @@ function toPayload(values: EditorValues): SaveReportPayload {
     recommendedWork: values.recommended.split("\n").map((line) => line.trim()).filter((line) => line !== ""),
     authorName: values.authorName,
     units: values.units.map((unit) => ({
-      tag: orNull(unit.tag), type: unit.type, model: orNull(unit.model), serial: orNull(unit.serial), assetId: unit.assetId,
+      id: unit.id ?? null, tag: orNull(unit.tag), type: unit.type, model: orNull(unit.model), serial: orNull(unit.serial), assetId: unit.assetId,
       items: unit.items.map((item) => ({ description: item.description, result: item.result, note: orNull(item.note) })),
     })),
   };
@@ -136,7 +137,7 @@ export function ReportEditor({ reportId, initial, save }: Props) {
         </div>
       </SectionPanel>
 
-      <SectionPanel id="report-units" title="Equipment" note="Add each unit you worked on and answer its checklist.">
+      <SectionPanel id="report-units" title="Units" note="Add each unit you worked on and answer its checklist.">
         <div className="flex flex-col gap-4">
           {units.fields.map((field, index) => {
             const progress = checklistProgress((watched?.[index]?.items ?? []).map((item) => ({ description: item.description, result: item.result, note: null })));
@@ -145,7 +146,7 @@ export function ReportEditor({ reportId, initial, save }: Props) {
                 <legend className="px-1 text-[13px] font-semibold">Unit {index + 1} · {progress.answered} of {progress.total} answered</legend>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <TextInput id={`u${index}-tag`} label="Tag (e.g. RTU-3)" {...register(`units.${index}.tag`)} />
-                  <TextInput id={`u${index}-type`} label="Equipment type" error={errors.units?.[index]?.type?.message} {...register(`units.${index}.type`)} />
+                  <TextInput id={`u${index}-type`} label="Type of unit" error={errors.units?.[index]?.type?.message} {...register(`units.${index}.type`)} />
                   <TextInput id={`u${index}-model`} label="Model" {...register(`units.${index}.model`)} />
                   <TextInput id={`u${index}-serial`} label="Serial number" {...register(`units.${index}.serial`)} />
                 </div>

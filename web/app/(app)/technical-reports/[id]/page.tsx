@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/shell/page-header";
 import { StatusPill } from "@/components/ui/status-pill";
-import { STATUS_LABELS, formatReportNumber } from "@/domain/technical-reports";
+import { SIGNOFF_MODES, STATUS_LABELS, formatReportNumber, readyToSend, type SignoffMode } from "@/domain/technical-reports";
+import { createVersionAction, sendReportAction } from "../_actions/report-lifecycle";
 import { saveReportAction } from "../_actions/save-report";
+import { CorrectionButton } from "../_components/correction-button";
+import { SendPanel } from "../_components/send-panel";
 import { ModuleOff } from "../_components/list-view";
 import { ReportDetail } from "../_components/report-detail";
 import { ReportEditor } from "../_components/report-editor";
@@ -18,11 +21,25 @@ export default async function TechnicalReportPage({ params }: { params: Promise<
   const data = await loadReport(id);
   if (!data.enabled) return <ModuleOff />;
   if (!data.report) notFound();
-  const { report, canEdit } = data;
+  const { report, canEdit, canCorrect } = data;
+  const reasonsByMode = Object.fromEntries(SIGNOFF_MODES.map((mode) => {
+    const check = readyToSend(report, mode);
+    return [mode, check.ok ? [] : check.reasons];
+  })) as Record<SignoffMode, string[]>;
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={formatReportNumber(report.number)} badge={<StatusPill label={STATUS_LABELS[report.status]} tone={report.status === "draft" ? "attention" : "neutral"} />} subtitle={report.clientName} />
-      {canEdit ? <ReportEditor reportId={report.id} initial={valuesFromReport(report)} save={saveReportAction} /> : <ReportDetail report={report} />}
+      {canEdit ? (
+        <>
+          <ReportEditor reportId={report.id} initial={valuesFromReport(report)} save={saveReportAction} />
+          <SendPanel reportId={report.id} reasonsByMode={reasonsByMode} send={sendReportAction} />
+        </>
+      ) : (
+        <>
+          <ReportDetail report={report} />
+          {canCorrect && <CorrectionButton reportId={report.id} authorName={data.memberName} createVersion={createVersionAction} />}
+        </>
+      )}
     </div>
   );
 }

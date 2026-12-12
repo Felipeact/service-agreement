@@ -1,6 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { getContainer } from "@/composition";
+import { nameFromEmail } from "../_components/state";
 import { TECHNICAL_REPORTS_MODULE, hasModule, canReport } from "@/domain/technical-reports";
 
 /** The signed-in member and whether their organization has the module. Signed out goes to /login. */
@@ -27,5 +28,5 @@ export async function loadReport(id: string) {
   const report = await container.getReport(id);
   if (!report) return { enabled: true as const, report: null };
   const isAuthor = report.authorId === member.userId;
-  return { enabled: true as const, report, canEdit: report.status === "draft" && canReport(member.role, "edit_draft", isAuthor), memberEmail: member.email };
+  return { enabled: true as const, report, canEdit: report.status === "draft" && canReport(member.role, "edit_draft", isAuthor), canCorrect: report.status !== "draft" && canReport(member.role, "create_version", isAuthor), memberName: nameFromEmail(member.email) };
 }

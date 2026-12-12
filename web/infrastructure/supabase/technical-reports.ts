@@ -1,5 +1,5 @@
 import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
-import type { ReportFailure, TechnicalReportReader, ReportRecord, ReportSummary, TechnicalReportWriter } from "@/application/ports";
+import type { ReportFailure, SendReportResult, TechnicalReportLifecycle, TechnicalReportReader, ReportRecord, ReportSummary, TechnicalReportWriter } from "@/application/ports";
 import type { ChecklistResult, ReportKind, ReportStatus, SignoffRecord } from "@/domain/technical-reports";
 
 // The generated types do not know these tables until database.types.ts is regenerated, so this adapter reads loosely
@@ -17,7 +17,7 @@ type ReportRow = {
   technical_report_units?: UnitRow[];
 };
 type UnitRow = {
-  position: number; tag: string | null; type: string; model: string | null; serial: string | null; asset_id: string | null;
+  id: string; position: number; tag: string | null; type: string; model: string | null; serial: string | null; asset_id: string | null;
   technical_report_items?: { position: number; description: string; result: ChecklistResult | null; note: string | null }[];
 };
 
@@ -47,7 +47,7 @@ function toRecord(row: ReportRow): ReportRecord {
     description: row.description, recommendedWork: row.recommended_work, technicianName: row.author_name,
     agreementNumber: null, signoff, pdfSha256: row.pdf_sha256,
     units: units.map((unit) => ({
-      tag: unit.tag, type: unit.type, model: unit.model, serial: unit.serial, assetId: unit.asset_id, photoCaptions: [],
+      id: unit.id, tag: unit.tag, type: unit.type, model: unit.model, serial: unit.serial, assetId: unit.asset_id, photoCaptions: [],
       items: [...(unit.technical_report_items ?? [])].sort((a, b) => a.position - b.position).map((item) => ({ description: item.description, result: item.result, note: item.note })),
     })),
   };
@@ -80,7 +80,7 @@ export function supabaseTechnicalReportReader(client: Client): TechnicalReportRe
     async get(id) {
       const { data, error } = await client
         .from("technical_reports")
-        .select("*, technical_report_units(position, tag, type, model, serial, asset_id, technical_report_items(position, description, result, note))")
+        .select("*, technical_report_units(id, position, tag, type, model, serial, asset_id, technical_report_items(position, description, result, note))")
         .eq("id", id)
         .maybeSingle();
       if (error) throw unexpected(error);
@@ -98,12 +98,37 @@ export function supabaseTechnicalReportWriter(client: Client): TechnicalReportWr
         recommendedWork: draft.recommendedWork, authorName: draft.authorName,
         customerId: draft.customerId ?? null, siteId: draft.siteId ?? null, agreementId: draft.agreementId ?? null,
         units: draft.units.map((unit) => ({
-          tag: unit.tag, type: unit.type, model: unit.model, serial: unit.serial, assetId: unit.assetId,
+          id: unit.id ?? null, tag: unit.tag, type: unit.type, model: unit.model, serial: unit.serial, assetId: unit.assetId,
           items: unit.items.map((item) => ({ description: item.description, result: item.result ?? "", note: item.note })),
         })),
       };
       const { data, error } = await client.rpc("save_technical_report", { p_report: id, p_payload: payload });
       if (error) return { ok: false, reason: failure(error) };
+      return { ok: true, id: data as string };
+    },
+  };
+}
+
+const NOT_READY_HINTS = ["description_missing", "units_missing", "unanswered_items", "client_email_missing", "signoff_name_missing", "bad_mode"];
+
+export function supabaseTechnicalReportLifecycle(client: Client): TechnicalReportLifecycle {
+  return {
+    async send(id, mode, signoffName, signoffRole): Promise<SendReportResult> {
+      const { data, error } = await client.rpc("send_report", { p_report: id, p_mode: mode, p_signoff_name: signoffName, p_signoff_role: signoffRole });
+      if (error) {
+        const hint = error.hint ?? null;
+        if (hint && NOT_READY_HINTS.includes(hint)) return { ok: false, reason: "not_ready", hint };
+        return { ok: false, reason: failure(error), hint };
+      }
+      return { ok: true, status: data as ReportStatus };
+    },
+
+    async createVersion(id, authorName) {
+      const { data, error } = await client.rpc("create_report_version", { p_report: id, p_author_name: authorName });
+      if (error) {
+        if (error.hint === "already_draft" || error.hint === "not_latest") return { ok: false, reason: error.hint };
+        return { ok: false, reason: failure(error) };
+      }
       return { ok: true, id: data as string };
     },
   };

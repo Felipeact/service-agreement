@@ -16,6 +16,7 @@ const itemSchema = z.object({
   note: z.string().max(LIMITS.note).nullable(),
 });
 const unitSchema = z.object({
+  id: z.string().uuid().nullable().optional(),
   tag: z.string().max(60).nullable(),
   type: z.string().max(LIMITS.name),
   model: z.string().max(120).nullable(),
