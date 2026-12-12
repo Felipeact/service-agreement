@@ -1626,3 +1626,9 @@ export interface ReportConfirmation {
   view(tokenHash: string): Promise<ConfirmView | null>;
   confirm(tokenHash: string, name: string, role: string | null): Promise<ConfirmOutcome>;
 }
+
+/** Rewrites a technician's rough notes as clear text. It proposes; the technician decides. */
+export type TidyResult = { ok: true; text: string } | { ok: false; code: "unavailable" };
+export interface DescriptionTidier {
+  tidy(notes: string): Promise<TidyResult>;
+}

@@ -222,6 +222,21 @@ export function checklistFromScope(tasks: readonly ScopeTask[], workMonth: numbe
     .map((task) => ({ description: cleanText(task.description, LIMITS.name), result: null, note: null }));
 }
 
+/** The numbers in a text as written (`1,200` and `1200` are different spellings, so both compare as typed). */
+export function numbersIn(text: string): string[] {
+  return text.match(/\d+(?:[.,]\d+)*/g) ?? [];
+}
+
+/**
+ * Whether a tidied description keeps to what the technician wrote: every number they typed is still there, and none was added. The
+ * AI may reword, but it must never invent a reading, a count or a size. A proposal that fails this is thrown away.
+ */
+export function tidyIsFaithful(original: string, tidied: string): boolean {
+  const before = [...numbersIn(original)].sort();
+  const after = [...numbersIn(tidied)].sort();
+  return before.length === after.length && before.every((value, index) => value === after[index]);
+}
+
 /** What the price-free prefill function returns for a contract. */
 export type ContractPrefill = {
   agreementId: string;

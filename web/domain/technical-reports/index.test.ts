@@ -8,6 +8,8 @@ import {
   canTransition,
   checklistFromScope,
   draftFromPrefill,
+  numbersIn,
+  tidyIsFaithful,
   checklistProgress,
   cleanText,
   csvCell,
@@ -294,5 +296,20 @@ describe("draftFromPrefill", () => {
   test("holds a unit count within the report limit", () => {
     const many = Array.from({ length: LIMITS.units + 5 }, (_, index) => ({ assetId: `x${index}`, tag: null, type: "Unit", model: null, tasks: [] }));
     expect(draftFromPrefill({ ...prefill, units: many }, 6).units).toHaveLength(LIMITS.units);
+  });
+});
+
+describe("tidyIsFaithful", () => {
+  test("rewording that keeps every number is faithful, in any order", () => {
+    expect(numbersIn("Changed filters on 3 and 4, belt at 1,200 rpm, 2.5 amps")).toEqual(["3", "4", "1,200", "2.5"]);
+    expect(tidyIsFaithful("changed filters on 3 and 4. belt 1,200 rpm", "The filters on units 4 and 3 were replaced. The belt ran at 1,200 rpm.")).toBe(true);
+    expect(tidyIsFaithful("no numbers here", "Nothing was measured.")).toBe(true);
+  });
+
+  test("an invented, dropped or changed number is not faithful", () => {
+    expect(tidyIsFaithful("filters on 3", "Filters on 3 and 4 were replaced.")).toBe(false);
+    expect(tidyIsFaithful("filters on 3 and 4", "Filters on 3 were replaced.")).toBe(false);
+    expect(tidyIsFaithful("pressure 40 psi", "Pressure was 45 psi.")).toBe(false);
+    expect(tidyIsFaithful("two filters", "Filters were replaced on 2 units.")).toBe(false);
   });
 });

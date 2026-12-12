@@ -6,6 +6,7 @@ import { StatusPill } from "@/components/ui/status-pill";
 import { SIGNOFF_MODES, STATUS_LABELS, formatReportNumber, readyToSend, type SignoffMode } from "@/domain/technical-reports";
 import { createVersionAction, resendConfirmLinkAction, sendReportAction } from "../_actions/report-lifecycle";
 import { saveReportAction } from "../_actions/save-report";
+import { tidyDescriptionAction } from "../_actions/tidy-description";
 import { CorrectionButton } from "../_components/correction-button";
 import { ResendLinkButton } from "../_components/resend-link-button";
 import { SendPanel } from "../_components/send-panel";
@@ -33,7 +34,7 @@ export default async function TechnicalReportPage({ params }: { params: Promise<
       <PageHeader title={formatReportNumber(report.number)} badge={<StatusPill label={STATUS_LABELS[report.status]} tone={report.status === "draft" ? "attention" : "neutral"} />} subtitle={report.clientName} />
       {canEdit ? (
         <>
-          <ReportEditor reportId={report.id} initial={valuesFromReport(report)} save={saveReportAction} />
+          <ReportEditor reportId={report.id} initial={valuesFromReport(report)} save={saveReportAction} tidy={tidyDescriptionAction} />
           <SendPanel reportId={report.id} reasonsByMode={reasonsByMode} send={sendReportAction} />
         </>
       ) : (

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 /** Only what is built today. A feature that is not built yet is not on this page. */
 const STEPS = [
-  { title: "Write it", text: "Pick the client and the units, or start from a contract. Answer the checklist and describe the work, on a phone or at a desk." },
+  { title: "Write it", text: "Pick the client and the units, or start from a contract. Answer the checklist and describe the work, on a phone or at a desk. An AI button can tidy your wording; it never adds a fact or a number, and nothing changes until you accept it." },
   { title: "Send it", text: "The site contact signs on your phone, or confirms from an emailed link that works once and expires after 14 days. Or send without a confirmation." },
   { title: "Keep it", text: "A sent report is locked. A mistake becomes a correction, a new version, and the original stays on record." },
 ] as const;

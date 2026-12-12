@@ -58,6 +58,7 @@ import { supabaseOrgPlanRecorder } from "@/infrastructure/supabase/org-plan";
 import { claudeAssetExtractor } from "@/infrastructure/claude";
 import { claudeCatalogDrafter } from "@/infrastructure/claude/catalog-drafter";
 import { claudeContractSplitter } from "@/infrastructure/claude/contract-splitter";
+import { claudeDescriptionTidier } from "@/infrastructure/claude/description-tidier";
 import { claudeTypeSuggester } from "@/infrastructure/claude/type-suggester";
 import { supabaseEquipmentTypeCreator } from "@/infrastructure/supabase/equipment-types";
 import { makeResolveEquipmentTypes } from "@/application/use-cases/resolve-equipment-types";
@@ -282,6 +283,7 @@ export async function getContainer() {
     listReports: supabaseTechnicalReportReader(supabase).list,
     getReport: supabaseTechnicalReportReader(supabase).get,
     saveReport: supabaseTechnicalReportWriter(supabase).save,
+    tidyReportDescription: claudeDescriptionTidier({ apiKey: process.env.ANTHROPIC_API_KEY }).tidy,
     reportContractOptions: supabaseTechnicalReportContracts(supabase).options,
     reportContractPrefill: supabaseTechnicalReportContracts(supabase).prefill,
     sendReport: supabaseTechnicalReportLifecycle(supabase).send,

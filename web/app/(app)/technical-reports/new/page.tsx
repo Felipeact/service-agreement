@@ -7,6 +7,7 @@ import { ReportEditor } from "../_components/report-editor";
 import { reportContext } from "../_data-access/reports";
 import { loadPrefillAction, searchContractsAction } from "../_actions/contract-prefill";
 import { saveReportAction } from "../_actions/save-report";
+import { tidyDescriptionAction } from "../_actions/tidy-description";
 import { blankValues } from "../_components/state";
 
 export const metadata: Metadata = { title: "New technical report" };
@@ -18,7 +19,7 @@ export default async function NewTechnicalReportPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="New report" />
-      <ReportEditor reportId={null} initial={blankValues(member.email)} save={saveReportAction} contracts={{ search: searchContractsAction, loadPrefill: loadPrefillAction }} />
+      <ReportEditor reportId={null} initial={blankValues(member.email)} save={saveReportAction} tidy={tidyDescriptionAction} contracts={{ search: searchContractsAction, loadPrefill: loadPrefillAction }} />
     </div>
   );
 }
