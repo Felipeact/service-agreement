@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { PhotoFailure, ReportPhoto, TechnicalReportPhotos } from "@/application/ports";
+import type { PhotoFailure, ReportPhoto, ReportPhotoData, TechnicalReportPhotos } from "@/application/ports";
 import { photoStorageKey, validatePhotoUpload } from "@/domain/technical-reports";
 
 const BUCKET = "report-photos";
@@ -36,6 +36,17 @@ export function supabaseTechnicalReportPhotos(client: SupabaseClient): Technical
       const { data, error } = await client.from("technical_report_photos").select("id, unit_id, position, caption, content_type, bytes, storage_path").eq("report_id", reportId).order("position");
       if (error) throw new Error(`Supabase error ${error.code}: ${error.message}`);
       return signed((data ?? []) as PhotoRow[]);
+    },
+
+    async load(reportId) {
+      const { data, error } = await client.from("technical_report_photos").select("id, unit_id, position, caption, content_type, bytes, storage_path").eq("report_id", reportId).order("position");
+      if (error) throw new Error(`Supabase error ${error.code}: ${error.message}`);
+      const loaded = await Promise.all(((data ?? []) as PhotoRow[]).map(async (row): Promise<ReportPhotoData | null> => {
+        const file = await bucket().download(row.storage_path);
+        if (file.error || !file.data) return null;
+        return { id: row.id, unitId: row.unit_id, position: row.position, caption: row.caption, contentType: row.content_type, bytes: row.bytes, url: null, data: new Uint8Array(await file.data.arrayBuffer()) };
+      }));
+      return loaded.filter((photo): photo is ReportPhotoData => photo !== null);
     },
 
     async add({ reportId, unitId, photoId, caption, contentType, bytes }) {

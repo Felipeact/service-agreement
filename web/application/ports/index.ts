@@ -1551,6 +1551,8 @@ export type ReportRecord = import("@/domain/technical-reports").StoredReport & {
   customerId: string | null;
   siteId: string | null;
   agreementId: string | null;
+  /** Where the stored PDF is, once there is one. */
+  pdfPath: string | null;
 };
 
 /** Why a report write was refused; anything else is an outage and reads as `unavailable`. */
@@ -1650,6 +1652,28 @@ export type AddPhotoResult = { ok: true; photo: ReportPhoto } | { ok: false; rea
 /** The photos of a report. Files are in a private bucket; the database decides who may read, add or remove them. */
 export interface TechnicalReportPhotos {
   list(reportId: string): Promise<ReportPhoto[]>;
+  /** The same photos with their pictures; an unreadable one is left out. */
+  load(reportId: string): Promise<ReportPhotoData[]>;
   add(input: { reportId: string; unitId: string; photoId: string; caption: string; contentType: string; bytes: Uint8Array }): Promise<AddPhotoResult>;
   remove(photoId: string): Promise<{ ok: true } | { ok: false; reason: ReportFailure }>;
+}
+
+/** A report photo with its picture, for drawing into a document. */
+export type ReportPhotoData = ReportPhoto & { data: Uint8Array };
+
+/** What the PDF is drawn from: the company letterhead, the report as sent, and its photos. */
+export type ReportPdfDocument = {
+  tenant: { name: string; address: string | null; phone: string | null; accent: string; logo?: TenantLogo };
+  report: ReportRecord;
+  photos: ReportPhotoData[];
+};
+
+export interface ReportPdfRenderer {
+  render(document: ReportPdfDocument): Promise<Uint8Array>;
+}
+
+/** The stored PDF of a sent report: written once, read back only when its fingerprint still matches. */
+export interface TechnicalReportPdfStore {
+  read(reportId: string): Promise<{ ok: true; bytes: Uint8Array } | { ok: false; reason: "none" | "mismatch" | "unavailable" }>;
+  store(reportId: string, bytes: Uint8Array, sha256: string): Promise<{ ok: true } | { ok: false; reason: ReportFailure | "exists" }>;
 }

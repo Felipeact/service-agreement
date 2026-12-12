@@ -55,6 +55,7 @@ const ALL = [
   "report_confirm",
   "report_export",
   "report_photos_retention",
+  "report_pdf",
   "p0_launch_fixes",
   "agreement_template_switch",
   "import_duplicates",
@@ -132,18 +133,18 @@ describe("test:db runner", () => {
     expect(parts.demo_seed).toEqual(["fixture.sql", "SEED_BODY", "demo_seed.sql", "SEED_BODY", "demo_seed_rerun.sql"]);
   });
 
-  test("C830: service_included is a plain recipe, one of 53, over 55 SQL files", () => {
-    expect(RECIPES).toHaveLength(53);
+  test("C830: service_included is a plain recipe, one of 54, over 56 SQL files", () => {
+    expect(RECIPES).toHaveLength(54);
     expect(RECIPES.find((recipe) => recipe.name === "service_included")?.parts).toEqual(["fixture.sql", "service_included.sql"]);
     expect(REAL_FILES).toContain("service_included.sql");
-    expect(REAL_FILES).toHaveLength(55);
+    expect(REAL_FILES).toHaveLength(56);
   });
 
-  test("C1045: outbox_dispatch is a plain recipe, one of 53, over 55 SQL files", () => {
-    expect(RECIPES).toHaveLength(53);
+  test("C1045: outbox_dispatch is a plain recipe, one of 54, over 56 SQL files", () => {
+    expect(RECIPES).toHaveLength(54);
     expect(RECIPES.find((recipe) => recipe.name === "outbox_dispatch")?.parts).toEqual(["fixture.sql", "outbox_dispatch.sql"]);
     expect(REAL_FILES).toContain("outbox_dispatch.sql");
-    expect(REAL_FILES).toHaveLength(55);
+    expect(REAL_FILES).toHaveLength(56);
   });
 
   test("C202: the seed body drops only begin; and commit;, and replaces only an exact SEED_BODY line", () => {
@@ -175,19 +176,19 @@ describe("test:db runner", () => {
     expect(REAL_FILES).toContain("starter_packs.sql");
   });
 
-  test("C203: no argument runs all 53, one connection each, in order, and prints PASS per recipe", async () => {
+  test("C203: no argument runs all 54, one connection each, in order, and prints PASS per recipe", async () => {
     const f = fake();
     await runSuite(f.io);
-    expect(f.connects).toBe(53);
-    expect(f.sent).toHaveLength(53);
-    expect(f.ended).toBe(53);
-    expect(f.out.slice(0, 53)).toEqual(ALL.map((name) => `PASS ${name}`));
+    expect(f.connects).toBe(54);
+    expect(f.sent).toHaveLength(54);
+    expect(f.ended).toBe(54);
+    expect(f.out.slice(0, 54)).toEqual(ALL.map((name) => `PASS ${name}`));
   });
 
-  test("C204: all passing prints 53 passed, 0 failed and exits 0", async () => {
+  test("C204: all passing prints 54 passed, 0 failed and exits 0", async () => {
     const f = fake();
     const code = await runSuite(f.io);
-    expect(f.out.at(-1)).toBe("53 passed, 0 failed");
+    expect(f.out.at(-1)).toBe("54 passed, 0 failed");
     expect(code).toBe(0);
   });
 
@@ -197,9 +198,9 @@ describe("test:db runner", () => {
     });
     const code = await runSuite(f.io);
     expect(f.out).toContain("FAIL events_outbox: C3: anon can read");
-    expect(f.connects).toBe(53);
-    expect(f.out.filter((line) => line.startsWith("PASS "))).toHaveLength(52);
-    expect(f.out.at(-1)).toBe("52 passed, 1 failed");
+    expect(f.connects).toBe(54);
+    expect(f.out.filter((line) => line.startsWith("PASS "))).toHaveLength(53);
+    expect(f.out.at(-1)).toBe("53 passed, 1 failed");
     expect(code).toBe(1);
   });
 
@@ -266,7 +267,7 @@ describe("test:db runner", () => {
     expect(f.connects).toBe(0);
     expect(code).toBe(2);
 
-    expect(REAL_FILES).toHaveLength(55);
+    expect(REAL_FILES).toHaveLength(56);
     const covered = new Set(RECIPES.flatMap((recipe) => recipe.parts));
     for (const file of REAL_FILES) expect(covered.has(file), file).toBe(true);
   });
@@ -290,15 +291,15 @@ describe("test:db runner", () => {
     const f = fake({ read });
     f.io.readSeed = () => seed;
     expect(await runSuite(f.io)).toBe(0);
-    expect(f.connects).toBe(53);
+    expect(f.connects).toBe(54);
   });
 
   test("C212: a connection error fails that recipe and the rest still run", async () => {
     const f = fake({ connectError: (index) => (index === 0 ? new Error("connect ECONNREFUSED") : undefined) });
     const code = await runSuite(f.io);
     expect(f.out[0]).toBe("FAIL catalog_seed: connect ECONNREFUSED");
-    expect(f.connects).toBe(53);
-    expect(f.out.at(-1)).toBe("52 passed, 1 failed");
+    expect(f.connects).toBe(54);
+    expect(f.out.at(-1)).toBe("53 passed, 1 failed");
     expect(code).toBe(1);
   });
 

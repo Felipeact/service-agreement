@@ -59,6 +59,11 @@ import { claudeAssetExtractor } from "@/infrastructure/claude";
 import { claudeCatalogDrafter } from "@/infrastructure/claude/catalog-drafter";
 import { claudeContractSplitter } from "@/infrastructure/claude/contract-splitter";
 import { claudeDescriptionTidier } from "@/infrastructure/claude/description-tidier";
+import { supabaseTechnicalReportPdfs, sha256Hex } from "@/infrastructure/supabase/technical-report-pdfs";
+import { reactPdfTechnicalReportRenderer } from "@/infrastructure/documents/technical-report-pdf";
+import { makeReportPdf } from "@/application/use-cases/report-pdf";
+import { NEUTRAL_ACCENT } from "@/domain/agreement/document";
+import { formatReportNumber } from "@/domain/technical-reports";
 import { supabaseTechnicalReportPhotos } from "@/infrastructure/supabase/technical-report-photos";
 import { assemblyAiTranscriber } from "@/infrastructure/assemblyai/transcriber";
 import { claudeTypeSuggester } from "@/infrastructure/claude/type-suggester";
@@ -286,6 +291,20 @@ export async function getContainer() {
     getReport: supabaseTechnicalReportReader(supabase).get,
     saveReport: supabaseTechnicalReportWriter(supabase).save,
     tidyReportDescription: claudeDescriptionTidier({ apiKey: process.env.ANTHROPIC_API_KEY }).tidy,
+    reportPdf: makeReportPdf({
+      getReport: supabaseTechnicalReportReader(supabase).get,
+      photos: supabaseTechnicalReportPhotos(supabase),
+      store: supabaseTechnicalReportPdfs(supabase),
+      renderer: reactPdfTechnicalReportRenderer,
+      tenant: async () => {
+        const member = await members.currentMember();
+        if (member.status !== "member") throw new Error("not a member");
+        const [value, logoFile] = await Promise.all([settings.get(member.orgId), tenantLogo(member.orgId)]);
+        return { name: value?.legalName || member.orgName, address: value?.address ?? null, phone: value?.phone ?? null, accent: value?.accentColor ?? NEUTRAL_ACCENT, ...(logoFile ? { logo: logoFile } : {}) };
+      },
+      sha256: sha256Hex,
+      nameOf: (report) => formatReportNumber(report.number),
+    }),
     listReportPhotos: supabaseTechnicalReportPhotos(supabase).list,
     addReportPhoto: supabaseTechnicalReportPhotos(supabase).add,
     removeReportPhoto: supabaseTechnicalReportPhotos(supabase).remove,
