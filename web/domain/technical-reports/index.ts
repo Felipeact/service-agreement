@@ -408,3 +408,32 @@ export function reportCsv(report: StoredReport): string {
   }
   return [CSV_HEADER, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Photos
+
+/** The types the private bucket accepts. The browser re-encodes every photo to JPEG, which drops its location data. */
+export const PHOTO_UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export type PhotoUploadType = (typeof PHOTO_UPLOAD_TYPES)[number];
+const PHOTO_EXTENSION: Record<PhotoUploadType, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+
+export type PhotoCheck = { ok: true; contentType: PhotoUploadType } | { ok: false; reason: string };
+
+/** Whether a file may be stored as a report photo: an allowed image type, not empty, not over 10 MB. */
+export function validatePhotoUpload(file: { contentType: string; bytes: number }): PhotoCheck {
+  const contentType = PHOTO_UPLOAD_TYPES.find((type) => type === file.contentType);
+  if (!contentType) return { ok: false, reason: "Use a JPEG, PNG or WebP photo." };
+  if (file.bytes < 1) return { ok: false, reason: "That photo is empty." };
+  if (file.bytes > LIMITS.photoBytes) return { ok: false, reason: "That photo is over 10 MB." };
+  return { ok: true, contentType };
+}
+
+/** The storage key of a photo: `<org>/<report>/<photo>.<ext>`. The id comes from the caller so this stays pure. */
+export function photoStorageKey(orgId: string, reportId: string, photoId: string, contentType: PhotoUploadType): string {
+  return `${orgId}/${reportId}/${photoId}.${PHOTO_EXTENSION[contentType]}`;
+}
+
+/** A caption trimmed to one line of at most 200 characters. */
+export function cleanPhotoCaption(caption: string): string {
+  return cleanText(caption, LIMITS.name).replace(/\s+/g, " ");
+}

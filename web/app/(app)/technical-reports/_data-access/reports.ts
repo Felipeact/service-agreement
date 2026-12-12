@@ -28,5 +28,6 @@ export async function loadReport(id: string) {
   const report = await container.getReport(id);
   if (!report) return { enabled: true as const, report: null };
   const isAuthor = report.authorId === member.userId;
-  return { enabled: true as const, report, canEdit: report.status === "draft" && canReport(member.role, "edit_draft", isAuthor), canExport: report.status !== "draft" && canReport(member.role, "export", isAuthor), canResend: report.status === "awaiting_confirmation" && canReport(member.role, "send", isAuthor), canCorrect: report.status !== "draft" && canReport(member.role, "create_version", isAuthor), memberName: nameFromEmail(member.email) };
+  const photos = await container.listReportPhotos(id).catch(() => []);
+  return { enabled: true as const, report, photos, canEdit: report.status === "draft" && canReport(member.role, "edit_draft", isAuthor), canExport: report.status !== "draft" && canReport(member.role, "export", isAuthor), canResend: report.status === "awaiting_confirmation" && canReport(member.role, "send", isAuthor), canCorrect: report.status !== "draft" && canReport(member.role, "create_version", isAuthor), memberName: nameFromEmail(member.email) };
 }

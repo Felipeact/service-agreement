@@ -1641,3 +1641,15 @@ export type TranscribeResult = { ok: true; text: string } | { ok: false; code: "
 export interface Transcriber {
   transcribe(audio: DictationAudio): Promise<TranscribeResult>;
 }
+
+/** One stored report photo. `url` is a short-lived signed link, or null when none could be made. */
+export type ReportPhoto = { id: string; unitId: string; position: number; caption: string; contentType: string; bytes: number; url: string | null };
+export type PhotoFailure = ReportFailure | "too_many";
+export type AddPhotoResult = { ok: true; photo: ReportPhoto } | { ok: false; reason: PhotoFailure };
+
+/** The photos of a report. Files are in a private bucket; the database decides who may read, add or remove them. */
+export interface TechnicalReportPhotos {
+  list(reportId: string): Promise<ReportPhoto[]>;
+  add(input: { reportId: string; unitId: string; photoId: string; caption: string; contentType: string; bytes: Uint8Array }): Promise<AddPhotoResult>;
+  remove(photoId: string): Promise<{ ok: true } | { ok: false; reason: ReportFailure }>;
+}

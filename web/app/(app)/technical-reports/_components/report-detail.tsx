@@ -1,11 +1,11 @@
-import type { ReportRecord } from "@/application/ports";
+import type { ReportPhoto, ReportRecord } from "@/application/ports";
 import { SectionPanel } from "@/components/ui/section-panel";
 import { KIND_LABELS, checklistProgress } from "@/domain/technical-reports";
 
 const RESULT_TEXT = { done: "Done", not_done: "Not done", needs_work: "Needs work", na: "Not applicable" } as const;
 
 /** A report that can no longer be edited: what was written, as the client reads it. */
-export function ReportDetail({ report }: { report: ReportRecord }) {
+export function ReportDetail({ report, photos = [] }: { report: ReportRecord; photos?: ReportPhoto[] }) {
   return (
     <div className="flex flex-col gap-4">
       <SectionPanel id="detail-work" title="The work" note={`${KIND_LABELS[report.kind]} · ${report.workDate} · ${report.technicianName}`}>
@@ -28,6 +28,21 @@ export function ReportDetail({ report }: { report: ReportRecord }) {
                 </li>
               ))}
             </ul>
+            {photos.some((photo) => photo.unitId === unit.id) && (
+              <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3" aria-label="Photos">
+                {photos.filter((photo) => photo.unitId === unit.id).map((photo) => (
+                  <li key={photo.id} className="flex flex-col gap-1">
+                    {photo.url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={photo.url} alt={photo.caption || `Photo ${photo.position + 1}`} className="aspect-[4/3] w-full rounded-control object-cover" loading="lazy" />
+                    ) : (
+                      <div className="flex aspect-[4/3] w-full items-center justify-center rounded-control bg-board text-[12px] text-ink-2">Photo not available</div>
+                    )}
+                    {photo.caption && <span className="text-[12px] text-ink-2">{photo.caption}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
           </SectionPanel>
         );
       })}

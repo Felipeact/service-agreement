@@ -5,6 +5,7 @@ import { LinkButton } from "@/components/ui/link-button";
 import { StatusPill } from "@/components/ui/status-pill";
 import { SIGNOFF_MODES, STATUS_LABELS, formatReportNumber, readyToSend, type SignoffMode } from "@/domain/technical-reports";
 import { createVersionAction, resendConfirmLinkAction, sendReportAction } from "../_actions/report-lifecycle";
+import { removePhotoAction, uploadPhotoAction } from "../_actions/photos";
 import { saveReportAction } from "../_actions/save-report";
 import { dictateAction } from "../_actions/dictate";
 import { tidyDescriptionAction } from "../_actions/tidy-description";
@@ -25,7 +26,7 @@ export default async function TechnicalReportPage({ params }: { params: Promise<
   const data = await loadReport(id);
   if (!data.enabled) return <ModuleOff />;
   if (!data.report) notFound();
-  const { report, canEdit, canCorrect, canResend, canExport } = data;
+  const { report, photos, canEdit, canCorrect, canResend, canExport } = data;
   const reasonsByMode = Object.fromEntries(SIGNOFF_MODES.map((mode) => {
     const check = readyToSend(report, mode);
     return [mode, check.ok ? [] : check.reasons];
@@ -35,12 +36,12 @@ export default async function TechnicalReportPage({ params }: { params: Promise<
       <PageHeader title={formatReportNumber(report.number)} badge={<StatusPill label={STATUS_LABELS[report.status]} tone={report.status === "draft" ? "attention" : "neutral"} />} subtitle={report.clientName} />
       {canEdit ? (
         <>
-          <ReportEditor reportId={report.id} initial={valuesFromReport(report)} save={saveReportAction} tidy={tidyDescriptionAction} dictate={dictateAction} />
+          <ReportEditor reportId={report.id} initial={valuesFromReport(report)} save={saveReportAction} tidy={tidyDescriptionAction} dictate={dictateAction} photos={{ items: photos, actions: { upload: uploadPhotoAction, remove: removePhotoAction } }} />
           <SendPanel reportId={report.id} reasonsByMode={reasonsByMode} send={sendReportAction} />
         </>
       ) : (
         <>
-          <ReportDetail report={report} />
+          <ReportDetail report={report} photos={photos} />
           {canExport && (
             <div className="flex flex-col gap-2 sm:flex-row">
               <LinkButton href={`/technical-reports/${report.id}/export?format=json`} prefetch={false}>Download JSON</LinkButton>

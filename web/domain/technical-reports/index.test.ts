@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  validatePhotoUpload, photoStorageKey, cleanPhotoCaption,
   CHECKLIST_RESULTS,
   LIMITS,
   REPORT_STATUSES,
@@ -311,5 +312,30 @@ describe("tidyIsFaithful", () => {
     expect(tidyIsFaithful("filters on 3 and 4", "Filters on 3 were replaced.")).toBe(false);
     expect(tidyIsFaithful("pressure 40 psi", "Pressure was 45 psi.")).toBe(false);
     expect(tidyIsFaithful("two filters", "Filters were replaced on 2 units.")).toBe(false);
+  });
+});
+
+describe("report photos", () => {
+  const org = "11111111-1111-4111-8111-111111111111";
+  const report = "22222222-2222-4222-8222-222222222222";
+  const photo = "33333333-3333-4333-8333-333333333333";
+
+  test("accepts a JPEG, PNG or WebP of a sensible size and refuses the rest", () => {
+    expect(validatePhotoUpload({ contentType: "image/jpeg", bytes: 1000 })).toEqual({ ok: true, contentType: "image/jpeg" });
+    expect(validatePhotoUpload({ contentType: "image/webp", bytes: 10 * 1024 * 1024 }).ok).toBe(true);
+    expect(validatePhotoUpload({ contentType: "image/heic", bytes: 1000 }).ok).toBe(false);
+    expect(validatePhotoUpload({ contentType: "text/html", bytes: 1000 }).ok).toBe(false);
+    expect(validatePhotoUpload({ contentType: "image/jpeg", bytes: 0 }).ok).toBe(false);
+    expect(validatePhotoUpload({ contentType: "image/jpeg", bytes: 10 * 1024 * 1024 + 1 }).ok).toBe(false);
+  });
+
+  test("builds the key the bucket policy expects", () => {
+    expect(photoStorageKey(org, report, photo, "image/jpeg")).toBe(`${org}/${report}/${photo}.jpg`);
+    expect(photoStorageKey(org, report, photo, "image/png")).toMatch(/\.png$/);
+  });
+
+  test("tidies a caption to one short line", () => {
+    expect(cleanPhotoCaption("  Cracked \n  belt  ")).toBe("Cracked belt");
+    expect(cleanPhotoCaption("a".repeat(500)).length).toBe(200);
   });
 });

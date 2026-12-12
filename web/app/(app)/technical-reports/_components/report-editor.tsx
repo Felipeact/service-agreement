@@ -13,6 +13,8 @@ import { TextInput } from "@/components/ui/text-input";
 import { CHECKLIST_RESULTS, KIND_LABELS, LIMITS, REPORT_KINDS, checklistProgress, type ChecklistResult } from "@/domain/technical-reports";
 import type { SaveReportPayload, SaveReportState } from "../_actions/save-report";
 import { TidyAssist } from "./tidy-assist";
+import { PhotoStrip, type PhotoActions } from "./photo-strip";
+import type { ReportPhoto } from "@/application/ports";
 import { DictationButton } from "./dictation-button";
 import type { DictationState } from "../_actions/dictate";
 import type { TidyState } from "../_actions/tidy-description";
@@ -59,6 +61,8 @@ type Props = {
   tidy?: (notes: string) => Promise<TidyState>;
   /** Speech to text for the description. */
   dictate?: (form: FormData) => Promise<DictationState>;
+  /** The saved photos of this report and the actions to change them. Photos need a saved unit, so a new report has none. */
+  photos?: { items: ReportPhoto[]; actions: PhotoActions };
 };
 
 const orNull = (value: string) => (value.trim() === "" ? null : value.trim());
@@ -116,7 +120,7 @@ function ChecklistFields({ control, register, unitIndex }: { control: Control<Ed
 }
 
 /** The draft form: one atomic save through the server action, then back to the report. */
-export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate }: Props) {
+export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate, photos }: Props) {
   const router = useRouter();
   const [isSaving, startSaving] = useTransition();
   const [banner, setBanner] = useState<string | null>(null);
@@ -259,6 +263,11 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate
                   <TextInput id={`u${index}-serial`} label="Serial number" {...register(`units.${index}.serial`)} />
                 </div>
                 <ChecklistFields control={control} register={register} unitIndex={index} />
+                {photos && reportId && watched?.[index]?.id ? (
+                  <PhotoStrip reportId={reportId} unitId={watched[index]!.id as string} unitIndex={index} photos={photos.items.filter((photo) => photo.unitId === watched[index]!.id)} actions={photos.actions} />
+                ) : (
+                  <p className="text-[13px] text-ink-2">Save the draft to add photos to this unit.</p>
+                )}
                 <Button type="button" variant="ghost" onClick={() => units.remove(index)} className="self-start">Remove unit</Button>
               </fieldset>
             );
