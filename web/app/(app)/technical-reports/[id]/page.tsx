@@ -5,6 +5,8 @@ import { LinkButton } from "@/components/ui/link-button";
 import { StatusPill } from "@/components/ui/status-pill";
 import { SIGNOFF_MODES, STATUS_LABELS, formatReportNumber, readyToSend, type SignoffMode } from "@/domain/technical-reports";
 import { createVersionAction, resendConfirmLinkAction, sendReportAction } from "../_actions/report-lifecycle";
+import { redactReportAction } from "../_actions/redact";
+import { RedactForm } from "../_components/redact-form";
 import { removePhotoAction, uploadPhotoAction } from "../_actions/photos";
 import { saveReportAction } from "../_actions/save-report";
 import { dictateAction } from "../_actions/dictate";
@@ -50,6 +52,7 @@ export default async function TechnicalReportPage({ params }: { params: Promise<
             </div>
           )}
           {canResend && <ResendLinkButton reportId={report.id} resend={resendConfirmLinkAction} />}
+          {canExport && <RedactForm reportId={report.id} redact={redactReportAction} />}
           {canCorrect && <CorrectionButton reportId={report.id} authorName={data.memberName} createVersion={createVersionAction} />}
         </>
       )}

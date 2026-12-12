@@ -315,7 +315,7 @@ export function readyToSend(draft: ReportDraft, mode: SignoffMode): SendCheck {
 // ---------------------------------------------------------------------------------------------------------------------
 
 export type ReportRole = "owner" | "admin" | "estimator" | "viewer" | "technician";
-export type ReportAction = "create" | "edit_draft" | "send" | "view" | "export" | "manage_integrations" | "create_version";
+export type ReportAction = "create" | "edit_draft" | "send" | "view" | "export" | "manage_integrations" | "create_version" | "redact";
 
 /**
  * Owners and admins act on every report; a technician acts only on their own, and never exports or manages integrations;

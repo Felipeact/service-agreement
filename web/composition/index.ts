@@ -64,6 +64,7 @@ import { reactPdfTechnicalReportRenderer } from "@/infrastructure/documents/tech
 import { makeReportPdf } from "@/application/use-cases/report-pdf";
 import { NEUTRAL_ACCENT } from "@/domain/agreement/document";
 import { formatReportNumber } from "@/domain/technical-reports";
+import { supabaseTechnicalReportRetention } from "@/infrastructure/supabase/technical-report-retention";
 import { supabaseTechnicalReportPhotos } from "@/infrastructure/supabase/technical-report-photos";
 import { assemblyAiTranscriber } from "@/infrastructure/assemblyai/transcriber";
 import { claudeTypeSuggester } from "@/infrastructure/claude/type-suggester";
@@ -305,6 +306,8 @@ export async function getContainer() {
       sha256: sha256Hex,
       nameOf: (report) => formatReportNumber(report.number),
     }),
+    reportsDue: supabaseTechnicalReportRetention(supabase).due,
+    redactReport: supabaseTechnicalReportRetention(supabase).redact,
     listReportPhotos: supabaseTechnicalReportPhotos(supabase).list,
     addReportPhoto: supabaseTechnicalReportPhotos(supabase).add,
     removeReportPhoto: supabaseTechnicalReportPhotos(supabase).remove,

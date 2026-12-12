@@ -20,13 +20,20 @@ export function ModuleOff() {
 }
 
 /** The reports the member may read, newest work first. Rows are links, so nothing depends on hover. */
-export function ReportListView({ reports, canCreate }: { reports: ReportSummary[]; canCreate: boolean }) {
+export function ReportListView({ reports, canCreate, canManage = false }: { reports: ReportSummary[]; canCreate: boolean; canManage?: boolean }) {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
         title="Technical reports"
         subtitle={`${reports.length} ${reports.length === 1 ? "report" : "reports"}`}
-        action={canCreate ? <LinkButton href="/technical-reports/new" variant="primary">New report</LinkButton> : undefined}
+        action={
+          canCreate || canManage ? (
+            <div className="flex flex-col gap-2 sm:flex-row">
+              {canManage && <LinkButton href="/technical-reports/retention">Data retention</LinkButton>}
+              {canCreate && <LinkButton href="/technical-reports/new" variant="primary">New report</LinkButton>}
+            </div>
+          ) : undefined
+        }
       />
       {reports.length === 0 ? (
         <EmptyPanel title="No reports yet" text="Write the first report after your next job.">

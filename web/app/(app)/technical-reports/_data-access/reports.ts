@@ -18,7 +18,7 @@ export async function loadReportList() {
   const { container, member, enabled } = await reportContext();
   if (!enabled) return { enabled: false as const };
   const reports = await container.listReports();
-  return { enabled: true as const, reports, canCreate: canReport(member.role, "create", true), role: member.role };
+  return { enabled: true as const, reports, canCreate: canReport(member.role, "create", true), canManage: canReport(member.role, "redact", false), role: member.role };
 }
 
 /** One report for the editor or the detail page, or `null` when the member cannot read it (a missing and a hidden report look the same). */
@@ -30,4 +30,12 @@ export async function loadReport(id: string) {
   const isAuthor = report.authorId === member.userId;
   const photos = await container.listReportPhotos(id).catch(() => []);
   return { enabled: true as const, report, photos, canEdit: report.status === "draft" && canReport(member.role, "edit_draft", isAuthor), canExport: report.status !== "draft" && canReport(member.role, "export", isAuthor), canResend: report.status === "awaiting_confirmation" && canReport(member.role, "send", isAuthor), canCorrect: report.status !== "draft" && canReport(member.role, "create_version", isAuthor), memberName: nameFromEmail(member.email) };
+}
+
+/** The reports past their retention period, for an owner or admin. Anyone else, or a company without the module, gets `null`. */
+export async function loadRetention() {
+  const { container, member, enabled } = await reportContext();
+  if (!enabled) return { enabled: false as const };
+  if (!canReport(member.role, "redact", false)) return { enabled: true as const, due: null };
+  return { enabled: true as const, due: await container.reportsDue().catch(() => []) };
 }

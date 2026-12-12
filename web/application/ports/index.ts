@@ -1677,3 +1677,13 @@ export interface TechnicalReportPdfStore {
   read(reportId: string): Promise<{ ok: true; bytes: Uint8Array } | { ok: false; reason: "none" | "mismatch" | "unavailable" }>;
   store(reportId: string, bytes: Uint8Array, sha256: string): Promise<{ ok: true } | { ok: false; reason: ReportFailure | "exists" }>;
 }
+
+/** A sent report that is older than the company's retention period and still holds a site contact's personal data. */
+export type DueReport = { id: string; number: number; version: number; clientName: string; sentAt: string };
+export type RedactResult = { ok: true } | { ok: false; reason: ReportFailure | "already" | "reason" };
+
+/** Retention: which sent reports are past their period, and removing a contact's personal data from one. Owners and admins only; the database decides. */
+export interface TechnicalReportRetention {
+  due(): Promise<DueReport[]>;
+  redact(reportId: string, reason: string): Promise<RedactResult>;
+}
