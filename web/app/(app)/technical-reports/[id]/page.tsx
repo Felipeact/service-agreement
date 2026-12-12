@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/shell/page-header";
 import { LinkButton } from "@/components/ui/link-button";
 import { StatusPill } from "@/components/ui/status-pill";
 import { SIGNOFF_MODES, STATUS_LABELS, formatReportNumber, readyToSend, type SignoffMode } from "@/domain/technical-reports";
-import { createVersionAction, resendConfirmLinkAction, sendReportAction } from "../_actions/report-lifecycle";
+import { createVersionAction, resendConfirmLinkAction, sendReportAction, sendSignedReportAction } from "../_actions/report-lifecycle";
 import { redactReportAction } from "../_actions/redact";
 import { RedactForm } from "../_components/redact-form";
 import { removePhotoAction, uploadPhotoAction } from "../_actions/photos";
@@ -39,7 +39,7 @@ export default async function TechnicalReportPage({ params }: { params: Promise<
       {canEdit ? (
         <>
           <ReportEditor reportId={report.id} initial={valuesFromReport(report)} save={saveReportAction} tidy={tidyDescriptionAction} dictate={dictateAction} photos={{ items: photos, actions: { upload: uploadPhotoAction, remove: removePhotoAction } }} />
-          <SendPanel reportId={report.id} reasonsByMode={reasonsByMode} send={sendReportAction} />
+          <SendPanel reportId={report.id} reasonsByMode={reasonsByMode} send={sendReportAction} sendSigned={sendSignedReportAction} />
         </>
       ) : (
         <>

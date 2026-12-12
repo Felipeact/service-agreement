@@ -76,6 +76,7 @@ export const RECIPES: Recipe[] = [
   plain("report_export"),
   plain("report_photos_retention"),
   plain("report_pdf"),
+  plain("report_signature"),
   { name: "p0_launch_fixes", parts: ["fixture.sql", "p0_launch_fixes.sql"] },
   { name: "agreement_template_switch", parts: ["fixture.sql", "agreement_template_switch.sql"] },
   { name: "import_duplicates", parts: ["fixture.sql", "import_duplicates.sql"] },

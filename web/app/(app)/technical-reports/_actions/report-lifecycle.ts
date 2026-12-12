@@ -64,6 +64,38 @@ export async function sendReportAction(id: string, input: unknown): Promise<Life
   return { success: true, id, message: DELIVERY_MESSAGES[delivered] };
 }
 
+/** A drawn signature is a small PNG; anything larger or not a PNG is refused before it is stored. */
+const SIGNATURE_MAX_BYTES = 300 * 1024;
+const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47];
+
+/**
+ * Sends a draft with the client signing on site, keeping the drawn signature. The image is stored while the report is still a draft,
+ * the report is sent through `sendReportAction` (so every send rule applies once), and the image is then recorded on it. If the send
+ * is refused the image is thrown away; if only the recording fails the report is still sent, and the message says so.
+ */
+export async function sendSignedReportAction(id: string, form: FormData): Promise<LifecycleState> {
+  const context = await moduleMember();
+  if (!context || !idSchema.safeParse(id).success || !canReport(context.member.role, "send", true)) return { success: false, message: "You can't send this report." };
+  const file = form.get("signature");
+  if (!(file instanceof Blob) || file.size < 100 || file.size > SIGNATURE_MAX_BYTES) return { success: false, message: "Draw the client's signature first." };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!PNG_MAGIC.every((value, index) => bytes[index] === value)) return { success: false, message: "The signature could not be read. Draw it again." };
+  const name = String(form.get("signoffName") ?? "").trim();
+  if (!name) return { success: false, message: NOT_READY.signoff_name_missing };
+
+  const uploaded = await context.container.uploadReportSignature(id, crypto.randomUUID(), bytes);
+  if (!uploaded.ok) return { success: false, message: uploaded.reason === "locked" ? "This report was already sent." : "The signature could not be saved. Try again in a moment." };
+
+  const sent = await sendReportAction(id, { mode: "on_site", signoffName: name, signoffRole: String(form.get("signoffRole") ?? "").trim() || null });
+  if (!sent.success) {
+    await context.container.discardReportSignature(uploaded.path);
+    return sent;
+  }
+  const attached = await context.container.attachReportSignature(id, uploaded.path);
+  revalidatePath(`/technical-reports/${id}`);
+  return attached.ok ? sent : { success: true, id, message: "Report sent, but the signature image could not be saved with it. The signer's name is recorded." };
+}
+
 /** Copies a sent report into a new draft that corrects it. The sent report stays as it was. */
 export async function createVersionAction(id: string, authorName: string): Promise<LifecycleState> {
   const context = await moduleMember();

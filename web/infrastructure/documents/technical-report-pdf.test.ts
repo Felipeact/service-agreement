@@ -9,7 +9,7 @@ const document: ReportPdfDocument = {
   tenant: { name: "Harbour Air Services", address: "100 Sample Street", phone: "604-555-0100", accent: "#1f6f8b" },
   photos: [],
   report: {
-    id: "r1", authorId: "u1", customerId: null, siteId: null, agreementId: null, pdfPath: null, pdfSha256: null, agreementNumber: null,
+    id: "r1", authorId: "u1", customerId: null, siteId: null, agreementId: null, pdfPath: null, signaturePath: null, pdfSha256: null, agreementNumber: null,
     number: 7, version: 2, status: "confirmed", kind: "preventive_maintenance", workDate: "2026-12-11", clientName: "Tidewater Hotel", siteAddress: "1200 Harbour Rd",
     clientEmail: "dana@tidewater.example", summary: "Serviced and found one issue.", description: "Replaced the filters on RTU-3.", recommendedWork: ["Replace the belt on RTU-3"],
     technicianName: "Marcus Lee",
@@ -57,5 +57,11 @@ describe("the technical report PDF", () => {
     expect(pdfPages(withPhoto).join("\n")).toContain("Cracked belt");
     const webpOnly = await reactPdfTechnicalReportRenderer.render({ ...document, photos: [{ id: "p2", unitId: "u1", position: 0, caption: "Nope", contentType: "image/webp", bytes: 3, url: null, data: new Uint8Array([1, 2, 3]) }] });
     expect(pdfPages(webpOnly).join("\n")).not.toContain("Nope");
+  });
+
+  test("draws the client's signature image above the sign-off when there is one", async () => {
+    const png = pngBytes(60, 20);
+    expect(hasImage(await reactPdfTechnicalReportRenderer.render({ ...document }))).toBe(false);
+    expect(hasImage(await reactPdfTechnicalReportRenderer.render({ ...document, signature: png }))).toBe(true);
   });
 });

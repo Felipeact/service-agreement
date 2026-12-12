@@ -5,12 +5,15 @@ const reportModules = vi.fn();
 const getReport = vi.fn();
 const sendReport = vi.fn();
 const createReportVersion = vi.fn();
-vi.mock("@/composition", () => ({ getContainer: async () => ({ currentMember, reportModules, sendReport, createReportVersion, getReport }) }));
+const uploadReportSignature = vi.fn();
+const attachReportSignature = vi.fn();
+const discardReportSignature = vi.fn();
+vi.mock("@/composition", () => ({ getContainer: async () => ({ currentMember, reportModules, sendReport, createReportVersion, getReport, uploadReportSignature, attachReportSignature, discardReportSignature }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 const deliverConfirmLink = vi.fn();
 vi.mock("./deliver-link", () => ({ deliverConfirmLink }));
 
-const { sendReportAction, createVersionAction, resendConfirmLinkAction } = await import("./report-lifecycle");
+const { sendReportAction, sendSignedReportAction, createVersionAction, resendConfirmLinkAction } = await import("./report-lifecycle");
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const member = (role: string) => ({ status: "member", userId: "u1", email: "marcus.lee@example.test", orgId: "o1", orgName: "Org", role });
@@ -100,5 +103,56 @@ describe("the confirmation link", () => {
     getReport.mockResolvedValueOnce({ status: "awaiting_confirmation" });
     deliverConfirmLink.mockResolvedValueOnce("link_failed");
     expect((await resendConfirmLinkAction(ID)).success).toBe(false);
+  });
+});
+
+describe("sendSignedReportAction", () => {
+  const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, ...new Array(200).fill(1)]);
+  const form = (over: { png?: Uint8Array | null; name?: string; role?: string } = {}) => {
+    const data = new FormData();
+    if (over.png !== null) data.set("signature", new Blob([new Uint8Array(over.png ?? PNG)], { type: "image/png" }));
+    data.set("signoffName", over.name ?? "Dana Kerr");
+    data.set("signoffRole", over.role ?? "Facilities");
+    return data;
+  };
+
+  beforeEach(() => {
+    uploadReportSignature.mockResolvedValue({ ok: true, path: "o/r/f.png" });
+    attachReportSignature.mockResolvedValue({ ok: true });
+    sendReport.mockResolvedValue({ ok: true, status: "signed_on_site" });
+  });
+
+  test("stores the image while a draft, sends on site with the name, then records the image", async () => {
+    const result = await sendSignedReportAction(ID, form());
+    expect(result).toMatchObject({ success: true, message: "Report sent." });
+    expect(sendReport).toHaveBeenCalledWith(ID, "on_site", "Dana Kerr", "Facilities");
+    expect(uploadReportSignature).toHaveBeenCalledWith(ID, expect.stringMatching(/^[0-9a-f-]{36}$/), expect.any(Uint8Array));
+    expect(attachReportSignature).toHaveBeenCalledWith(ID, "o/r/f.png");
+    expect(uploadReportSignature.mock.invocationCallOrder[0]).toBeLessThan(sendReport.mock.invocationCallOrder[0]!);
+    expect(sendReport.mock.invocationCallOrder[0]).toBeLessThan(attachReportSignature.mock.invocationCallOrder[0]!);
+  });
+
+  test("throws the image away when the send is refused, and records nothing", async () => {
+    sendReport.mockResolvedValueOnce({ ok: false, reason: "not_ready", hint: "unanswered_items" });
+    const result = await sendSignedReportAction(ID, form());
+    expect(result).toMatchObject({ success: false, message: expect.stringContaining("unanswered") });
+    expect(discardReportSignature).toHaveBeenCalledWith("o/r/f.png");
+    expect(attachReportSignature).not.toHaveBeenCalled();
+  });
+
+  test("still reports the send, and says the image was not saved, when recording it fails", async () => {
+    attachReportSignature.mockResolvedValueOnce({ ok: false, reason: "unavailable" });
+    expect(await sendSignedReportAction(ID, form())).toMatchObject({ success: true, message: expect.stringContaining("signature image could not be saved") });
+  });
+
+  test("refuses no image, a file that is not a PNG, an oversize file, no name, an estimator and a bad id, before storing anything", async () => {
+    expect((await sendSignedReportAction(ID, form({ png: null }))).success).toBe(false);
+    expect((await sendSignedReportAction(ID, form({ png: new Uint8Array(200).fill(7) }))).success).toBe(false);
+    expect((await sendSignedReportAction(ID, form({ png: new Uint8Array([0x89, 0x50, 0x4e, 0x47, ...new Array(301 * 1024).fill(1)]) }))).success).toBe(false);
+    expect((await sendSignedReportAction(ID, form({ name: "  " }))).success).toBe(false);
+    currentMember.mockResolvedValueOnce(member("estimator"));
+    expect((await sendSignedReportAction(ID, form())).success).toBe(false);
+    expect((await sendSignedReportAction("nope", form())).success).toBe(false);
+    expect(uploadReportSignature).not.toHaveBeenCalled();
   });
 });

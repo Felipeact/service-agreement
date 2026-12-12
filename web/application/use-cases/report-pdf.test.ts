@@ -14,7 +14,7 @@ function build(over: { report?: ReportRecord | null; read?: unknown[]; store?: u
   const load = vi.fn(async () => []);
   const run = makeReportPdf({
     getReport: async () => (over.report === undefined ? report : over.report),
-    photos: { load }, store: { read, store } as never, renderer: { render }, tenant: async () => tenant, sha256: () => "f".repeat(64), nameOf: (r) => `TR-000${r.number}`,
+    photos: { load }, signature: async () => null, store: { read, store } as never, renderer: { render }, tenant: async () => tenant, sha256: () => "f".repeat(64), nameOf: (r) => `TR-000${r.number}`,
   });
   return { run, read, store, render };
 }
@@ -54,7 +54,7 @@ describe("makeReportPdf", () => {
 
   test("a drawing failure reads as unavailable and never throws", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const run = makeReportPdf({ getReport: async () => report, photos: { load: async () => [] }, store: { read: async () => ({ ok: false, reason: "none" }), store: async () => ({ ok: true }) } as never,
+    const run = makeReportPdf({ getReport: async () => report, photos: { load: async () => [] }, signature: async () => null, store: { read: async () => ({ ok: false, reason: "none" }), store: async () => ({ ok: true }) } as never,
       renderer: { render: async () => { throw new Error("boom"); } }, tenant: async () => tenant, sha256: () => "", nameOf: () => "TR" });
     expect(await run("r1")).toEqual({ ok: false, reason: "unavailable" });
   });
