@@ -20,6 +20,7 @@ const pages: [string, ComponentType][] = [
   ["/about", (await import("@/app/about/page")).default],
   ["/faq", (await import("@/app/faq/page")).default],
   ["/contact", (await import("@/app/contact/page")).default],
+  ["/modules/technical-reports", (await import("@/app/modules/technical-reports/page")).default],
 ];
 
 const render = (Page: ComponentType) => renderToStaticMarkup(createElement(Page));

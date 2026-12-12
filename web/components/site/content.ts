@@ -38,6 +38,7 @@ export const NAV: readonly NavLink[] = [
   { href: "/demo", label: "Demo" },
   { href: "/trades", label: "Trades" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/modules/technical-reports", label: "Technical reports" },
 ];
 
 /** The footer's three columns. Every link points at a page that exists (site-pages.test.ts). */
@@ -65,7 +66,7 @@ export const FOOTER_GROUPS: readonly { title: string; links: readonly NavLink[] 
 export const FOOTER_LINKS: readonly NavLink[] = FOOTER_GROUPS.flatMap((group) => group.links);
 
 /** The public pages a search engine may list, in sitemap order (qa-p1-p2 C7009). */
-export const SITEMAP_PATHS: readonly string[] = ["/", "/product", "/demo", "/trades", "/pricing", "/about", "/faq", "/developers", "/contact", "/register", "/terms", "/privacy", "/security"];
+export const SITEMAP_PATHS: readonly string[] = ["/", "/product", "/demo", "/trades", "/pricing", "/modules/technical-reports", "/about", "/faq", "/developers", "/contact", "/register", "/terms", "/privacy", "/security"];
 
 export type Step = { n: number; title: string; summary: string; detail: string; who: string };
 

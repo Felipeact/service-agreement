@@ -220,3 +220,24 @@ describe("the customer's signing address", () => {
     expect(locationPath(response)).toBe("/login");
   });
 });
+
+describe("updateSession on the technical-reports addresses", () => {
+  test.each(["/report-confirm/abc", "/modules/technical-reports"])("signed out, %s passes through", async (path) => {
+    scenario = { claims: null };
+    const response = await updateSession(request(path));
+
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.status).toBe(200);
+  });
+
+  test.each(["/technical-reports", "/technical-reports/00000000-0000-4000-8000-000000000001", "/technical-reports/00000000-0000-4000-8000-000000000001/export", "/report-confirm", "/modules"])(
+    "signed out, %s redirects to /login",
+    async (path) => {
+      scenario = { claims: null };
+      const response = await updateSession(request(path));
+
+      expect(response.status).toBe(307);
+      expect(locationPath(response)).toBe("/login");
+    },
+  );
+});
