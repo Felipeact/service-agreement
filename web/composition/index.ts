@@ -574,6 +574,7 @@ function aiToolRunner(supabase: SupabaseClient<Database>, source: "mcp" | "api" 
     customers: supabaseCustomerDirectory(supabase),
     records: supabaseRecordSearch(supabase),
     reports: supabaseReportReader(supabase),
+    technicalReports: { ...supabaseTechnicalReportReader(supabase), logExport: supabaseTechnicalReportLifecycle(supabase).logExport },
     generateServiceLines: makeGenerateServiceLines(agreementReader, supabaseServiceLineStore(supabase)),
     audit,
     today: () => businessDay(systemClock.now()),

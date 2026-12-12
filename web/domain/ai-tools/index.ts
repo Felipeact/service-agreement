@@ -112,6 +112,24 @@ export const AI_TOOLS: readonly ToolDefinition[] = [
     },
   },
   {
+    name: "search_technical_reports",
+    title: "Search technical reports",
+    description: "List technical reports (service reports written by technicians), newest work first, with number, status, client, site, work date and technician. Needs the Technical reports module. Owners and admins see all; a technician sees only their own. No prices.",
+    access: "read",
+    inputSchema: {
+      type: "object",
+      properties: { status: { type: "string", enum: ["draft", "sent", "awaiting_confirmation", "signed_on_site", "confirmed"], description: "Only reports in this state." }, query: queryProperty("Part of a report number, client or site."), limit: limitProperty },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_technical_report",
+    title: "Get technical report",
+    description: "One technical report that was sent, in the stable export format (schema 1): client, site, units with their checklist results, description, recommended work and sign-off. Needs the Technical reports module. A draft is not available.",
+    access: "read",
+    inputSchema: { type: "object", properties: { report_id: idProperty("The report's id from search_technical_reports.") }, required: ["report_id"], additionalProperties: false },
+  },
+  {
     name: "create_customer",
     title: "Create customer",
     description:
@@ -207,6 +225,8 @@ export type ToolCall =
   | { tool: "get_agreement"; agreementId: string }
   | { tool: "get_expiring_agreements"; withinDays: ExpiryWindow }
   | { tool: "get_revenue_summary"; from?: string; to?: string }
+  | { tool: "search_technical_reports"; status?: string; query: string; limit: number }
+  | { tool: "get_technical_report"; reportId: string }
   | { tool: "create_customer"; name: string; contactName: string | null; contactEmail: string | null; contactPhone: string | null }
   | { tool: "create_site"; customerId: string; name: string; address: string | null }
   | { tool: "add_equipment"; siteId: string; units: EquipmentUnit[] }
@@ -313,6 +333,22 @@ export function parseToolCall(name: string, args: unknown): ParsedCall {
       if ((from !== undefined && (typeof from !== "string" || !isIsoDate(from))) || (to !== undefined && (typeof to !== "string" || !isIsoDate(to)))) return fail("from and to must be dates as YYYY-MM-DD.");
       if (typeof from === "string" && typeof to === "string" && from > to) return fail("from must not be after to.");
       return { ok: true, call: { tool: "get_revenue_summary", from: from as string | undefined, to: to as string | undefined } };
+    }
+    case "search_technical_reports": {
+      const query = text("query");
+      const count = limit();
+      if (query === null) return fail(`query must be text of at most ${MAX_QUERY_LENGTH} characters.`);
+      if (count === null) return fail(`limit must be a whole number from 1 to ${MAX_RESULTS}.`);
+      let status: string | undefined;
+      if (input.status !== undefined) {
+        if (typeof input.status !== "string" || !["draft", "sent", "awaiting_confirmation", "signed_on_site", "confirmed"].includes(input.status)) return fail("status must be one of: draft, sent, awaiting_confirmation, signed_on_site, confirmed.");
+        status = input.status;
+      }
+      return { ok: true, call: { tool: "search_technical_reports", status, query: query ?? "", limit: count } };
+    }
+    case "get_technical_report": {
+      const reportId = id("report_id");
+      return reportId ? { ok: true, call: { tool: "get_technical_report", reportId } } : fail("report_id must be a report id.");
     }
     case "create_customer": {
       const name = clean(input.name, 120);

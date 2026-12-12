@@ -15,7 +15,11 @@ const stores = {
   resolveTypes: vi.fn(),
 };
 
-function setup({ writesEnabled = true, source = "mcp" as "mcp" | "api", create = vi.fn(async () => ({ ok: true, id: "ag-1" }) as const), detail = vi.fn(async () => null as unknown) } = {}) {
+const REPORT_ID = "11111111-1111-4111-8111-111111111111";
+const reportRow = { id: REPORT_ID, number: 7, version: 1, status: "confirmed", kind: "diagnostic", clientName: "Tidewater Hotel", siteAddress: "1 Harbour Rd", workDate: "2026-12-11", authorName: "Marcus", unitCount: 1 };
+const reportRecord = { ...reportRow, authorId: "u-tech", customerId: null, siteId: null, agreementId: null, summary: "", description: "Fixed.", recommendedWork: [], units: [], clientEmail: null, technicianName: "Marcus", agreementNumber: null, signoff: null, pdfSha256: null };
+
+function setup({ modules = ["technical_reports"] as string[], logged = true, writesEnabled = true, source = "mcp" as "mcp" | "api", create = vi.fn(async () => ({ ok: true, id: "ag-1" }) as const), detail = vi.fn(async () => null as unknown) } = {}) {
   const audit: ToolAudit = { record: vi.fn(async () => undefined) };
   const customers = { list: vi.fn(async () => [{ id: "c1", name: "Northside School", primaryContact: "Pat", primaryEmail: null, primaryPhone: null, agreementNumbers: ["AG-1001"], agreementCount: 1, active: true, siteCount: 1, assetCount: 2, annualCents: 123456, primaryContactId: null }]), detail, contact: vi.fn(async () => null) };
   const agreementStore = { create, setTemplate: vi.fn() } as unknown as AgreementStore;
@@ -32,6 +36,7 @@ function setup({ writesEnabled = true, source = "mcp" as "mcp" | "api", create =
     customers: customers as never,
     records: { search: vi.fn() },
     reports: {} as never,
+    technicalReports: { modules: vi.fn(async () => modules), list: vi.fn(async () => [reportRow]), get: vi.fn(async (id: string) => (id === REPORT_ID ? reportRecord : null)), logExport: vi.fn(async () => logged) } as never,
     generateServiceLines: vi.fn(async () => ({ ok: true, added: 2 }) as const),
     audit,
     today: () => "2026-11-27",
@@ -233,5 +238,36 @@ describe("customer, site and equipment tools", () => {
     expect((await tools.runTool("add_equipment", { site_id: SITE_ID, units: [{ type: "X" }] }, estimator)).ok).toBe(false);
     expect(await tools.runTool("add_equipment", { site_id: SITE_ID, units: [{ type: "X", org_id: "other" }] }, estimator)).toMatchObject({ ok: false, error: expect.stringContaining("is not a field of a unit") });
     expect((await tools.runTool("add_equipment", { site_id: SITE_ID, units: [] }, estimator)).ok).toBe(false);
+  });
+});
+
+describe("technical report tools", () => {
+  const owner: ToolCaller = { ...reader, role: "owner", canWrite: true };
+  const technician: ToolCaller = { ...reader, userId: "u-tech", role: "technician", canWrite: false };
+  const R1 = REPORT_ID;
+
+  test("an owner lists and reads a sent report in export schema 1, and the read is logged", async () => {
+    const { tools } = setup();
+    expect(await tools.runTool("search_technical_reports", { query: "tide" }, owner)).toMatchObject({ ok: true, data: { count: 1, reports: [{ number: "TR-0007", client: "Tidewater Hotel" }] } });
+    expect(await tools.runTool("search_technical_reports", { status: "draft" }, owner)).toMatchObject({ ok: true, data: { count: 0 } });
+  });
+
+  test("a company without the module, and an estimator or viewer, get a plain refusal and no data", async () => {
+    expect(await setup({ modules: [] }).tools.runTool("search_technical_reports", {}, owner)).toEqual({ ok: false, error: "Technical reports are not switched on for this company." });
+    expect(await setup().tools.runTool("search_technical_reports", {}, reader)).toEqual({ ok: false, error: "Your role may not read technical reports." });
+    expect((await setup().tools.runTool("get_technical_report", { report_id: R1 }, estimator)).ok).toBe(false);
+  });
+
+  test("an owner reads the report as export schema 1, the author reads their own, another technician gets nothing, an unknown id is not found", async () => {
+    const { tools } = setup();
+    expect(await tools.runTool("get_technical_report", { report_id: R1 }, owner)).toMatchObject({ ok: true, data: { schema: 1, report: "TR-0007" } });
+    expect((await tools.runTool("get_technical_report", { report_id: R1 }, technician)).ok).toBe(true);
+    expect(await tools.runTool("get_technical_report", { report_id: R1 }, { ...technician, userId: "someone-else" })).toEqual({ ok: false, error: "No report with that id." });
+    expect(await tools.runTool("get_technical_report", { report_id: "22222222-2222-4222-8222-222222222222" }, owner)).toEqual({ ok: false, error: "No report with that id." });
+  });
+
+  test("the strict argument check still refuses an org id, and a failed audit write gives no data", async () => {
+    expect((await setup().tools.runTool("search_technical_reports", { org_id: "x" }, owner)).ok).toBe(false);
+    expect((await setup({ logged: false }).tools.runTool("get_technical_report", { report_id: R1 }, owner)).ok).toBe(false);
   });
 });

@@ -24,6 +24,8 @@ export const API_ROUTES: readonly ApiRoute[] = [
   { method: "GET", path: "/agreements", tool: "search_agreements", summary: "List agreements" },
   { method: "GET", path: "/agreements/expiring", tool: "get_expiring_agreements", summary: "Agreements ending within 30, 60 or 90 days" },
   { method: "GET", path: "/agreements/{agreement_id}", tool: "get_agreement", summary: "One agreement with lines and history" },
+  { method: "GET", path: "/technical-reports", tool: "search_technical_reports", summary: "List technical reports" },
+  { method: "GET", path: "/technical-reports/{report_id}", tool: "get_technical_report", summary: "One sent technical report in export schema 1" },
   { method: "GET", path: "/reports/revenue", tool: "get_revenue_summary", summary: "Revenue and pipeline summary" },
   { method: "POST", path: "/customers", tool: "create_customer", summary: "Add a customer" },
   { method: "POST", path: "/customers/{customer_id}/sites", tool: "create_site", summary: "Add a site to a customer" },

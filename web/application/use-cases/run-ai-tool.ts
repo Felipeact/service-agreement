@@ -1,3 +1,5 @@
+import type { TechnicalReportReader, TechnicalReportLifecycle } from "@/application/ports";
+import { TECHNICAL_REPORTS_MODULE, buildReportExport, canReport, formatReportNumber, hasModule, type ReportRole } from "@/domain/technical-reports";
 import type { AgreementLister, AgreementReader, AgreementStore, AssetStore, ContactStore, CustomerDirectory, CustomerStore, RecordSearch, ReportReader, SiteRegister, SiteStore, ToolAudit } from "@/application/ports";
 import { normalized } from "@/domain/imports";
 import { validateAsset, validateContact, validateCustomer, validateSite } from "@/domain/records";
@@ -27,6 +29,8 @@ type Deps = {
   customers: CustomerDirectory;
   records: RecordSearch;
   reports: ReportReader;
+  /** The technical-reports reads, behind the module switch and the report access rules the pages use. */
+  technicalReports: TechnicalReportReader & Pick<TechnicalReportLifecycle, "logExport">;
   generateServiceLines: (agreementId: string) => Promise<GenerateServiceLinesResult>;
   audit: ToolAudit;
   /** The business day, `YYYY-MM-DD`. */
@@ -59,6 +63,14 @@ export function makeRunAiTool(deps: Deps) {
   /** The tools this caller may see: every read, and the writes only when their role and the switch allow. */
   function toolsFor(caller: ToolCaller): ToolDefinition[] {
     return AI_TOOLS.filter((tool) => mayRunTool(tool.access, caller.canWrite, deps.writesEnabled) && planOpen(caller, tool.access));
+  }
+
+  /** The refusal for a company without the module or a role that may not read reports; null when the caller may go on. */
+  async function technicalReportsGate(caller: ToolCaller): Promise<ToolResult | null> {
+    const modules = await deps.technicalReports.modules().catch(() => []);
+    if (!hasModule(modules, TECHNICAL_REPORTS_MODULE)) return { ok: false, error: "Technical reports are not switched on for this company." };
+    if (!canReport(caller.role as ReportRole, "view", true)) return { ok: false, error: "Your role may not read technical reports." };
+    return null;
   }
 
   async function execute(call: ToolCall, caller: ToolCaller): Promise<ToolResult> {
@@ -136,6 +148,24 @@ export function makeRunAiTool(deps: Deps) {
         const top = byCustomer.ok ? byCustomer.value.slice(0, 5).map((row) => ({ customer: row.customer, agreements: row.agreements, yearlyValueCad: dollars(row.valueCents) })) : [];
         const value = headline.value;
         return { ok: true, data: { range, recurringYearlyCad: dollars(value.recurringCents), pipelineCad: dollars(value.pipelineCents), signed: value.signed, accepted: value.accepted, refused: value.refused, expired: value.expired, averageDaysToSign: value.avgDaysToSign, topCustomers: top } };
+      }
+      case "search_technical_reports": {
+        const gate = await technicalReportsGate(caller);
+        if (gate) return gate;
+        const needle = call.query.toLowerCase();
+        const rows = (await deps.technicalReports.list()).filter(
+          (row) => (!call.status || row.status === call.status) && (needle === "" || [formatReportNumber(row.number), row.clientName, row.siteAddress].some((field) => field?.toLowerCase().includes(needle))),
+        );
+        return { ok: true, data: { count: Math.min(rows.length, call.limit), reports: rows.slice(0, call.limit).map((row) => ({ id: row.id, number: formatReportNumber(row.number), version: row.version, status: row.status, type: row.kind, client: row.clientName, site: row.siteAddress, workDate: row.workDate, technician: row.authorName, units: row.unitCount })) } };
+      }
+      case "get_technical_report": {
+        const gate = await technicalReportsGate(caller);
+        if (gate) return gate;
+        const report = await deps.technicalReports.get(call.reportId);
+        if (!report || !canReport(caller.role as ReportRole, "view", report.authorId === caller.userId)) return { ok: false, error: "No report with that id." };
+        if (report.status === "draft") return { ok: false, error: "That report is still a draft; only a sent report can be read." };
+        if (!(await deps.technicalReports.logExport(report.id))) return UNAVAILABLE;
+        return { ok: true, data: buildReportExport(report) };
       }
       case "create_customer": {
         const checked = validateCustomer({ name: call.name });
