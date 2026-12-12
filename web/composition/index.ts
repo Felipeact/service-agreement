@@ -101,7 +101,7 @@ import { supabaseStripeEvents } from "@/infrastructure/supabase/stripe-events";
 import { supabaseSignedCopyReader } from "@/infrastructure/supabase/signed-copy";
 import { supabaseImportReviewReader, supabaseImportRowStore } from "@/infrastructure/supabase/import-review";
 import { supabaseTaskLibraryReader, supabaseTaskLibraryStore } from "@/infrastructure/supabase/task-library";
-import { supabaseTechnicalReportContracts, supabaseTechnicalReportLifecycle, supabaseTechnicalReportReader, supabaseTechnicalReportWriter } from "@/infrastructure/supabase/technical-reports";
+import { supabaseReportConfirmation, supabaseTechnicalReportContracts, supabaseTechnicalReportLifecycle, supabaseTechnicalReportReader, supabaseTechnicalReportWriter } from "@/infrastructure/supabase/technical-reports";
 import { supabaseInvitationAcceptor, supabaseInvitationLinkSender, supabaseMemberAdmin, supabaseMemberRoster } from "@/infrastructure/supabase/members";
 import { supabaseImportHistory, supabaseImportJobReader, supabaseImportJobStore } from "@/infrastructure/supabase/imports";
 import {
@@ -286,6 +286,7 @@ export async function getContainer() {
     reportContractPrefill: supabaseTechnicalReportContracts(supabase).prefill,
     sendReport: supabaseTechnicalReportLifecycle(supabase).send,
     createReportVersion: supabaseTechnicalReportLifecycle(supabase).createVersion,
+    createReportLink: supabaseTechnicalReportLifecycle(supabase).createLink,
     listMembers: memberRoster.members,
     listInvitations: memberRoster.invitations,
     inviteMember: makeInviteMember(memberAdmin, invitationSender),
@@ -473,6 +474,16 @@ export async function getAutomationContainer(requestOrigin: string) {
       makePortalTokens(process.env.SIGNING_LINK_KEY),
     ),
   };
+}
+
+/**
+ * The client's confirmation page. No user session: `anon` with the publishable key, and the database decides from the token's
+ * hash alone, so nothing here can read a report without a valid link.
+ */
+export function getReportConfirmationContainer() {
+  const url = required("NEXT_PUBLIC_SUPABASE_URL", process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const key = required("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+  return supabaseReportConfirmation(createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } }) as never);
 }
 
 export type AutomationContainer = Awaited<ReturnType<typeof getAutomationContainer>>;

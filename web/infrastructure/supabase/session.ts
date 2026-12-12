@@ -15,7 +15,7 @@ const PUBLIC_PATHS = ["/", "/login", "/auth/confirm", "/pricing", "/product", "/
  * `/api/automation/notify` (outbox-dispatch door 6), and DocuSeal's signed webhook posts to `/api/webhooks/docuseal`
  * (signature-webhook door 4).
  */
-const PUBLIC_PREFIXES = ["/review/", "/sign/", "/api/automation/", "/api/webhooks/", "/concepts/", "/.well-known/", "/api/v1/"];
+const PUBLIC_PREFIXES = ["/review/", "/sign/", "/report-confirm/", "/api/automation/", "/api/webhooks/", "/concepts/", "/.well-known/", "/api/v1/"];
 const SIGN_IN_PATH = "/login";
 const HOME_PATH = "/pipeline";
 

@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/shell/page-header";
 import { StatusPill } from "@/components/ui/status-pill";
 import { SIGNOFF_MODES, STATUS_LABELS, formatReportNumber, readyToSend, type SignoffMode } from "@/domain/technical-reports";
-import { createVersionAction, sendReportAction } from "../_actions/report-lifecycle";
+import { createVersionAction, resendConfirmLinkAction, sendReportAction } from "../_actions/report-lifecycle";
 import { saveReportAction } from "../_actions/save-report";
 import { CorrectionButton } from "../_components/correction-button";
+import { ResendLinkButton } from "../_components/resend-link-button";
 import { SendPanel } from "../_components/send-panel";
 import { ModuleOff } from "../_components/list-view";
 import { ReportDetail } from "../_components/report-detail";
@@ -21,7 +22,7 @@ export default async function TechnicalReportPage({ params }: { params: Promise<
   const data = await loadReport(id);
   if (!data.enabled) return <ModuleOff />;
   if (!data.report) notFound();
-  const { report, canEdit, canCorrect } = data;
+  const { report, canEdit, canCorrect, canResend } = data;
   const reasonsByMode = Object.fromEntries(SIGNOFF_MODES.map((mode) => {
     const check = readyToSend(report, mode);
     return [mode, check.ok ? [] : check.reasons];
@@ -37,6 +38,7 @@ export default async function TechnicalReportPage({ params }: { params: Promise<
       ) : (
         <>
           <ReportDetail report={report} />
+          {canResend && <ResendLinkButton reportId={report.id} resend={resendConfirmLinkAction} />}
           {canCorrect && <CorrectionButton reportId={report.id} authorName={data.memberName} createVersion={createVersionAction} />}
         </>
       )}

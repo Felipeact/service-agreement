@@ -16,7 +16,7 @@ const siteAgentDaily = createRateLimiter({ limit: 80, windowMs: 86_400_000 });
 /** A 429 when this client has used up its allowance for the path, else null. A request with no client address is not limited. */
 function tooManyRequests(request: NextRequest): NextResponse | null {
   const path = request.nextUrl.pathname;
-  const limiters = /^\/(review|sign)\//.test(path) ? [tokenPages] : /^\/(login|register|auth)(\/|$)/.test(path) ? [authPages] : path === "/api/site-agent" ? [siteAgentBurst, siteAgentDaily] : [];
+  const limiters = /^\/(review|sign|report-confirm)\//.test(path) ? [tokenPages] : /^\/(login|register|auth)(\/|$)/.test(path) ? [authPages] : path === "/api/site-agent" ? [siteAgentBurst, siteAgentDaily] : [];
   const address = clientAddress(request.headers);
   if (limiters.length === 0 || !address) return null;
   const decision = limiters.map((limiter) => limiter(address)).find((each) => !each.allowed) ?? { allowed: true as const };

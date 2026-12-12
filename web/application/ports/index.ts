@@ -1582,6 +1582,8 @@ export type VersionReportResult = { ok: true; id: string } | { ok: false; reason
 export interface TechnicalReportLifecycle {
   send(id: string, mode: import("@/domain/technical-reports").SignoffMode, signoffName: string | null, signoffRole: string | null): Promise<SendReportResult>;
   createVersion(id: string, authorName: string): Promise<VersionReportResult>;
+  /** Stores the hash of a confirmation token for a report awaiting confirmation; returns when it expires, or null when refused. */
+  createLink(id: string, tokenHash: string): Promise<{ expiresAt: Date } | null>;
 }
 
 /** One accepted contract a report can start from. No prices. */
@@ -1591,4 +1593,34 @@ export type ContractOption = { agreementId: string; number: string | null; custo
 export interface TechnicalReportContracts {
   options(query: string): Promise<ContractOption[]>;
   prefill(agreementId: string): Promise<import("@/domain/technical-reports").ContractPrefill | null>;
+}
+
+/** What the client's confirmation page shows for a link. Nothing private: no ids, no emails. */
+export type ConfirmView =
+  | { state: "invalid" }
+  | { state: "expired" }
+  | { state: "used"; report: string }
+  | {
+      state: "ok";
+      company: string;
+      report: string;
+      version: number;
+      kind: import("@/domain/technical-reports").ReportKind;
+      workDate: string;
+      clientName: string;
+      siteAddress: string | null;
+      summary: string;
+      description: string;
+      recommendedWork: string[];
+      technician: string;
+      expiresAt: string;
+      units: { tag: string | null; type: string; model: string | null; serial: string | null; items: { description: string; result: import("@/domain/technical-reports").ChecklistResult | null; note: string | null }[] }[];
+    };
+
+export type ConfirmOutcome = "ok" | "invalid" | "expired" | "used" | "name_missing" | "unavailable";
+
+/** The two things an anonymous client may do with a link. The token is hashed before it gets here. */
+export interface ReportConfirmation {
+  view(tokenHash: string): Promise<ConfirmView | null>;
+  confirm(tokenHash: string, name: string, role: string | null): Promise<ConfirmOutcome>;
 }

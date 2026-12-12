@@ -1,5 +1,5 @@
 import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
-import type { ContractOption, ReportFailure, TechnicalReportContracts, SendReportResult, TechnicalReportLifecycle, TechnicalReportReader, ReportRecord, ReportSummary, TechnicalReportWriter } from "@/application/ports";
+import type { ConfirmOutcome, ConfirmView, ContractOption, ReportConfirmation, ReportFailure, TechnicalReportContracts, SendReportResult, TechnicalReportLifecycle, TechnicalReportReader, ReportRecord, ReportSummary, TechnicalReportWriter } from "@/application/ports";
 import type { ChecklistResult, ContractPrefill, ReportKind, ReportStatus, SignoffRecord } from "@/domain/technical-reports";
 
 // The generated types do not know these tables until database.types.ts is regenerated, so this adapter reads loosely
@@ -131,6 +131,15 @@ export function supabaseTechnicalReportLifecycle(client: Client): TechnicalRepor
       }
       return { ok: true, id: data as string };
     },
+
+    async createLink(id, tokenHash) {
+      const { data, error } = await client.rpc("create_report_link", { p_report: id, p_token_hash: tokenHash });
+      if (error) {
+        console.error(`A report link could not be made: ${error.code} ${error.message}`);
+        return null;
+      }
+      return { expiresAt: new Date(data as string) };
+    },
   };
 }
 
@@ -151,6 +160,29 @@ export function supabaseTechnicalReportContracts(client: Client): TechnicalRepor
         throw unexpected(error);
       }
       return data as ContractPrefill;
+    },
+  };
+}
+
+export function supabaseReportConfirmation(client: Client): ReportConfirmation {
+  return {
+    async view(tokenHash) {
+      const { data, error } = await client.rpc("report_confirm_view", { p_token_hash: tokenHash });
+      if (error) {
+        console.error(`A confirmation page could not be read: ${error.code} ${error.message}`);
+        return null;
+      }
+      return data as ConfirmView;
+    },
+
+    async confirm(tokenHash, name, role): Promise<ConfirmOutcome> {
+      const { data, error } = await client.rpc("confirm_report", { p_token_hash: tokenHash, p_name: name, p_role: role });
+      if (error) {
+        if (error.hint === "name_missing") return "name_missing";
+        console.error(`A confirmation failed: ${error.code} ${error.message}`);
+        return "unavailable";
+      }
+      return data as ConfirmOutcome;
     },
   };
 }

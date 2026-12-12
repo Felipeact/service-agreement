@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getContainer } from "@/composition";
+import { deliverConfirmLink, type DeliverResult } from "./deliver-link";
 import { LIMITS, SIGNOFF_MODES, TECHNICAL_REPORTS_MODULE, canReport, hasModule } from "@/domain/technical-reports";
 
 /** What the screens get back: a typed result, never a thrown error. */
@@ -15,6 +16,13 @@ const NOT_READY: Record<string, string> = {
   client_email_missing: "Add the client's email to send a confirmation link.",
   signoff_name_missing: "Enter the name of the person who signed.",
   bad_mode: "Choose how the client confirms.",
+};
+
+const DELIVERY_MESSAGES: Record<DeliverResult, string> = {
+  sent: "Report sent. The client has an email with the link to confirm it.",
+  no_email: "Report sent, but the client has no email address.",
+  link_failed: "Report sent, but the confirmation link could not be made. Send the link again from the report.",
+  email_failed: "Report sent, but the email could not be delivered. Send the link again from the report.",
 };
 
 const idSchema = z.string().uuid();
@@ -51,7 +59,9 @@ export async function sendReportAction(id: string, input: unknown): Promise<Life
   }
   revalidatePath("/technical-reports");
   revalidatePath(`/technical-reports/${id}`);
-  return { success: true, id, message: "Report sent." };
+  if (mode !== "link") return { success: true, id, message: "Report sent." };
+  const delivered = await deliverConfirmLink(context.container, id, context.member.orgName, context.member.email);
+  return { success: true, id, message: DELIVERY_MESSAGES[delivered] };
 }
 
 /** Copies a sent report into a new draft that corrects it. The sent report stays as it was. */
@@ -68,4 +78,16 @@ export async function createVersionAction(id: string, authorName: string): Promi
   }
   revalidatePath("/technical-reports");
   return { success: true, id: made.id, message: "Correction started." };
+}
+
+/** Makes a new link and emails it again, for a report still awaiting the client's confirmation. The old link stops working. */
+export async function resendConfirmLinkAction(id: string): Promise<LifecycleState> {
+  const context = await moduleMember();
+  if (!context || !idSchema.safeParse(id).success) return { success: false, message: "You can't send this link." };
+  if (!canReport(context.member.role, "send", true)) return { success: false, message: "You can't send this link." };
+  const report = await context.container.getReport(id);
+  if (!report || report.status !== "awaiting_confirmation") return { success: false, message: "This report is not waiting for the client's confirmation." };
+  const delivered = await deliverConfirmLink(context.container, id, context.member.orgName, context.member.email);
+  revalidatePath(`/technical-reports/${id}`);
+  return delivered === "sent" ? { success: true, id, message: DELIVERY_MESSAGES.sent } : { success: false, message: DELIVERY_MESSAGES[delivered] };
 }
