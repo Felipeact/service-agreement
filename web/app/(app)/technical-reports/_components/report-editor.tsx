@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useFieldArray, useForm, useWatch, type Control, type UseFormRegister } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,6 +15,7 @@ import type { SaveReportPayload, SaveReportState } from "../_actions/save-report
 import { TidyAssist } from "./tidy-assist";
 import type { TidyState } from "../_actions/tidy-description";
 import { ContractPicker, type ContractActions } from "./contract-picker";
+import { checkDraft, clearDraft, fingerprint, isOfflineFailure, readDraft, writeDraft, type LocalDraft } from "@/lib/offline-draft";
 
 const RESULT_LABELS: Record<ChecklistResult, string> = { done: "Done", not_done: "Not done", needs_work: "Needs work", na: "Not applicable" };
 
@@ -115,27 +116,98 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy }: Props
   const router = useRouter();
   const [isSaving, startSaving] = useTransition();
   const [banner, setBanner] = useState<string | null>(null);
-  const { register, control, handleSubmit, setError, getValues, setValue, formState: { errors } } = useForm<EditorValues>({ resolver: zodResolver(formSchema), defaultValues: initial });
+  const { register, control, handleSubmit, setError, getValues, setValue, reset, formState: { errors } } = useForm<EditorValues>({ resolver: zodResolver(formSchema), defaultValues: initial });
   const units = useFieldArray({ control, name: "units" });
   const [linkedTo, setLinkedTo] = useState<string | null>(null);
   const watched = useWatch({ control, name: "units" });
 
+  // Unsent edits live on the phone so a report written with no signal is not lost (see offline-draft.ts).
+  const savedBase = useRef(fingerprint(initial));
+  const [found, setFound] = useState<{ kind: "restore" | "conflict"; draft: LocalDraft<EditorValues> } | null>(null);
+  const [isPending, setIsPending] = useState(false);
+  const [storageFailed, setStorageFailed] = useState(false);
+  const all = useWatch({ control });
+
+  useEffect(() => {
+    const check = checkDraft(readDraft<EditorValues>(window.localStorage, reportId, Date.now()), initial);
+    // The copy lives in the browser, which the server cannot read, so it is read after the first render.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (check.kind === "restore" || check.kind === "conflict") setFound({ kind: check.kind, draft: check.draft });
+    else clearDraft(window.localStorage, reportId);
+    // Only on first load: the copy is compared with the version the page was opened with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (found) return; // do not overwrite the copy the technician is still deciding about
+    const timer = window.setTimeout(() => {
+      const values = getValues();
+      if (fingerprint(values) === savedBase.current) return;
+      setStorageFailed(!writeDraft(window.localStorage, reportId, values, savedBase.current, Date.now()));
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [all, found, getValues, reportId]);
+
   const handleSave = handleSubmit((values) => {
     setBanner(null);
     startSaving(async () => {
-      const outcome = await save(reportId, toPayload(values));
+      let outcome: SaveReportState;
+      try {
+        outcome = await save(reportId, toPayload(values));
+      } catch (err) {
+        if (isOfflineFailure(err, navigator.onLine)) {
+          setIsPending(true);
+          setBanner("You're offline. Your report is kept on this phone and uploads when you're back online.");
+        } else setBanner("The report could not be saved. Try again in a moment.");
+        return;
+      }
       if (!outcome.success) {
         setBanner(outcome.message);
         for (const [key, message] of Object.entries(outcome.errors ?? {})) setError(key as keyof EditorValues, { message });
         return;
       }
+      clearDraft(window.localStorage, reportId);
+      setIsPending(false);
       router.push(`/technical-reports/${outcome.id}`);
       router.refresh();
     });
   });
 
+  // When the connection returns, upload what was waiting.
+  useEffect(() => {
+    if (!isPending) return;
+    const handleOnline = () => void handleSave();
+    window.addEventListener("online", handleOnline);
+    return () => window.removeEventListener("online", handleOnline);
+  }, [isPending, handleSave]);
+
+  const handleRestore = () => {
+    if (!found) return;
+    reset(found.draft.values);
+    setFound(null);
+  };
+  const handleDiscard = () => {
+    clearDraft(window.localStorage, reportId);
+    setFound(null);
+  };
+
   return (
     <form onSubmit={handleSave} className="flex flex-col gap-4" noValidate>
+      {found && (
+        <div role="status" className="flex flex-col gap-3 rounded-card border border-hairline bg-surface p-4">
+          <p className="text-[13px] font-medium">
+            {found.kind === "conflict"
+              ? "This report was changed since you started editing it on this phone. Choose which version to keep."
+              : "You have changes on this phone that were not uploaded yet."}
+          </p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button type="button" variant="primary" onClick={handleRestore}>Keep my changes</Button>
+            <Button type="button" onClick={handleDiscard}>{found.kind === "conflict" ? "Use the saved version" : "Discard them"}</Button>
+          </div>
+        </div>
+      )}
+      {isPending && <p role="status" className="rounded-card border border-hairline px-4 py-3 text-[13px] text-ink-2">Waiting for a connection. Nothing is lost: it uploads on its own when you&apos;re back online.</p>}
+      {storageFailed && <p role="alert" className="rounded-card border border-danger/30 bg-danger/5 px-4 py-3 text-[13px] font-medium text-danger">This phone could not keep a copy of your edits. Save before you lose signal.</p>}
       {banner && <p role="alert" className="rounded-card border border-danger/30 bg-danger/5 px-4 py-3 text-[13px] font-medium text-danger">{banner}</p>}
 
       {contracts && (
