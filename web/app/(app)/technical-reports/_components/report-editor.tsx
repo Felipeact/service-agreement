@@ -13,6 +13,8 @@ import { TextInput } from "@/components/ui/text-input";
 import { CHECKLIST_RESULTS, KIND_LABELS, LIMITS, REPORT_KINDS, checklistProgress, type ChecklistResult } from "@/domain/technical-reports";
 import type { SaveReportPayload, SaveReportState } from "../_actions/save-report";
 import { TidyAssist } from "./tidy-assist";
+import { DictationButton } from "./dictation-button";
+import type { DictationState } from "../_actions/dictate";
 import type { TidyState } from "../_actions/tidy-description";
 import { ContractPicker, type ContractActions } from "./contract-picker";
 import { checkDraft, clearDraft, fingerprint, isOfflineFailure, readDraft, writeDraft, type LocalDraft } from "@/lib/offline-draft";
@@ -55,6 +57,8 @@ type Props = {
   contracts?: ContractActions;
   /** The AI wording suggestion for the description. */
   tidy?: (notes: string) => Promise<TidyState>;
+  /** Speech to text for the description. */
+  dictate?: (form: FormData) => Promise<DictationState>;
 };
 
 const orNull = (value: string) => (value.trim() === "" ? null : value.trim());
@@ -112,7 +116,7 @@ function ChecklistFields({ control, register, unitIndex }: { control: Control<Ed
 }
 
 /** The draft form: one atomic save through the server action, then back to the report. */
-export function ReportEditor({ reportId, initial, save, contracts, tidy }: Props) {
+export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate }: Props) {
   const router = useRouter();
   const [isSaving, startSaving] = useTransition();
   const [banner, setBanner] = useState<string | null>(null);
@@ -267,6 +271,12 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy }: Props
         <div className="flex flex-col gap-4">
           <TextArea id="summary" label="Summary" hint="One or two lines the client reads first." rows={3} error={errors.summary?.message} {...register("summary")} />
           <TextArea id="description" label="Description of the work" rows={6} error={errors.description?.message} {...register("description")} />
+          {dictate && (
+            <DictationButton
+              dictate={dictate}
+              onText={(text) => { const current = getValues("description").trim(); setValue("description", current === "" ? text : `${current}\n${text}`, { shouldDirty: true, shouldValidate: true }); }}
+            />
+          )}
           {tidy && <TidyAssist tidy={tidy} getNotes={() => getValues("description")} onAccept={(text) => setValue("description", text, { shouldDirty: true, shouldValidate: true })} />}
           <TextArea id="recommended" label="Recommended work" hint="One item per line." rows={4} error={errors.recommended?.message} {...register("recommended")} />
         </div>

@@ -59,6 +59,7 @@ import { claudeAssetExtractor } from "@/infrastructure/claude";
 import { claudeCatalogDrafter } from "@/infrastructure/claude/catalog-drafter";
 import { claudeContractSplitter } from "@/infrastructure/claude/contract-splitter";
 import { claudeDescriptionTidier } from "@/infrastructure/claude/description-tidier";
+import { assemblyAiTranscriber } from "@/infrastructure/assemblyai/transcriber";
 import { claudeTypeSuggester } from "@/infrastructure/claude/type-suggester";
 import { supabaseEquipmentTypeCreator } from "@/infrastructure/supabase/equipment-types";
 import { makeResolveEquipmentTypes } from "@/application/use-cases/resolve-equipment-types";
@@ -284,6 +285,7 @@ export async function getContainer() {
     getReport: supabaseTechnicalReportReader(supabase).get,
     saveReport: supabaseTechnicalReportWriter(supabase).save,
     tidyReportDescription: claudeDescriptionTidier({ apiKey: process.env.ANTHROPIC_API_KEY }).tidy,
+    transcribeDictation: assemblyAiTranscriber({ apiKey: process.env.ASSEMBLYAI_API_KEY, speechModel: process.env.ASSEMBLYAI_SPEECH_MODEL }).transcribe,
     reportContractOptions: supabaseTechnicalReportContracts(supabase).options,
     reportContractPrefill: supabaseTechnicalReportContracts(supabase).prefill,
     sendReport: supabaseTechnicalReportLifecycle(supabase).send,

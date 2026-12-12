@@ -1632,3 +1632,12 @@ export type TidyResult = { ok: true; text: string } | { ok: false; code: "unavai
 export interface DescriptionTidier {
   tidy(notes: string): Promise<TidyResult>;
 }
+
+/** One recorded dictation, as the phone's recorder made it. */
+export type DictationAudio = { bytes: Uint8Array; mime: string };
+export type TranscribeResult = { ok: true; text: string } | { ok: false; code: "unavailable" | "no_speech" };
+
+/** Turns a spoken note into text. The text is a draft for the technician to correct; the audio is not kept. */
+export interface Transcriber {
+  transcribe(audio: DictationAudio): Promise<TranscribeResult>;
+}
