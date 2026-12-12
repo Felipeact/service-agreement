@@ -1529,3 +1529,44 @@ export interface BillingGateway {
 export interface OrgPlanRecorder {
   record(plan: PlanKey, seats: number): Promise<{ ok: true } | { ok: false; code: "forbidden" | "not_found" | "unavailable" }>;
 }
+
+/** One row of the technical-reports list. No money, no private notes. */
+export type ReportSummary = {
+  id: string;
+  number: number;
+  version: number;
+  status: import("@/domain/technical-reports").ReportStatus;
+  kind: import("@/domain/technical-reports").ReportKind;
+  clientName: string;
+  siteAddress: string | null;
+  workDate: string;
+  authorName: string;
+  unitCount: number;
+};
+
+/** A report as the editor and the detail page read it. */
+export type ReportRecord = import("@/domain/technical-reports").StoredReport & {
+  id: string;
+  authorId: string;
+  customerId: string | null;
+  siteId: string | null;
+  agreementId: string | null;
+};
+
+/** Why a report write was refused; anything else is an outage and reads as `unavailable`. */
+export type ReportFailure = "forbidden" | "not_found" | "locked" | "invalid" | "unavailable";
+
+export type SaveReportResult = { ok: true; id: string } | { ok: false; reason: ReportFailure };
+
+/** The reports the signed-in person may read. The database filters by role; a technician gets only their own. */
+export interface TechnicalReportReader {
+  /** The modules switched on for the caller's organization. */
+  modules(): Promise<string[]>;
+  list(): Promise<ReportSummary[]>;
+  get(id: string): Promise<ReportRecord | null>;
+}
+
+/** Writes a whole draft in one atomic call. `id` null creates. */
+export interface TechnicalReportWriter {
+  save(id: string | null, draft: import("@/domain/technical-reports").ReportDraft & { authorName: string; customerId?: string | null; siteId?: string | null; agreementId?: string | null }): Promise<SaveReportResult>;
+}

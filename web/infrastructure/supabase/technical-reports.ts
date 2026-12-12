@@ -1,0 +1,110 @@
+import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
+import type { ReportFailure, TechnicalReportReader, ReportRecord, ReportSummary, TechnicalReportWriter } from "@/application/ports";
+import type { ChecklistResult, ReportKind, ReportStatus, SignoffRecord } from "@/domain/technical-reports";
+
+// The generated types do not know these tables until database.types.ts is regenerated, so this adapter reads loosely
+// and names its own row shapes. Everything it returns is typed by the ports.
+type Client = SupabaseClient;
+
+const LIST_CAP = 200;
+
+type ReportRow = {
+  id: string; number: number; version: number; status: ReportStatus; kind: ReportKind; work_date: string;
+  client_name: string; site_address: string | null; client_email: string | null; summary: string; description: string;
+  recommended_work: string[]; author_id: string; author_name: string; customer_id: string | null; site_id: string | null;
+  agreement_id: string | null; signoff_mode: "on_site" | "link" | null; signoff_name: string | null; signoff_role: string | null;
+  signoff_at: string | null; pdf_sha256: string | null;
+  technical_report_units?: UnitRow[];
+};
+type UnitRow = {
+  position: number; tag: string | null; type: string; model: string | null; serial: string | null; asset_id: string | null;
+  technical_report_items?: { position: number; description: string; result: ChecklistResult | null; note: string | null }[];
+};
+
+function unexpected(error: Pick<PostgrestError, "code" | "message">): Error {
+  return new Error(`Supabase error ${error.code}: ${error.message}`);
+}
+
+/** The refusals the report functions raise on purpose; the rest are logged and read as `unavailable`. */
+function failure(error: Pick<PostgrestError, "code" | "message" | "hint">): ReportFailure {
+  const hint = error.hint ?? "";
+  if (error.code === "55000" && (hint === "report_locked" || hint === "use_send_report")) return "locked";
+  if (error.code === "42501") return "forbidden";
+  if (error.code === "P0002") return "not_found";
+  if (error.code === "23514" || error.code === "22008" || error.code === "22023" || error.code === "55000") return "invalid";
+  console.error(`A report write failed: ${error.code} ${error.message}`);
+  return "unavailable";
+}
+
+function toRecord(row: ReportRow): ReportRecord {
+  const signoff: SignoffRecord | null =
+    row.signoff_name && row.signoff_at && row.signoff_mode ? { name: row.signoff_name, role: row.signoff_role, at: row.signoff_at, mode: row.signoff_mode } : null;
+  const units = [...(row.technical_report_units ?? [])].sort((a, b) => a.position - b.position);
+  return {
+    id: row.id, authorId: row.author_id, customerId: row.customer_id, siteId: row.site_id, agreementId: row.agreement_id,
+    number: row.number, version: row.version, status: row.status, kind: row.kind, workDate: row.work_date,
+    clientName: row.client_name, siteAddress: row.site_address, clientEmail: row.client_email, summary: row.summary,
+    description: row.description, recommendedWork: row.recommended_work, technicianName: row.author_name,
+    agreementNumber: null, signoff, pdfSha256: row.pdf_sha256,
+    units: units.map((unit) => ({
+      tag: unit.tag, type: unit.type, model: unit.model, serial: unit.serial, assetId: unit.asset_id, photoCaptions: [],
+      items: [...(unit.technical_report_items ?? [])].sort((a, b) => a.position - b.position).map((item) => ({ description: item.description, result: item.result, note: item.note })),
+    })),
+  };
+}
+
+export function supabaseTechnicalReportReader(client: Client): TechnicalReportReader {
+  return {
+    async modules() {
+      const { data, error } = await client.rpc("my_modules");
+      if (error) throw unexpected(error);
+      return (data ?? []) as string[];
+    },
+
+    async list() {
+      const { data, error } = await client
+        .from("technical_reports")
+        .select("id, number, version, status, kind, client_name, site_address, work_date, author_name, technical_report_units(count)")
+        .order("work_date", { ascending: false })
+        .order("number", { ascending: false })
+        .limit(LIST_CAP);
+      if (error) throw unexpected(error);
+      return (data as unknown as (Omit<ReportRow, "technical_report_units"> & { technical_report_units: { count: number }[] })[]).map(
+        (row): ReportSummary => ({
+          id: row.id, number: row.number, version: row.version, status: row.status, kind: row.kind, clientName: row.client_name,
+          siteAddress: row.site_address, workDate: row.work_date, authorName: row.author_name, unitCount: row.technical_report_units[0]?.count ?? 0,
+        }),
+      );
+    },
+
+    async get(id) {
+      const { data, error } = await client
+        .from("technical_reports")
+        .select("*, technical_report_units(position, tag, type, model, serial, asset_id, technical_report_items(position, description, result, note))")
+        .eq("id", id)
+        .maybeSingle();
+      if (error) throw unexpected(error);
+      return data ? toRecord(data as unknown as ReportRow) : null;
+    },
+  };
+}
+
+export function supabaseTechnicalReportWriter(client: Client): TechnicalReportWriter {
+  return {
+    async save(id, draft) {
+      const payload = {
+        kind: draft.kind, workDate: draft.workDate, clientName: draft.clientName, siteAddress: draft.siteAddress,
+        clientEmail: draft.clientEmail, summary: draft.summary, description: draft.description,
+        recommendedWork: draft.recommendedWork, authorName: draft.authorName,
+        customerId: draft.customerId ?? null, siteId: draft.siteId ?? null, agreementId: draft.agreementId ?? null,
+        units: draft.units.map((unit) => ({
+          tag: unit.tag, type: unit.type, model: unit.model, serial: unit.serial, assetId: unit.assetId,
+          items: unit.items.map((item) => ({ description: item.description, result: item.result ?? "", note: item.note })),
+        })),
+      };
+      const { data, error } = await client.rpc("save_technical_report", { p_report: id, p_payload: payload });
+      if (error) return { ok: false, reason: failure(error) };
+      return { ok: true, id: data as string };
+    },
+  };
+}

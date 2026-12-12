@@ -101,6 +101,7 @@ import { supabaseStripeEvents } from "@/infrastructure/supabase/stripe-events";
 import { supabaseSignedCopyReader } from "@/infrastructure/supabase/signed-copy";
 import { supabaseImportReviewReader, supabaseImportRowStore } from "@/infrastructure/supabase/import-review";
 import { supabaseTaskLibraryReader, supabaseTaskLibraryStore } from "@/infrastructure/supabase/task-library";
+import { supabaseTechnicalReportReader, supabaseTechnicalReportWriter } from "@/infrastructure/supabase/technical-reports";
 import { supabaseInvitationAcceptor, supabaseInvitationLinkSender, supabaseMemberAdmin, supabaseMemberRoster } from "@/infrastructure/supabase/members";
 import { supabaseImportHistory, supabaseImportJobReader, supabaseImportJobStore } from "@/infrastructure/supabase/imports";
 import {
@@ -277,6 +278,10 @@ export async function getContainer() {
     renameLibraryType: supabaseTaskLibraryStore(supabase).renameType,
     removeLibraryType: supabaseTaskLibraryStore(supabase).removeType,
     resetLibraryType: supabaseTaskLibraryStore(supabase).resetType,
+    reportModules: supabaseTechnicalReportReader(supabase).modules,
+    listReports: supabaseTechnicalReportReader(supabase).list,
+    getReport: supabaseTechnicalReportReader(supabase).get,
+    saveReport: supabaseTechnicalReportWriter(supabase).save,
     listMembers: memberRoster.members,
     listInvitations: memberRoster.invitations,
     inviteMember: makeInviteMember(memberAdmin, invitationSender),
