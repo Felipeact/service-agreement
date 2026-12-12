@@ -35,6 +35,9 @@ const payloadSchema = z.object({
   recommendedWork: z.array(z.string().max(LIMITS.name)).max(LIMITS.recommended),
   units: z.array(unitSchema).max(LIMITS.units),
   authorName: z.string().trim().min(1).max(LIMITS.name),
+  customerId: z.string().uuid().nullable().optional(),
+  siteId: z.string().uuid().nullable().optional(),
+  agreementId: z.string().uuid().nullable().optional(),
 });
 export type SaveReportPayload = z.infer<typeof payloadSchema>;
 
@@ -57,11 +60,11 @@ export async function saveReportAction(id: string | null, input: unknown): Promi
 
   const parsed = payloadSchema.safeParse(input);
   if (!parsed.success) return { success: false, message: REFUSALS.invalid };
-  const { authorName, ...draft } = parsed.data;
+  const { authorName, customerId, siteId, agreementId, ...draft } = parsed.data;
   const checked = validateReportDraft({ ...draft, units: draft.units.map((unit) => ({ ...unit, photoCaptions: [] })) });
   if (!checked.ok) return { success: false, message: REFUSALS.invalid, errors: checked.errors };
 
-  const saved = await container.saveReport(id, { ...checked.value, authorName });
+  const saved = await container.saveReport(id, { ...checked.value, authorName, customerId: customerId ?? null, siteId: siteId ?? null, agreementId: agreementId ?? null });
   if (!saved.ok) return { success: false, message: REFUSALS[saved.reason] };
   revalidatePath("/technical-reports");
   return { success: true, id: saved.id, message: "Saved." };

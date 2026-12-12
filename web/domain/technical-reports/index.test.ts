@@ -7,6 +7,7 @@ import {
   canReport,
   canTransition,
   checklistFromScope,
+  draftFromPrefill,
   checklistProgress,
   cleanText,
   csvCell,
@@ -267,5 +268,31 @@ describe("csv", () => {
     expect(lines[0]).toMatch(/^report,version,status,/);
     expect(lines[1]).toContain("TR-0142,1,signed_on_site,2026-12-11");
     expect(lines[3]).toContain("AHU-1");
+  });
+});
+
+describe("draftFromPrefill", () => {
+  const prefill = {
+    agreementId: "a1", agreementNumber: "SA-1", customerId: "c1", customerName: "Tidewater Hotel", siteId: "s1", siteName: "Main building",
+    siteAddress: "1200 Harbour Rd", clientEmail: " dana@tidewater.example ",
+    units: [{ assetId: "x1", tag: "RTU-3", type: "Rooftop unit", model: null, tasks: [{ description: "Replace filters", visitMonths: null }, { description: "Clean condenser coil", visitMonths: [4, 10] }] }],
+  };
+
+  test("fills client, site and links, and starts every checklist item unanswered", () => {
+    const draft = draftFromPrefill(prefill, 10);
+    expect(draft).toMatchObject({ customerId: "c1", siteId: "s1", agreementId: "a1", clientName: "Tidewater Hotel", siteAddress: "1200 Harbour Rd", clientEmail: "dana@tidewater.example" });
+    expect(draft.units[0]).toMatchObject({ assetId: "x1", tag: "RTU-3", type: "Rooftop unit", id: null, serial: null });
+    expect(draft.units[0].items.map((item) => [item.description, item.result])).toEqual([["Replace filters", null], ["Clean condenser coil", null]]);
+  });
+
+  test("a seasonal task is left out of the other months, and a site with no address falls back to its name", () => {
+    const draft = draftFromPrefill({ ...prefill, siteAddress: null }, 1);
+    expect(draft.units[0].items.map((item) => item.description)).toEqual(["Replace filters"]);
+    expect(draft.siteAddress).toBe("Main building");
+  });
+
+  test("holds a unit count within the report limit", () => {
+    const many = Array.from({ length: LIMITS.units + 5 }, (_, index) => ({ assetId: `x${index}`, tag: null, type: "Unit", model: null, tasks: [] }));
+    expect(draftFromPrefill({ ...prefill, units: many }, 6).units).toHaveLength(LIMITS.units);
   });
 });

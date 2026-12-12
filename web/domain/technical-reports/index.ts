@@ -222,6 +222,55 @@ export function checklistFromScope(tasks: readonly ScopeTask[], workMonth: numbe
     .map((task) => ({ description: cleanText(task.description, LIMITS.name), result: null, note: null }));
 }
 
+/** What the price-free prefill function returns for a contract. */
+export type ContractPrefill = {
+  agreementId: string;
+  agreementNumber: string | null;
+  customerId: string;
+  customerName: string;
+  siteId: string;
+  siteName: string | null;
+  siteAddress: string | null;
+  clientEmail: string | null;
+  units: { assetId: string; tag: string | null; type: string; model: string | null; tasks: ScopeTask[] }[];
+};
+
+/** The report fields a contract fills in: client, site, email, and each unit with the checklist due in the month of the work. */
+export type PrefilledDraft = {
+  customerId: string;
+  siteId: string;
+  agreementId: string;
+  clientName: string;
+  siteAddress: string | null;
+  clientEmail: string | null;
+  units: ReportUnit[];
+};
+
+/**
+ * Turns a contract's prefill into the start of a report. Every checklist item starts unanswered: nothing is ticked for the
+ * technician. `workMonth` is 1 to 12, the month of the work date.
+ */
+export function draftFromPrefill(prefill: ContractPrefill, workMonth: number): PrefilledDraft {
+  return {
+    customerId: prefill.customerId,
+    siteId: prefill.siteId,
+    agreementId: prefill.agreementId,
+    clientName: cleanText(prefill.customerName, LIMITS.name),
+    siteAddress: cleanOptional(prefill.siteAddress ?? prefill.siteName, 300),
+    clientEmail: cleanOptional(prefill.clientEmail, 254),
+    units: prefill.units.slice(0, LIMITS.units).map((unit) => ({
+      id: null,
+      tag: cleanOptional(unit.tag, 60),
+      type: cleanText(unit.type, LIMITS.name),
+      model: cleanOptional(unit.model, 120),
+      serial: null,
+      assetId: unit.assetId,
+      items: checklistFromScope(unit.tasks, workMonth).slice(0, LIMITS.itemsPerUnit),
+      photoCaptions: [],
+    })),
+  };
+}
+
 export function checklistProgress(items: readonly ChecklistItem[]): { answered: number; total: number } {
   return { answered: items.filter((item) => item.result !== null).length, total: items.length };
 }

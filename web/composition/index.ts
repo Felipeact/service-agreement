@@ -101,7 +101,7 @@ import { supabaseStripeEvents } from "@/infrastructure/supabase/stripe-events";
 import { supabaseSignedCopyReader } from "@/infrastructure/supabase/signed-copy";
 import { supabaseImportReviewReader, supabaseImportRowStore } from "@/infrastructure/supabase/import-review";
 import { supabaseTaskLibraryReader, supabaseTaskLibraryStore } from "@/infrastructure/supabase/task-library";
-import { supabaseTechnicalReportLifecycle, supabaseTechnicalReportReader, supabaseTechnicalReportWriter } from "@/infrastructure/supabase/technical-reports";
+import { supabaseTechnicalReportContracts, supabaseTechnicalReportLifecycle, supabaseTechnicalReportReader, supabaseTechnicalReportWriter } from "@/infrastructure/supabase/technical-reports";
 import { supabaseInvitationAcceptor, supabaseInvitationLinkSender, supabaseMemberAdmin, supabaseMemberRoster } from "@/infrastructure/supabase/members";
 import { supabaseImportHistory, supabaseImportJobReader, supabaseImportJobStore } from "@/infrastructure/supabase/imports";
 import {
@@ -282,6 +282,8 @@ export async function getContainer() {
     listReports: supabaseTechnicalReportReader(supabase).list,
     getReport: supabaseTechnicalReportReader(supabase).get,
     saveReport: supabaseTechnicalReportWriter(supabase).save,
+    reportContractOptions: supabaseTechnicalReportContracts(supabase).options,
+    reportContractPrefill: supabaseTechnicalReportContracts(supabase).prefill,
     sendReport: supabaseTechnicalReportLifecycle(supabase).send,
     createReportVersion: supabaseTechnicalReportLifecycle(supabase).createVersion,
     listMembers: memberRoster.members,

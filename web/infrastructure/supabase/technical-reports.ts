@@ -1,6 +1,6 @@
 import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
-import type { ReportFailure, SendReportResult, TechnicalReportLifecycle, TechnicalReportReader, ReportRecord, ReportSummary, TechnicalReportWriter } from "@/application/ports";
-import type { ChecklistResult, ReportKind, ReportStatus, SignoffRecord } from "@/domain/technical-reports";
+import type { ContractOption, ReportFailure, TechnicalReportContracts, SendReportResult, TechnicalReportLifecycle, TechnicalReportReader, ReportRecord, ReportSummary, TechnicalReportWriter } from "@/application/ports";
+import type { ChecklistResult, ContractPrefill, ReportKind, ReportStatus, SignoffRecord } from "@/domain/technical-reports";
 
 // The generated types do not know these tables until database.types.ts is regenerated, so this adapter reads loosely
 // and names its own row shapes. Everything it returns is typed by the ports.
@@ -130,6 +130,27 @@ export function supabaseTechnicalReportLifecycle(client: Client): TechnicalRepor
         return { ok: false, reason: failure(error) };
       }
       return { ok: true, id: data as string };
+    },
+  };
+}
+
+export function supabaseTechnicalReportContracts(client: Client): TechnicalReportContracts {
+  return {
+    async options(query) {
+      const { data, error } = await client.rpc("technical_report_contract_options", { p_query: query.slice(0, 100) });
+      if (error) throw unexpected(error);
+      return (data as { agreement_id: string; number: string | null; customer_name: string; site_name: string | null; site_address: string | null }[]).map(
+        (row): ContractOption => ({ agreementId: row.agreement_id, number: row.number, customerName: row.customer_name, siteName: row.site_name, siteAddress: row.site_address }),
+      );
+    },
+
+    async prefill(agreementId) {
+      const { data, error } = await client.rpc("technical_report_prefill", { p_agreement: agreementId });
+      if (error) {
+        if (error.code === "P0002" || error.code === "42501") return null;
+        throw unexpected(error);
+      }
+      return data as ContractPrefill;
     },
   };
 }

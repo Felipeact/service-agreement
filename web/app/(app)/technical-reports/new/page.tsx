@@ -5,6 +5,7 @@ import { canReport } from "@/domain/technical-reports";
 import { ModuleOff } from "../_components/list-view";
 import { ReportEditor } from "../_components/report-editor";
 import { reportContext } from "../_data-access/reports";
+import { loadPrefillAction, searchContractsAction } from "../_actions/contract-prefill";
 import { saveReportAction } from "../_actions/save-report";
 import { blankValues } from "../_components/state";
 
@@ -17,7 +18,7 @@ export default async function NewTechnicalReportPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="New report" />
-      <ReportEditor reportId={null} initial={blankValues(member.email)} save={saveReportAction} />
+      <ReportEditor reportId={null} initial={blankValues(member.email)} save={saveReportAction} contracts={{ search: searchContractsAction, loadPrefill: loadPrefillAction }} />
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Controller, useFieldArray, useForm, type Control, type UseFormRegister } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch, type Control, type UseFormRegister } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { TextArea } from "@/components/ui/text-area";
 import { TextInput } from "@/components/ui/text-input";
 import { CHECKLIST_RESULTS, KIND_LABELS, LIMITS, REPORT_KINDS, checklistProgress, type ChecklistResult } from "@/domain/technical-reports";
 import type { SaveReportPayload, SaveReportState } from "../_actions/save-report";
+import { ContractPicker, type ContractActions } from "./contract-picker";
 
 const RESULT_LABELS: Record<ChecklistResult, string> = { done: "Done", not_done: "Not done", needs_work: "Needs work", na: "Not applicable" };
 
@@ -23,6 +24,9 @@ const formSchema = z.object({
   siteAddress: z.string().max(300),
   clientEmail: z.string().max(254).refine((value) => value === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value), "Enter a valid email address or leave it empty."),
   authorName: z.string().trim().min(1, "Enter your name.").max(LIMITS.name),
+  customerId: z.string().nullable().optional(),
+  siteId: z.string().nullable().optional(),
+  agreementId: z.string().nullable().optional(),
   summary: z.string().max(LIMITS.summary),
   description: z.string().max(LIMITS.description),
   recommended: z.string().max(LIMITS.name * LIMITS.recommended),
@@ -44,6 +48,8 @@ type Props = {
   reportId: string | null;
   initial: EditorValues;
   save: (id: string | null, input: SaveReportPayload) => Promise<SaveReportState>;
+  /** Present on a new report only: the contract search and prefill actions. */
+  contracts?: ContractActions;
 };
 
 const orNull = (value: string) => (value.trim() === "" ? null : value.trim());
@@ -59,6 +65,9 @@ function toPayload(values: EditorValues): SaveReportPayload {
     description: values.description,
     recommendedWork: values.recommended.split("\n").map((line) => line.trim()).filter((line) => line !== ""),
     authorName: values.authorName,
+    customerId: values.customerId || null,
+    siteId: values.siteId || null,
+    agreementId: values.agreementId || null,
     units: values.units.map((unit) => ({
       id: unit.id ?? null, tag: orNull(unit.tag), type: unit.type, model: orNull(unit.model), serial: orNull(unit.serial), assetId: unit.assetId,
       items: unit.items.map((item) => ({ description: item.description, result: item.result, note: orNull(item.note) })),
@@ -98,13 +107,14 @@ function ChecklistFields({ control, register, unitIndex }: { control: Control<Ed
 }
 
 /** The draft form: one atomic save through the server action, then back to the report. */
-export function ReportEditor({ reportId, initial, save }: Props) {
+export function ReportEditor({ reportId, initial, save, contracts }: Props) {
   const router = useRouter();
   const [isSaving, startSaving] = useTransition();
   const [banner, setBanner] = useState<string | null>(null);
-  const { register, control, handleSubmit, setError, watch, formState: { errors } } = useForm<EditorValues>({ resolver: zodResolver(formSchema), defaultValues: initial });
+  const { register, control, handleSubmit, setError, getValues, setValue, formState: { errors } } = useForm<EditorValues>({ resolver: zodResolver(formSchema), defaultValues: initial });
   const units = useFieldArray({ control, name: "units" });
-  const watched = watch("units");
+  const [linkedTo, setLinkedTo] = useState<string | null>(null);
+  const watched = useWatch({ control, name: "units" });
 
   const handleSave = handleSubmit((values) => {
     setBanner(null);
@@ -123,6 +133,24 @@ export function ReportEditor({ reportId, initial, save }: Props) {
   return (
     <form onSubmit={handleSave} className="flex flex-col gap-4" noValidate>
       {banner && <p role="alert" className="rounded-card border border-danger/30 bg-danger/5 px-4 py-3 text-[13px] font-medium text-danger">{banner}</p>}
+
+      {contracts && (
+        <ContractPicker
+          actions={contracts}
+          getWorkDate={() => getValues("workDate")}
+          linkedTo={linkedTo}
+          onPick={(draft, label) => {
+            setLinkedTo(label);
+            setValue("customerId", draft.customerId);
+            setValue("siteId", draft.siteId);
+            setValue("agreementId", draft.agreementId);
+            setValue("clientName", draft.clientName, { shouldValidate: true });
+            setValue("siteAddress", draft.siteAddress ?? "");
+            setValue("clientEmail", draft.clientEmail ?? "");
+            units.replace(draft.units.map((unit) => ({ id: null, tag: unit.tag ?? "", type: unit.type, model: unit.model ?? "", serial: "", assetId: unit.assetId, items: unit.items.map((item) => ({ description: item.description, result: item.result, note: "" })) })));
+          }}
+        />
+      )}
 
       <SectionPanel id="report-basics" title="The work">
         <div className="grid gap-4 sm:grid-cols-2">

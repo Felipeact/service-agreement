@@ -1583,3 +1583,12 @@ export interface TechnicalReportLifecycle {
   send(id: string, mode: import("@/domain/technical-reports").SignoffMode, signoffName: string | null, signoffRole: string | null): Promise<SendReportResult>;
   createVersion(id: string, authorName: string): Promise<VersionReportResult>;
 }
+
+/** One accepted contract a report can start from. No prices. */
+export type ContractOption = { agreementId: string; number: string | null; customerName: string; siteName: string | null; siteAddress: string | null };
+
+/** The contracts a report-writer may search, through functions that return no money. */
+export interface TechnicalReportContracts {
+  options(query: string): Promise<ContractOption[]>;
+  prefill(agreementId: string): Promise<import("@/domain/technical-reports").ContractPrefill | null>;
+}
