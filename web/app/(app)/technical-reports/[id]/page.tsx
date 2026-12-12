@@ -46,7 +46,7 @@ export default async function TechnicalReportPage({ params }: { params: Promise<
           <ReportDetail report={report} photos={photos} />
           {canExport && (
             <div className="flex flex-col gap-2 sm:flex-row">
-              <LinkButton href={`/technical-reports/${report.id}/pdf`} prefetch={false}>Download PDF</LinkButton>
+              <LinkButton href={`/technical-reports/${report.id}/pdf`} prefetch={false}>Download PDF for your invoice</LinkButton>
               <LinkButton href={`/technical-reports/${report.id}/export?format=json`} prefetch={false}>Download JSON</LinkButton>
               <LinkButton href={`/technical-reports/${report.id}/export?format=csv`} prefetch={false}>Download CSV</LinkButton>
             </div>

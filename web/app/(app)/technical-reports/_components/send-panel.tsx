@@ -16,8 +16,8 @@ type Props = {
   send: (id: string, input: { mode: SignoffMode; signoffName: string | null; signoffRole: string | null }) => Promise<LifecycleState>;
 };
 
-const MODE_LABELS: Record<SignoffMode, string> = {
-  on_site: "The client signs now, on site",
+/** Confirmation is by email link or none: the report goes to the client attached to the invoice, so nobody signs on site. The domain still knows `on_site`; it is just not offered. */
+const MODE_LABELS: Record<Exclude<SignoffMode, "on_site">, string> = {
   link: "Email the client a confirmation link",
   none: "Send without a client confirmation",
 };
@@ -48,7 +48,7 @@ export function SendPanel({ reportId, reasonsByMode, send }: Props) {
     <SectionPanel id="send-report" title="Send this report" note="Once sent, a report can't be edited. A mistake is fixed with a correction.">
       <div className="flex flex-col gap-4">
         <Select id="signoff-mode" label="Client confirmation" value={mode} onChange={(event) => setMode(event.target.value as SignoffMode)}>
-          {(Object.keys(MODE_LABELS) as SignoffMode[]).map((value) => <option key={value} value={value}>{MODE_LABELS[value]}</option>)}
+          {(Object.keys(MODE_LABELS) as Array<keyof typeof MODE_LABELS>).map((value) => <option key={value} value={value}>{MODE_LABELS[value]}</option>)}
         </Select>
         {mode === "on_site" && (
           <div className="grid gap-3 sm:grid-cols-2">
