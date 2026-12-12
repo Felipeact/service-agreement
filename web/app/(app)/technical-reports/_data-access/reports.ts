@@ -2,7 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { getContainer } from "@/composition";
 import { nameFromEmail } from "../_components/state";
-import { TECHNICAL_REPORTS_MODULE, hasModule, canReport } from "@/domain/technical-reports";
+import { RETENTION_YEARS, TECHNICAL_REPORTS_MODULE, hasModule, canReport } from "@/domain/technical-reports";
 
 /** The signed-in member and whether their organization has the module. Signed out goes to /login. */
 export async function reportContext() {
@@ -37,5 +37,6 @@ export async function loadRetention() {
   const { container, member, enabled } = await reportContext();
   if (!enabled) return { enabled: false as const };
   if (!canReport(member.role, "redact", false)) return { enabled: true as const, due: null };
-  return { enabled: true as const, due: await container.reportsDue().catch(() => []) };
+  const [due, years] = await Promise.all([container.reportsDue().catch(() => []), container.reportRetentionYears(member.orgId).catch(() => RETENTION_YEARS.default)]);
+  return { enabled: true as const, due, years };
 }

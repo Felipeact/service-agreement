@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
-  validatePhotoUpload, photoStorageKey, cleanPhotoCaption,
+  validatePhotoUpload, photoStorageKey, cleanPhotoCaption, validateRetentionYears,
   CHECKLIST_RESULTS,
   LIMITS,
   REPORT_STATUSES,
@@ -337,5 +337,18 @@ describe("report photos", () => {
   test("tidies a caption to one short line", () => {
     expect(cleanPhotoCaption("  Cracked \n  belt  ")).toBe("Cracked belt");
     expect(cleanPhotoCaption("a".repeat(500)).length).toBe(200);
+  });
+});
+
+describe("retention years", () => {
+  test("accepts whole years from 1 to 15, as a number or as typed text", () => {
+    expect(validateRetentionYears(7)).toEqual({ ok: true, years: 7 });
+    expect(validateRetentionYears("10")).toEqual({ ok: true, years: 10 });
+    expect(validateRetentionYears(1).ok).toBe(true);
+    expect(validateRetentionYears(15).ok).toBe(true);
+  });
+
+  test("refuses zero, sixteen, fractions, empty and non-numbers", () => {
+    for (const bad of [0, 16, 7.5, "", "abc", null, undefined, -3]) expect(validateRetentionYears(bad).ok).toBe(false);
   });
 });

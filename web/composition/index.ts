@@ -308,6 +308,8 @@ export async function getContainer() {
     }),
     reportsDue: supabaseTechnicalReportRetention(supabase).due,
     redactReport: supabaseTechnicalReportRetention(supabase).redact,
+    reportRetentionYears: supabaseTechnicalReportRetention(supabase).years,
+    setReportRetentionYears: supabaseTechnicalReportRetention(supabase).setYears,
     listReportPhotos: supabaseTechnicalReportPhotos(supabase).list,
     addReportPhoto: supabaseTechnicalReportPhotos(supabase).add,
     removeReportPhoto: supabaseTechnicalReportPhotos(supabase).remove,

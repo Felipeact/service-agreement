@@ -25,3 +25,24 @@ describe("supabaseTechnicalReportRetention", () => {
     expect(await reason({ code: "42501", message: "x" })).toBe("forbidden");
   });
 });
+
+describe("retention years", () => {
+  const withRows = (rows: unknown, error: { code?: string; message: string } | null = null) => {
+    const q: Record<string, unknown> = {};
+    for (const name of ["select", "update", "eq"]) q[name] = () => q;
+    q.maybeSingle = async () => ({ data: Array.isArray(rows) ? rows[0] ?? null : rows, error });
+    q.then = (resolve: (value: unknown) => unknown) => Promise.resolve({ data: rows, error }).then(resolve);
+    return { from: () => q } as unknown as SupabaseClient;
+  };
+
+  test("reads the company's period, or 7 when it never set one", async () => {
+    expect(await supabaseTechnicalReportRetention(withRows({ report_retention_years: 10 })).years("o1")).toBe(10);
+    expect(await supabaseTechnicalReportRetention(withRows(null)).years("o1")).toBe(7);
+  });
+
+  test("saves it, and reads no changed row as a refusal by row-level security", async () => {
+    expect(await supabaseTechnicalReportRetention(withRows([{ org_id: "o1" }])).setYears("o1", 10)).toEqual({ ok: true });
+    expect(await supabaseTechnicalReportRetention(withRows([])).setYears("o1", 10)).toEqual({ ok: false, reason: "forbidden" });
+    expect(await supabaseTechnicalReportRetention(withRows(null, { code: "23514", message: "range" })).setYears("o1", 99)).toEqual({ ok: false, reason: "invalid" });
+  });
+});

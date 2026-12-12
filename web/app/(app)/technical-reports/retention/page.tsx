@@ -4,9 +4,10 @@ import { EmptyPanel } from "@/components/ui/empty-panel";
 import { LinkButton } from "@/components/ui/link-button";
 import { SectionPanel } from "@/components/ui/section-panel";
 import { formatReportNumber } from "@/domain/technical-reports";
-import { redactReportAction } from "../_actions/redact";
+import { redactReportAction, setRetentionYearsAction } from "../_actions/redact";
 import { ModuleOff } from "../_components/list-view";
 import { RedactForm } from "../_components/redact-form";
+import { RetentionSetting } from "../_components/retention-setting";
 import { loadRetention } from "../_data-access/reports";
 
 export const metadata: Metadata = { title: "Data retention" };
@@ -26,7 +27,10 @@ export default async function RetentionPage() {
   }
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="Data retention" subtitle="Sent reports older than your retention period (7 years unless changed) that still hold a client contact's personal data." action={<LinkButton href="/technical-reports">Back to reports</LinkButton>} />
+      <PageHeader title="Data retention" subtitle={`Sent reports older than your retention period (${data.years} ${data.years === 1 ? "year" : "years"}) that still hold a client contact's personal data.`} action={<LinkButton href="/technical-reports">Back to reports</LinkButton>} />
+      <SectionPanel id="retention-setting" title="Retention period" note="After this many years a sent report is listed here so you can remove its personal data. Ask your lawyer which period applies to you.">
+        <RetentionSetting years={data.years} save={setRetentionYearsAction} />
+      </SectionPanel>
       {data.due.length === 0 ? (
         <EmptyPanel title="Nothing is due" text="No sent report is past its retention period. You can also remove personal data from any sent report on its own page." />
       ) : (

@@ -1685,5 +1685,8 @@ export type RedactResult = { ok: true } | { ok: false; reason: ReportFailure | "
 /** Retention: which sent reports are past their period, and removing a contact's personal data from one. Owners and admins only; the database decides. */
 export interface TechnicalReportRetention {
   due(): Promise<DueReport[]>;
+  /** The company's retention period in years; the default when it never set one. */
+  years(orgId: string): Promise<number>;
+  setYears(orgId: string, years: number): Promise<{ ok: true } | { ok: false; reason: ReportFailure }>;
   redact(reportId: string, reason: string): Promise<RedactResult>;
 }

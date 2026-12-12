@@ -437,3 +437,18 @@ export function photoStorageKey(orgId: string, reportId: string, photoId: string
 export function cleanPhotoCaption(caption: string): string {
   return cleanText(caption, LIMITS.name).replace(/\s+/g, " ");
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Retention
+
+/** How long a company keeps a sent report's personal data before it is due for removal. The database enforces the same range. */
+export const RETENTION_YEARS = { min: 1, max: 15, default: 7 } as const;
+
+/** A whole number of years inside the range, or the reason it is not. */
+export function validateRetentionYears(value: unknown): { ok: true; years: number } | { ok: false; reason: string } {
+  const years = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  if (typeof years !== "number" || !Number.isInteger(years) || years < RETENTION_YEARS.min || years > RETENTION_YEARS.max) {
+    return { ok: false, reason: `Enter a whole number of years from ${RETENTION_YEARS.min} to ${RETENTION_YEARS.max}.` };
+  }
+  return { ok: true, years };
+}

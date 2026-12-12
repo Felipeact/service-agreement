@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getContainer } from "@/composition";
-import { TECHNICAL_REPORTS_MODULE, canReport, hasModule } from "@/domain/technical-reports";
+import { TECHNICAL_REPORTS_MODULE, canReport, hasModule, validateRetentionYears } from "@/domain/technical-reports";
 
 export type RedactState = { success: true; message: string } | { success: false; message: string };
 
@@ -40,4 +40,19 @@ export async function redactReportAction(reportId: unknown, reason: unknown): Pr
   revalidatePath("/technical-reports/retention");
   revalidatePath(`/technical-reports/${parsed.data.reportId}`);
   return { success: true, message: "Personal data removed." };
+}
+
+/** Sets how many years a company keeps a sent report's personal data before it is listed for removal. Owners and admins only. */
+export async function setRetentionYearsAction(years: unknown): Promise<RedactState> {
+  const container = await getContainer();
+  const member = await container.currentMember();
+  if (member.status !== "member" || !canReport(member.role, "redact", false)) return { success: false, message: REFUSALS.forbidden };
+  const modules = await container.reportModules().catch(() => []);
+  if (!hasModule(modules, TECHNICAL_REPORTS_MODULE)) return { success: false, message: "Technical reports are not switched on for your company." };
+  const checked = validateRetentionYears(years);
+  if (!checked.ok) return { success: false, message: checked.reason };
+  const saved = await container.setReportRetentionYears(member.orgId, checked.years);
+  if (!saved.ok) return { success: false, message: saved.reason === "forbidden" ? REFUSALS.forbidden : REFUSALS.unavailable };
+  revalidatePath("/technical-reports/retention");
+  return { success: true, message: `Retention period set to ${checked.years} ${checked.years === 1 ? "year" : "years"}.` };
 }
