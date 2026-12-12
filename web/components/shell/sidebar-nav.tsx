@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ui/icons";
 import { DEFAULT_ITEM_WORDS, type ItemWords } from "@/domain/org-settings";
-import { mainNav, type NavItem } from "./nav-items";
+import { mainNav, type NavItem, type TechnicalNav } from "./nav-items";
 
 export const ITEM_CLASSES = "flex h-11 shrink-0 items-center gap-3 rounded-xl px-3 font-medium transition-colors duration-150 lg:h-10";
 
@@ -56,12 +56,15 @@ export function SidebarNav({
   footer,
   words = DEFAULT_ITEM_WORDS,
   reports = false,
+  technical,
   counts = {},
 }: {
   onNavigate?: () => void;
   footer?: ReactNode;
   words?: ItemWords;
   reports?: boolean;
+  /** The technical-reports link, and a technician-only menu (technical reports). */
+  technical?: TechnicalNav;
   /** A count per item `href` (e.g. `{ "/pipeline": 4 }`); items without one show none. */
   counts?: Record<string, number>;
 }) {
@@ -70,7 +73,7 @@ export function SidebarNav({
   return (
     <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col gap-0.5">
       <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      {mainNav(words, reports).map((item) => (
+      {mainNav(words, reports, technical).map((item) => (
         <NavEntry key={item.label} item={item} pathname={pathname} onNavigate={onNavigate} pillId={pillId} count={item.href ? counts[item.href] : undefined} />
       ))}
       </div>

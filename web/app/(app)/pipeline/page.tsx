@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import type { MemberRole } from "@/application/ports";
 import { canWriteRecords } from "@/components/records/state";
 import { NewAgreementLauncher } from "../new-agreement-launcher";
@@ -34,5 +35,7 @@ export async function PipelineForRequest({ view, role, followUps = false }: { vi
 export default async function PipelinePage({ searchParams }: PageProps<"/pipeline">) {
   const { view, followups } = await searchParams;
   const role = await pipelineMemberRole();
+  // A technician has no pipeline: their home is the technical reports list.
+  if (role === "technician") redirect("/technical-reports");
   return <PipelineForRequest view={view} role={role} followUps={followups === "1"} />;
 }

@@ -1,0 +1,31 @@
+import "server-only";
+import { redirect } from "next/navigation";
+import { getContainer } from "@/composition";
+import { TECHNICAL_REPORTS_MODULE, hasModule, canReport } from "@/domain/technical-reports";
+
+/** The signed-in member and whether their organization has the module. Signed out goes to /login. */
+export async function reportContext() {
+  const container = await getContainer();
+  const member = await container.currentMember();
+  if (member.status !== "member") redirect("/login");
+  const modules = await container.reportModules().catch(() => []);
+  return { container, member, enabled: hasModule(modules, TECHNICAL_REPORTS_MODULE) };
+}
+
+/** The list the member may read: all of the organization's for office roles, only their own for a technician (the database filters). */
+export async function loadReportList() {
+  const { container, member, enabled } = await reportContext();
+  if (!enabled) return { enabled: false as const };
+  const reports = await container.listReports();
+  return { enabled: true as const, reports, canCreate: canReport(member.role, "create", true), role: member.role };
+}
+
+/** One report for the editor or the detail page, or `null` when the member cannot read it (a missing and a hidden report look the same). */
+export async function loadReport(id: string) {
+  const { container, member, enabled } = await reportContext();
+  if (!enabled) return { enabled: false as const };
+  const report = await container.getReport(id);
+  if (!report) return { enabled: true as const, report: null };
+  const isAuthor = report.authorId === member.userId;
+  return { enabled: true as const, report, canEdit: report.status === "draft" && canReport(member.role, "edit_draft", isAuthor), memberEmail: member.email };
+}

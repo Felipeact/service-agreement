@@ -1,0 +1,175 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Controller, useFieldArray, useForm, type Control, type UseFormRegister } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { SectionPanel } from "@/components/ui/section-panel";
+import { Select } from "@/components/ui/select";
+import { TextArea } from "@/components/ui/text-area";
+import { TextInput } from "@/components/ui/text-input";
+import { CHECKLIST_RESULTS, KIND_LABELS, LIMITS, REPORT_KINDS, checklistProgress, type ChecklistResult } from "@/domain/technical-reports";
+import type { SaveReportPayload, SaveReportState } from "../_actions/save-report";
+
+const RESULT_LABELS: Record<ChecklistResult, string> = { done: "Done", not_done: "Not done", needs_work: "Needs work", na: "Not applicable" };
+
+// The form keeps every field as text; the editor turns empty text into null on the way out.
+const formSchema = z.object({
+  kind: z.enum(REPORT_KINDS),
+  workDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter the work date."),
+  clientName: z.string().trim().min(1, "Enter the client's name.").max(LIMITS.name),
+  siteAddress: z.string().max(300),
+  clientEmail: z.string().max(254).refine((value) => value === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value), "Enter a valid email address or leave it empty."),
+  authorName: z.string().trim().min(1, "Enter your name.").max(LIMITS.name),
+  summary: z.string().max(LIMITS.summary),
+  description: z.string().max(LIMITS.description),
+  recommended: z.string().max(LIMITS.name * LIMITS.recommended),
+  units: z.array(
+    z.object({
+      tag: z.string().max(60),
+      type: z.string().trim().min(1, "Enter the equipment type.").max(LIMITS.name),
+      model: z.string().max(120),
+      serial: z.string().max(120),
+      assetId: z.string().nullable(),
+      items: z.array(z.object({ description: z.string().trim().min(1, "Describe the check.").max(LIMITS.name), result: z.enum(CHECKLIST_RESULTS).nullable(), note: z.string().max(LIMITS.note) })),
+    }),
+  ),
+});
+export type EditorValues = z.infer<typeof formSchema>;
+
+type Props = {
+  reportId: string | null;
+  initial: EditorValues;
+  save: (id: string | null, input: SaveReportPayload) => Promise<SaveReportState>;
+};
+
+const orNull = (value: string) => (value.trim() === "" ? null : value.trim());
+
+function toPayload(values: EditorValues): SaveReportPayload {
+  return {
+    kind: values.kind,
+    workDate: values.workDate,
+    clientName: values.clientName,
+    siteAddress: orNull(values.siteAddress),
+    clientEmail: orNull(values.clientEmail),
+    summary: values.summary,
+    description: values.description,
+    recommendedWork: values.recommended.split("\n").map((line) => line.trim()).filter((line) => line !== ""),
+    authorName: values.authorName,
+    units: values.units.map((unit) => ({
+      tag: orNull(unit.tag), type: unit.type, model: orNull(unit.model), serial: orNull(unit.serial), assetId: unit.assetId,
+      items: unit.items.map((item) => ({ description: item.description, result: item.result, note: orNull(item.note) })),
+    })),
+  };
+}
+
+/** One unit's checklist; its own component because each unit owns a nested field array. */
+function ChecklistFields({ control, register, unitIndex }: { control: Control<EditorValues>; register: UseFormRegister<EditorValues>; unitIndex: number }) {
+  const { fields, append, remove } = useFieldArray({ control, name: `units.${unitIndex}.items` });
+  return (
+    <div className="flex flex-col gap-3">
+      {fields.length === 0 && <p className="text-[13px] text-ink-2">No checklist items yet.</p>}
+      {fields.map((field, itemIndex) => (
+        <div key={field.id} className="flex flex-col gap-2 rounded-card border border-hairline p-3">
+          <TextInput id={`u${unitIndex}-i${itemIndex}-d`} label="Check" {...register(`units.${unitIndex}.items.${itemIndex}.description`)} />
+          <Controller
+            control={control}
+            name={`units.${unitIndex}.items.${itemIndex}.result`}
+            render={({ field: result }) => (
+              <div role="radiogroup" aria-label="Result" className="flex flex-wrap gap-2">
+                {CHECKLIST_RESULTS.map((value) => (
+                  <Button key={value} type="button" size="md" variant={result.value === value ? "primary" : "secondary"} aria-pressed={result.value === value} onClick={() => result.onChange(result.value === value ? null : value)}>
+                    {RESULT_LABELS[value]}
+                  </Button>
+                ))}
+              </div>
+            )}
+          />
+          <TextInput id={`u${unitIndex}-i${itemIndex}-n`} label="Note (optional)" {...register(`units.${unitIndex}.items.${itemIndex}.note`)} />
+          <Button type="button" variant="ghost" onClick={() => remove(itemIndex)} className="self-start">Remove check</Button>
+        </div>
+      ))}
+      <Button type="button" onClick={() => append({ description: "", result: null, note: "" })} className="self-start">Add a check</Button>
+    </div>
+  );
+}
+
+/** The draft form: one atomic save through the server action, then back to the report. */
+export function ReportEditor({ reportId, initial, save }: Props) {
+  const router = useRouter();
+  const [isSaving, startSaving] = useTransition();
+  const [banner, setBanner] = useState<string | null>(null);
+  const { register, control, handleSubmit, setError, watch, formState: { errors } } = useForm<EditorValues>({ resolver: zodResolver(formSchema), defaultValues: initial });
+  const units = useFieldArray({ control, name: "units" });
+  const watched = watch("units");
+
+  const handleSave = handleSubmit((values) => {
+    setBanner(null);
+    startSaving(async () => {
+      const outcome = await save(reportId, toPayload(values));
+      if (!outcome.success) {
+        setBanner(outcome.message);
+        for (const [key, message] of Object.entries(outcome.errors ?? {})) setError(key as keyof EditorValues, { message });
+        return;
+      }
+      router.push(`/technical-reports/${outcome.id}`);
+      router.refresh();
+    });
+  });
+
+  return (
+    <form onSubmit={handleSave} className="flex flex-col gap-4" noValidate>
+      {banner && <p role="alert" className="rounded-card border border-danger/30 bg-danger/5 px-4 py-3 text-[13px] font-medium text-danger">{banner}</p>}
+
+      <SectionPanel id="report-basics" title="The work">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Select id="kind" label="Type of report" {...register("kind")}>
+            {REPORT_KINDS.map((kind) => <option key={kind} value={kind}>{KIND_LABELS[kind]}</option>)}
+          </Select>
+          <TextInput id="workDate" label="Work date" type="date" error={errors.workDate?.message} {...register("workDate")} />
+          <TextInput id="clientName" label="Client" error={errors.clientName?.message} {...register("clientName")} />
+          <TextInput id="clientEmail" label="Client email (for a confirmation link)" type="email" error={errors.clientEmail?.message} {...register("clientEmail")} />
+          <TextInput id="siteAddress" label="Site address" className="sm:col-span-2" error={errors.siteAddress?.message} {...register("siteAddress")} />
+          <TextInput id="authorName" label="Your name" error={errors.authorName?.message} {...register("authorName")} />
+        </div>
+      </SectionPanel>
+
+      <SectionPanel id="report-units" title="Equipment" note="Add each unit you worked on and answer its checklist.">
+        <div className="flex flex-col gap-4">
+          {units.fields.map((field, index) => {
+            const progress = checklistProgress((watched?.[index]?.items ?? []).map((item) => ({ description: item.description, result: item.result, note: null })));
+            return (
+              <fieldset key={field.id} className="flex flex-col gap-3 rounded-card border border-hairline p-3 sm:p-4">
+                <legend className="px-1 text-[13px] font-semibold">Unit {index + 1} · {progress.answered} of {progress.total} answered</legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <TextInput id={`u${index}-tag`} label="Tag (e.g. RTU-3)" {...register(`units.${index}.tag`)} />
+                  <TextInput id={`u${index}-type`} label="Equipment type" error={errors.units?.[index]?.type?.message} {...register(`units.${index}.type`)} />
+                  <TextInput id={`u${index}-model`} label="Model" {...register(`units.${index}.model`)} />
+                  <TextInput id={`u${index}-serial`} label="Serial number" {...register(`units.${index}.serial`)} />
+                </div>
+                <ChecklistFields control={control} register={register} unitIndex={index} />
+                <Button type="button" variant="ghost" onClick={() => units.remove(index)} className="self-start">Remove unit</Button>
+              </fieldset>
+            );
+          })}
+          <Button type="button" onClick={() => units.append({ tag: "", type: "", model: "", serial: "", assetId: null, items: [] })} className="self-start">Add a unit</Button>
+        </div>
+      </SectionPanel>
+
+      <SectionPanel id="report-notes" title="What you found and did">
+        <div className="flex flex-col gap-4">
+          <TextArea id="summary" label="Summary" hint="One or two lines the client reads first." rows={3} error={errors.summary?.message} {...register("summary")} />
+          <TextArea id="description" label="Description of the work" rows={6} error={errors.description?.message} {...register("description")} />
+          <TextArea id="recommended" label="Recommended work" hint="One item per line." rows={4} error={errors.recommended?.message} {...register("recommended")} />
+        </div>
+      </SectionPanel>
+
+      <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+        <Button type="button" onClick={() => router.back()} disabled={isSaving}>Cancel</Button>
+        <Button type="submit" variant="primary" disabled={isSaving}>{isSaving ? "Saving…" : "Save draft"}</Button>
+      </div>
+    </form>
+  );
+}

@@ -13,7 +13,7 @@ const pipelineBoard = vi.fn(async () => [] as unknown[]);
 const workspaceState = vi.fn<() => Promise<"none" | "pending" | "refused">>();
 const getItemWords = vi.fn(async () => ({ singular: "equipment", plural: "equipment", Singular: "Equipment", Plural: "Equipment" }));
 const loadBillingUsage = vi.fn(async (_member: { orgId: string; role: string }) => null as unknown);
-vi.mock("@/composition", () => ({ getContainer: async () => ({ currentMember, workspaceState, signOut, pipelineBoard, getItemWords, loadBillingUsage, clock: { now: () => new Date("2027-12-01T17:00:00Z") } }) }));
+vi.mock("@/composition", () => ({ getContainer: async () => ({ currentMember, workspaceState, signOut, pipelineBoard, getItemWords, loadBillingUsage, reportModules: async () => [] as string[], clock: { now: () => new Date("2027-12-01T17:00:00Z") } }) }));
 vi.mock("next/navigation", () => ({ redirect, usePathname: () => "/pipeline", useRouter: () => ({ push: () => {}, refresh: () => {} }) }));
 
 const { MemberGate } = await import("./member-gate");
@@ -203,5 +203,16 @@ describe("the API & MCP portal", () => {
       currentMember.mockResolvedValue({ status: "member", userId: "u1", email: "o@example.com", orgId: "org-1", orgName: "Org", role });
       expect(await renderLayout()).not.toContain("API &amp; MCP");
     }
+  });
+});
+
+describe("(app) layout, technical reports", () => {
+  test("a technician's shell has the technical-reports link and no office links", async () => {
+    // Imported lazily: the mocks above stand in for the container.
+    const { mainNav } = await import("@/components/shell/nav-items");
+    const words = { singular: "site", plural: "equipment" } as never;
+    expect(mainNav(words, true, { enabled: true, technicianOnly: true }).map((item) => item.label)).toEqual(["Technical reports"]);
+    expect(mainNav(words, false, { enabled: true, technicianOnly: false }).map((item) => item.label)).toContain("Technical reports");
+    expect(mainNav(words, false, { enabled: false, technicianOnly: false }).map((item) => item.label)).not.toContain("Technical reports");
   });
 });

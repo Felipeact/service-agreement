@@ -10,6 +10,7 @@ vi.mock("@/composition", () => ({
     clock: { now: () => new Date("2027-06-15T20:00:00Z") },
     getItemWords: async () => ({ singular: "equipment", plural: "equipment" }),
     loadBillingUsage: async () => null,
+    reportModules: async () => [] as string[],
     workspaceState: async () => "none",
   }),
 }));
