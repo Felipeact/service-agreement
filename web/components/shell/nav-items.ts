@@ -6,6 +6,8 @@ export type NavItem = {
   /** Absent while the page does not exist yet; the item renders disabled. */
   href?: string;
   icon: IconName;
+  /** Pages under this item that belong to a sibling item instead, so only the sibling is current there. */
+  except?: string[];
 };
 
 export const MAIN_NAV: NavItem[] = [
@@ -19,20 +21,14 @@ export const MAIN_NAV: NavItem[] = [
 
 export const REPORTS_NAV: NavItem = { label: "Reports", href: "/reports", icon: "trend" };
 
-/** The main nav with the Sites link named after the org's item ("Sites & stations"). Reports follows Imports for a member who may read them (reporting). */
-export const TECHNICAL_REPORTS_NAV: NavItem = { label: "Technical reports", href: "/technical-reports", icon: "file" };
-
-/** Which technical-reports links the sidebar shows: the module link, or for a technician only that link. */
+/** Which technical-reports modes the shell shows: the module in the switcher, or for a technician that module alone. */
 export type TechnicalNav = { enabled: boolean; technicianOnly: boolean };
 
-export const mainNav = (words: ItemWords, reports = false, technical: TechnicalNav = { enabled: false, technicianOnly: false }): NavItem[] =>
-  technical.technicianOnly
-    ? [TECHNICAL_REPORTS_NAV]
-    : [
-        ...MAIN_NAV.map((item) => (item.href === "/sites" ? { ...item, label: `Sites & ${words.plural}` } : item)),
-        ...(reports ? [REPORTS_NAV] : []),
-        ...(technical.enabled ? [TECHNICAL_REPORTS_NAV] : []),
-      ];
+/** The Service Pacts nav with the Sites link named after the org's item ("Sites & stations"). Reports follows Imports for a member who may read them (reporting). Field Reports has its own nav (modules.ts). */
+export const mainNav = (words: ItemWords, reports = false): NavItem[] => [
+  ...MAIN_NAV.map((item) => (item.href === "/sites" ? { ...item, label: `Sites & ${words.plural}` } : item)),
+  ...(reports ? [REPORTS_NAV] : []),
+];
 
 export const FOOTER_NAV: NavItem[] = [
   { label: "Settings", href: "/settings", icon: "gear" },

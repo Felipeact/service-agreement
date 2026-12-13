@@ -2,15 +2,16 @@
 
 import { BellIcon, PanelLeftIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ProductMark } from "@/components/ui/product-mark";
 import { SearchInput } from "@/components/ui/search-input";
 import { SEARCH_MAX } from "@/domain/records";
 import { MobileMenu } from "./disclosure";
 import { PlanQuota, type PlanQuotaFigure } from "./plan-quota";
 import { SidebarAccount } from "./sidebar-account";
 import { UserMenu } from "./user-menu";
-import { WorkspaceCard } from "./workspace-card";
+import { ModuleMark, WorkspaceCard } from "./workspace-card";
+import { activeModule, availableModules } from "./modules";
 import type { ItemWords } from "@/domain/org-settings";
 import { ItemWordsProvider } from "./item-words";
 import type { TechnicalNav } from "./nav-items";
@@ -76,6 +77,10 @@ function SidebarFooter({ plan, email, role, signOut, full = false }: { plan?: Pl
 
 /** A white sidebar floating on the pale ground, a soft top bar with search, the New agreement button and the account menu; below 1024px a frosted bar and a menu. */
 export function AppShell({ children, orgName, email, signOut, followUps = 0, newAgreement, askAi, words, frozen, reports, technical, role, plan, counts }: AppShellProps) {
+  const pathname = usePathname();
+  // The modules this member can open, and the one this page belongs to (the card, the top bar and the sidebar follow it).
+  const modules = availableModules(technical);
+  const current = activeModule(pathname, modules);
   const topSearchRef = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   // Desktop only: the sidebar slides away to give the work the full width. The choice is remembered per browser.
@@ -134,11 +139,11 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
           }`}
         >
         <div className="flex h-full flex-col gap-3 rounded-panel border border-hairline bg-surface p-3 shadow-card">
-          <WorkspaceCard orgName={orgName} planName={plan?.planName} />
+          <WorkspaceCard orgName={orgName} planName={plan?.planName} modules={modules} />
           <form method="get" action="/search" role="search">
             <SearchInput ref={searchRef} label="Search" name="q" placeholder="Search" maxLength={SEARCH_MAX} />
           </form>
-          <SidebarNav words={words} reports={reports} technical={technical} counts={counts} footer={<SidebarFooter plan={plan} email={email} role={role} signOut={signOut} />} />
+          <SidebarNav words={words} reports={reports} technical={technical} role={role} counts={counts} footer={<SidebarFooter plan={plan} email={email} role={role} signOut={signOut} />} />
         </div>
         </div>
       </aside>
@@ -152,9 +157,9 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
         </div>
 
         <div className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-hairline bg-surface/80 px-3 backdrop-blur-md sm:px-6 lg:border-0 lg:bg-ground/70 lg:px-8">
-          <Link href="/pipeline" aria-label="Service Pacts, Pipeline" className="flex min-h-11 items-center gap-2 lg:hidden">
-            <ProductMark className="size-8 rounded-lg shadow-md shadow-action/20" />
-            <span className="text-[17px] font-bold tracking-tight">{PRODUCT_NAME}</span>
+          <Link href={current.href} aria-label={current.id === "service-pacts" ? "Service Pacts, Pipeline" : current.name} className="flex min-h-11 items-center gap-2 lg:hidden">
+            <ModuleMark module={current} className="size-8" />
+            <span className="text-[17px] font-bold tracking-tight">{current.id === "service-pacts" ? PRODUCT_NAME : current.name}</span>
           </Link>
           <button
             type="button"
@@ -183,7 +188,18 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
             </span>
             <MobileMenu>
               <div className="menu-pop absolute right-0 z-40 mt-2 flex max-h-[calc(100dvh-5rem)] w-72 flex-col overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-panel border border-hairline bg-surface p-2 shadow-float">
-                <SidebarNav words={words} reports={reports} technical={technical} counts={counts} footer={<SidebarFooter plan={plan} email={email} role={role} signOut={signOut} full />} />
+                {modules.length > 1 && (
+                  <div className="mb-2 flex flex-col gap-0.5 border-b border-hairline pb-2">
+                    <p className="px-3 py-1 text-[11px] font-semibold text-ink-2">Your modules</p>
+                    {modules.map((module) => (
+                      <Link key={module.id} href={module.href} aria-current={module.id === current.id ? "true" : undefined} className={`flex min-h-12 items-center gap-2.5 rounded-xl px-3 ${module.id === current.id ? "bg-action-tint" : "hover:bg-board"}`}>
+                        <ModuleMark module={module} className="size-8" />
+                        <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink">{module.name}</span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+                <SidebarNav words={words} reports={reports} technical={technical} role={role} counts={counts} footer={<SidebarFooter plan={plan} email={email} role={role} signOut={signOut} full />} />
               </div>
             </MobileMenu>
           </div>

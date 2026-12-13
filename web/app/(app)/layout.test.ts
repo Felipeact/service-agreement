@@ -207,12 +207,13 @@ describe("the API & MCP portal", () => {
 });
 
 describe("(app) layout, technical reports", () => {
-  test("a technician's shell has the technical-reports link and no office links", async () => {
-    // Imported lazily: the mocks above stand in for the container.
+  test("Field Reports is a module in the switcher, not a link among the office links", async () => {
     const { mainNav } = await import("@/components/shell/nav-items");
+    const { availableModules } = await import("@/components/shell/modules");
     const words = { singular: "site", plural: "equipment" } as never;
-    expect(mainNav(words, true, { enabled: true, technicianOnly: true }).map((item) => item.label)).toEqual(["Technical reports"]);
-    expect(mainNav(words, false, { enabled: true, technicianOnly: false }).map((item) => item.label)).toContain("Technical reports");
-    expect(mainNav(words, false, { enabled: false, technicianOnly: false }).map((item) => item.label)).not.toContain("Technical reports");
+    expect(mainNav(words, true).map((item) => item.label)).not.toContain("Technical reports");
+    expect(availableModules({ enabled: true, technicianOnly: false }).map((item) => item.name)).toEqual(["Service Pacts", "Field Reports"]);
+    expect(availableModules({ enabled: true, technicianOnly: true }).map((item) => item.name)).toEqual(["Field Reports"]);
+    expect(availableModules({ enabled: false, technicianOnly: false }).map((item) => item.name)).toEqual(["Service Pacts"]);
   });
 });

@@ -125,3 +125,45 @@ describe("navigation, item words", () => {
     }
   });
 });
+
+describe("the sidebar follows the module", () => {
+  const anchors = (html: string) => [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((match) => ({ attrs: match[1] as string, text: (match[2] as string).replace(/<[^>]+>/g, "") }));
+  const labels = (html: string) => anchors(html).map((anchor) => anchor.text);
+  /** The links marked as the current page. */
+  const current = (html: string) => anchors(html).filter((anchor) => anchor.attrs.includes('aria-current="page"')).map((anchor) => /href="([^"]+)"/.exec(anchor.attrs)?.[1]);
+  const owner = { technical: { enabled: true, technicianOnly: false }, role: "owner" };
+
+  test("on a Field Reports page an owner sees the module's menu and none of the office links", () => {
+    pathname = "/technical-reports/webhook";
+    const html = renderToStaticMarkup(createElement(SidebarNav, owner));
+    expect(labels(html)).toEqual(["All reports", "New report", "Webhook", "Data retention"]);
+    expect(current(html)).toEqual(["/technical-reports/webhook"]);
+  });
+
+  test("All reports is current on the list, and New report alone on its page", () => {
+    pathname = "/technical-reports";
+    expect(current(renderToStaticMarkup(createElement(SidebarNav, owner)))).toEqual(["/technical-reports"]);
+    pathname = "/technical-reports/new";
+    expect(current(renderToStaticMarkup(createElement(SidebarNav, owner)))).toEqual(["/technical-reports/new"]);
+    pathname = "/technical-reports/3f2a";
+    expect(current(renderToStaticMarkup(createElement(SidebarNav, owner)))).toEqual(["/technical-reports"]);
+    pathname = "/technical-reports/retention";
+    expect(current(renderToStaticMarkup(createElement(SidebarNav, owner)))).toEqual(["/technical-reports/retention"]);
+  });
+
+  test("a technician sees All reports and New report; an estimator on a Service Pacts page keeps the office links", () => {
+    pathname = "/technical-reports";
+    expect(labels(renderToStaticMarkup(createElement(SidebarNav, { technical: { enabled: true, technicianOnly: true }, role: "technician" })))).toEqual(["All reports", "New report"]);
+    pathname = "/pipeline";
+    const office = labels(renderToStaticMarkup(createElement(SidebarNav, { technical: { enabled: true, technicianOnly: false }, role: "estimator" })));
+    expect(office).toContain("Pipeline");
+    expect(office).not.toContain("All reports");
+  });
+
+  test("a company without the module never gets Field Reports links, even on that address", () => {
+    pathname = "/technical-reports";
+    const html = renderToStaticMarkup(createElement(SidebarNav, { technical: { enabled: false, technicianOnly: false }, role: "owner" }));
+    expect(labels(html)).toContain("Pipeline");
+    expect(labels(html)).not.toContain("All reports");
+  });
+});
