@@ -17,7 +17,9 @@ export const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   `img-src 'self' data: blob: ${supabaseOrigin} https://*.stripe.com https://*.docuseal.com https://*.docuseal.eu`.replace(/\s+/g, " "),
   "font-src 'self' data: https://fonts.gstatic.com",
-  `connect-src 'self' ${supabaseOrigin} ${supabaseSocket} https://api.stripe.com https://*.stripe.com https://*.docuseal.com https://*.docuseal.eu${isDev ? " ws://localhost:* http://localhost:*" : ""}`.replace(/\s+/g, " "),
+  // The live field assistant plays each spoken reply from a data: URL.
+  "media-src 'self' data:",
+  `connect-src 'self' ${supabaseOrigin} ${supabaseSocket} https://api.stripe.com https://*.stripe.com https://*.docuseal.com https://*.docuseal.eu wss://streaming.assemblyai.com${isDev ? " ws://localhost:* http://localhost:*" : ""}`.replace(/\s+/g, " "),
   "frame-src 'self' blob: https://js.stripe.com https://hooks.stripe.com https://*.docuseal.com https://*.docuseal.eu https://app.supademo.com",
   // The PDF preview is a blob: PDF in a frame, and the browser's own PDF viewer needs 'self' and blob: here; no other plugin content is allowed.
   "object-src 'self' blob:",
@@ -47,7 +49,7 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
           { key: "Content-Security-Policy", value: CONTENT_SECURITY_POLICY },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(self \"https://js.stripe.com\")" },
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=(), payment=(self \"https://js.stripe.com\")" },
         ],
       },
       {

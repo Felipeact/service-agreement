@@ -1,0 +1,54 @@
+import type { AssistantBrain, AssistantTokenIssuer, SpeechSynthesizer } from "@/application/ports";
+import {
+  ASSISTANT_DID_NOT_CATCH,
+  ASSISTANT_MAX_TURNS,
+  ASSISTANT_MAX_TURN_CHARS,
+  ASSISTANT_SESSION_SECONDS,
+  applyPatch,
+  keepWhatWasHeard,
+  missingFromDraft,
+  readAssistantAnswer,
+  replyIsFaithful,
+  type AssistantDraft,
+  type AssistantTurn,
+} from "@/domain/technical-reports/assistant";
+
+export type StartAssistant = () => Promise<{ ok: true; token: string; expiresInSeconds: number; maxSessionSeconds: number } | { ok: false }>;
+
+/** Hands the phone a live-speech pass that cannot run longer than one session. */
+export function makeStartAssistant({ tokens }: { tokens: AssistantTokenIssuer }): StartAssistant {
+  return async () => {
+    const result = await tokens.issue(ASSISTANT_SESSION_SECONDS);
+    return result.ok ? result : { ok: false };
+  };
+}
+
+export type AssistantReply = { ok: true; reply: string; draft: AssistantDraft; changed: boolean } | { ok: false };
+
+/**
+ * One turn of the conversation. The AI answers and proposes; only what the technician actually said survives. A reply that states a
+ * number nobody said is replaced by a request to repeat, so the assistant never speaks an invented value.
+ */
+export function makeAssistantTurn({ brain }: { brain: AssistantBrain }) {
+  return async (draft: AssistantDraft, rawTurns: AssistantTurn[]): Promise<AssistantReply> => {
+    const turns = rawTurns.slice(-ASSISTANT_MAX_TURNS).map((turn) => ({ role: turn.role, text: turn.text.slice(0, ASSISTANT_MAX_TURN_CHARS) }));
+    if (turns.length === 0 || turns[turns.length - 1]?.role !== "technician") return { ok: false };
+    const result = await brain.respond({ draft, turns, missing: missingFromDraft(draft) });
+    if (!result.ok) return { ok: false };
+    const answer = readAssistantAnswer(result.answer);
+    if (!answer) return { ok: false };
+    if (!replyIsFaithful(answer.reply, turns, draft)) return { ok: true, reply: ASSISTANT_DID_NOT_CATCH, draft, changed: false };
+    const patch = keepWhatWasHeard(answer.patch, turns, draft);
+    const next = applyPatch(draft, patch);
+    return { ok: true, reply: answer.reply, draft: next, changed: JSON.stringify(next) !== JSON.stringify(draft) };
+  };
+}
+
+/** The spoken voice for one short reply. Long text is cut, because the assistant speaks in short sentences. */
+export function makeSpeakAssistant({ voice }: { voice: SpeechSynthesizer }) {
+  return async (text: string) => {
+    const spoken = text.trim().slice(0, 600);
+    if (spoken === "") return { ok: false as const };
+    return voice.speak(spoken);
+  };
+}

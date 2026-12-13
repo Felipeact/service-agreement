@@ -72,6 +72,10 @@ import { supabaseTidyAllowance } from "@/infrastructure/supabase/technical-repor
 import { supabaseTechnicalReportRetention } from "@/infrastructure/supabase/technical-report-retention";
 import { supabaseTechnicalReportPhotos } from "@/infrastructure/supabase/technical-report-photos";
 import { assemblyAiTranscriber } from "@/infrastructure/assemblyai/transcriber";
+import { assemblyAiTokenIssuer } from "@/infrastructure/assemblyai/streaming-token";
+import { assemblyAiSpeech } from "@/infrastructure/assemblyai/speech";
+import { claudeFieldAssistant } from "@/infrastructure/claude/field-assistant";
+import { makeAssistantTurn, makeSpeakAssistant, makeStartAssistant } from "@/application/use-cases/field-assistant";
 import { claudeTypeSuggester } from "@/infrastructure/claude/type-suggester";
 import { supabaseEquipmentTypeCreator } from "@/infrastructure/supabase/equipment-types";
 import { makeResolveEquipmentTypes } from "@/application/use-cases/resolve-equipment-types";
@@ -329,6 +333,9 @@ export async function getContainer() {
     listReportPhotos: supabaseTechnicalReportPhotos(supabase).list,
     addReportPhoto: supabaseTechnicalReportPhotos(supabase).add,
     removeReportPhoto: supabaseTechnicalReportPhotos(supabase).remove,
+    startAssistant: makeStartAssistant({ tokens: assemblyAiTokenIssuer({ apiKey: process.env.ASSEMBLYAI_API_KEY }) }),
+    assistantTurn: makeAssistantTurn({ brain: claudeFieldAssistant({ apiKey: process.env.ANTHROPIC_API_KEY }) }),
+    speakAssistant: makeSpeakAssistant({ voice: assemblyAiSpeech({ apiKey: process.env.ASSEMBLYAI_API_KEY, voice: process.env.ASSEMBLYAI_VOICE }) }),
     transcribeDictation: assemblyAiTranscriber({ apiKey: process.env.ASSEMBLYAI_API_KEY, speechModel: process.env.ASSEMBLYAI_SPEECH_MODEL }).transcribe,
     reportContractOptions: supabaseTechnicalReportContracts(supabase).options,
     reportContractPrefill: supabaseTechnicalReportContracts(supabase).prefill,

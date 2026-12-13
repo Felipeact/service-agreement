@@ -1,0 +1,96 @@
+// @vitest-environment jsdom
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { AssistantSession } from "./assistant-session";
+import { blankValues } from "./state";
+
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+const blank = blankValues("tech@example.test");
+let container: HTMLDivElement;
+let root: Root;
+const start = vi.fn(async () => ({ success: false as const, message: "The assistant is not available right now. You can write the report by hand." }));
+const getUserMedia = vi.fn(async () => ({ getTracks: () => [{ stop: vi.fn() }] }));
+
+const mount = () => act(() => root.render(createElement(AssistantSession, { blank, start, turn: vi.fn(), speak: vi.fn() })));
+const settle = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+const button = (label: string) => [...container.querySelectorAll("button")].find((item) => item.textContent?.trim() === label) as HTMLButtonElement | undefined;
+const click = (label: string) => act(async () => button(label)!.click());
+
+beforeEach(() => {
+  container = document.createElement("div");
+  document.body.appendChild(container);
+  root = createRoot(container);
+  Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia } });
+  vi.stubGlobal("AudioWorkletNode", class {});
+});
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+  window.localStorage.clear();
+  vi.clearAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe("AssistantSession", () => {
+  test("starts idle with the microphone off and says what it does", () => {
+    mount();
+    expect(container.querySelector("[role=status]")!.textContent).toBe("Ready");
+    expect(button("Start talking")).toBeDefined();
+    expect(button("End session")).toBeUndefined();
+  });
+
+  test("shows the notice about recording near people on the first start, before anything is captured", async () => {
+    mount();
+    await click("Start talking");
+    expect(container.querySelector("[role=dialog]")?.textContent).toContain("get their agreement first");
+    expect(getUserMedia).not.toHaveBeenCalled();
+    expect(start).not.toHaveBeenCalled();
+    await click("Not now");
+    expect(container.querySelector("[role=dialog]")).toBeNull();
+  });
+
+  test("after the notice is accepted it asks for the microphone, then the pass; a refused pass says so and stays off", async () => {
+    mount();
+    await click("Start talking");
+    await click("Continue");
+    await settle();
+    expect(window.localStorage.getItem("sp-assistant-notice")).toBe("yes");
+    expect(getUserMedia).toHaveBeenCalledOnce();
+    expect(start).toHaveBeenCalledOnce();
+    expect(container.querySelector("[role=alert]")!.textContent).toContain("write the report by hand");
+    expect(container.querySelector("[role=status]")!.textContent).toBe("Ready");
+  });
+
+  test("does not show the notice again once accepted", async () => {
+    window.localStorage.setItem("sp-assistant-notice", "yes");
+    mount();
+    await click("Start talking");
+    await settle();
+    expect(container.querySelector("[role=dialog]")).toBeNull();
+    expect(start).toHaveBeenCalled();
+  });
+
+  test("a refused microphone says how to allow it and never asks for a pass", async () => {
+    window.localStorage.setItem("sp-assistant-notice", "yes");
+    getUserMedia.mockRejectedValueOnce(new Error("denied"));
+    mount();
+    await click("Start talking");
+    await settle();
+    expect(container.querySelector("[role=alert]")!.textContent).toContain("Allow the microphone");
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  test("a browser that cannot do live audio says so instead of failing", async () => {
+    vi.stubGlobal("AudioWorkletNode", undefined);
+    window.localStorage.setItem("sp-assistant-notice", "yes");
+    mount();
+    await click("Start talking");
+    await settle();
+    expect(container.querySelector("[role=alert]")!.textContent).toContain("can't run the assistant");
+    expect(getUserMedia).not.toHaveBeenCalled();
+  });
+});

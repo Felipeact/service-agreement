@@ -1748,3 +1748,22 @@ export interface ReportWebhookCallbacks {
   claim(callback: SignedCallback): Promise<{ ok: true; claim: WebhookClaim } | { ok: false; code: CallbackFailure }>;
   complete(callback: SignedCallback, result: WebhookResult): Promise<{ ok: true; outcome: WebhookDeliveryOutcome; attempts: number } | { ok: false; code: CallbackFailure }>;
 }
+
+/** A short-lived pass for the phone to open a live speech connection. The company's own key never leaves the server. */
+export type AssistantTokenResult = { ok: true; token: string; expiresInSeconds: number; maxSessionSeconds: number } | { ok: false; code: "unavailable" };
+export interface AssistantTokenIssuer {
+  issue(maxSessionSeconds: number): Promise<AssistantTokenResult>;
+}
+
+/** The assistant's spoken voice: text in, audio out. The audio is played once and not kept. */
+export type SpeechResult = { ok: true; audio: Uint8Array; mime: string } | { ok: false; code: "unavailable" };
+export interface SpeechSynthesizer {
+  speak(text: string): Promise<SpeechResult>;
+}
+
+/** The live assistant's brain: reads the conversation and the draft so far, answers in words and proposes changes to the draft. */
+export type AssistantBrainInput = { draft: import("@/domain/technical-reports/assistant").AssistantDraft; turns: import("@/domain/technical-reports/assistant").AssistantTurn[]; missing: string[] };
+export type AssistantBrainResult = { ok: true; answer: unknown } | { ok: false; code: "unavailable" };
+export interface AssistantBrain {
+  respond(input: AssistantBrainInput): Promise<AssistantBrainResult>;
+}

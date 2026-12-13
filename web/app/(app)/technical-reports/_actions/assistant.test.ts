@@ -1,0 +1,85 @@
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { blankAssistantDraft } from "@/domain/technical-reports/assistant";
+
+const currentMember = vi.fn();
+const reportModules = vi.fn();
+const startAssistant = vi.fn();
+const assistantTurn = vi.fn();
+const speakAssistant = vi.fn();
+vi.mock("@/composition", () => ({ getContainer: async () => ({ currentMember, reportModules, startAssistant, assistantTurn, speakAssistant }) }));
+
+const { assistantTurnAction, speakAssistantAction, startAssistantAction } = await import("./assistant");
+const member = (role: string) => ({ status: "member", userId: "u1", email: "t@example.test", orgId: "o1", orgName: "Org", role });
+const input = { draft: blankAssistantDraft(), turns: [{ role: "technician", text: "RTU-3 at Maple" }] };
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  currentMember.mockResolvedValue(member("technician"));
+  reportModules.mockResolvedValue(["technical_reports"]);
+});
+
+describe("who may use the assistant", () => {
+  test("refuses signed out, an estimator and a company without the module, and never reaches the AI, the voice or the token", async () => {
+    for (const setup of [() => currentMember.mockResolvedValueOnce({ status: "signed_out" }), () => currentMember.mockResolvedValueOnce(member("estimator")), () => reportModules.mockResolvedValueOnce([])]) {
+      setup();
+      expect((await startAssistantAction()).success).toBe(false);
+      setup();
+      expect((await assistantTurnAction(input)).success).toBe(false);
+      setup();
+      expect((await speakAssistantAction("Hi")).success).toBe(false);
+    }
+    expect(startAssistant).not.toHaveBeenCalled();
+    expect(assistantTurn).not.toHaveBeenCalled();
+    expect(speakAssistant).not.toHaveBeenCalled();
+  });
+});
+
+describe("startAssistantAction", () => {
+  test("gives the phone the pass and the session length, nothing else", async () => {
+    startAssistant.mockResolvedValueOnce({ ok: true, token: "t", expiresInSeconds: 60, maxSessionSeconds: 1200 });
+    expect(await startAssistantAction()).toEqual({ success: true, token: "t", maxSessionSeconds: 1200 });
+  });
+
+  test("says it is not available, and offers writing by hand, when no pass could be made", async () => {
+    startAssistant.mockResolvedValueOnce({ ok: false });
+    const result = await startAssistantAction();
+    expect(result.success === false && result.message).toContain("write the report by hand");
+  });
+});
+
+describe("assistantTurnAction", () => {
+  test("returns the reply and the proposed draft", async () => {
+    assistantTurn.mockResolvedValueOnce({ ok: true, reply: "Got it.", draft: blankAssistantDraft(), changed: false });
+    expect(await assistantTurnAction(input)).toEqual({ success: true, reply: "Got it.", draft: blankAssistantDraft() });
+    expect(assistantTurn).toHaveBeenCalledWith(input.draft, input.turns);
+  });
+
+  test("rejects a malformed draft, an unknown role, no turns and over-long text before the AI is called", async () => {
+    expect((await assistantTurnAction({ ...input, draft: { ...input.draft, kind: "invoice" } })).success).toBe(false);
+    expect((await assistantTurnAction({ ...input, turns: [{ role: "system", text: "x" }] })).success).toBe(false);
+    expect((await assistantTurnAction({ ...input, turns: [] })).success).toBe(false);
+    expect((await assistantTurnAction({ ...input, turns: [{ role: "technician", text: "a".repeat(1501) }] })).success).toBe(false);
+    expect((await assistantTurnAction("nope")).success).toBe(false);
+    expect(assistantTurn).not.toHaveBeenCalled();
+  });
+
+  test("says so when the assistant could not answer", async () => {
+    assistantTurn.mockResolvedValueOnce({ ok: false });
+    expect((await assistantTurnAction(input)).success).toBe(false);
+  });
+});
+
+describe("speakAssistantAction", () => {
+  test("returns the voice as base64 audio", async () => {
+    speakAssistant.mockResolvedValueOnce({ ok: true, audio: new Uint8Array([1, 2, 3]), mime: "audio/mpeg" });
+    expect(await speakAssistantAction("Hello")).toEqual({ success: true, audio: "AQID", mime: "audio/mpeg" });
+  });
+
+  test("refuses empty or over-long text, and says the words are on screen when the voice is down", async () => {
+    expect((await speakAssistantAction("  ")).success).toBe(false);
+    expect((await speakAssistantAction("a".repeat(601))).success).toBe(false);
+    speakAssistant.mockResolvedValueOnce({ ok: false });
+    const result = await speakAssistantAction("Hello");
+    expect(result.success === false && result.message).toContain("on screen");
+  });
+});

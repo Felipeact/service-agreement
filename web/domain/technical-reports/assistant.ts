@@ -1,0 +1,216 @@
+import { CHECKLIST_RESULTS, LIMITS, REPORT_KINDS, numbersIn, type ChecklistResult, type ReportKind } from "./index";
+
+/**
+ * The live field assistant's rules, kept pure. The AI hears the technician and proposes changes to a draft; this file decides what of
+ * that proposal is allowed to reach the draft. It never saves anything: the technician reviews the draft in the editor and approves it.
+ */
+
+/** A session ends by itself after this long, and no live connection is allowed to outlast it. */
+export const ASSISTANT_SESSION_SECONDS = 20 * 60;
+/** The most turns the client may send for one reply: enough context, and a ceiling on what one request can cost. */
+export const ASSISTANT_MAX_TURNS = 40;
+/** A spoken turn longer than this is cut; a person speaking does not go past it in one breath. */
+export const ASSISTANT_MAX_TURN_CHARS = 1_500;
+/** What the assistant says first when a session opens. */
+export const ASSISTANT_GREETING = "Hi, I'm listening. What job are you on?";
+/** What the assistant says when it cannot trust its own answer: it asks instead of guessing. */
+export const ASSISTANT_DID_NOT_CATCH = "Sorry, I didn't catch that. Could you say it again?";
+
+export type AssistantTurn = { role: "technician" | "assistant"; text: string };
+
+export type AssistantItem = { description: string; result: ChecklistResult | null; note: string };
+export type AssistantUnit = { tag: string; type: string; model: string; serial: string; items: AssistantItem[] };
+
+/** The part of a draft the assistant can read and propose. Everything is text, as in the editor. */
+export type AssistantDraft = {
+  kind: ReportKind;
+  clientName: string;
+  siteAddress: string;
+  summary: string;
+  description: string;
+  recommended: string;
+  units: AssistantUnit[];
+};
+
+/** What the AI may change in one turn. A field left out is left alone; a unit or item is matched by its tag or wording. */
+export type AssistantPatch = {
+  kind?: ReportKind;
+  clientName?: string;
+  siteAddress?: string;
+  summary?: string;
+  description?: string;
+  /** One line to add to the recommended work. */
+  addRecommended?: string;
+  units?: AssistantUnitPatch[];
+};
+export type AssistantUnitPatch = { tag?: string; type?: string; model?: string; serial?: string; items?: { description: string; result?: ChecklistResult | null; note?: string }[] };
+
+export type AssistantAnswer = { reply: string; patch: AssistantPatch };
+
+export const blankAssistantDraft = (): AssistantDraft => ({ kind: "preventive_maintenance", clientName: "", siteAddress: "", summary: "", description: "", recommended: "", units: [] });
+
+const text = (value: unknown, max: number): string | undefined => {
+  if (typeof value !== "string") return undefined;
+  const clean = value.replace(/\s+/g, " ").trim();
+  return clean === "" ? undefined : clean.slice(0, max);
+};
+
+/**
+ * Reads the AI's structured answer into something safe. Anything of the wrong type is dropped; text is trimmed and cut to the editor's
+ * own limits. Returns null when there is no spoken reply at all, because the technician must always hear something back.
+ */
+export function readAssistantAnswer(raw: unknown): AssistantAnswer | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const input = raw as { reply?: unknown; patch?: unknown };
+  const reply = text(input.reply, 600);
+  if (!reply) return null;
+  const source = (typeof input.patch === "object" && input.patch !== null ? input.patch : {}) as Record<string, unknown>;
+  const patch: AssistantPatch = {};
+  if (typeof source.kind === "string" && (REPORT_KINDS as readonly string[]).includes(source.kind)) patch.kind = source.kind as ReportKind;
+  const clientName = text(source.clientName, LIMITS.name);
+  if (clientName) patch.clientName = clientName;
+  const siteAddress = text(source.siteAddress, 300);
+  if (siteAddress) patch.siteAddress = siteAddress;
+  const summary = text(source.summary, LIMITS.summary);
+  if (summary) patch.summary = summary;
+  const description = text(source.description, LIMITS.description);
+  if (description) patch.description = description;
+  const addRecommended = text(source.addRecommended, LIMITS.name);
+  if (addRecommended) patch.addRecommended = addRecommended;
+  if (Array.isArray(source.units)) {
+    const units: AssistantUnitPatch[] = [];
+    for (const entry of source.units.slice(0, LIMITS.units)) {
+      if (typeof entry !== "object" || entry === null) continue;
+      const unit = entry as Record<string, unknown>;
+      const next: AssistantUnitPatch = {};
+      const tag = text(unit.tag, 60);
+      if (tag) next.tag = tag;
+      const type = text(unit.type, LIMITS.name);
+      if (type) next.type = type;
+      const model = text(unit.model, 120);
+      if (model) next.model = model;
+      const serial = text(unit.serial, 120);
+      if (serial) next.serial = serial;
+      if (Array.isArray(unit.items)) {
+        const items: NonNullable<AssistantUnitPatch["items"]> = [];
+        for (const rawItem of unit.items.slice(0, LIMITS.itemsPerUnit)) {
+          if (typeof rawItem !== "object" || rawItem === null) continue;
+          const item = rawItem as Record<string, unknown>;
+          const description = text(item.description, LIMITS.name);
+          if (!description) continue;
+          const next2: NonNullable<AssistantUnitPatch["items"]>[number] = { description };
+          if (item.result === null) next2.result = null;
+          else if (typeof item.result === "string" && (CHECKLIST_RESULTS as readonly string[]).includes(item.result)) next2.result = item.result as ChecklistResult;
+          const note = text(item.note, LIMITS.note);
+          if (note) next2.note = note;
+          items.push(next2);
+        }
+        if (items.length > 0) next.items = items;
+      }
+      if (Object.keys(next).length > 0) units.push(next);
+    }
+    if (units.length > 0) patch.units = units;
+  }
+  return { reply, patch };
+}
+
+const digitRuns = (value: string): string[] => numbersIn(value).map((run) => run.replace(/[.,]/g, ""));
+
+/** Every number the technician said, plus the numbers already in the draft. Nothing else may appear in what the assistant writes down. */
+function knownNumbers(turns: AssistantTurn[], draft: AssistantDraft): Set<string> {
+  const known = new Set<string>();
+  for (const turn of turns) if (turn.role === "technician") for (const run of digitRuns(turn.text)) known.add(run);
+  for (const run of digitRuns(JSON.stringify(draft))) known.add(run);
+  return known;
+}
+
+const isHeard = (value: string | undefined, known: Set<string>): boolean => value === undefined || digitRuns(value).every((run) => known.has(run));
+
+/**
+ * Drops every proposed value that holds a number the technician never said, so the AI cannot invent a reading, a count, a model or a
+ * serial. Text with no numbers passes. What is dropped is simply not written down; the rest of the proposal stands.
+ */
+export function keepWhatWasHeard(patch: AssistantPatch, turns: AssistantTurn[], draft: AssistantDraft): AssistantPatch {
+  const known = knownNumbers(turns, draft);
+  const kept: AssistantPatch = {};
+  if (patch.kind) kept.kind = patch.kind;
+  for (const field of ["clientName", "siteAddress", "summary", "description", "addRecommended"] as const) {
+    const value = patch[field];
+    if (value !== undefined && isHeard(value, known)) kept[field] = value;
+  }
+  if (patch.units) {
+    const units: AssistantUnitPatch[] = [];
+    for (const unit of patch.units) {
+      const next: AssistantUnitPatch = {};
+      for (const field of ["tag", "type", "model", "serial"] as const) {
+        const value = unit[field];
+        if (value !== undefined && isHeard(value, known)) next[field] = value;
+      }
+      const items = (unit.items ?? []).filter((item) => isHeard(item.description, known) && isHeard(item.note, known)).map((item) => item);
+      if (items.length > 0) next.items = items;
+      if (Object.keys(next).length > 0) units.push(next);
+    }
+    if (units.length > 0) kept.units = units;
+  }
+  return kept;
+}
+
+/** Whether what the assistant is about to say states a number nobody said. If so it asks again instead of speaking it. */
+export function replyIsFaithful(reply: string, turns: AssistantTurn[], draft: AssistantDraft): boolean {
+  return isHeard(reply, knownNumbers(turns, draft));
+}
+
+const sameText = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** Applies a patch to a draft and returns a new one. A unit is found by its tag (or, with no tag, its type); a check by its wording. */
+export function applyPatch(draft: AssistantDraft, patch: AssistantPatch): AssistantDraft {
+  const next: AssistantDraft = { ...draft, units: draft.units.map((unit) => ({ ...unit, items: unit.items.map((item) => ({ ...item })) })) };
+  if (patch.kind) next.kind = patch.kind;
+  if (patch.clientName) next.clientName = patch.clientName;
+  if (patch.siteAddress) next.siteAddress = patch.siteAddress;
+  if (patch.summary) next.summary = patch.summary;
+  if (patch.description) next.description = patch.description;
+  if (patch.addRecommended) {
+    const lines = next.recommended.split("\n").filter((line) => line.trim() !== "");
+    if (!lines.some((line) => sameText(line, patch.addRecommended as string)) && lines.length < LIMITS.recommended) lines.push(patch.addRecommended);
+    next.recommended = lines.join("\n");
+  }
+  for (const change of patch.units ?? []) {
+    let unit = next.units.find((existing) => (change.tag ? sameText(existing.tag, change.tag) : change.type ? sameText(existing.type, change.type) : false));
+    if (!unit) {
+      if (next.units.length >= LIMITS.units) continue;
+      unit = { tag: change.tag ?? "", type: change.type ?? "Unit", model: "", serial: "", items: [] };
+      next.units.push(unit);
+    }
+    if (change.tag) unit.tag = change.tag;
+    if (change.type) unit.type = change.type;
+    if (change.model) unit.model = change.model;
+    if (change.serial) unit.serial = change.serial;
+    for (const item of change.items ?? []) {
+      const existing = unit.items.find((candidate) => sameText(candidate.description, item.description));
+      if (existing) {
+        if (item.result !== undefined) existing.result = item.result;
+        if (item.note) existing.note = item.note;
+      } else if (unit.items.length < LIMITS.itemsPerUnit) unit.items.push({ description: item.description, result: item.result ?? null, note: item.note ?? "" });
+    }
+  }
+  return next;
+}
+
+/** What the draft still lacks before it can be saved, in the order the assistant should ask. */
+export function missingFromDraft(draft: AssistantDraft): string[] {
+  const missing: string[] = [];
+  if (draft.clientName.trim() === "") missing.push("the client's name");
+  if (draft.units.length === 0) missing.push("which unit you worked on");
+  if (draft.units.some((unit) => unit.items.length === 0)) missing.push("what you checked or did on each unit");
+  if (draft.description.trim() === "" && draft.summary.trim() === "") missing.push("a short description of the work");
+  return missing;
+}
+
+/** Whether a reply is just the assistant's own words coming back through the microphone, so it is not taken as the technician speaking. */
+export function isEcho(heard: string, lastReply: string): boolean {
+  const normalise = (value: string) => value.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  const a = normalise(heard);
+  const b = normalise(lastReply);
+  return a.length >= 6 && b.includes(a);
+}

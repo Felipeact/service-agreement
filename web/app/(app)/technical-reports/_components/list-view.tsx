@@ -31,6 +31,7 @@ export function ReportListView({ reports, canCreate, canManage = false }: { repo
             <div className="flex flex-col gap-2 sm:flex-row">
               {canManage && <LinkButton href="/technical-reports/webhook">Webhook</LinkButton>}
               {canManage && <LinkButton href="/technical-reports/retention">Data retention</LinkButton>}
+              {canCreate && <LinkButton href="/technical-reports/assistant">Talk to the assistant</LinkButton>}
               {canCreate && <LinkButton href="/technical-reports/new" variant="primary">New report</LinkButton>}
             </div>
           ) : undefined

@@ -3,6 +3,8 @@
 > Type: Feature PRD · Date: 2026-12-13
 > **Status:** Awaiting implementation
 >
+> **Progress (2026-12-13):** Specs 01, 02 and 03 are built (tap to start; the wake phrase, camera, allowance and resume are not). Status stays "Awaiting implementation" until all specs are done.
+>
 > Builds on `docs/prd/feature-technical-reports.md` (drafts, dictation, "Tidy my words", photos, retention) and replaces the "record, then review" shape of `docs/prd/feature-technical-reports-capture-and-glasses.md` for the phone. That PRD's safety, consent and retention specs (05, 06) still apply and are reused here. Glasses (its Spec 07) stay a later source for the same session.
 
 ## 1. Overview

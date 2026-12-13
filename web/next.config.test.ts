@@ -43,7 +43,7 @@ describe("next.config site-wide security headers", () => {
       "Referrer-Policy": "strict-origin-when-cross-origin",
       "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
       "Content-Security-Policy": CONTENT_SECURITY_POLICY,
-      "Permissions-Policy": 'camera=(), microphone=(), geolocation=(), payment=(self "https://js.stripe.com")',
+      "Permissions-Policy": 'camera=(self), microphone=(self), geolocation=(), payment=(self "https://js.stripe.com")',
     });
     for (const secret of ["/review/:path*", "/sign/:path*"]) {
       const rule = rules.find((entry) => entry.source === secret);
@@ -64,6 +64,12 @@ describe("next.config Content-Security-Policy", () => {
     expect(CONTENT_SECURITY_POLICY).toMatch(/(^|; )frame-src 'self' blob: /);
     expect(CONTENT_SECURITY_POLICY).toContain("object-src 'self' blob:");
     expect(CONTENT_SECURITY_POLICY).not.toMatch(/object-src [^;]*(https?:|\*)/);
+  });
+
+  test("lets the field assistant listen and speak: the live speech socket, spoken replies from data:, and no other media origin", () => {
+    expect(CONTENT_SECURITY_POLICY).toMatch(/connect-src [^;]*wss:\/\/streaming\.assemblyai\.com/);
+    expect(CONTENT_SECURITY_POLICY).toContain("media-src 'self' data:");
+    expect(CONTENT_SECURITY_POLICY).not.toMatch(/media-src [^;]*(https?:|\*)/);
   });
 
   test("names the third parties the app uses, and no wildcard source", () => {
