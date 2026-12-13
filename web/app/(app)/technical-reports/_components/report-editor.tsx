@@ -13,6 +13,8 @@ import { TextInput } from "@/components/ui/text-input";
 import { CHECKLIST_RESULTS, KIND_LABELS, LIMITS, REPORT_KINDS, checklistProgress, type ChecklistResult } from "@/domain/technical-reports";
 import type { SaveReportPayload, SaveReportState } from "../_actions/save-report";
 import { TidyAssist } from "./tidy-assist";
+import { StepHeader } from "./step-header";
+import { LAST_STEP, clampStep, errorPaths, firstStepWithError, stepFields } from "./steps";
 import { PhotoStrip, type PhotoActions } from "./photo-strip";
 import type { ReportPhoto } from "@/application/ports";
 import { DictationButton } from "./dictation-button";
@@ -124,9 +126,10 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate
   const router = useRouter();
   const [isSaving, startSaving] = useTransition();
   const [banner, setBanner] = useState<string | null>(null);
-  const { register, control, handleSubmit, setError, getValues, setValue, reset, formState: { errors } } = useForm<EditorValues>({ resolver: zodResolver(formSchema), defaultValues: initial });
+  const { register, control, handleSubmit, setError, getValues, setValue, reset, trigger, formState: { errors } } = useForm<EditorValues>({ resolver: zodResolver(formSchema), defaultValues: initial });
   const units = useFieldArray({ control, name: "units" });
   const [linkedTo, setLinkedTo] = useState<string | null>(null);
+  const [step, setStep] = useState(0);
   const watched = useWatch({ control, name: "units" });
 
   // Unsent edits live on the phone so a report written with no signal is not lost (see offline-draft.ts).
@@ -135,6 +138,7 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate
   const [isPending, setIsPending] = useState(false);
   const [storageFailed, setStorageFailed] = useState(false);
   const all = useWatch({ control });
+  const reviewProgress = checklistProgress((all.units ?? []).flatMap((unit) => unit?.items ?? []).map((item) => ({ description: item?.description ?? "", result: item?.result ?? null, note: null })));
 
   useEffect(() => {
     const check = checkDraft(readDraft<EditorValues>(window.localStorage, reportId, Date.now()), initial);
@@ -179,7 +183,29 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate
       router.push(`/technical-reports/${outcome.id}`);
       router.refresh();
     });
+  }, (invalid) => {
+    // Bring the technician to the earliest step that has something to fix.
+    const target = firstStepWithError(errorPaths(invalid));
+    if (target !== null) goTo(target);
+    setBanner("Some answers need fixing before this can be saved.");
   });
+
+  function goTo(index: number) {
+    setStep(clampStep(index));
+    window.scrollTo({ top: 0 });
+  }
+
+  const handleNext = async () => {
+    const isValid = await trigger(stepFields(step, units.fields.length) as Parameters<typeof trigger>[0]);
+    if (isValid) goTo(step + 1);
+  };
+
+  // Enter in a one-line field moves on instead of saving by accident.
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLFormElement>) => {
+    if (event.key !== "Enter" || !(event.target instanceof HTMLInputElement)) return;
+    event.preventDefault();
+    if (step < LAST_STEP) void handleNext();
+  };
 
   // When the connection returns, upload what was waiting.
   useEffect(() => {
@@ -200,7 +226,8 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate
   };
 
   return (
-    <form onSubmit={handleSave} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={handleSave} onKeyDown={handleKeyDown} className="flex flex-col gap-4" noValidate>
+      <StepHeader current={step} onGo={(index) => { if (index <= step) goTo(index); else void handleNext(); }} />
       {found && (
         <div role="status" className="flex flex-col gap-3 rounded-card border border-hairline bg-surface p-4">
           <p className="text-[13px] font-medium">
@@ -218,7 +245,7 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate
       {storageFailed && <p role="alert" className="rounded-card border border-danger/30 bg-danger/5 px-4 py-3 text-[13px] font-medium text-danger">This phone could not keep a copy of your edits. Save before you lose signal.</p>}
       {banner && <p role="alert" className="rounded-card border border-danger/30 bg-danger/5 px-4 py-3 text-[13px] font-medium text-danger">{banner}</p>}
 
-      {contracts && (
+      {step === 0 && contracts && (
         <ContractPicker
           actions={contracts}
           getWorkDate={() => getValues("workDate")}
@@ -236,6 +263,7 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate
         />
       )}
 
+      {step === 0 && (
       <SectionPanel id="report-basics" title="The work">
         <div className="grid gap-4 sm:grid-cols-2">
           <Select id="kind" label="Type of report" {...register("kind")}>
@@ -248,34 +276,53 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate
           <TextInput id="authorName" label="Your name" error={errors.authorName?.message} {...register("authorName")} />
         </div>
       </SectionPanel>
+      )}
 
-      <SectionPanel id="report-units" title="Units" note="Add each unit you worked on and answer its checklist.">
-        <div className="flex flex-col gap-4">
-          {units.fields.map((field, index) => {
-            const progress = checklistProgress((watched?.[index]?.items ?? []).map((item) => ({ description: item.description, result: item.result, note: null })));
-            return (
+      {step === 1 && (
+        <SectionPanel id="report-units" title="Units" note="Add each unit you worked on. You answer its checklist on the next step.">
+          <div className="flex flex-col gap-4">
+            {units.fields.length === 0 && <p className="text-[13px] text-ink-2">No units yet. You can write a report without one, or add the units you worked on.</p>}
+            {units.fields.map((field, index) => (
               <fieldset key={field.id} className="flex flex-col gap-3 rounded-card border border-hairline p-3 sm:p-4">
-                <legend className="px-1 text-[13px] font-semibold">Unit {index + 1} · {progress.answered} of {progress.total} answered</legend>
+                <legend className="px-1 text-[13px] font-semibold">Unit {index + 1}</legend>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <TextInput id={`u${index}-tag`} label="Tag (e.g. RTU-3)" {...register(`units.${index}.tag`)} />
                   <TextInput id={`u${index}-type`} label="Type of unit" error={errors.units?.[index]?.type?.message} {...register(`units.${index}.type`)} />
                   <TextInput id={`u${index}-model`} label="Model" {...register(`units.${index}.model`)} />
                   <TextInput id={`u${index}-serial`} label="Serial number" {...register(`units.${index}.serial`)} />
                 </div>
-                <ChecklistFields control={control} register={register} unitIndex={index} />
-                {photos && reportId && watched?.[index]?.id ? (
-                  <PhotoStrip reportId={reportId} unitId={watched[index]!.id as string} unitIndex={index} photos={photos.items.filter((photo) => photo.unitId === watched[index]!.id)} actions={photos.actions} />
-                ) : (
-                  <p className="text-[13px] text-ink-2">Save the draft to add photos to this unit.</p>
-                )}
                 <Button type="button" variant="ghost" onClick={() => units.remove(index)} className="self-start">Remove unit</Button>
               </fieldset>
-            );
-          })}
-          <Button type="button" onClick={() => units.append({ tag: "", type: "", model: "", serial: "", assetId: null, items: [] })} className="self-start">Add a unit</Button>
-        </div>
-      </SectionPanel>
+            ))}
+            <Button type="button" onClick={() => units.append({ tag: "", type: "", model: "", serial: "", assetId: null, items: [] })} className="self-start">Add a unit</Button>
+          </div>
+        </SectionPanel>
+      )}
 
+      {step === 3 && (
+        <SectionPanel id="report-checks" title="Checklists and photos" note="Answer each unit's checklist and add its photos.">
+          <div className="flex flex-col gap-4">
+            {units.fields.length === 0 && <p className="text-[13px] text-ink-2">No units to check. Go back to add one, or continue.</p>}
+            {units.fields.map((field, index) => {
+              const progress = checklistProgress((watched?.[index]?.items ?? []).map((item) => ({ description: item.description, result: item.result, note: null })));
+              const label = watched?.[index]?.tag || watched?.[index]?.type || `Unit ${index + 1}`;
+              return (
+                <fieldset key={field.id} className="flex flex-col gap-3 rounded-card border border-hairline p-3 sm:p-4">
+                  <legend className="px-1 text-[13px] font-semibold">{label} · {progress.answered} of {progress.total} answered</legend>
+                  <ChecklistFields control={control} register={register} unitIndex={index} />
+                  {photos && reportId && watched?.[index]?.id ? (
+                    <PhotoStrip reportId={reportId} unitId={watched[index]!.id as string} unitIndex={index} photos={photos.items.filter((photo) => photo.unitId === watched[index]!.id)} actions={photos.actions} />
+                  ) : (
+                    <p className="text-[13px] text-ink-2">Save the draft to add photos to this unit.</p>
+                  )}
+                </fieldset>
+              );
+            })}
+          </div>
+        </SectionPanel>
+      )}
+
+      {step === 2 && (
       <SectionPanel id="report-notes" title="What you found and did">
         <div className="flex flex-col gap-4">
           <TextArea id="summary" label="Summary" hint="One or two lines the client reads first." rows={3} error={errors.summary?.message} {...register("summary")} />
@@ -290,10 +337,27 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate
           <TextArea id="recommended" label="Recommended work" hint="One item per line." rows={4} error={errors.recommended?.message} {...register("recommended")} />
         </div>
       </SectionPanel>
+      )}
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" onClick={() => router.back()} disabled={isSaving}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={isSaving}>{isSaving ? "Saving…" : "Save draft"}</Button>
+      {step === LAST_STEP && (
+        <SectionPanel id="report-review" title="Check before saving" note="Saving keeps this as a draft. You send it from the report page.">
+          <dl className="grid gap-x-6 gap-y-3 text-[13px] sm:grid-cols-2">
+            <div><dt className="text-ink-2">Client</dt><dd className="font-medium">{all.clientName || "Not entered"}</dd></div>
+            <div><dt className="text-ink-2">Work date</dt><dd className="font-medium">{all.workDate || "Not entered"}</dd></div>
+            <div><dt className="text-ink-2">Type of report</dt><dd className="font-medium">{all.kind ? KIND_LABELS[all.kind] : "Not entered"}</dd></div>
+            <div><dt className="text-ink-2">Units</dt><dd className="font-medium">{units.fields.length}</dd></div>
+            <div><dt className="text-ink-2">Checks answered</dt><dd className="font-medium">{reviewProgress.answered} of {reviewProgress.total}</dd></div>
+            <div><dt className="text-ink-2">Description</dt><dd className="font-medium">{(all.description ?? "").trim() === "" ? "Empty" : "Written"}</dd></div>
+          </dl>
+        </SectionPanel>
+      )}
+
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          {step === 0 ? <Button type="button" onClick={() => router.back()} disabled={isSaving}>Cancel</Button> : <Button type="button" onClick={() => goTo(step - 1)} disabled={isSaving}>Back</Button>}
+          {step < LAST_STEP && <Button type="submit" variant="ghost" disabled={isSaving}>{isSaving ? "Saving…" : "Save draft"}</Button>}
+        </div>
+        {step < LAST_STEP ? <Button type="button" variant="primary" onClick={() => void handleNext()}>Next</Button> : <Button type="submit" variant="primary" disabled={isSaving}>{isSaving ? "Saving…" : "Save draft"}</Button>}
       </div>
     </form>
   );

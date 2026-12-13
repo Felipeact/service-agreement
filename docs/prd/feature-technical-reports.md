@@ -5,7 +5,7 @@
 >
 > <!-- Possible values: "Awaiting implementation" | "Implemented". Update to "Implemented" when all specifications are complete. -->
 >
-> **Build progress at the date above (not part of the status):** Specs 01 to 12, 16 and 21 are built in code. Gaps inside them: the signed-in screens have not been run in a browser (only the public page has), the editor is one long form instead of five steps, and the confirmation email needs a live send test. Not built: Spec 13 (webhook), 14 (stored PDF), 15 (photos and signature), 17 (dictation), 18 (checklist suggestions and nameplate reading), 19 (offline drafts) and 20 (retention and deletion). The build record lives in `ROADMAP.md` (Phase 5.8) and `CONTEXT.md`.
+> **Build progress at the date above (not part of the status):** Specs 01 to 12, 16 and 21 are built in code. Gaps inside them: the signed-in screens have not been run in a browser (only the public page has), the five-step editor is built but not run in a browser, and the confirmation email needs a live send test. Not built: Spec 13 (webhook), 14 (stored PDF), 15 (photos and signature), 17 (dictation), 18 (checklist suggestions and nameplate reading), 19 (offline drafts) and 20 (retention and deletion). The build record lives in `ROADMAP.md` (Phase 5.8) and `CONTEXT.md`.
 
 ## 1. Overview
 
