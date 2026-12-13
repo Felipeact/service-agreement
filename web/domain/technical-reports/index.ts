@@ -452,3 +452,12 @@ export function validateRetentionYears(value: unknown): { ok: true; years: numbe
   }
   return { ok: true, years };
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Tidy allowance
+
+/** How many times a member can use "Tidy my words" in a day. A busy technician writes about 6 to 10 reports a day. */
+export const TIDY_DAILY_LIMIT = 30;
+
+/** What a member is told when the day's allowance is used up. Their own words still save. */
+export const TIDY_EXHAUSTED_MESSAGE = `You've used today's ${TIDY_DAILY_LIMIT} tidy suggestions. Your own words still save fine. The allowance starts again tomorrow.`;

@@ -1690,3 +1690,12 @@ export interface TechnicalReportRetention {
   setYears(orgId: string, years: number): Promise<{ ok: true } | { ok: false; reason: ReportFailure }>;
   redact(reportId: string, reason: string): Promise<RedactResult>;
 }
+
+export type TidyUse = { ok: true; used: number; limit: number } | { ok: false; reason: "exhausted" | "forbidden" | "unavailable" };
+
+/** The daily allowance for "Tidy my words", per member. Taking a use is one atomic step, so two taps cannot both take the last one. */
+export interface TidyAllowance {
+  take(limit: number): Promise<TidyUse>;
+  /** Gives one use back, for when the AI could not answer. */
+  giveBack(): Promise<void>;
+}

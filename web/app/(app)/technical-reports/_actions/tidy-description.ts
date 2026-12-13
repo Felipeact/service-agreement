@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { getContainer } from "@/composition";
-import { TECHNICAL_REPORTS_MODULE, canReport, hasModule, tidyIsFaithful } from "@/domain/technical-reports";
+import { TECHNICAL_REPORTS_MODULE, TIDY_DAILY_LIMIT, TIDY_EXHAUSTED_MESSAGE, canReport, hasModule, tidyIsFaithful } from "@/domain/technical-reports";
 
 /** What the editor gets back. A proposal is only text: it changes nothing until the technician accepts it. */
 export type TidyState = { success: true; text: string } | { success: false; message: string };
@@ -26,8 +26,14 @@ export async function tidyDescriptionAction(notes: unknown): Promise<TidyState> 
 
   const parsed = inputSchema.safeParse(notes);
   if (!parsed.success) return { success: false, message: parsed.error.issues[0]?.message ?? "Write a little more first." };
+  // The use is taken before the AI is called, so a burst of taps cannot slip past the daily limit.
+  const use = await container.takeTidyUse(TIDY_DAILY_LIMIT);
+  if (!use.ok) return { success: false, message: use.reason === "exhausted" ? TIDY_EXHAUSTED_MESSAGE : "The suggestion is not available right now. Your words are unchanged." };
   const proposal = await container.tidyReportDescription(parsed.data);
-  if (!proposal.ok) return { success: false, message: "The suggestion is not available right now. Your words are unchanged." };
+  if (!proposal.ok) {
+    await container.giveBackTidyUse(); // the AI could not answer, so it does not cost the member a suggestion
+    return { success: false, message: "The suggestion is not available right now. Your words are unchanged." };
+  }
   if (!tidyIsFaithful(parsed.data, proposal.text)) return { success: false, message: "The suggestion changed your numbers, so it was dropped. Your words are unchanged." };
   return { success: true, text: proposal.text };
 }

@@ -352,3 +352,12 @@ describe("retention years", () => {
     for (const bad of [0, 16, 7.5, "", "abc", null, undefined, -3]) expect(validateRetentionYears(bad).ok).toBe(false);
   });
 });
+
+describe("tidy allowance", () => {
+  test("is 30 a day, and the message names it and says the member's own words still save", async () => {
+    const { TIDY_DAILY_LIMIT, TIDY_EXHAUSTED_MESSAGE } = await import("./index");
+    expect(TIDY_DAILY_LIMIT).toBe(30);
+    expect(TIDY_EXHAUSTED_MESSAGE).toContain("30");
+    expect(TIDY_EXHAUSTED_MESSAGE).toContain("Your own words still save fine");
+  });
+});

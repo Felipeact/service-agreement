@@ -64,6 +64,7 @@ import { reactPdfTechnicalReportRenderer } from "@/infrastructure/documents/tech
 import { makeReportPdf } from "@/application/use-cases/report-pdf";
 import { NEUTRAL_ACCENT } from "@/domain/agreement/document";
 import { formatReportNumber } from "@/domain/technical-reports";
+import { supabaseTidyAllowance } from "@/infrastructure/supabase/technical-report-tidy-allowance";
 import { supabaseTechnicalReportRetention } from "@/infrastructure/supabase/technical-report-retention";
 import { supabaseTechnicalReportPhotos } from "@/infrastructure/supabase/technical-report-photos";
 import { assemblyAiTranscriber } from "@/infrastructure/assemblyai/transcriber";
@@ -291,6 +292,8 @@ export async function getContainer() {
     listReports: supabaseTechnicalReportReader(supabase).list,
     getReport: supabaseTechnicalReportReader(supabase).get,
     saveReport: supabaseTechnicalReportWriter(supabase).save,
+    takeTidyUse: supabaseTidyAllowance(supabase).take,
+    giveBackTidyUse: supabaseTidyAllowance(supabase).giveBack,
     tidyReportDescription: claudeDescriptionTidier({ apiKey: process.env.ANTHROPIC_API_KEY }).tidy,
     reportPdf: makeReportPdf({
       getReport: supabaseTechnicalReportReader(supabase).get,
