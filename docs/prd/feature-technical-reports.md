@@ -5,7 +5,7 @@
 >
 > <!-- Possible values: "Awaiting implementation" | "Implemented". Update to "Implemented" when all specifications are complete. -->
 >
-> **Build progress at the date above (not part of the status):** Specs 01 to 12, 16 and 21 are built in code. Gaps inside them: the signed-in screens have not been run in a browser (only the public page has), the five-step editor is built but not run in a browser, and the confirmation email needs a live send test. Not built: Spec 13 (webhook), 14 (stored PDF), 15 (photos and signature), 17 (dictation), 18 (checklist suggestions and nameplate reading), 19 (offline drafts) and 20 (retention and deletion). The build record lives in `ROADMAP.md` (Phase 5.8) and `CONTEXT.md`.
+> **Build progress at the date above (not part of the status):** Specs 01 to 12, 16 and 21 are built in code. Gaps inside them: the signed-in screens have not been run in a browser (only the public page has), the five-step editor is built but not run in a browser, and the confirmation email needs a live send test. Spec 13 (webhook) is built but not applied or run live. Not built: 14 (stored PDF), 15 (photos and signature), 17 (dictation), 18 (checklist suggestions and nameplate reading), 19 (offline drafts) and 20 (retention and deletion). The build record lives in `ROADMAP.md` (Phase 5.8) and `CONTEXT.md`.
 
 ## 1. Overview
 
@@ -483,7 +483,7 @@ Objective: works without signal, and can be sold.
 - **Phase:** 4
 - **Objective (what):** Notify an address chosen by the company when a report is confirmed (and, optionally, sent).
 - **Intent (why):** Other systems should react without polling.
-- **Context:** The existing outbox and n8n automation; a signing scheme already exists for callbacks. Not built.
+- **Context:** The existing outbox and n8n automation; a signing scheme already exists for callbacks. Built 2026-12-13 as its own lane next to the outbox. Owner decisions recorded: the address is set by the company, messages are signed with HMAC-SHA256, delivery goes through n8n.
 - **Actors:** Owners and admins (configure); the system.
 - **Behavior description:** An owner or admin sets one HTTPS address and sees a signing secret once. When a report is confirmed, a message with the report number, version, status and a link to read it through the API is queued and delivered with a signature and retries; failures are visible.
 - **Inputs and outputs:** In: the address. Out: signed HTTP messages.

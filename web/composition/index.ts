@@ -64,6 +64,10 @@ import { reactPdfTechnicalReportRenderer } from "@/infrastructure/documents/tech
 import { makeReportPdf } from "@/application/use-cases/report-pdf";
 import { NEUTRAL_ACCENT } from "@/domain/agreement/document";
 import { formatReportNumber } from "@/domain/technical-reports";
+import { supabaseReportWebhookCallbacks, supabaseReportWebhookStore } from "@/infrastructure/supabase/report-webhooks";
+import { makeWebhookSender } from "@/infrastructure/webhooks/sender";
+import { newWebhookSecret, webhookHeaders } from "@/infrastructure/webhooks/signing";
+import { makeConfigureReportWebhook, makeDeliverReportWebhook, type DeliverResult } from "@/application/use-cases/report-webhook";
 import { supabaseTidyAllowance } from "@/infrastructure/supabase/technical-report-tidy-allowance";
 import { supabaseTechnicalReportRetention } from "@/infrastructure/supabase/technical-report-retention";
 import { supabaseTechnicalReportPhotos } from "@/infrastructure/supabase/technical-report-photos";
@@ -292,6 +296,15 @@ export async function getContainer() {
     listReports: supabaseTechnicalReportReader(supabase).list,
     getReport: supabaseTechnicalReportReader(supabase).get,
     saveReport: supabaseTechnicalReportWriter(supabase).save,
+    // The report webhook (owner and admin). Its secret is sealed with its own key, so a leak of another key opens nothing here.
+    reportWebhookState: supabaseReportWebhookStore(supabase).state,
+    clearReportWebhook: supabaseReportWebhookStore(supabase).clear,
+    configureReportWebhook: makeConfigureReportWebhook({
+      store: supabaseReportWebhookStore(supabase),
+      sender: makeWebhookSender(),
+      tokens: makePortalTokens(process.env.REPORT_WEBHOOK_KEY),
+      signing: reportWebhookSigning,
+    }),
     takeTidyUse: supabaseTidyAllowance(supabase).take,
     giveBackTidyUse: supabaseTidyAllowance(supabase).giveBack,
     tidyReportDescription: claudeDescriptionTidier({ apiKey: process.env.ANTHROPIC_API_KEY }).tidy,
@@ -523,6 +536,35 @@ export function getReportConfirmationContainer() {
 }
 
 export type AutomationContainer = Awaited<ReturnType<typeof getAutomationContainer>>;
+
+const reportWebhookSigning = { nowSeconds: () => Math.floor(Date.now() / 1000), newSecret: newWebhookSecret, headers: webhookHeaders };
+
+/**
+ * n8n's signed call for one report webhook delivery. No user session: `anon` with the publishable key, and the database checks
+ * the signature. Without `REPORT_WEBHOOK_KEY` the stored secrets cannot be opened, so every call answers unavailable.
+ */
+export async function getReportWebhookContainer(requestOrigin: string) {
+  const url = required("NEXT_PUBLIC_SUPABASE_URL", process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const key = required("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+  if (!process.env.REPORT_WEBHOOK_KEY) {
+    return {
+      deliver: async (): Promise<DeliverResult> => {
+        console.error("Report webhook callback refused: REPORT_WEBHOOK_KEY is not set");
+        return { ok: false, code: "unavailable" };
+      },
+    };
+  }
+  const supabase = createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  return {
+    deliver: makeDeliverReportWebhook({
+      callbacks: supabaseReportWebhookCallbacks(supabase),
+      sender: makeWebhookSender(),
+      tokens: makePortalTokens(process.env.REPORT_WEBHOOK_KEY),
+      signing: reportWebhookSigning,
+      apiBase: process.env.APP_BASE_URL || requestOrigin,
+    }),
+  };
+}
 
 /**
  * Wires DocuSeal's signed webhook (signature-webhook doors 1, 4, 5). No user session: the client is `anon` with the

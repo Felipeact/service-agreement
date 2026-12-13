@@ -40,3 +40,11 @@ export async function loadRetention() {
   const [due, years] = await Promise.all([container.reportsDue().catch(() => []), container.reportRetentionYears(member.orgId).catch(() => RETENTION_YEARS.default)]);
   return { enabled: true as const, due, years };
 }
+
+/** The company's webhook address and its latest deliveries, for an owner or admin. Anyone else, or a company without the module, gets `null`. */
+export async function loadWebhook() {
+  const { container, member, enabled } = await reportContext();
+  if (!enabled) return { enabled: false as const };
+  if (!canReport(member.role, "redact", false)) return { enabled: true as const, state: null };
+  return { enabled: true as const, state: await container.reportWebhookState().catch(() => null) };
+}

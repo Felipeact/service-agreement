@@ -1699,3 +1699,52 @@ export interface TidyAllowance {
   /** Gives one use back, for when the AI could not answer. */
   giveBack(): Promise<void>;
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Report webhook
+
+export type WebhookDeliveryOutcome = "queued" | "delivered" | "failed";
+
+/** One message to a company's address and what became of it. Identifiers and numbers only. */
+export type WebhookDelivery = {
+  id: string;
+  reportId: string;
+  number: number;
+  version: number;
+  outcome: WebhookDeliveryOutcome;
+  attempts: number;
+  httpStatus: number | null;
+  error: string | null;
+  createdAt: string;
+  finishedAt: string | null;
+};
+
+export type ReportWebhookState = { url: string | null; deliveries: WebhookDelivery[] };
+
+/** A company's one webhook address, set by an owner or admin. The sealed secret goes in and never comes back out to a member. */
+export interface ReportWebhookStore {
+  /** The address and the latest deliveries; null when the caller may not see them. */
+  state(): Promise<ReportWebhookState | null>;
+  save(url: string, sealedSecret: string): Promise<{ ok: true } | { ok: false; reason: ReportFailure }>;
+  clear(): Promise<{ ok: true } | { ok: false; reason: ReportFailure }>;
+}
+
+export type WebhookSendResult = { ok: true; status: number } | { ok: false; status: number | null; error: string };
+
+/** Sends one signed message to an address, refusing private networks. */
+export interface WebhookSender {
+  post(input: { url: string; headers: Record<string, string>; body: string }): Promise<WebhookSendResult>;
+}
+
+export type WebhookClaim =
+  | { state: "send"; deliveryId: string; url: string; secretSealed: string; attempt: number; report: { id: string; number: number; version: number; status: string; confirmedAt: string | null } }
+  | { state: "done"; outcome: WebhookDeliveryOutcome }
+  | { state: "removed" };
+
+export type WebhookResult = { ok: boolean; httpStatus: number | null; error: string | null };
+
+/** The signed calls n8n makes for a delivery; the database checks the signature. */
+export interface ReportWebhookCallbacks {
+  claim(callback: SignedCallback): Promise<{ ok: true; claim: WebhookClaim } | { ok: false; code: CallbackFailure }>;
+  complete(callback: SignedCallback, result: WebhookResult): Promise<{ ok: true; outcome: WebhookDeliveryOutcome; attempts: number } | { ok: false; code: CallbackFailure }>;
+}

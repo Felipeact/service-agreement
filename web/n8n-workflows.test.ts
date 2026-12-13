@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 
 /** The n8n exports of outbox-dispatch door 8, read as data. */
 const DIR = path.join(__dirname, "..", "automation", "n8n");
-const FILES = ["events.json", "W1-agreement-sent.json", "W3-agreement-decided.json", "W5-stale-daily.json", "W7-renewal-daily.json", "W8-expiry-daily.json", "W2a-contract-ready.json", "W2b-signing-link.json", "W4-contract-signed.json"];
+const FILES = ["events.json", "W1-agreement-sent.json", "W3-agreement-decided.json", "W5-stale-daily.json", "W7-renewal-daily.json", "W8-expiry-daily.json", "W2a-contract-ready.json", "W2b-signing-link.json", "W4-contract-signed.json", "W9-report-webhook.json"];
 
 type N8nNode = { name: string; type: string; parameters: Record<string, unknown>; credentials?: Record<string, unknown>; onError?: string };
 type Link = { node: string; type: string; index: number };
@@ -34,7 +34,7 @@ function reachable(wf: Workflow, name: string, output: number): N8nNode[] {
 }
 
 const notifyNodes = (wf: Workflow) =>
-  wf.nodes.filter((node) => node.type === "n8n-nodes-base.httpRequest" && String(node.parameters.url).includes("/api/automation/notify"));
+  wf.nodes.filter((node) => node.type === "n8n-nodes-base.httpRequest" && /\/api\/automation\/(notify|report-webhook)$/.test(String(node.parameters.url)));
 
 /** The Set node whose `body` the notify node sends: notify <- Crypto <- Set. */
 function bodyOf(wf: Workflow, notify: N8nNode): { body: string; signer: N8nNode } {
@@ -209,7 +209,7 @@ describe("the n8n workflow exports", () => {
     expect(wf.settings.timezone).toBe("America/Vancouver");
   });
 
-  test("C1034: the events webhook answers on receipt and routes exactly the six listed types; the fallback starts no workflow", () => {
+  test("C1034: the events webhook answers on receipt and routes exactly the seven listed types; the fallback starts no workflow", () => {
     const wf = load("events.json");
     const webhook = wf.nodes.find((node) => node.type === "n8n-nodes-base.webhook") as N8nNode;
     expect(webhook.parameters.responseMode).toBe("onReceived");
@@ -222,7 +222,7 @@ describe("the n8n workflow exports", () => {
       expect(rule.conditions.conditions[0].leftValue).toBe("={{ $json.type }}");
       return rule.conditions.conditions[0].rightValue;
     });
-    expect(routed).toEqual(["agreement.sent", "agreement.refused", "agreement.changes_requested", "agreement.accepted", "contract.sent_for_signature", "contract.completed"]);
+    expect(routed).toEqual(["agreement.sent", "agreement.refused", "agreement.changes_requested", "agreement.accepted", "contract.sent_for_signature", "contract.completed", "report.confirmed"]);
 
     const target = (output: number) => {
       const nodes = nextOf(wf, router.name, output);
@@ -236,10 +236,11 @@ describe("the n8n workflow exports", () => {
     expect(target(3)).toMatch(/^W2a /);
     expect(target(4)).toMatch(/^W2b /);
     expect(target(5)).toMatch(/^W4 /);
+    expect(target(6)).toMatch(/^W9 /);
 
     expect((router.parameters.options as { fallbackOutput: string }).fallbackOutput).toBe("extra");
-    expect(wf.connections[router.name].main).toHaveLength(7);
-    expect(reachable(wf, router.name, 6).some((node) => node.type === "n8n-nodes-base.executeWorkflow")).toBe(false);
+    expect(wf.connections[router.name].main).toHaveLength(8);
+    expect(reachable(wf, router.name, 7).some((node) => node.type === "n8n-nodes-base.executeWorkflow")).toBe(false);
   });
 
   test("C1035: no export contains $env, every notify URL starts with __SA_APP_BASE_URL__, every signer uses __SA_HMAC_SECRET__", () => {
@@ -255,7 +256,7 @@ describe("the n8n workflow exports", () => {
         expect(signer.parameters.secret, `${file} ${signer.name}`).toBe("__SA_HMAC_SECRET__");
       }
     }
-    expect(notifyCount).toBe(10);
+    expect(notifyCount).toBe(11);
   });
 
   test("C1035: the signature is checked before routing, over <X-SA-Timestamp>.<raw body> with __SA_HMAC_SECRET__, with the 300 s window", () => {
@@ -305,6 +306,7 @@ describe("the n8n workflow exports", () => {
     ["W2a-contract-ready.json", 0, "W2a", theEnd],
     ["W2b-signing-link.json", 0, "W2b", theEnd],
     ["W4-contract-signed.json", 0, "W4", theEnd],
+    ["W9-report-webhook.json", 0, "W9", theEnd],
   ] as const;
 
   describe.each(CALLS)("C1052: notify call %s #%i (%s)", (file, index, _label, nextStep) => {
@@ -454,9 +456,9 @@ describe("W8, the expiry export (proposal-expiry door 8)", () => {
     expect(raw("W8-expiry-daily.json")).not.toMatch(/"credentials"/);
   });
 
-  test("C1260: the folder holds nine exports and ten notify calls", () => {
-    expect(FILES).toHaveLength(9);
-    expect(FILES.reduce((count, file) => count + notifyNodes(load(file)).length, 0)).toBe(10);
+  test("C1260: the folder holds ten exports and eleven notify calls", () => {
+    expect(FILES).toHaveLength(10);
+    expect(FILES.reduce((count, file) => count + notifyNodes(load(file)).length, 0)).toBe(11);
   });
 });
 
@@ -496,3 +498,21 @@ describe("W2a, W2b and W4, the contract exports (contract-automation door 5)", (
   });
 });
 
+
+describe("W9, the report webhook export", () => {
+  const wf = load("W9-report-webhook.json");
+  const call = notifyNodes(wf)[0];
+
+  test("it calls the report webhook route with only the delivery id, taken from the events workflow", () => {
+    expect(call.parameters.url).toBe("__SA_APP_BASE_URL__/api/automation/report-webhook");
+    const { body } = bodyOf(wf, call);
+    expect(body).toBe("={{ JSON.stringify({ deliveryId: $('When called by events').first().json.deliveryId }) }}");
+  });
+
+  test("the events workflow passes the delivery id on", () => {
+    const events = load("events.json");
+    const set = events.nodes.find((node) => node.name === "Event") as N8nNode;
+    const names = (set.parameters.assignments as { assignments: { name: string; value: string }[] }).assignments.map((item) => item.name);
+    expect(names).toContain("deliveryId");
+  });
+});

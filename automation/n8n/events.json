@@ -130,6 +130,12 @@
               "name": "contractId",
               "value": "={{ JSON.parse($('Raw body').item.json.rawBody).entityId }}",
               "type": "string"
+            },
+            {
+              "id": "494d0177-f8f1-5e78-ba5d-3f41986a5761",
+              "name": "deliveryId",
+              "value": "={{ JSON.parse($('Raw body').item.json.rawBody).deliveryId }}",
+              "type": "string"
             }
           ]
         },
@@ -292,6 +298,30 @@
               },
               "renameOutput": true,
               "outputKey": "W4"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "02483420-31ef-5a51-9952-4dbebb74ed05",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "report.confirmed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "W9"
             }
           ]
         },
@@ -440,6 +470,28 @@
         1320,
         400
       ]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "W9 report webhook"
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "3588e115-55b1-5d6f-ad9e-8eeb470b2bb3",
+      "name": "Run W9",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        550
+      ]
     }
   ],
   "connections": {
@@ -545,6 +597,13 @@
         [
           {
             "node": "Run W4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Run W9",
             "type": "main",
             "index": 0
           }
