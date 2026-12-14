@@ -26,9 +26,15 @@ describe("the proxy on DocuSeal's webhook", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
-  test.each(["/api/webhooks", "/api/other/docuseal", "/webhooks/docuseal"])("C1737: signed out, %s still redirects to /login", async (path) => {
+  test.each(["/api/webhooks", "/api/other/docuseal"])("C1737: signed out, %s still redirects to /login", async (path) => {
     const response = await call(path);
     expect(response.status).toBe(307);
     expect(new URL(response.headers.get("location") as string).pathname).toBe("/login");
+  });
+
+  test.each(["/webhooks/docuseal"])("C1737: signed out, %s is not public and carries on to the 404", async (path) => {
+    const response = await call(path);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
   });
 });

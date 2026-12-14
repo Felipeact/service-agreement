@@ -8,7 +8,6 @@ vi.mock("@supabase/ssr", () => ({
 const { proxy } = await import("./proxy");
 
 const send = (path: string, method = "GET") => proxy(new NextRequest(new URL(path, "http://localhost:3000"), { method }));
-const locationPath = (response: Response) => new URL(response.headers.get("location") as string).pathname;
 
 beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
@@ -29,9 +28,9 @@ describe("the proxy on the billing paths", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
-  test.each(["/register/success/x", "/register/successx"])("C2531: signed out, %s redirects to /login", async (path) => {
+  test.each(["/register/success/x", "/register/successx"])("C2531: signed out, %s is not public and carries on to the 404", async (path) => {
     const response = await send(path);
-    expect(response.status).toBe(307);
-    expect(locationPath(response)).toBe("/login");
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
   });
 });

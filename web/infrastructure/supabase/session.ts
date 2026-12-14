@@ -16,18 +16,59 @@ const PUBLIC_PATHS = ["/", "/login", "/auth/confirm", "/pricing", "/modules/tech
  * (signature-webhook door 4).
  */
 const PUBLIC_PREFIXES = ["/review/", "/sign/", "/report-confirm/", "/api/automation/", "/api/webhooks/", "/concepts/", "/.well-known/", "/api/v1/"];
+/**
+ * The first segment of every address that needs a session: the signed-in app (`app/(app)/*`), the first-run setup, the
+ * OAuth consent, the API and the auth routes. A signed-out visitor on one of these is sent to sign in. Any other address
+ * that is not public is unknown, so it gets the public 404 instead of a sign-in page that implies something is there.
+ * `session-sections.test.ts` fails when a folder under `app/` is in neither this list nor the public ones.
+ */
+export const SIGNED_IN_SECTIONS = [
+  "agreements",
+  "assets",
+  "contacts",
+  "contracts",
+  "customers",
+  "imports",
+  "members",
+  "pipeline",
+  "reports",
+  "search",
+  "settings",
+  "sites",
+  "technical-reports",
+  "templates",
+  "setup",
+  "oauth",
+  "api",
+  "auth",
+] as const;
 const SIGN_IN_PATH = "/login";
 const HOME_PATH = "/pipeline";
+
+/** True when the address is reachable without a session. */
+export function isPublicPath(pathname: string): boolean {
+  return PUBLIC_PATHS.includes(pathname) || PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+}
+
+/** True when the address sits in a section that needs a session. */
+export function needsSession(pathname: string): boolean {
+  const section = pathname.split("/")[1] ?? "";
+  return (SIGNED_IN_SECTIONS as readonly string[]).includes(section);
+}
 
 function required(name: string, value: string | undefined): string {
   if (!value) throw new Error(`Missing environment variable ${name}`);
   return value;
 }
 
-/** Where a request goes before its page: `null` to carry on, else the sign-in page (signed out) or home (signed in on sign-in). */
+/**
+ * Where a request goes before its page: `null` to carry on, else the sign-in page (signed out, in a signed-in section) or
+ * home (signed in, on sign-in). A signed-out visitor on an unknown address carries on to the public 404.
+ */
 export function redirectTarget(pathname: string, signedIn: boolean): string | null {
   if (signedIn) return pathname === SIGN_IN_PATH ? HOME_PATH : null;
-  return PUBLIC_PATHS.includes(pathname) || PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix)) ? null : SIGN_IN_PATH;
+  if (isPublicPath(pathname)) return null;
+  return needsSession(pathname) ? SIGN_IN_PATH : null;
 }
 
 /**
