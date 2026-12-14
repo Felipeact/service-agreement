@@ -1,0 +1,90 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import Form from "next/form";
+import Link from "next/link";
+import { X } from "lucide-react";
+import { SearchInput } from "@/components/ui/search-input";
+import { Select } from "@/components/ui/select";
+import { KIND_LABELS, REPORT_KINDS } from "@/domain/technical-reports";
+import type { ReportFilter } from "@/domain/technical-reports/list";
+
+/** One filter that is on, with the address of the list without it. */
+export type ActiveFilter = { label: string; removeHref: string };
+
+type Props = {
+  filter: ReportFilter;
+  /** The technicians to choose from; the filter shows only for a manager with more than one. */
+  authors: string[];
+  canManage: boolean;
+  active: ActiveFilter[];
+  clearHref: string;
+};
+
+/** How long the search waits after the last key before it narrows the list. */
+const SEARCH_DELAY_MS = 350;
+
+/**
+ * Search, type and technician for the reports list. A choice applies at once and the search follows typing, through the address
+ * (`next/form`, so the page stays a Server Component and the result can be shared or bookmarked). Without JavaScript it is a plain
+ * form: Enter in the search applies everything. Filters that are on show as chips, each removable on its own.
+ */
+export function ReportFilters({ filter, authors, canManage, active, clearHref }: Props) {
+  const form = useRef<HTMLFormElement>(null);
+  const timer = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (timer.current) window.clearTimeout(timer.current);
+  }, []);
+
+  // The fields are uncontrolled, so a chip or a tab that changes the address brings them back in line. A field being used is left alone.
+  useEffect(() => {
+    const fields = form.current?.elements;
+    if (!fields) return;
+    const values: Record<string, string> = { q: filter.q, kind: filter.kind ?? "", author: filter.author ?? "" };
+    for (const [name, value] of Object.entries(values)) {
+      const field = fields.namedItem(name);
+      if ((field instanceof HTMLInputElement || field instanceof HTMLSelectElement) && field !== document.activeElement && field.value !== value) field.value = value;
+    }
+  }, [filter.q, filter.kind, filter.author]);
+
+  const handleApply = () => form.current?.requestSubmit();
+
+  const handleType = () => {
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(handleApply, SEARCH_DELAY_MS);
+  };
+
+  return (
+    <div className="flex flex-col gap-2.5">
+      <Form ref={form} action="/technical-reports" replace scroll={false} role="search" aria-label="Filter reports" className="flex flex-col gap-3 md:flex-row md:items-end">
+        {filter.tab !== "all" && <input type="hidden" name="status" value={filter.tab} />}
+        <div className="flex flex-col gap-1.5 md:flex-1">
+          <label htmlFor="report-search" className="text-[13px] font-medium text-ink">Search</label>
+          <SearchInput id="report-search" name="q" label="Search reports" defaultValue={filter.q} placeholder="Client, site, technician or report number" onChange={handleType} className="lg:[&_input]:h-10" />
+        </div>
+        <Select id="report-kind" name="kind" label="Type" defaultValue={filter.kind ?? ""} onChange={handleApply} className="md:w-52">
+          <option value="">All types</option>
+          {REPORT_KINDS.map((kind) => <option key={kind} value={kind}>{KIND_LABELS[kind]}</option>)}
+        </Select>
+        {canManage && authors.length > 1 && (
+          <Select id="report-author" name="author" label="Technician" defaultValue={filter.author ?? ""} onChange={handleApply} className="md:w-52">
+            <option value="">All technicians</option>
+            {authors.map((name) => <option key={name} value={name}>{name}</option>)}
+          </Select>
+        )}
+      </Form>
+      {active.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2" aria-label="Filters on">
+          {active.map((chip) => (
+            <Link key={chip.label} href={chip.removeHref} replace scroll={false} aria-label={`Remove filter: ${chip.label}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-pill-in-progress-border bg-pill-in-progress pr-2.5 pl-3 text-[13px] font-medium text-pill-in-progress-ink hover:border-action lg:min-h-8">
+              {chip.label}
+              <X aria-hidden="true" className="size-3.5" />
+            </Link>
+          ))}
+          <Link href={clearHref} replace scroll={false} className="inline-flex min-h-11 items-center px-2 text-[13px] font-semibold text-action hover:underline lg:min-h-8">Clear all</Link>
+        </div>
+      )}
+    </div>
+  );
+}

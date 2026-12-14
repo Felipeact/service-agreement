@@ -34,7 +34,8 @@ function NavEntry({ item, pathname, onNavigate, pillId, count }: { item: NavItem
   }
   const path = pathname.split("?")[0];
   const isSibling = (item.except ?? []).some((other) => path === other || path.startsWith(`${other}/`));
-  const active = !isSibling && (path === item.href || path.startsWith(`${item.href}/`));
+  const isAlso = (item.also ?? []).some((other) => path === other || path.startsWith(`${other}/`));
+  const active = isAlso || (!isSibling && (path === item.href || path.startsWith(`${item.href}/`)));
   return (
     <Link
       href={item.href}

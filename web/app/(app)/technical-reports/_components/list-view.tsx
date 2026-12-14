@@ -3,12 +3,11 @@ import type { ReportSummary } from "@/application/ports";
 import { PageHeader } from "@/components/shell/page-header";
 import { EmptyPanel } from "@/components/ui/empty-panel";
 import { LinkButton } from "@/components/ui/link-button";
-import { Button } from "@/components/ui/button";
-import { SearchInput } from "@/components/ui/search-input";
-import { Select } from "@/components/ui/select";
 import { StatusPill } from "@/components/ui/status-pill";
-import { KIND_LABELS, REPORT_KINDS, STATUS_LABELS, formatReportNumber } from "@/domain/technical-reports";
-import { REPORT_TABS, TAB_LABELS, authorsOf, filterReports, isUnfiltered, tabCounts, type ReportFilter } from "@/domain/technical-reports/list";
+import { KIND_LABELS, STATUS_LABELS, formatReportNumber } from "@/domain/technical-reports";
+import { REPORT_TABS, TAB_LABELS, authorsOf, filterReports, tabCounts, type ReportFilter } from "@/domain/technical-reports/list";
+import { ReportFilters, type ActiveFilter } from "./report-filters";
+import { InstallAppBanner } from "@/components/shell/install-app";
 
 const date = new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "UTC" });
 
@@ -34,6 +33,15 @@ function listHref(filter: ReportFilter, change: Partial<ReportFilter>): string {
   return text ? `/technical-reports?${text}` : "/technical-reports";
 }
 
+/** The filters that are on besides the tab, each with the address of the list without it. */
+function activeFilters(filter: ReportFilter): ActiveFilter[] {
+  return [
+    ...(filter.q ? [{ label: `"${filter.q}"`, removeHref: listHref(filter, { q: "" }) }] : []),
+    ...(filter.kind ? [{ label: KIND_LABELS[filter.kind], removeHref: listHref(filter, { kind: null }) }] : []),
+    ...(filter.author ? [{ label: filter.author, removeHref: listHref(filter, { author: null }) }] : []),
+  ];
+}
+
 const CELL = "px-4 py-2 max-md:flex max-md:items-baseline max-md:justify-between max-md:gap-3 max-md:py-1 md:py-3";
 const LABEL = "text-[12px] text-ink-2 md:hidden";
 
@@ -50,18 +58,10 @@ export function ReportListView({ reports, filter, canCreate, canManage = false }
       <PageHeader
         title="Field Reports"
         subtitle="What was done on site, ready to send."
-        action={
-          canCreate || canManage ? (
-            <div className="flex flex-col gap-2 sm:flex-row">
-              {canManage && <LinkButton href="/technical-reports/webhook">Webhook</LinkButton>}
-              {canManage && <LinkButton href="/technical-reports/retention">Data retention</LinkButton>}
-              {canCreate && <LinkButton href="/technical-reports/assistant">Talk to the assistant</LinkButton>}
-              {canCreate && <LinkButton href="/technical-reports/new" variant="primary">New report</LinkButton>}
-            </div>
-          ) : undefined
-        }
+        action={canCreate ? <LinkButton href="/technical-reports/new" variant="primary" className="sm:hidden">New report</LinkButton> : undefined}
       />
       <>
+          {canCreate && <InstallAppBanner />}
           <nav aria-label="Report status" className="-mb-px flex gap-1 overflow-x-auto border-b border-hairline">
             {REPORT_TABS.map((tab) => (
               <Link key={tab} href={listHref(filter, { tab })} aria-current={filter.tab === tab ? "page" : undefined} className={`inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-[13px] font-semibold ${filter.tab === tab ? "border-action text-action" : "border-transparent text-ink-nav hover:text-ink"}`}>
@@ -71,31 +71,14 @@ export function ReportListView({ reports, filter, canCreate, canManage = false }
             ))}
           </nav>
 
-          <form method="get" action="/technical-reports" role="search" className="flex flex-col gap-3 md:flex-row md:items-end">
-            {filter.tab !== "all" && <input type="hidden" name="status" value={filter.tab} />}
-            <SearchInput name="q" label="Search reports" defaultValue={filter.q} placeholder="Client, site, technician or report number" className="md:flex-1" />
-            <Select id="report-kind" name="kind" label="Type" defaultValue={filter.kind ?? ""} className="md:w-52">
-              <option value="">All types</option>
-              {REPORT_KINDS.map((kind) => <option key={kind} value={kind}>{KIND_LABELS[kind]}</option>)}
-            </Select>
-            {canManage && authors.length > 1 && (
-              <Select id="report-author" name="author" label="Technician" defaultValue={filter.author ?? ""} className="md:w-52">
-                <option value="">All technicians</option>
-                {authors.map((name) => <option key={name} value={name}>{name}</option>)}
-              </Select>
-            )}
-            <div className="flex gap-2">
-              <Button type="submit" variant="primary" className="max-md:flex-1">Apply</Button>
-              {!isUnfiltered(filter) && <LinkButton href="/technical-reports" className="max-md:flex-1">Clear</LinkButton>}
-            </div>
-          </form>
+          <ReportFilters filter={filter} authors={authors} canManage={canManage} active={activeFilters(filter)} clearHref={listHref(filter, { q: "", kind: null, author: null })} />
 
           {reports.length === 0 ? (
             <EmptyPanel title="No reports yet" text="Write the first report after your next job. Talk to the assistant, or start one by hand.">
               {canCreate && <LinkButton href="/technical-reports/new" variant="primary">New report</LinkButton>}
             </EmptyPanel>
           ) : shown.length === 0 ? (
-            <EmptyPanel title="No reports match" text="Try another status, or clear the search and filters.">
+            <EmptyPanel title="No reports match" text={filter.tab === "all" ? "Change the search or remove a filter." : `None in ${TAB_LABELS[filter.tab]}. Try another status, or remove a filter.`}>
               <LinkButton href="/technical-reports">Show all reports</LinkButton>
             </EmptyPanel>
           ) : (

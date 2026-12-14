@@ -16,6 +16,7 @@ import type { ItemWords } from "@/domain/org-settings";
 import { ItemWordsProvider } from "./item-words";
 import type { TechnicalNav } from "./nav-items";
 import { SidebarNav } from "./sidebar-nav";
+import { ServiceWorkerRegistrar } from "./install-app";
 
 const PRODUCT_NAME = "Service Pacts";
 const SEARCH_SHORTCUT = "/";
@@ -29,8 +30,10 @@ type AppShellProps = {
   signOut: () => Promise<void>;
   /** Agreements that need the estimator, for the bell; 0 shows the bell without a count. */
   followUps?: number;
-  /** The New agreement button for the top bar (writers only); its dialog is built on the server. */
+  /** The New agreement button for the top bar (writers only); its dialog is built on the server. Shown in Service Pacts. */
   newAgreement?: ReactNode;
+  /** The New report button for the top bar (members who may write a field report). Shown in Field Reports instead of New agreement. */
+  newReport?: ReactNode;
   /** The Ask AI button and its panel (the server wires its actions). */
   askAi?: ReactNode;
   /** The org's item words, for the Sites link; the default when absent. */
@@ -76,11 +79,15 @@ function SidebarFooter({ plan, email, role, signOut, full = false }: { plan?: Pl
 }
 
 /** A white sidebar floating on the pale ground, a soft top bar with search, the New agreement button and the account menu; below 1024px a frosted bar and a menu. */
-export function AppShell({ children, orgName, email, signOut, followUps = 0, newAgreement, askAi, words, frozen, reports, technical, role, plan, counts }: AppShellProps) {
+export function AppShell({ children, orgName, email, signOut, followUps = 0, newAgreement, newReport, askAi, words, frozen, reports, technical, role, plan, counts }: AppShellProps) {
   const pathname = usePathname();
   // The modules this member can open, and the one this page belongs to (the card, the top bar and the sidebar follow it).
   const modules = availableModules(technical);
   const current = activeModule(pathname, modules);
+  // The top bar speaks the module's language: in Field Reports it searches reports and starts a report, and the agreements bell stays in Service Pacts.
+  const isFieldReports = current.id === "field-reports";
+  const searchAction = isFieldReports ? "/technical-reports" : "/search";
+  const primaryAction = isFieldReports ? newReport : newAgreement;
   const topSearchRef = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   // Desktop only: the sidebar slides away to give the work the full width. The choice is remembered per browser.
@@ -132,6 +139,7 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
         collapsed ? "lg:grid-cols-[0px_minmax(0,1fr)]" : "lg:grid-cols-[280px_minmax(0,1fr)]"
       }`}
     >
+      <ServiceWorkerRegistrar />
       <aside id="app-sidebar" inert={collapsed} className="sticky top-0 z-20 hidden h-dvh min-w-0 overflow-hidden lg:block">
         <div
           className={`h-full w-[280px] p-3 transition-[opacity,translate] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-opacity ${
@@ -171,18 +179,18 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
           >
             <PanelLeftIcon aria-hidden="true" className="size-[18px]" />
           </button>
-          <form method="get" action="/search" role="search" className="relative hidden w-full max-w-md flex-1 lg:block">
+          <form method="get" action={searchAction} role="search" className="relative hidden w-full max-w-md flex-1 lg:block">
             <SearchIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-ink-2" />
-            <input ref={topSearchRef} type="search" name="q" maxLength={SEARCH_MAX} aria-label="Search" aria-keyshortcuts="Control+K Meta+K" placeholder="Search customers, sites, agreements" className="h-10 w-full rounded-control border border-field bg-surface pr-12 pl-8 text-[13px] text-ink" />
+            <input ref={topSearchRef} type="search" name="q" maxLength={SEARCH_MAX} aria-label="Search" aria-keyshortcuts="Control+K Meta+K" placeholder={isFieldReports ? "Search reports by client, site or number" : "Search customers, sites, agreements"} className="h-10 w-full rounded-control border border-field bg-surface pr-12 pl-8 text-[13px] text-ink" />
             <kbd aria-hidden="true" className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded-[4px] border border-hairline bg-ground px-1.5 text-[11px] text-ink-2">⌘K</kbd>
           </form>
           <div className="ml-auto flex items-center gap-1">
             {askAi}
-            <Link href="/search" aria-label="Search" className="inline-flex size-11 items-center justify-center rounded-control text-ink hover:bg-board lg:hidden">
+            <Link href={isFieldReports ? "/technical-reports#report-search" : "/search"} aria-label={isFieldReports ? "Search reports" : "Search"} className="inline-flex size-11 items-center justify-center rounded-control text-ink hover:bg-board lg:hidden">
               <SearchIcon aria-hidden="true" className="size-[18px]" />
             </Link>
-            <FollowUpBell count={followUps} />
-            {newAgreement && <span className="hidden sm:block">{newAgreement}</span>}
+            {!isFieldReports && <FollowUpBell count={followUps} />}
+            {primaryAction && <span className="hidden sm:block">{primaryAction}</span>}
             <span className="max-lg:hidden">
               <UserMenu email={email} role={role} orgName={orgName} canManageBilling={Boolean(plan?.canManage)} signOut={signOut} />
             </span>

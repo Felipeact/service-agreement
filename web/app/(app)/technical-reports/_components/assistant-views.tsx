@@ -19,12 +19,12 @@ export function Screen({ children, overlay }: { children: ReactNode; overlay?: R
   );
 }
 
-export function ScreenHeader({ title, badge, back }: { title: string; badge?: ReactNode; back?: { href: string } | { onClick: () => void; label: string } }) {
+export function ScreenHeader({ title, badge, back }: { title: string; badge?: ReactNode; back?: { href: string; label?: string } | { onClick: () => void; label: string } }) {
   const backClass = "grid size-11 shrink-0 place-items-center rounded-control text-ink hover:bg-board";
   return (
     <header className="flex min-h-14 shrink-0 items-center gap-1 border-b border-hairline px-2">
       {back && ("href" in back
-        ? <Link href={back.href} aria-label="Back to reports" className={backClass}><ChevronLeft className="size-5" /></Link>
+        ? <Link href={back.href} aria-label={back.label ?? "Back to reports"} className={backClass}><ChevronLeft className="size-5" /></Link>
         : <button type="button" aria-label={back.label} onClick={back.onClick} className={backClass}><ChevronLeft className="size-5" /></button>)}
       <h1 className="min-w-0 flex-1 truncate px-1 text-[16px] font-semibold">{title}</h1>
       {badge}

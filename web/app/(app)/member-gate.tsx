@@ -11,6 +11,8 @@ import { canWriteRecords } from "@/components/records/state";
 import { signOutAction } from "./actions";
 import { NewAgreementLauncher } from "./new-agreement-launcher";
 import { AskAi } from "@/components/shell/ask-ai";
+import { fieldReportsAccess } from "@/components/shell/modules";
+import { NewReportButton } from "@/components/shell/new-report-button";
 import { askAiAction } from "./ask-ai-actions";
 
 /** Checks the session again behind the proxy, which a matcher change could bypass. Render it inside Suspense (door 6). */
@@ -35,7 +37,7 @@ export async function MemberGate({ children }: { children: ReactNode }) {
   if (member.role === "technician") {
     const words = await getItemWords(member.orgId);
     return (
-      <AppShell orgName={member.orgName} email={member.email} signOut={signOutAction} words={words} role={member.role} technical={{ enabled: hasReports, technicianOnly: true }}>
+      <AppShell orgName={member.orgName} email={member.email} signOut={signOutAction} words={words} role={member.role} newReport={hasReports ? <NewReportButton /> : undefined} technical={{ enabled: hasReports, technicianOnly: true }}>
         {children}
       </AppShell>
     );
@@ -54,7 +56,7 @@ export async function MemberGate({ children }: { children: ReactNode }) {
       : null;
 
   return (
-    <AppShell orgName={member.orgName} email={member.email} signOut={signOutAction} followUps={followUps} askAi={<AskAi actions={{ ask: askAiAction }} />} newAgreement={canWriteRecords(member.role) ? <NewAgreementLauncher /> : undefined} words={words} role={member.billingRole ?? member.role} plan={plan} counts={{ "/pipeline": openCount }} reports={reportAccess(member.billingRole ?? member.role) !== "none"} technical={{ enabled: hasReports, technicianOnly: false }} frozen={member.frozen ? { canRenew: member.billingRole === "owner" || member.billingRole === "admin" } : undefined}>
+    <AppShell orgName={member.orgName} email={member.email} signOut={signOutAction} followUps={followUps} askAi={<AskAi actions={{ ask: askAiAction }} />} newAgreement={canWriteRecords(member.role) ? <NewAgreementLauncher /> : undefined} newReport={hasReports && fieldReportsAccess(member.billingRole ?? member.role).canCreate ? <NewReportButton /> : undefined} words={words} role={member.billingRole ?? member.role} plan={plan} counts={{ "/pipeline": openCount }} reports={reportAccess(member.billingRole ?? member.role) !== "none"} technical={{ enabled: hasReports, technicianOnly: false }} frozen={member.frozen ? { canRenew: member.billingRole === "owner" || member.billingRole === "admin" } : undefined}>
       {children}
     </AppShell>
   );
