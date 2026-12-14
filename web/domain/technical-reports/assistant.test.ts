@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { applyNameplate, applyPatch, blankAssistantDraft, isEcho, isNameplateRequest, nameplateIsEmpty, readNameplate, keepWhatWasHeard, missingFromDraft, readAssistantAnswer, replyIsFaithful, type AssistantTurn } from "./assistant";
+import { applyNameplate, applyPatch, blankAssistantDraft, isEcho, isNameplateRequest, isPhotoRequest, nameplateIsEmpty, readNameplate, keepWhatWasHeard, missingFromDraft, readAssistantAnswer, replyIsFaithful, type AssistantTurn } from "./assistant";
 
 const said = (text: string): AssistantTurn => ({ role: "technician", text });
 
@@ -126,5 +126,12 @@ describe("isNameplateRequest", () => {
   test("hears a request to look at the plate, not talk about one", () => {
     for (const said of ["read the nameplate", "Can you scan the data plate?", "check the label please"]) expect(isNameplateRequest(said)).toBe(true);
     for (const said of ["the belt is cracked", "the plate was rusty yesterday"]) expect(isNameplateRequest(said)).toBe(false);
+  });
+});
+
+describe("isPhotoRequest", () => {
+  test("hears a request to keep a picture, not a mention of one", () => {
+    for (const said of ["take a photo", "keep that picture", "Snap a pic of the coil"]) expect(isPhotoRequest(said)).toBe(true);
+    for (const said of ["the photo is blurry", "belt is cracked"]) expect(isPhotoRequest(said)).toBe(false);
   });
 });

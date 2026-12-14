@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { ASSISTANT_GREETING, ASSISTANT_MAX_TURN_CHARS, applyNameplate, isEcho, isNameplateRequest, type AssistantDraft, type AssistantTurn, type Nameplate } from "@/domain/technical-reports/assistant";
+import { ASSISTANT_GREETING, ASSISTANT_MAX_TURN_CHARS, applyNameplate, isEcho, isNameplateRequest, isPhotoRequest, type AssistantDraft, type AssistantTurn, type Nameplate } from "@/domain/technical-reports/assistant";
+import { LIMITS } from "@/domain/technical-reports";
 import { fingerprint, writeDraft } from "@/lib/offline-draft";
+import { keepSessionPhoto, listSessionPhotos } from "@/lib/session-photos";
 import type { AssistantSpeechState, AssistantStartState, AssistantTurnState, NameplateState } from "../_actions/assistant";
 import { STREAM_SAMPLE_RATE, floatToPcm16, makeChunker, parseStreamMessage, streamUrl } from "./assistant-stream";
 import type { EditorValues } from "./report-editor";
@@ -41,7 +43,8 @@ function draftFrom(blank: EditorValues): AssistantDraft {
 }
 
 /** The assistant's draft laid over the empty report, in the shape the editor takes. */
-function toEditorValues(blank: EditorValues, draft: AssistantDraft): EditorValues {
+function toEditorValues(blank: EditorValues, draft: AssistantDraft, needsUnit: boolean): EditorValues {
+  const units = draft.units.length === 0 && needsUnit ? [{ tag: "", type: "", model: "", serial: "", items: [] }] : draft.units;
   return {
     ...blank,
     kind: draft.kind,
@@ -50,7 +53,7 @@ function toEditorValues(blank: EditorValues, draft: AssistantDraft): EditorValue
     summary: draft.summary,
     description: draft.description,
     recommended: draft.recommended,
-    units: draft.units.map((unit) => ({ id: null, tag: unit.tag, type: unit.type, model: unit.model, serial: unit.serial, assetId: null, items: unit.items.map((item) => ({ description: item.description, result: item.result, note: item.note })) })),
+    units: units.map((unit) => ({ id: null, tag: unit.tag, type: unit.type, model: unit.model, serial: unit.serial, assetId: null, items: unit.items.map((item) => ({ description: item.description, result: item.result, note: item.note })) })),
   };
 }
 
@@ -70,6 +73,7 @@ export function AssistantSession({ blank, start, turn, speak, readPlate }: Props
   const [isCameraOn, setIsCameraOn] = useState(false);
   const [isReading, setIsReading] = useState(false);
   const [plate, setPlate] = useState<Nameplate | null>(null);
+  const [keptUnits, setKeptUnits] = useState<number[]>([]);
 
   const draftRef = useRef(draft);
   const turnsRef = useRef<AssistantTurn[]>([]);
@@ -86,6 +90,7 @@ export function AssistantSession({ blank, start, turn, speak, readPlate }: Props
   const camera = useRef<MediaStream | null>(null);
   const video = useRef<HTMLVideoElement | null>(null);
   const readPlateRef = useRef<() => Promise<string>>(async () => "");
+  const keepPhotoRef = useRef<() => Promise<string>>(async () => "");
 
   const goTo = (next: Phase) => {
     phaseRef.current = next;
@@ -153,6 +158,14 @@ export function AssistantSession({ blank, start, turn, speak, readPlate }: Props
     if (isOver.current) return;
     handleStopSpeaking();
     addLine({ role: "technician", text: text.slice(0, ASSISTANT_MAX_TURN_CHARS) });
+    if (isPhotoRequest(text) && !isNameplateRequest(text)) {
+      goTo("thinking");
+      const said = await keepPhotoRef.current();
+      if (isOver.current) return;
+      addLine({ role: "assistant", text: said });
+      await sayAloud(said);
+      return;
+    }
     if (isNameplateRequest(text)) {
       goTo("thinking");
       const said = await readPlateRef.current();
@@ -296,6 +309,38 @@ export function AssistantSession({ blank, start, turn, speak, readPlate }: Props
   };
   useEffect(() => { readPlateRef.current = readFromCamera; });
 
+  // Photos kept earlier and not yet added to a report are still on this phone.
+  useEffect(() => {
+    void listSessionPhotos().then((photos) => setKeptUnits(photos.map((photo) => photo.unit)));
+  }, []);
+
+  /** Keeps one picture for the unit being worked on. It stays on this phone until the report is saved and the photo is added to it. */
+  const keepPhoto = async (): Promise<string> => {
+    if (!(await handleCameraOn())) return "I can't use the camera, so I can't keep a photo.";
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    const frame = video.current;
+    if (!frame || frame.videoWidth === 0) return "The camera isn't ready yet. Try again in a moment.";
+    const unit = Math.max(0, draftRef.current.units.length - 1);
+    if (keptUnits.filter((kept) => kept === unit).length >= LIMITS.photosPerUnit) return `This unit already has ${LIMITS.photosPerUnit} photos.`;
+    const scale = Math.min(1, 2000 / Math.max(frame.videoWidth, frame.videoHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(frame.videoWidth * scale);
+    canvas.height = Math.round(frame.videoHeight * scale);
+    canvas.getContext("2d")?.drawImage(frame, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+    if (!blob) return "That photo didn't come out. Try again.";
+    const isKept = await keepSessionPhoto({ id: crypto.randomUUID(), unit, blob, takenAt: Date.now() });
+    if (!isKept) return "This phone has no room to keep the photo.";
+    setKeptUnits((current) => [...current, unit]);
+    return "Photo kept.";
+  };
+  useEffect(() => { keepPhotoRef.current = keepPhoto; });
+
+  const handleKeepPhoto = async () => {
+    const said = await keepPhoto();
+    setNotice(said === "Photo kept." ? null : said);
+  };
+
   const handleReadPlate = async () => {
     const said = await readFromCamera();
     addLine({ role: "assistant", text: said });
@@ -326,7 +371,7 @@ export function AssistantSession({ blank, start, turn, speak, readPlate }: Props
   };
 
   const handleOpenEditor = () => {
-    const values = toEditorValues(blank, draft);
+    const values = toEditorValues(blank, draft, keptUnits.length > 0);
     const isKept = writeDraft(window.localStorage, null, values, fingerprint(blank), Date.now());
     if (!isKept) return setNotice("This phone could not keep the draft. Nothing was lost on screen; try again.");
     router.push("/technical-reports/new");
@@ -361,6 +406,7 @@ export function AssistantSession({ blank, start, turn, speak, readPlate }: Props
     <div className="flex flex-col gap-2 sm:flex-row">
       {!isCameraOn && <Button type="button" size="lg" onClick={() => void handleCameraOn()}>Camera on</Button>}
       {isCameraOn && <Button type="button" variant="primary" size="lg" disabled={isReading} onClick={() => void handleReadPlate()}>{isReading ? "Reading…" : "Read the nameplate"}</Button>}
+      {isCameraOn && <Button type="button" size="lg" onClick={() => void handleKeepPhoto()}>Keep photo</Button>}
       {isCameraOn && <Button type="button" size="lg" onClick={stopCamera}>Camera off</Button>}
     </div>
   );
@@ -406,7 +452,7 @@ export function AssistantSession({ blank, start, turn, speak, readPlate }: Props
           {isLive && <Button type="button" size="lg" onClick={() => setIsHandsFull(true)}>Hands full</Button>}
           {isLive && <Button type="button" size="lg" onClick={handleEnd}>End session</Button>}
           {phase === "ended" && <Button type="button" size="lg" onClick={handleStart}>Start again</Button>}
-          {hasDraft && !isLive && <Button type="button" variant="primary" size="lg" onClick={handleOpenEditor}>Open the draft in the editor</Button>}
+          {(hasDraft || keptUnits.length > 0) && !isLive && <Button type="button" variant="primary" size="lg" onClick={handleOpenEditor}>Open the draft in the editor</Button>}
         </div>
       </div>
 
@@ -414,10 +460,11 @@ export function AssistantSession({ blank, start, turn, speak, readPlate }: Props
         <div className="relative overflow-hidden rounded-card border border-night-line bg-night" aria-label="Camera view">
           <video ref={video} muted playsInline className="aspect-[4/3] w-full object-cover" />
           <span className="absolute left-3 top-3 inline-flex items-center gap-2 rounded-full border border-danger-border bg-danger-tint px-3 py-1 text-[12px] font-semibold text-danger"><span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-danger" />Camera on</span>
-          <p className="absolute inset-x-3 bottom-3 rounded-control bg-night/80 px-3 py-2 text-[13px] text-surface">Say &quot;read the nameplate&quot; or tap the button below. Only one picture is taken, and it isn&apos;t kept.</p>
+          <p className="absolute inset-x-3 bottom-3 rounded-control bg-night/80 px-3 py-2 text-[13px] text-surface">Say &quot;read the nameplate&quot; or &quot;take a photo&quot;. A picture is taken only when you ask. A nameplate picture isn&apos;t kept; a kept photo stays on this phone until you save the report.</p>
         </div>
       )}
       {cameraButtons}
+      {keptUnits.length > 0 && <p className="text-[13px] text-ink-2" role="status">{keptUnits.length} photo{keptUnits.length === 1 ? "" : "s"} kept on this phone. They are added to the report after you save it in the editor.</p>}
       {plateSheet}
 
       {phase === "notice" && (

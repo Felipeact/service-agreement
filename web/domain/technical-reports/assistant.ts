@@ -255,3 +255,8 @@ export function applyNameplate(draft: AssistantDraft, plate: Nameplate): Assista
 export function isNameplateRequest(heard: string): boolean {
   return /\b(read|scan|check|look at|get)\b[^.?!]{0,30}\b(name ?plate|data plate|data tag|plate|label)\b/i.test(heard);
 }
+
+/** True when the technician asked to keep a picture ("take a photo", "keep that picture", "snap a pic"). */
+export function isPhotoRequest(heard: string): boolean {
+  return /\b(take|keep|snap|save|grab)\b[^.?!]{0,20}\b(photo|picture|pic|shot)\b/i.test(heard);
+}

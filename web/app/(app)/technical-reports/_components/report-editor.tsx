@@ -16,6 +16,7 @@ import { TidyAssist } from "./tidy-assist";
 import { StepHeader } from "./step-header";
 import { LAST_STEP, clampStep, errorPaths, firstStepWithError, stepFields } from "./steps";
 import { PhotoStrip, type PhotoActions } from "./photo-strip";
+import { SessionPhotos } from "./session-photos";
 import type { ReportPhoto } from "@/application/ports";
 import { DictationButton } from "./dictation-button";
 import type { DictationState } from "../_actions/dictate";
@@ -301,6 +302,7 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate
 
       {step === 3 && (
         <SectionPanel id="report-checks" title="Checklists and photos" note="Answer each unit's checklist and add its photos.">
+          {photos && reportId && <SessionPhotos reportId={reportId} unitIds={(watched ?? []).map((unit) => unit.id ?? null)} existing={photos.items} actions={photos.actions} />}
           <div className="flex flex-col gap-4">
             {units.fields.length === 0 && <p className="text-[13px] text-ink-2">No units to check. Go back to add one, or continue.</p>}
             {units.fields.map((field, index) => {
