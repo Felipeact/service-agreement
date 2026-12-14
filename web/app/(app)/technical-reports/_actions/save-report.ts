@@ -56,7 +56,7 @@ export async function saveReportAction(id: string | null, input: unknown): Promi
   if (member.status !== "member") return { success: false, message: "Sign in again to save this report." };
   if (!canReport(member.role, id ? "edit_draft" : "create", true)) return { success: false, message: REFUSALS.forbidden };
   const modules = await container.reportModules().catch(() => []);
-  if (!hasModule(modules, TECHNICAL_REPORTS_MODULE)) return { success: false, message: "Technical reports are not switched on for your company." };
+  if (!hasModule(modules, TECHNICAL_REPORTS_MODULE)) return { success: false, message: "Field Reports is not switched on for your company." };
 
   const parsed = payloadSchema.safeParse(input);
   if (!parsed.success) return { success: false, message: REFUSALS.invalid };

@@ -314,3 +314,139 @@ export function PortalMock({ className = "" }: { className?: string }) {
     </figure>
   );
 }
+
+const ROWS = [
+  { raw: "RTU-1 Carrier 48TC 7.5T roof", type: "Rooftop unit", sure: true },
+  { raw: "EF-2 Greenheck exhaust", type: "Exhaust fan", sure: true },
+  { raw: "Blr #1 mech rm", type: "Boiler", sure: true },
+  { raw: "BFP 2in domestic", type: "Backflow preventer?", sure: false },
+] as const;
+
+/** The import review grid: rows as the customer wrote them, the type each was mapped to, and one doubt to settle. */
+export function ImportMock() {
+  return (
+    <figure className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3 rounded-panel bg-surface p-4 text-ink shadow-panel sm:p-5">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-[14px] font-semibold">equipment-list.xlsx</p>
+          <span className="rounded-full bg-pill-sent px-2 py-0.5 text-[11px] font-semibold text-pill-sent-ink">1 to check</span>
+        </div>
+        <ul className="flex flex-col divide-y divide-hairline rounded-card border border-hairline">
+          {ROWS.map((row) => (
+            <li key={row.raw} className={`grid grid-cols-1 gap-1 px-3 py-2.5 text-[12.5px] sm:grid-cols-2 sm:gap-3 ${row.sure ? "" : "bg-tint-sent"}`}>
+              <span className="text-ink-2">{row.raw}</span>
+              <span className="font-semibold">{row.type}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <figcaption className="flex items-center gap-2 text-[12px] text-ink-2">
+        <SampleLabel /> Rows as a customer might write them.
+      </figcaption>
+    </figure>
+  );
+}
+
+const CHECKS = ["Filters replaced", "Belts checked", "Refrigerant pressures logged", "Condensate drain cleared"] as const;
+
+/** A technician's report on a phone: the month's checklist, ticked, and the confirmation step. */
+export function ReportMock() {
+  return (
+    <figure className="flex flex-col gap-2">
+      <div className="mx-auto flex w-full max-w-[18rem] flex-col gap-3 rounded-[28px] border-[6px] border-night bg-surface p-4 text-ink shadow-panel">
+        <div>
+          <p className="text-[14px] font-semibold">RTU-2, spring visit</p>
+          <p className="text-[12px] text-ink-2">Harbour Point Tower</p>
+        </div>
+        <ul className="flex flex-col gap-2">
+          {CHECKS.map((check) => (
+            <li key={check} className="flex items-center gap-2 text-[12.5px]">
+              <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0 fill-none stroke-stage-completed" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m4 10 4 4 8-9" />
+              </svg>
+              {check}
+            </li>
+          ))}
+        </ul>
+        <span className="flex h-11 items-center justify-center rounded-control bg-action text-[13px] font-semibold text-surface">Ask the site contact to sign</span>
+      </div>
+      <figcaption className="flex items-center justify-center gap-2 text-[12px] text-ink-2">
+        <SampleLabel /> An invented visit.
+      </figcaption>
+    </figure>
+  );
+}
+
+/** The email a customer receives: the contractor's name, the site, and the one link to the review page. */
+export function EmailMock() {
+  return (
+    <figure className="flex flex-col gap-2">
+      <div className="flex flex-col gap-4 rounded-panel bg-surface p-5 text-ink shadow-panel">
+        <div className="flex flex-col gap-1 border-b border-hairline pb-3 text-[12.5px]">
+          <p>
+            <span className="text-ink-2">From </span>
+            <span className="font-semibold">Blue Heron Mechanical</span>
+          </p>
+          <p>
+            <span className="text-ink-2">Subject </span>
+            <span className="font-semibold">Your service agreement for Harbour Point Tower</span>
+          </p>
+        </div>
+        <p className="text-[13px] leading-relaxed text-ink-nav">Here is the maintenance agreement we discussed. You can read it, download the PDF and give us your answer on this page.</p>
+        <span className="flex h-11 w-fit items-center rounded-control bg-night px-5 text-[13px] font-semibold text-surface">Review the agreement</span>
+      </div>
+      <figcaption className="flex items-center gap-2 text-[12px] text-ink-2">
+        <SampleLabel /> A fictitious contractor&apos;s email.
+      </figcaption>
+    </figure>
+  );
+}
+
+const TALK = [
+  { who: "tech", text: "RTU-2 done. Filters changed, belts are worn." },
+  { who: "pacts", text: "Got it. Did you replace the belts, or should I note them as recommended work?" },
+  { who: "tech", text: "Recommend them. Two belts." },
+] as const;
+
+/** The live field assistant on a phone: the Pacts orb, the conversation, and the checklist it fills in. Invented visit. */
+export function AssistantMock() {
+  return (
+    <figure className="flex flex-col gap-2">
+      <div className="mx-auto flex w-full max-w-[18rem] flex-col gap-4 rounded-[28px] border-[6px] border-night bg-night p-4 text-surface shadow-panel">
+        <div className="flex items-center gap-3">
+          <span aria-hidden="true" className="relative flex size-11 items-center justify-center">
+            <span className="absolute inset-0 rounded-full bg-action/30 motion-safe:animate-ping" />
+            <span className="size-9 rounded-full bg-[radial-gradient(circle_at_35%_30%,#8fb0ff,#2563eb_60%,#1e40af)]" />
+          </span>
+          <div>
+            <p className="text-[14px] font-semibold">Pacts is listening</p>
+            <p className="text-[12px] text-night-ink">RTU-2, spring visit</p>
+          </div>
+        </div>
+        <ul className="flex flex-col gap-2">
+          {TALK.map((line) => (
+            <li
+              key={line.text}
+              className={`max-w-[88%] rounded-card px-3 py-2 text-[12.5px] leading-snug ${line.who === "tech" ? "self-end bg-night-raised text-surface" : "self-start bg-surface text-ink"}`}
+            >
+              {line.text}
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-col gap-1.5 rounded-card bg-night-raised p-3 text-[12px]">
+          <p className="flex items-center justify-between">
+            <span>Filters replaced</span>
+            <span className="font-semibold text-stage-completed">Done</span>
+          </p>
+          <p className="flex items-center justify-between">
+            <span>Belts checked</span>
+            <span className="font-semibold text-stage-sent">Recommended</span>
+          </p>
+        </div>
+      </div>
+      <figcaption className="flex items-center justify-center gap-2 text-[12px] text-ink-2">
+        <SampleLabel /> An invented visit.
+      </figcaption>
+    </figure>
+  );
+}

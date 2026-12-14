@@ -11,7 +11,7 @@ import { dictateAction } from "../_actions/dictate";
 import { tidyDescriptionAction } from "../_actions/tidy-description";
 import { blankValues } from "../_components/state";
 
-export const metadata: Metadata = { title: "New technical report" };
+export const metadata: Metadata = { title: "New field report" };
 
 export default async function NewTechnicalReportPage() {
   const { member, enabled } = await reportContext();

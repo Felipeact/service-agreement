@@ -3,7 +3,7 @@ import { parseReportFilter } from "@/domain/technical-reports/list";
 import { ModuleOff, ReportListView } from "./_components/list-view";
 import { loadReportList } from "./_data-access/reports";
 
-export const metadata: Metadata = { title: "Technical reports" };
+export const metadata: Metadata = { title: "Field Reports" };
 
 /** `?status=`, `?q=`, `?kind=` and `?author=` narrow the list; anything not valid is ignored. */
 export default async function TechnicalReportsPage({ searchParams }: PageProps<"/technical-reports">) {

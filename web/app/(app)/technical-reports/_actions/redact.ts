@@ -31,7 +31,7 @@ export async function redactReportAction(reportId: unknown, reason: unknown): Pr
   const member = await container.currentMember();
   if (member.status !== "member" || !canReport(member.role, "redact", false)) return { success: false, message: REFUSALS.forbidden };
   const modules = await container.reportModules().catch(() => []);
-  if (!hasModule(modules, TECHNICAL_REPORTS_MODULE)) return { success: false, message: "Technical reports are not switched on for your company." };
+  if (!hasModule(modules, TECHNICAL_REPORTS_MODULE)) return { success: false, message: "Field Reports is not switched on for your company." };
 
   const parsed = input.safeParse({ reportId, reason });
   if (!parsed.success) return { success: false, message: parsed.error.issues[0]?.message ?? REFUSALS.reason };
@@ -48,7 +48,7 @@ export async function setRetentionYearsAction(years: unknown): Promise<RedactSta
   const member = await container.currentMember();
   if (member.status !== "member" || !canReport(member.role, "redact", false)) return { success: false, message: REFUSALS.forbidden };
   const modules = await container.reportModules().catch(() => []);
-  if (!hasModule(modules, TECHNICAL_REPORTS_MODULE)) return { success: false, message: "Technical reports are not switched on for your company." };
+  if (!hasModule(modules, TECHNICAL_REPORTS_MODULE)) return { success: false, message: "Field Reports is not switched on for your company." };
   const checked = validateRetentionYears(years);
   if (!checked.ok) return { success: false, message: checked.reason };
   const saved = await container.setReportRetentionYears(member.orgId, checked.years);

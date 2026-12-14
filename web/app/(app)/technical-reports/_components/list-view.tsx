@@ -16,8 +16,8 @@ const date = new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "
 export function ModuleOff() {
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="Technical reports" />
-      <EmptyPanel title="Technical reports are not switched on" text="This module is added by our team. Ask your account owner to contact sales to turn it on." />
+      <PageHeader title="Field Reports" />
+      <EmptyPanel title="Field Reports is not switched on" text="This module is added by our team. Ask your account owner to contact sales to turn it on." />
     </div>
   );
 }
@@ -48,7 +48,7 @@ export function ReportListView({ reports, filter, canCreate, canManage = false }
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
-        title="Technical reports"
+        title="Field Reports"
         subtitle="What was done on site, ready to send."
         action={
           canCreate || canManage ? (

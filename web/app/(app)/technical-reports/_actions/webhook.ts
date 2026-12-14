@@ -17,7 +17,7 @@ async function manager() {
   const member = await container.currentMember();
   if (member.status !== "member" || !canReport(member.role, "redact", false)) return { container, error: FORBIDDEN };
   const modules = await container.reportModules().catch(() => []);
-  if (!hasModule(modules, TECHNICAL_REPORTS_MODULE)) return { container, error: "Technical reports are not switched on for your company." };
+  if (!hasModule(modules, TECHNICAL_REPORTS_MODULE)) return { container, error: "Field Reports is not switched on for your company." };
   return { container, error: null };
 }
 

@@ -4,7 +4,7 @@ import sitemap from "./sitemap";
 
 afterEach(() => vi.unstubAllEnvs());
 
-const PUBLIC_PAGES = ["/", "/product", "/demo", "/trades", "/pricing", "/modules/technical-reports", "/about", "/faq", "/developers", "/contact", "/register", "/terms", "/privacy", "/security"];
+const PUBLIC_PAGES = ["/", "/platform", "/product", "/demo", "/trades", "/pricing", "/modules/technical-reports", "/about", "/faq", "/developers", "/contact", "/register", "/terms", "/privacy", "/security"];
 const BLOCKED = ["/review/", "/sign/", "/report-confirm/", "/api/", "/auth/", "/login", "/pipeline", "/agreements", "/contracts", "/customers", "/sites", "/assets", "/contacts", "/imports", "/members", "/reports", "/search", "/settings", "/templates", "/technical-reports", "/setup", "/billing"];
 
 describe("robots.txt and sitemap.xml", () => {

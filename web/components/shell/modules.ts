@@ -11,7 +11,7 @@ export type AppModule = {
 };
 
 export const SERVICE_PACTS: AppModule = { id: "service-pacts", name: "Service Pacts", description: "Agreements, renewals and customers", href: "/pipeline" };
-export const FIELD_REPORTS: AppModule = { id: "field-reports", name: "Field Reports", description: "Technical reports from the job site", href: "/technical-reports" };
+export const FIELD_REPORTS: AppModule = { id: "field-reports", name: "Field Reports", description: "Service reports from the job site", href: "/technical-reports" };
 
 /** The module's own routes: everything under it belongs to it, so the sidebar and the card follow the page. */
 const FIELD_REPORTS_PREFIX = "/technical-reports";

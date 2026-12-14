@@ -57,6 +57,15 @@ const ITEM_COPY_ALLOWED = [
   "app/login/page.tsx",
   "app/(app)/settings/_components/settings-fields.tsx",
   "components/ui/illustrations.tsx",
+  // public site written for the product, not an org (2026-12-14): the Platform catalog and page, the shared sample screens, the site concepts
+  "components/site/platform.ts",
+  "components/site/mock-ui.tsx",
+  "app/platform/page.tsx",
+  "app/platform/_components/content.tsx",
+  "app/concepts/site/[variant]/_components/concept-copy.ts",
+  "app/concepts/site/[variant]/_components/concept-a-site-plan.tsx",
+  "app/concepts/site/[variant]/_components/concept-b-showroom.tsx",
+  "app/concepts/site/[variant]/_components/concept-c-calendar.tsx",
 ];
 
 /** Strings that stay literal because they are a default or a table row, spoken in the org's words where they are shown. */
