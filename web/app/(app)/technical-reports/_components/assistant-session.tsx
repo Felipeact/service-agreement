@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { ASSISTANT_GREETING, ASSISTANT_MAX_TURN_CHARS, isEcho, type AssistantDraft, type AssistantTurn } from "@/domain/technical-reports/assistant";
+import { ASSISTANT_GREETING, ASSISTANT_MAX_TURN_CHARS, applyNameplate, isEcho, isNameplateRequest, type AssistantDraft, type AssistantTurn, type Nameplate } from "@/domain/technical-reports/assistant";
 import { fingerprint, writeDraft } from "@/lib/offline-draft";
-import type { AssistantSpeechState, AssistantStartState, AssistantTurnState } from "../_actions/assistant";
+import type { AssistantSpeechState, AssistantStartState, AssistantTurnState, NameplateState } from "../_actions/assistant";
 import { STREAM_SAMPLE_RATE, floatToPcm16, makeChunker, parseStreamMessage, streamUrl } from "./assistant-stream";
 import type { EditorValues } from "./report-editor";
 
@@ -21,6 +21,7 @@ type Props = {
   start: () => Promise<AssistantStartState>;
   turn: (input: { draft: AssistantDraft; turns: AssistantTurn[] }) => Promise<AssistantTurnState>;
   speak: (text: string) => Promise<AssistantSpeechState>;
+  readPlate: (input: { mime: "image/jpeg"; base64: string }) => Promise<NameplateState>;
 };
 
 const PHASE_TEXT: Record<Phase, string> = {
@@ -58,13 +59,17 @@ function toEditorValues(blank: EditorValues, draft: AssistantDraft): EditorValue
  * the assistant, and its answer is spoken back and written into a draft on screen. Nothing is saved or sent: the technician opens the
  * draft in the editor, checks it, and saves it themselves.
  */
-export function AssistantSession({ blank, start, turn, speak }: Props) {
+export function AssistantSession({ blank, start, turn, speak, readPlate }: Props) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("idle");
   const [notice, setNotice] = useState<string | null>(null);
   const [heard, setHeard] = useState("");
   const [lines, setLines] = useState<AssistantTurn[]>([]);
   const [draft, setDraft] = useState<AssistantDraft>(() => draftFrom(blank));
+  const [isHandsFull, setIsHandsFull] = useState(false);
+  const [isCameraOn, setIsCameraOn] = useState(false);
+  const [isReading, setIsReading] = useState(false);
+  const [plate, setPlate] = useState<Nameplate | null>(null);
 
   const draftRef = useRef(draft);
   const turnsRef = useRef<AssistantTurn[]>([]);
@@ -78,6 +83,9 @@ export function AssistantSession({ blank, start, turn, speak }: Props) {
   const stopSpeech = useRef<(() => void) | null>(null);
   const timer = useRef<number | null>(null);
   const isOver = useRef(false);
+  const camera = useRef<MediaStream | null>(null);
+  const video = useRef<HTMLVideoElement | null>(null);
+  const readPlateRef = useRef<() => Promise<string>>(async () => "");
 
   const goTo = (next: Phase) => {
     phaseRef.current = next;
@@ -96,8 +104,15 @@ export function AssistantSession({ blank, start, turn, speak }: Props) {
     stopSpeech.current = null;
   };
 
+  const stopCamera = () => {
+    camera.current?.getTracks().forEach((track) => track.stop());
+    camera.current = null;
+    setIsCameraOn(false);
+  };
+
   const teardown = () => {
     isOver.current = true;
+    stopCamera();
     if (timer.current) window.clearTimeout(timer.current);
     handleStopSpeaking();
     const open = socket.current;
@@ -138,6 +153,14 @@ export function AssistantSession({ blank, start, turn, speak }: Props) {
     if (isOver.current) return;
     handleStopSpeaking();
     addLine({ role: "technician", text: text.slice(0, ASSISTANT_MAX_TURN_CHARS) });
+    if (isNameplateRequest(text)) {
+      goTo("thinking");
+      const said = await readPlateRef.current();
+      if (isOver.current) return;
+      addLine({ role: "assistant", text: said });
+      await sayAloud(said);
+      return;
+    }
     goTo("thinking");
     const outcome = await turn({ draft: draftRef.current, turns: turnsRef.current }).catch(() => ({ success: false, message: "The assistant could not answer just now." }) as AssistantTurnState);
     if (isOver.current) return;
@@ -226,6 +249,67 @@ export function AssistantSession({ blank, start, turn, speak }: Props) {
     }
   };
 
+  /** Turns the phone camera on. It stays off until the technician asks, and nothing is recorded: only a single picture is ever taken. */
+  const handleCameraOn = async () => {
+    if (camera.current) return true;
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setNotice("This browser can't use the camera. Say the model and serial instead.");
+      return false;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      camera.current = stream;
+      setIsCameraOn(true);
+      return true;
+    } catch {
+      setNotice("Allow the camera in your browser settings to read nameplates, or say the model and serial.");
+      return false;
+    }
+  };
+
+  // The picture on screen follows the camera stream once its element exists.
+  useEffect(() => {
+    if (isCameraOn && video.current && camera.current) {
+      video.current.srcObject = camera.current;
+      void video.current.play().catch(() => undefined);
+    }
+  }, [isCameraOn, isHandsFull]);
+
+  /** Takes one still from the camera, sends it once to be read, and puts the proposal on screen for the technician to confirm. */
+  const readFromCamera = async (): Promise<string> => {
+    if (!(await handleCameraOn())) return "I can't use the camera. Say the model and serial and I'll note them.";
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    const frame = video.current;
+    if (!frame || frame.videoWidth === 0) return "The camera isn't ready yet. Try again in a moment.";
+    const scale = Math.min(1, 1280 / frame.videoWidth);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(frame.videoWidth * scale);
+    canvas.height = Math.round(frame.videoHeight * scale);
+    canvas.getContext("2d")?.drawImage(frame, 0, 0, canvas.width, canvas.height);
+    const base64 = canvas.toDataURL("image/jpeg", 0.7).split(",")[1] ?? "";
+    setIsReading(true);
+    const outcome = await readPlate({ mime: "image/jpeg", base64 }).catch(() => ({ success: false, message: "Reading the plate isn't available right now. Say the model and serial instead." }) as NameplateState);
+    setIsReading(false);
+    if (!outcome.success) return outcome.message;
+    setPlate({ make: outcome.make, model: outcome.model, serial: outcome.serial });
+    return "Here's what I read. Check it, then tap Use these.";
+  };
+  useEffect(() => { readPlateRef.current = readFromCamera; });
+
+  const handleReadPlate = async () => {
+    const said = await readFromCamera();
+    addLine({ role: "assistant", text: said });
+    if (plate === null && !said.startsWith("Here's")) setNotice(said);
+  };
+
+  const handleUsePlate = () => {
+    if (!plate) return;
+    const next = applyNameplate(draftRef.current, plate);
+    draftRef.current = next;
+    setDraft(next);
+    setPlate(null);
+  };
+
   const handleStart = () => {
     if (window.localStorage.getItem(NOTICE_KEY) === "yes") void handleBegin();
     else goTo("notice");
@@ -248,8 +332,64 @@ export function AssistantSession({ blank, start, turn, speak }: Props) {
     router.push("/technical-reports/new");
   };
 
+  const lastAssistantLine = [...lines].reverse().find((line) => line.role === "assistant")?.text ?? "";
   const isLive = phase === "connecting" || phase === "listening" || phase === "thinking" || phase === "speaking";
   const hasDraft = JSON.stringify(draft) !== JSON.stringify(draftFrom(blank));
+
+  const plateSheet = plate && (
+    <div className="flex flex-col gap-3 rounded-card border border-action-glow bg-surface p-4 shadow-md" role="dialog" aria-label="Nameplate read">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-[15px] font-semibold">I read the nameplate</h2>
+        <span className="rounded-full border border-pill-in-progress-border bg-pill-in-progress px-2.5 py-0.5 text-[12px] font-semibold text-pill-in-progress-ink">Proposed</span>
+      </div>
+      {([["Make", plate.make], ["Model", plate.model], ["Serial", plate.serial]] as const).map(([label, value]) => (
+        <div key={label} className={`flex min-h-11 items-center justify-between gap-2 rounded-control border px-3 text-[14px] ${value ? "border-hairline bg-ground" : "border-attention-fg/30 bg-attention-bg"}`}>
+          <span className="text-ink-2">{label}</span>
+          <span className={value ? "font-semibold" : "text-[13px] text-attention-fg"}>{value || "Couldn't read it. Say it or retake."}</span>
+        </div>
+      ))}
+      <p className="text-[12px] text-ink-2">Nothing is saved until you tap Use these. A field I can&apos;t read stays empty. I never guess.</p>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Button type="button" variant="primary" size="lg" onClick={handleUsePlate}>Use these</Button>
+        <Button type="button" size="lg" onClick={() => { setPlate(null); void handleReadPlate(); }}>Retake</Button>
+        <Button type="button" size="lg" onClick={() => setPlate(null)}>Dismiss</Button>
+      </div>
+    </div>
+  );
+
+  const cameraButtons = isLive && (
+    <div className="flex flex-col gap-2 sm:flex-row">
+      {!isCameraOn && <Button type="button" size="lg" onClick={() => void handleCameraOn()}>Camera on</Button>}
+      {isCameraOn && <Button type="button" variant="primary" size="lg" disabled={isReading} onClick={() => void handleReadPlate()}>{isReading ? "Reading…" : "Read the nameplate"}</Button>}
+      {isCameraOn && <Button type="button" size="lg" onClick={stopCamera}>Camera off</Button>}
+    </div>
+  );
+
+  if (isHandsFull && isLive) {
+    return (
+      <div className="flex min-h-[70svh] flex-col items-center justify-between gap-4 rounded-panel border border-hairline bg-surface p-4 text-center" aria-label="Hands full">
+        <div className="flex w-full items-center justify-between gap-2">
+          <Button type="button" size="lg" onClick={() => setIsHandsFull(false)}>Back to camera view</Button>
+          <span className="inline-flex items-center gap-2 rounded-full border border-danger-border bg-danger-tint px-3 py-1 text-[12px] font-semibold text-danger"><span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-danger" />Mic{isCameraOn ? " and camera" : ""} on</span>
+        </div>
+        {isCameraOn && <video ref={video} muted playsInline className="h-28 w-20 self-end rounded-card border-2 border-surface bg-night object-cover shadow-md" aria-label="What the assistant can see" />}
+        <div className="flex flex-col items-center gap-4">
+          <div aria-hidden="true" className={`grid size-40 place-items-center rounded-full bg-[radial-gradient(circle_at_34%_26%,var(--color-action-glow),var(--color-action)_52%,var(--color-action-press))] shadow-[0_0_0_10px_var(--color-action-tint),0_0_0_11px_#bfdbfe] ${phase === "speaking" ? "animate-pulse" : ""} ${phase === "thinking" ? "scale-95 transition-transform" : ""}`}>
+            <span className="size-10 rounded-full bg-surface/90" />
+          </div>
+          <p role="status" aria-live="polite" className="text-[14px] text-ink-2">{PHASE_TEXT[phase]}</p>
+          {heard !== "" && <p className="text-[14px] italic text-ink-2">{heard}</p>}
+          {lastAssistantLine && <p className="max-w-sm text-[20px] font-semibold leading-7">{lastAssistantLine}</p>}
+          {notice && <p role="alert" className="text-[13px] font-medium text-danger">{notice}</p>}
+        </div>
+        <div className="flex w-full flex-col gap-2">
+          {plateSheet}
+          {cameraButtons}
+          <Button type="button" size="lg" onClick={handleEnd}>End session</Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -263,16 +403,27 @@ export function AssistantSession({ blank, start, turn, speak }: Props) {
         {notice && <p role="alert" className="text-[13px] font-medium text-danger">{notice}</p>}
         <div className="flex flex-col gap-2 sm:flex-row">
           {phase === "idle" && <Button type="button" variant="primary" size="lg" onClick={handleStart}>Start talking</Button>}
+          {isLive && <Button type="button" size="lg" onClick={() => setIsHandsFull(true)}>Hands full</Button>}
           {isLive && <Button type="button" size="lg" onClick={handleEnd}>End session</Button>}
           {phase === "ended" && <Button type="button" size="lg" onClick={handleStart}>Start again</Button>}
           {hasDraft && !isLive && <Button type="button" variant="primary" size="lg" onClick={handleOpenEditor}>Open the draft in the editor</Button>}
         </div>
       </div>
 
+      {isLive && isCameraOn && (
+        <div className="relative overflow-hidden rounded-card border border-night-line bg-night" aria-label="Camera view">
+          <video ref={video} muted playsInline className="aspect-[4/3] w-full object-cover" />
+          <span className="absolute left-3 top-3 inline-flex items-center gap-2 rounded-full border border-danger-border bg-danger-tint px-3 py-1 text-[12px] font-semibold text-danger"><span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-danger" />Camera on</span>
+          <p className="absolute inset-x-3 bottom-3 rounded-control bg-night/80 px-3 py-2 text-[13px] text-surface">Say &quot;read the nameplate&quot; or tap the button below. Only one picture is taken, and it isn&apos;t kept.</p>
+        </div>
+      )}
+      {cameraButtons}
+      {plateSheet}
+
       {phase === "notice" && (
         <div className="flex flex-col gap-3 rounded-card border border-hairline bg-action-tint p-4" role="dialog" aria-label="Before you start">
           <p className="text-[14px] font-semibold">Before you start</p>
-          <p className="text-[14px]">The assistant listens through your microphone while the session is on, and the dot above shows when it is. If people are nearby, tell them and get their agreement first. Your voice is turned into text and sent to the assistant; the sound itself is not kept.</p>
+          <p className="text-[14px]">The assistant listens through your microphone while the session is on, and the dot above shows when it is. The camera stays off until you turn it on, and then only takes a picture when you ask it to read a nameplate. If people are nearby, tell them and get their agreement first. Your voice is turned into text and sent to the assistant; the sound itself is not kept.</p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button type="button" variant="primary" size="lg" onClick={handleAcceptNotice}>Continue</Button>
             <Button type="button" size="lg" onClick={() => goTo("idle")}>Not now</Button>

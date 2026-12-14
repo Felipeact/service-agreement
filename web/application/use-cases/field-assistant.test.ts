@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { ASSISTANT_DID_NOT_CATCH, blankAssistantDraft } from "@/domain/technical-reports/assistant";
-import { makeAssistantTurn, makeSpeakAssistant, makeStartAssistant } from "./field-assistant";
+import { makeAssistantTurn, makeReadNameplate, makeSpeakAssistant, makeStartAssistant } from "./field-assistant";
 
 const brainSaying = (answer: unknown) => ({ respond: vi.fn(async () => ({ ok: true as const, answer })) });
 const said = (text: string) => ({ role: "technician" as const, text });
@@ -67,5 +67,16 @@ describe("makeSpeakAssistant", () => {
     expect(await say("  Hello  ")).toMatchObject({ ok: true });
     expect(speak).toHaveBeenCalledWith("Hello");
     expect(await say("   ")).toEqual({ ok: false });
+  });
+});
+
+describe("makeReadNameplate", () => {
+  const photo = { mime: "image/jpeg" as const, base64: "AAAA" };
+  test("returns the cleaned plate, and reports an empty or failed read without inventing anything", async () => {
+    const read = (result: unknown) => makeReadNameplate({ reader: { read: async () => result as never } })(photo);
+    expect(await read({ ok: true, answer: { make: "Carrier", model: "48T", serial: null } })).toEqual({ ok: true, plate: { make: "Carrier", model: "48T", serial: "" } });
+    expect(await read({ ok: true, answer: { make: null, model: null, serial: null } })).toEqual({ ok: false, reason: "unreadable" });
+    expect(await read({ ok: false, code: "unavailable" })).toEqual({ ok: false, reason: "unavailable" });
+    expect(await makeReadNameplate({ reader: { read: async () => ({ ok: true, answer: {} }) } })({ ...photo, base64: "" })).toEqual({ ok: false, reason: "unreadable" });
   });
 });

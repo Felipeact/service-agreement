@@ -214,3 +214,44 @@ export function isEcho(heard: string, lastReply: string): boolean {
   const b = normalise(lastReply);
   return a.length >= 6 && b.includes(a);
 }
+
+/** What a nameplate photo gave, as proposed text. An empty string means it could not be read; it is never guessed. */
+export type Nameplate = { make: string; model: string; serial: string };
+
+/** The biggest photo a phone may send for one nameplate read (base64 characters, about 1.5 MB of picture). */
+export const NAMEPLATE_MAX_BASE64 = 2_000_000;
+
+const PLATE_TEXT = /[^A-Za-z0-9 ./_\-#]/g;
+
+/** One nameplate field: only the characters a make, model or serial uses, trimmed and cut to a sensible length. */
+function plateField(value: unknown, max: number): string {
+  return typeof value === "string" ? value.replace(PLATE_TEXT, "").replace(/\s+/g, " ").trim().slice(0, max) : "";
+}
+
+/** Reads the AI's answer for a nameplate. Anything that is not text is treated as unreadable. Null when the answer has no shape at all. */
+export function readNameplate(raw: unknown): Nameplate | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const record = raw as Record<string, unknown>;
+  return { make: plateField(record.make, 60), model: plateField(record.model, 80), serial: plateField(record.serial, 80) };
+}
+
+/** True when the picture gave nothing the technician could use. */
+export const nameplateIsEmpty = (plate: Nameplate): boolean => plate.make === "" && plate.model === "" && plate.serial === "";
+
+/**
+ * Lays a confirmed nameplate over the unit being worked on: the last unit in the draft, or a new one when there is none. Only fields that
+ * were read are written, so a blank never erases what the technician already said.
+ */
+export function applyNameplate(draft: AssistantDraft, plate: Nameplate): AssistantDraft {
+  const model = [plate.make, plate.model].filter(Boolean).join(" ");
+  const units = draft.units.length > 0 ? draft.units.map((unit) => ({ ...unit, items: [...unit.items] })) : [{ tag: "", type: "", model: "", serial: "", items: [] }];
+  const last = units[units.length - 1]!;
+  if (model !== "") last.model = model.slice(0, 120);
+  if (plate.serial !== "") last.serial = plate.serial;
+  return { ...draft, units };
+}
+
+/** True when the technician asked to look at the nameplate ("read the nameplate", "scan the plate", "check the data tag"). */
+export function isNameplateRequest(heard: string): boolean {
+  return /\b(read|scan|check|look at|get)\b[^.?!]{0,30}\b(name ?plate|data plate|data tag|plate|label)\b/i.test(heard);
+}

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { applyPatch, blankAssistantDraft, isEcho, keepWhatWasHeard, missingFromDraft, readAssistantAnswer, replyIsFaithful, type AssistantTurn } from "./assistant";
+import { applyNameplate, applyPatch, blankAssistantDraft, isEcho, isNameplateRequest, nameplateIsEmpty, readNameplate, keepWhatWasHeard, missingFromDraft, readAssistantAnswer, replyIsFaithful, type AssistantTurn } from "./assistant";
 
 const said = (text: string): AssistantTurn => ({ role: "technician", text });
 
@@ -103,5 +103,28 @@ describe("isEcho", () => {
     expect(isEcho("What job are you on", "Hi, I'm listening. What job are you on?")).toBe(true);
     expect(isEcho("The belt is cracked", "Hi, I'm listening. What job are you on?")).toBe(false);
     expect(isEcho("ok", "ok then")).toBe(false);
+  });
+});
+
+describe("nameplate", () => {
+  test("keeps only plate characters, trims, and treats non-text as unreadable", () => {
+    expect(readNameplate({ make: " Carrier<b> ", model: "48TCED08", serial: 42 })).toEqual({ make: "Carrierb", model: "48TCED08", serial: "" });
+    expect(readNameplate("x")).toBeNull();
+    expect(nameplateIsEmpty({ make: "", model: "", serial: "" })).toBe(true);
+  });
+
+  test("applies only what was read to the unit being worked on, or starts one", () => {
+    const draft = { ...blankAssistantDraft(), units: [{ tag: "RTU-3", type: "Rooftop unit", model: "old", serial: "S1", items: [] }] };
+    const next = applyNameplate(draft, { make: "Carrier", model: "48TCED08", serial: "" });
+    expect(next.units[0]).toMatchObject({ tag: "RTU-3", model: "Carrier 48TCED08", serial: "S1" });
+    expect(draft.units[0]!.model).toBe("old");
+    expect(applyNameplate(blankAssistantDraft(), { make: "", model: "X1", serial: "9" }).units).toEqual([{ tag: "", type: "", model: "X1", serial: "9", items: [] }]);
+  });
+});
+
+describe("isNameplateRequest", () => {
+  test("hears a request to look at the plate, not talk about one", () => {
+    for (const said of ["read the nameplate", "Can you scan the data plate?", "check the label please"]) expect(isNameplateRequest(said)).toBe(true);
+    for (const said of ["the belt is cracked", "the plate was rusty yesterday"]) expect(isNameplateRequest(said)).toBe(false);
   });
 });

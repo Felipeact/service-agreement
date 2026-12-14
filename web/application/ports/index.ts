@@ -1767,3 +1767,10 @@ export type AssistantBrainResult = { ok: true; answer: unknown } | { ok: false; 
 export interface AssistantBrain {
   respond(input: AssistantBrainInput): Promise<AssistantBrainResult>;
 }
+
+export type NameplatePhoto = { mime: "image/jpeg" | "image/png" | "image/webp"; base64: string };
+export type NameplateReadResult = { ok: true; answer: unknown } | { ok: false; code: "unavailable" };
+/** Reads a make, model and serial off one photo of a nameplate. It proposes; the technician confirms. */
+export interface NameplateReader {
+  read(photo: NameplatePhoto): Promise<NameplateReadResult>;
+}

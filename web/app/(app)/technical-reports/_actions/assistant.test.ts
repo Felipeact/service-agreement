@@ -6,9 +6,10 @@ const reportModules = vi.fn();
 const startAssistant = vi.fn();
 const assistantTurn = vi.fn();
 const speakAssistant = vi.fn();
-vi.mock("@/composition", () => ({ getContainer: async () => ({ currentMember, reportModules, startAssistant, assistantTurn, speakAssistant }) }));
+const readNameplate = vi.fn();
+vi.mock("@/composition", () => ({ getContainer: async () => ({ currentMember, reportModules, startAssistant, assistantTurn, speakAssistant, readNameplate }) }));
 
-const { assistantTurnAction, speakAssistantAction, startAssistantAction } = await import("./assistant");
+const { readNameplateAction, assistantTurnAction, speakAssistantAction, startAssistantAction } = await import("./assistant");
 const member = (role: string) => ({ status: "member", userId: "u1", email: "t@example.test", orgId: "o1", orgName: "Org", role });
 const input = { draft: blankAssistantDraft(), turns: [{ role: "technician", text: "RTU-3 at Maple" }] };
 
@@ -81,5 +82,23 @@ describe("speakAssistantAction", () => {
     speakAssistant.mockResolvedValueOnce({ ok: false });
     const result = await speakAssistantAction("Hello");
     expect(result.success === false && result.message).toContain("on screen");
+  });
+});
+
+describe("readNameplateAction", () => {
+  const photo = { mime: "image/jpeg", base64: "AAAA" };
+  test("refuses a stranger, a bad picture and a non-image type before the AI is reached", async () => {
+    currentMember.mockResolvedValueOnce(member("estimator"));
+    expect((await readNameplateAction(photo)).success).toBe(false);
+    expect((await readNameplateAction({ mime: "application/pdf", base64: "AAAA" })).success).toBe(false);
+    expect((await readNameplateAction({ mime: "image/jpeg", base64: "not base64!" })).success).toBe(false);
+    expect(readNameplate).not.toHaveBeenCalled();
+  });
+
+  test("returns the proposed plate, or a plain message when it could not be read", async () => {
+    readNameplate.mockResolvedValueOnce({ ok: true, plate: { make: "Carrier", model: "48T", serial: "" } });
+    expect(await readNameplateAction(photo)).toEqual({ success: true, make: "Carrier", model: "48T", serial: "" });
+    readNameplate.mockResolvedValueOnce({ ok: false, reason: "unreadable" });
+    expect((await readNameplateAction(photo)).success).toBe(false);
   });
 });

@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { getContainer } from "@/composition";
 import { TECHNICAL_REPORTS_MODULE, canReport, hasModule } from "@/domain/technical-reports";
-import { ASSISTANT_MAX_TURN_CHARS, ASSISTANT_MAX_TURNS, type AssistantDraft } from "@/domain/technical-reports/assistant";
+import { ASSISTANT_MAX_TURN_CHARS, ASSISTANT_MAX_TURNS, NAMEPLATE_MAX_BASE64, type AssistantDraft } from "@/domain/technical-reports/assistant";
 import { CHECKLIST_RESULTS, LIMITS, REPORT_KINDS } from "@/domain/technical-reports";
 
 export type AssistantStartState = { success: true; token: string; maxSessionSeconds: number } | { success: false; message: string };
@@ -67,4 +67,20 @@ export async function speakAssistantAction(text: unknown): Promise<AssistantSpee
   const spoken = await container.speakAssistant(parsed.data);
   if (!spoken.ok) return { success: false, message: "The voice is not available right now. The words are on screen." };
   return { success: true, audio: Buffer.from(spoken.audio).toString("base64"), mime: spoken.mime };
+}
+
+export type NameplateState = { success: true; make: string; model: string; serial: string } | { success: false; message: string };
+
+/**
+ * Reads one nameplate photo the technician asked for. The picture is sent to the AI once and not stored; what comes back is only a
+ * proposal that the technician confirms before it touches the draft.
+ */
+export async function readNameplateAction(input: unknown): Promise<NameplateState> {
+  const { container, message } = await allowed();
+  if (message) return { success: false, message };
+  const parsed = z.object({ mime: z.enum(["image/jpeg", "image/png", "image/webp"]), base64: z.string().min(1).max(NAMEPLATE_MAX_BASE64).regex(/^[A-Za-z0-9+/=]+$/) }).safeParse(input);
+  if (!parsed.success) return { success: false, message: "That picture could not be used. Try again." };
+  const read = await container.readNameplate(parsed.data);
+  if (!read.ok) return { success: false, message: read.reason === "unreadable" ? "I couldn't read the plate. Move closer, hold steady, or say the model and serial." : "Reading the plate isn't available right now. Say the model and serial instead." };
+  return { success: true, ...read.plate };
 }

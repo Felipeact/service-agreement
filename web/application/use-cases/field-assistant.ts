@@ -1,9 +1,13 @@
-import type { AssistantBrain, AssistantTokenIssuer, SpeechSynthesizer } from "@/application/ports";
+import type { AssistantBrain, AssistantTokenIssuer, NameplatePhoto, NameplateReader, SpeechSynthesizer } from "@/application/ports";
 import {
   ASSISTANT_DID_NOT_CATCH,
   ASSISTANT_MAX_TURNS,
   ASSISTANT_MAX_TURN_CHARS,
   ASSISTANT_SESSION_SECONDS,
+  NAMEPLATE_MAX_BASE64,
+  nameplateIsEmpty,
+  readNameplate,
+  type Nameplate,
   applyPatch,
   keepWhatWasHeard,
   missingFromDraft,
@@ -50,5 +54,19 @@ export function makeSpeakAssistant({ voice }: { voice: SpeechSynthesizer }) {
     const spoken = text.trim().slice(0, 600);
     if (spoken === "") return { ok: false as const };
     return voice.speak(spoken);
+  };
+}
+
+export type ReadNameplateResult = { ok: true; plate: Nameplate } | { ok: false; reason: "unavailable" | "unreadable" };
+
+/** One photo in, a proposed make, model and serial out. A picture with nothing legible is reported as such, never filled in. */
+export function makeReadNameplate({ reader }: { reader: NameplateReader }) {
+  return async (photo: NameplatePhoto): Promise<ReadNameplateResult> => {
+    if (photo.base64.length === 0 || photo.base64.length > NAMEPLATE_MAX_BASE64) return { ok: false, reason: "unreadable" };
+    const result = await reader.read(photo);
+    if (!result.ok) return { ok: false, reason: "unavailable" };
+    const plate = readNameplate(result.answer);
+    if (!plate || nameplateIsEmpty(plate)) return { ok: false, reason: "unreadable" };
+    return { ok: true, plate };
   };
 }
