@@ -50,6 +50,7 @@ const render = (Page: ComponentType) => text(renderToStaticMarkup(createElement(
 const fromPage = (load: () => Promise<{ default: ComponentType }>) => async () => (await load()).default;
 const PAGES: [string, () => Promise<ComponentType>][] = [
   ["/", fromPage(() => import("./page"))],
+  ["/platform", fromPage(() => import("./platform/page"))],
   ["/product", fromPage(() => import("./product/page"))],
   ["/pricing", fromPage(() => import("./pricing/page"))],
   ["/demo", fromPage(() => import("./demo/page"))],

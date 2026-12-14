@@ -20,7 +20,7 @@ import { ReportEditor } from "../_components/report-editor";
 import { valuesFromReport } from "../_components/state";
 import { loadReport } from "../_data-access/reports";
 
-export const metadata: Metadata = { title: "Technical report" };
+export const metadata: Metadata = { title: "Field report" };
 
 export default async function TechnicalReportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

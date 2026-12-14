@@ -12,7 +12,7 @@ export type ConfigureWebhookResult = { success: true; url: string; secret: strin
 
 const FAILURE_TEXT: Record<ReportFailure, string> = {
   forbidden: "Only an owner or admin can change the webhook.",
-  not_found: "Technical reports are not switched on for your company.",
+  not_found: "Field Reports is not switched on for your company.",
   locked: "The webhook can't be changed right now.",
   invalid: "That address was refused.",
   unavailable: "The webhook could not be saved. Try again in a moment.",

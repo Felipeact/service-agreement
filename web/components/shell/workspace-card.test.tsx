@@ -57,6 +57,6 @@ describe("WorkspaceCard", () => {
     const links = [...document.body.querySelectorAll('[role="menuitem"] a, a[role="menuitem"]')] as HTMLAnchorElement[];
     expect(links.map((link) => link.getAttribute("href"))).toEqual(["/pipeline", "/technical-reports"]);
     expect(links.map((link) => link.getAttribute("aria-current"))).toEqual(["true", null]);
-    expect(document.body.textContent).toContain("Technical reports from the job site");
+    expect(document.body.textContent).toContain("Service reports from the job site");
   });
 });

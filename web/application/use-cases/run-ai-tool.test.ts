@@ -253,8 +253,8 @@ describe("technical report tools", () => {
   });
 
   test("a company without the module, and an estimator or viewer, get a plain refusal and no data", async () => {
-    expect(await setup({ modules: [] }).tools.runTool("search_technical_reports", {}, owner)).toEqual({ ok: false, error: "Technical reports are not switched on for this company." });
-    expect(await setup().tools.runTool("search_technical_reports", {}, reader)).toEqual({ ok: false, error: "Your role may not read technical reports." });
+    expect(await setup({ modules: [] }).tools.runTool("search_technical_reports", {}, owner)).toEqual({ ok: false, error: "Field Reports is not switched on for this company." });
+    expect(await setup().tools.runTool("search_technical_reports", {}, reader)).toEqual({ ok: false, error: "Your role may not read field reports." });
     expect((await setup().tools.runTool("get_technical_report", { report_id: R1 }, estimator)).ok).toBe(false);
   });
 

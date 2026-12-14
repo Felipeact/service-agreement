@@ -19,7 +19,7 @@ export async function dictateAction(form: FormData): Promise<DictationState> {
   const member = await container.currentMember();
   if (member.status !== "member" || !canReport(member.role, "edit_draft", true)) return { success: false, message: "You can't use this here." };
   const modules = await container.reportModules().catch(() => []);
-  if (!hasModule(modules, TECHNICAL_REPORTS_MODULE)) return { success: false, message: "Technical reports are not switched on for your company." };
+  if (!hasModule(modules, TECHNICAL_REPORTS_MODULE)) return { success: false, message: "Field Reports is not switched on for your company." };
 
   const file = form.get("audio");
   if (!(file instanceof Blob) || file.size === 0) return { success: false, message: "No recording was received. Try again." };

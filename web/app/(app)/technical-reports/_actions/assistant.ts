@@ -11,7 +11,7 @@ export type AssistantTurnState = { success: true; reply: string; draft: Assistan
 export type AssistantSpeechState = { success: true; audio: string; mime: string } | { success: false; message: string };
 
 const DENIED = "You can't use this here.";
-const OFF = "Technical reports are not switched on for your company.";
+const OFF = "Field Reports is not switched on for your company.";
 
 /** The assistant is for people who can write a draft report, in a company that has the module. */
 async function allowed() {

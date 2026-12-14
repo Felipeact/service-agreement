@@ -68,8 +68,8 @@ export function makeRunAiTool(deps: Deps) {
   /** The refusal for a company without the module or a role that may not read reports; null when the caller may go on. */
   async function technicalReportsGate(caller: ToolCaller): Promise<ToolResult | null> {
     const modules = await deps.technicalReports.modules().catch(() => []);
-    if (!hasModule(modules, TECHNICAL_REPORTS_MODULE)) return { ok: false, error: "Technical reports are not switched on for this company." };
-    if (!canReport(caller.role as ReportRole, "view", true)) return { ok: false, error: "Your role may not read technical reports." };
+    if (!hasModule(modules, TECHNICAL_REPORTS_MODULE)) return { ok: false, error: "Field Reports is not switched on for this company." };
+    if (!canReport(caller.role as ReportRole, "view", true)) return { ok: false, error: "Your role may not read field reports." };
     return null;
   }
 

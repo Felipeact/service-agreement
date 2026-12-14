@@ -113,8 +113,8 @@ export const AI_TOOLS: readonly ToolDefinition[] = [
   },
   {
     name: "search_technical_reports",
-    title: "Search technical reports",
-    description: "List technical reports (service reports written by technicians), newest work first, with number, status, client, site, work date and technician. Needs the Technical reports module. Owners and admins see all; a technician sees only their own. No prices.",
+    title: "Search field reports",
+    description: "List field reports (service reports written by technicians), newest work first, with number, status, client, site, work date and technician. Needs the Field Reports module. Owners and admins see all; a technician sees only their own. No prices.",
     access: "read",
     inputSchema: {
       type: "object",
@@ -124,8 +124,8 @@ export const AI_TOOLS: readonly ToolDefinition[] = [
   },
   {
     name: "get_technical_report",
-    title: "Get technical report",
-    description: "One technical report that was sent, in the stable export format (schema 1): client, site, units with their checklist results, description, recommended work and sign-off. Needs the Technical reports module. A draft is not available.",
+    title: "Get field report",
+    description: "One field report that was sent, in the stable export format (schema 1): client, site, units with their checklist results, description, recommended work and sign-off. Needs the Field Reports module. A draft is not available.",
     access: "read",
     inputSchema: { type: "object", properties: { report_id: idProperty("The report's id from search_technical_reports.") }, required: ["report_id"], additionalProperties: false },
   },
