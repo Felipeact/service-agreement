@@ -26,7 +26,16 @@ describe("the success page stays the only public path it adds", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
-  test.each(["/register/success/status?session_id=cs_test_1", "/register/success/x", "/api/register/status?session_id=cs_test_1"])(
+  test.each(["/register/success/status?session_id=cs_test_1", "/register/success/x"])(
+    "C4223: signed out, %s is not public and carries on to the 404",
+    async (path) => {
+      const response = await send(path);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("location")).toBeNull();
+    },
+  );
+
+  test.each(["/api/register/status?session_id=cs_test_1"])(
     "C4223: signed out, %s is not public and redirects to /login",
     async (path) => {
       const response = await send(path);

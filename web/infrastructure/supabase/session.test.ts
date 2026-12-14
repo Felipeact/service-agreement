@@ -20,7 +20,7 @@ vi.mock("@supabase/ssr", () => ({
   }),
 }));
 
-const { updateSession } = await import("./session");
+const { updateSession, isPublicPath } = await import("./session");
 
 const request = (path: string) => new NextRequest(new URL(path, "http://localhost:3000"));
 const locationPath = (response: Response) => new URL(response.headers.get("location") as string).pathname;
@@ -61,8 +61,8 @@ describe("updateSession", () => {
     ["/terms", false],
     ["/privacy", false],
     ["/security", false],
-    ["/terms/x", true],
-  ])("C6022: signed out, %s redirects to /login: %s", async (path, redirects) => {
+    ["/terms/x", false],
+  ])("C6022: signed out, %s redirects to /login: %s (an unknown address gets the public 404)", async (path, redirects) => {
     scenario = { claims: null };
     const response = await updateSession(request(path));
     expect(response.headers.has("location")).toBe(redirects);
@@ -181,14 +181,23 @@ describe("updateSession on the customer review address", () => {
     expect(response.status).toBe(200);
   });
 
-  test.each(["/review", "/reviews/abc", "/review-x/abc", "/agreements/00000000-0000-4000-8000-000000000001"])(
-    "C944: signed out, %s redirects to /login",
+  test("C944: signed out, a staff agreement redirects to /login", async () => {
+    scenario = { claims: null };
+    const response = await updateSession(request("/agreements/00000000-0000-4000-8000-000000000001"));
+
+    expect(response.status).toBe(307);
+    expect(locationPath(response)).toBe("/login");
+  });
+
+  test.each(["/review", "/reviews/abc", "/review-x/abc"])(
+    "C944: signed out, %s is not public and carries on to the 404",
     async (path) => {
       scenario = { claims: null };
+      expect(isPublicPath(path)).toBe(false);
       const response = await updateSession(request(path));
 
-      expect(response.status).toBe(307);
-      expect(locationPath(response)).toBe("/login");
+      expect(response.headers.get("location")).toBeNull();
+      expect(response.status).toBe(200);
     },
   );
 
@@ -213,11 +222,11 @@ describe("the customer's signing address", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
-  test.each(["/sign", "/signx", "/signing/abc"])("C1700: signed out, %s is not public and redirects to /login", async (path) => {
+  test.each(["/sign", "/signx", "/signing/abc"])("C1700: signed out, %s is not public and carries on to the 404", async (path) => {
     scenario = { claims: null };
+    expect(isPublicPath(path)).toBe(false);
     const response = await updateSession(request(path));
-    expect(response.status).toBe(307);
-    expect(locationPath(response)).toBe("/login");
+    expect(response.headers.get("location")).toBeNull();
   });
 });
 
@@ -230,7 +239,7 @@ describe("updateSession on the technical-reports addresses", () => {
     expect(response.status).toBe(200);
   });
 
-  test.each(["/technical-reports", "/technical-reports/00000000-0000-4000-8000-000000000001", "/technical-reports/00000000-0000-4000-8000-000000000001/export", "/report-confirm", "/modules"])(
+  test.each(["/technical-reports", "/technical-reports/00000000-0000-4000-8000-000000000001", "/technical-reports/00000000-0000-4000-8000-000000000001/export"])(
     "signed out, %s redirects to /login",
     async (path) => {
       scenario = { claims: null };
@@ -240,4 +249,12 @@ describe("updateSession on the technical-reports addresses", () => {
       expect(locationPath(response)).toBe("/login");
     },
   );
+
+  test.each(["/report-confirm", "/modules"])("signed out, %s is not public and carries on to the 404", async (path) => {
+    scenario = { claims: null };
+    expect(isPublicPath(path)).toBe(false);
+    const response = await updateSession(request(path));
+
+    expect(response.headers.get("location")).toBeNull();
+  });
 });

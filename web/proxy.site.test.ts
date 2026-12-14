@@ -36,9 +36,10 @@ describe("the proxy on the public site", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
-  test.each(["/product/x", "/demox", "/about/team", "/register/done", "/concepts"])("public-site: signed out, %s still redirects to /login", async (path) => {
+  test.each(["/product/x", "/demox", "/about/team", "/register/done", "/concepts"])("public-site: signed out, %s is not public and carries on to the 404", async (path) => {
     const response = await get(path);
-    expect(locationPath(response)).toBe("/login");
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
   });
 
   test("public-site: a signed-out visitor to an app page is still sent to /login", async () => {

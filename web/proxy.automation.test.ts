@@ -26,9 +26,15 @@ describe("the proxy on n8n's callback", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
-  test.each(["/api/automationx", "/api/other", "/automation/notify"])("C1038: signed out, %s still redirects to /login", async (path) => {
+  test.each(["/api/automationx", "/api/other"])("C1038: signed out, %s still redirects to /login", async (path) => {
     const response = await call(path);
     expect(response.status).toBe(307);
     expect(new URL(response.headers.get("location") as string).pathname).toBe("/login");
+  });
+
+  test.each(["/automation/notify"])("C1038: signed out, %s is not public and carries on to the 404", async (path) => {
+    const response = await call(path);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
   });
 });

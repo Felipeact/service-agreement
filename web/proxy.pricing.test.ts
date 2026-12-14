@@ -10,7 +10,6 @@ vi.mock("@supabase/ssr", () => ({
 const { proxy } = await import("./proxy");
 
 const get = (path: string) => proxy(new NextRequest(new URL(path, "http://localhost:3000"), { method: "GET" }));
-const locationPath = (response: Response) => new URL(response.headers.get("location") as string).pathname;
 
 beforeEach(() => {
   claims = null;
@@ -42,9 +41,9 @@ describe("the proxy on the pricing page", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
-  test.each(["/pricing/x", "/pricingx", "/pricing/x/y"])("C2403: signed out, %s still redirects to /login", async (path) => {
+  test.each(["/pricing/x", "/pricingx", "/pricing/x/y"])("C2403: signed out, %s is not public and carries on to the 404", async (path) => {
     const response = await get(path);
-    expect(response.status).toBe(307);
-    expect(locationPath(response)).toBe("/login");
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
   });
 });

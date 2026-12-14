@@ -418,7 +418,7 @@ Code items from the same report that are not built yet (no owner action needed, 
 - [ ] Offer to add another trade pack when an import row looks like another trade's equipment (water heater, sump pump, grease interceptor)
 - [ ] Let the model propose a type with a confidence and show suggestions as the default in the review dropdown
 - [ ] A Reply-To setting so replies reach the contractor
-- [ ] A real 404 for unknown URLs (today a signed-out visitor is sent to the login page)
+- [x] A real 404 for unknown URLs (today a signed-out visitor is sent to the login page) (2026-12-14: unknown addresses get the public 404 with status 404; only the signed-in sections send a signed-out visitor to sign-in)
 - [ ] Record the signer's IP and email on the signed PDF itself (the audit log already has them)
 
 ### Phase 5.7: AI assistant, site agent and MCP (plan of 2026-11-27)
