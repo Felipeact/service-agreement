@@ -8,6 +8,8 @@ export type NavItem = {
   icon: IconName;
   /** Pages under this item that belong to a sibling item instead, so only the sibling is current there. */
   except?: string[];
+  /** Other pages that count as this item, e.g. the assistant under New report. */
+  also?: string[];
 };
 
 export const MAIN_NAV: NavItem[] = [

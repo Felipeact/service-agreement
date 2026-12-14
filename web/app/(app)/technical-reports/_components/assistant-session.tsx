@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/ui/link-button";
 import { CameraPanel, ChecklistRow, Dock, DockIcon, DockIcons, Note, Orb, PlateSheet, Pill, ProposedBlock, RecBadge, Screen, ScreenHeader, Shutter, TILE_ICONS, Tile } from "./assistant-views";
 import { ASSISTANT_AWAKE_REPLY, ASSISTANT_GREETING, ASSISTANT_MAX_TURN_CHARS, ASSISTANT_NAME, ASSISTANT_RESUME_GREETING, ASSISTANT_STANDBY_REPLY, applyNameplate, heardWakePhrase, isEcho, isStandbyRequest, isNameplateRequest, isPhotoRequest, type AssistantDraft, type AssistantTurn, type Nameplate } from "@/domain/technical-reports/assistant";
 import { LIMITS } from "@/domain/technical-reports";
@@ -23,6 +24,8 @@ type Phase = "idle" | "notice" | "connecting" | "listening" | "thinking" | "spea
 type Props = {
   /** The empty report the editor starts from; the assistant's draft is laid over it when the technician opens the editor. */
   blank: EditorValues;
+  /** Chosen on New report: the big-button hands-full screen opens as soon as the session is live. */
+  isHandsFree?: boolean;
   start: () => Promise<AssistantStartState>;
   turn: (input: { draft: AssistantDraft; turns: AssistantTurn[] }) => Promise<AssistantTurnState>;
   speak: (text: string) => Promise<AssistantSpeechState>;
@@ -45,6 +48,15 @@ function draftFrom(blank: EditorValues): AssistantDraft {
   return { kind: blank.kind, clientName: "", siteAddress: "", summary: "", description: "", recommended: "", units: [] };
 }
 
+/** After this many answers in a row fail, the screen says so plainly and points to typing instead. */
+const FAILURES_BEFORE_FALLBACK = 2;
+const TYPING_HREF = "/technical-reports/new?by=typing";
+
+/** What the technician said, one line each, for when the assistant could not turn it into a draft: their words are never lost. */
+export function spokenNotes(turns: AssistantTurn[]): string {
+  return turns.filter((line) => line.role === "technician").map((line) => line.text.trim()).filter(Boolean).join("\n").slice(0, LIMITS.description);
+}
+
 /** The assistant's draft laid over the empty report, in the shape the editor takes. */
 function toEditorValues(blank: EditorValues, draft: AssistantDraft, needsUnit: boolean): EditorValues {
   const units = draft.units.length === 0 && needsUnit ? [{ tag: "", type: "", model: "", serial: "", items: [] }] : draft.units;
@@ -65,14 +77,15 @@ function toEditorValues(blank: EditorValues, draft: AssistantDraft, needsUnit: b
  * the assistant, and its answer is spoken back and written into a draft on screen. Nothing is saved or sent: the technician opens the
  * draft in the editor, checks it, and saves it themselves.
  */
-export function AssistantSession({ blank, start, turn, speak, readPlate, end }: Props) {
+export function AssistantSession({ blank, isHandsFree = false, start, turn, speak, readPlate, end }: Props) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("idle");
   const [notice, setNotice] = useState<string | null>(null);
   const [heard, setHeard] = useState("");
   const [lines, setLines] = useState<AssistantTurn[]>([]);
   const [draft, setDraft] = useState<AssistantDraft>(() => draftFrom(blank));
-  const [isHandsFull, setIsHandsFull] = useState(false);
+  const [isHandsFull, setIsHandsFull] = useState(isHandsFree);
+  const [failures, setFailures] = useState(0);
   const [isCameraOn, setIsCameraOn] = useState(false);
   const [isReading, setIsReading] = useState(false);
   const [plate, setPlate] = useState<Nameplate | null>(null);
@@ -218,10 +231,12 @@ export function AssistantSession({ blank, start, turn, speak, readPlate, end }: 
     const outcome = await turn({ draft: draftRef.current, turns: turnsRef.current }).catch(() => ({ success: false, message: "The assistant could not answer just now." }) as AssistantTurnState);
     if (isOver.current) return;
     if (!outcome.success) {
-      setNotice(outcome.message);
+      setFailures((count) => count + 1);
+      setNotice(`${outcome.message} Keep talking: everything you say is kept, and you can type the report from it.`);
       goTo("listening");
       return;
     }
+    setFailures(0);
     setNotice(null);
     draftRef.current = outcome.draft;
     setDraft(outcome.draft);
@@ -440,17 +455,27 @@ export function AssistantSession({ blank, start, turn, speak, readPlate, end }: 
     goTo("ended");
   };
 
-  const handleOpenEditor = () => {
-    const values = toEditorValues(blank, draft, keptUnits.length > 0);
+  const handleOpenEditor = (withSpokenNotes = false) => {
+    const base = withSpokenNotes && draft.description === "" ? { ...draft, description: spokenNotes(lines) } : draft;
+    const values = toEditorValues(blank, base, keptUnits.length > 0);
     const isKept = writeDraft(window.localStorage, null, values, fingerprint(blank), Date.now());
     if (!isKept) return setNotice("This phone could not keep the draft. Nothing was lost on screen; try again.");
     clearSession(window.localStorage);
-    router.push("/technical-reports/new");
+    router.push(TYPING_HREF);
   };
 
   const lastAssistantLine = [...lines].reverse().find((line) => line.role === "assistant")?.text ?? "";
+  const lastTechnicianLine = [...lines].reverse().find((line) => line.role === "technician")?.text ?? "";
   const isLive = phase === "connecting" || phase === "listening" || phase === "thinking" || phase === "speaking";
   const hasDraft = JSON.stringify(draft) !== JSON.stringify(draftFrom(blank));
+  const hasSpoken = lines.some((line) => line.role === "technician");
+  const isStruggling = failures >= FAILURES_BEFORE_FALLBACK;
+  const fallback = isStruggling ? (
+    <div role="alert" className="flex flex-col gap-2 rounded-card border border-pill-sent-border bg-pill-sent p-3 text-[13px] text-pill-sent-ink">
+      <p className="font-semibold">{ASSISTANT_NAME} can&apos;t answer right now.</p>
+      <p>What you said is kept. End the session to type the report from your words, or keep talking and try again.</p>
+    </div>
+  ) : null;
 
   const orbState = phase === "listening" || phase === "thinking" || phase === "speaking" ? phase : "idle";
   const rec = <RecBadge isCameraOn={isCameraOn} />;
@@ -461,7 +486,7 @@ export function AssistantSession({ blank, start, turn, speak, readPlate, end }: 
   const counts = { done: answered.filter((item) => item.result === "done").length, needsWork: answered.filter((item) => item.result === "needs_work").length, open: answered.filter((item) => !item.result).length };
   const standbyButton = <DockIcon label={isStandby ? "Wake up" : "Stand by"} onClick={() => setStandby(!isStandby)}>{DockIcons.mute}</DockIcon>;
   const sheet = plate ? <PlateSheet plate={plate} onUse={handleUsePlate} onRetake={() => { setPlate(null); void handleReadPlate(); }} onDismiss={() => setPlate(null)} /> : undefined;
-  const alert = notice ? <p role="alert" className="text-[13px] font-medium text-danger">{notice}</p> : null;
+  const alert = isStruggling ? fallback : notice ? <p role="alert" className="text-[13px] font-medium text-danger">{notice}</p> : null;
 
   // Hands full: the orb, what it said, and big buttons. For when the technician cannot touch the phone.
   if (isHandsFull && isLive) {
@@ -501,6 +526,7 @@ export function AssistantSession({ blank, start, turn, speak, readPlate, end }: 
             <p role="status" aria-live="polite" className="text-[12px] text-ink-2">{ASSISTANT_NAME} · {statusText}</p>
             {heard !== "" ? <p className="italic text-ink-2">{heard}</p> : <p>{lastAssistantLine || "Connecting…"}</p>}
           </div>
+          {lastTechnicianLine && heard === "" && <p className="self-end rounded-card bg-board px-3 py-2 text-[13px] text-ink-nav"><span className="sr-only">You said: </span>{lastTechnicianLine}</p>}
           {alert}
           {unit && unit.items.length > 0 && <ul className="flex flex-col gap-2" aria-label="Checks so far">{unit.items.map((item) => <ChecklistRow key={item.description} item={item} />)}</ul>}
           {unit && unit.items.length === 0 && <p className="text-[13px] text-ink-2">Tell me what you checked and I will list it here.</p>}
@@ -522,7 +548,7 @@ export function AssistantSession({ blank, start, turn, speak, readPlate, end }: 
     const hasSerialGap = draft.units.some((item) => item.serial === "");
     return (
       <Screen>
-        <ScreenHeader title="Session ended" back={{ href: "/technical-reports" }} badge={<Pill tone="blue">Draft</Pill>} />
+        <ScreenHeader title="Session ended" back={{ href: "/technical-reports" }} badge={hasDraft ? <Pill tone="blue">Draft</Pill> : undefined} />
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
           {(hasDraft || keptUnits.length > 0) ? (
             <div className="flex flex-col gap-2.5 rounded-card border border-hairline bg-surface p-4" aria-label="Draft so far">
@@ -543,12 +569,17 @@ export function AssistantSession({ blank, start, turn, speak, readPlate, end }: 
               {draft.description && <p className="whitespace-pre-wrap text-[13px]">{draft.description}</p>}
               {draft.recommended && <p className="whitespace-pre-wrap text-[13px]"><span className="font-semibold">Recommended: </span>{draft.recommended}</p>}
             </div>
+          ) : hasSpoken ? (
+            <div className="flex flex-col gap-1 rounded-card border border-hairline bg-surface p-4">
+              <p className="font-semibold">No draft yet, but your words are kept</p>
+              <p className="text-[13px] text-ink-2">{ASSISTANT_NAME} couldn&apos;t turn them into a draft. Type the report and what you said goes into the description, ready to tidy.</p>
+            </div>
           ) : <p className="text-[14px] text-ink-2">Nothing was written down this time.</p>}
           <ProposedBlock>Everything here is a proposal. Check each answer in the editor. Nothing is final until you save, and a sent report is locked.</ProposedBlock>
           {hasDraft && hasSerialGap && <Note tone="warn">A serial number is empty. Add it in the editor, or keep talking and read the nameplate.</Note>}
           {alert}
           {lines.length > 0 && (
-            <details className="rounded-card border border-hairline p-3 text-[13px]">
+            <details open={!hasDraft} className="rounded-card border border-hairline p-3 text-[13px]">
               <summary className="min-h-6 cursor-pointer font-semibold">What was said</summary>
               <ul className="mt-2 flex flex-col gap-1.5">{lines.slice(-12).map((line, index) => <li key={`${index}-${line.role}`} className={line.role === "assistant" ? "text-ink-2" : "font-medium"}><span className="font-semibold">{line.role === "assistant" ? ASSISTANT_NAME : "You"}: </span>{line.text}</li>)}</ul>
             </details>
@@ -556,8 +587,12 @@ export function AssistantSession({ blank, start, turn, speak, readPlate, end }: 
         </div>
         <Dock>
           <div className="flex w-full flex-col gap-2">
-            {(hasDraft || keptUnits.length > 0) && <Button type="button" variant="primary" size="lg" onClick={handleOpenEditor}>Open the draft in the editor</Button>}
-            <Button type="button" size="lg" onClick={handleStart}>Keep talking</Button>
+            {(hasDraft || keptUnits.length > 0)
+              ? <Button type="button" variant="primary" size="lg" onClick={() => handleOpenEditor()}>Open the draft in the editor</Button>
+              : hasSpoken
+                ? <Button type="button" variant="primary" size="lg" onClick={() => handleOpenEditor(true)}>Type the report from what I said</Button>
+                : <LinkButton href={TYPING_HREF} variant="primary" className="h-12">Type the report instead</LinkButton>}
+            <Button type="button" size="lg" onClick={handleStart}>{hasSpoken ? "Keep talking" : "Try talking again"}</Button>
           </div>
         </Dock>
       </Screen>
@@ -567,7 +602,7 @@ export function AssistantSession({ blank, start, turn, speak, readPlate, end }: 
   // Before you start: what it does, and the notice about recording near people.
   return (
     <Screen>
-      <ScreenHeader title="Field assistant" back={{ href: "/technical-reports" }} badge={<Pill tone="green">20 min a day</Pill>} />
+      <ScreenHeader title={isHandsFree ? "Hands free" : "Talk and show"} back={{ href: "/technical-reports/new", label: "Back to New report" }} badge={<Pill tone="green">20 min a day</Pill>} />
       <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-4">
         <div className="flex items-center gap-3.5">
           <Orb state="idle" size="sm" />
@@ -597,7 +632,10 @@ export function AssistantSession({ blank, start, turn, speak, readPlate, end }: 
         )}
       </div>
       <Dock>
-        <Button type="button" variant="primary" size="lg" className="w-full" disabled={phase === "notice"} onClick={handleStart}>Start talking</Button>
+        <div className="flex w-full flex-col gap-2">
+          <Button type="button" variant="primary" size="lg" className="w-full" disabled={phase === "notice"} onClick={handleStart}>Start talking</Button>
+          {notice && <LinkButton href={TYPING_HREF} className="h-12">Type the report instead</LinkButton>}
+        </div>
       </Dock>
     </Screen>
   );

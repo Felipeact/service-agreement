@@ -8,7 +8,7 @@ import type { Database } from "./database.types";
  * the marketing site (public-site) is the front door: home, product, demo, trades, about, FAQ, contact and register.
  * Exact paths, so no `/pricing/...` route is public by accident.
  */
-const PUBLIC_PATHS = ["/", "/login", "/auth/confirm", "/pricing", "/modules/technical-reports", "/platform", "/product", "/demo", "/trades", "/about", "/faq", "/contact", "/register", "/register/success", "/terms", "/privacy", "/security", "/robots.txt", "/sitemap.xml", "/opengraph-image", "/api/health", "/api/mcp", "/api/site-agent", "/developers"];
+const PUBLIC_PATHS = ["/", "/login", "/auth/confirm", "/pricing", "/modules/technical-reports", "/platform", "/product", "/demo", "/trades", "/about", "/faq", "/contact", "/register", "/register/success", "/terms", "/privacy", "/security", "/robots.txt", "/sitemap.xml", "/opengraph-image", "/api/health", "/api/mcp", "/api/site-agent", "/developers", "/field-reports.webmanifest", "/sw.js", "/offline.html"];
 /**
  * Whole subtrees reachable without a session: the customer's address is `/review/<token>` and `/review/<token>/pdf`,
  * the customer signs at `/sign/<token>` (signature-provider door 7), and n8n's signed callbacks post to
@@ -24,7 +24,8 @@ function required(name: string, value: string | undefined): string {
   return value;
 }
 
-function redirectTarget(pathname: string, signedIn: boolean): string | null {
+/** Where a request goes before its page: `null` to carry on, else the sign-in page (signed out) or home (signed in on sign-in). */
+export function redirectTarget(pathname: string, signedIn: boolean): string | null {
   if (signedIn) return pathname === SIGN_IN_PATH ? HOME_PATH : null;
   return PUBLIC_PATHS.includes(pathname) || PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix)) ? null : SIGN_IN_PATH;
 }

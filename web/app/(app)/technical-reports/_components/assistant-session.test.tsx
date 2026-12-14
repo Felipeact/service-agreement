@@ -2,7 +2,7 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { AssistantSession } from "./assistant-session";
+import { AssistantSession, spokenNotes } from "./assistant-session";
 import { blankValues } from "./state";
 
 const push = vi.fn();
@@ -92,5 +92,23 @@ describe("AssistantSession", () => {
     await settle();
     expect(container.querySelector("[role=alert]")!.textContent).toContain("can't run the assistant");
     expect(getUserMedia).not.toHaveBeenCalled();
+  });
+
+  test("a refused start offers typing the report instead", async () => {
+    window.localStorage.setItem("sp-assistant-notice", "yes");
+    mount();
+    await click("Start talking");
+    await settle();
+    const link = [...container.querySelectorAll("a")].find((item) => item.textContent === "Type the report instead");
+    expect(link?.getAttribute("href")).toBe("/technical-reports/new?by=typing");
+  });
+
+  test("spokenNotes keeps only what the technician said, one line each, so their words survive a failed assistant", () => {
+    expect(spokenNotes([
+      { role: "assistant", text: "Hi, what are we working on?" },
+      { role: "technician", text: " Rooftop unit two at Harbour Street " },
+      { role: "assistant", text: "Got it." },
+      { role: "technician", text: "Filters changed, belt is worn." },
+    ])).toBe("Rooftop unit two at Harbour Street\nFilters changed, belt is worn.");
   });
 });

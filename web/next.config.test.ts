@@ -15,8 +15,14 @@ describe("next.config headers", () => {
 
   test("C938: no other path gets these headers (the first rule is the site-wide security set, C7011)", async () => {
     const rules = (await nextConfig.headers?.()) ?? [];
-    // `/sign/:path*` joined with signature-provider (C1701); nothing else is added.
-    expect(rules.map((entry) => entry.source)).toEqual(["/:path*", "/review/:path*", "/sign/:path*"]);
+    // `/sign/:path*` joined with signature-provider (C1701); `/sw.js` with the Field Reports app, for freshness only (below).
+    expect(rules.map((entry) => entry.source)).toEqual(["/:path*", "/review/:path*", "/sign/:path*", "/sw.js"]);
+  });
+
+  test("the service worker is never served from a cache, so a fixed version reaches every phone on its next visit", async () => {
+    const rules = (await nextConfig.headers?.()) ?? [];
+    const headers = Object.fromEntries((rules.find((entry) => entry.source === "/sw.js")?.headers ?? []).map(({ key, value }) => [key, value]));
+    expect(headers["Cache-Control"]).toBe("no-cache, no-store, must-revalidate");
   });
 });
 

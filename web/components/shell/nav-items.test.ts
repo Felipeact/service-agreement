@@ -145,6 +145,8 @@ describe("the sidebar follows the module", () => {
     expect(current(renderToStaticMarkup(createElement(SidebarNav, owner)))).toEqual(["/technical-reports"]);
     pathname = "/technical-reports/new";
     expect(current(renderToStaticMarkup(createElement(SidebarNav, owner)))).toEqual(["/technical-reports/new"]);
+    pathname = "/technical-reports/assistant";
+    expect(current(renderToStaticMarkup(createElement(SidebarNav, owner)))).toEqual(["/technical-reports/new"]);
     pathname = "/technical-reports/3f2a";
     expect(current(renderToStaticMarkup(createElement(SidebarNav, owner)))).toEqual(["/technical-reports"]);
     pathname = "/technical-reports/retention";
