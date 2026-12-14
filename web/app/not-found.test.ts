@@ -9,11 +9,11 @@ const { default: NotFound, metadata } = await import("./not-found");
 const html = renderToStaticMarkup(createElement(NotFound)).replace(/&#x27;/g, "'");
 const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
-test("the public 404 is the owner's mockup: a tab title, one h1, and the mockup's own words", () => {
+test("the public 404 says what happened: a tab title, one h1, and the way back home", () => {
   expect(metadata.title).toBe("Page not found");
   expect(html.match(/<h1\b/g)).toHaveLength(1);
-  expect(text).toContain("This agreement or route doesn't exist.");
-  expect(text).toContain("Back to Home");
+  expect(text).toContain("There is no page at this address.");
+  expect(text).toContain("Back to the home page");
 });
 
 test("every internal link on the 404 goes to a page that exists", () => {

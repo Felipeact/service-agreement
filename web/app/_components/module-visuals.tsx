@@ -1,5 +1,5 @@
 import { AgreementMock, ImportMock, PortalMock, ReportMock, ScheduleMock, YearBand } from "@/components/site/mock-ui";
-import type { ConceptModule } from "./concept-copy";
+import type { ConceptModule } from "./home-copy";
 
 /** The sample visual that shows one part of the product. */
 export function ModuleVisual({ moduleKey }: { moduleKey: ConceptModule["key"] }) {

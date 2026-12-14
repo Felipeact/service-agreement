@@ -385,12 +385,12 @@ Things only the owner can do. Each one is drawn from an open item above.
 - [ ] Find one or two plumbing or electrical pilot contractors, and revisit the price points with them (decision 2)
 - [ ] Stripe go-live settings: webhook endpoint and its secret in Vault, only Cards enabled (test and live), `STRIPE_PUBLISHABLE_KEY` in each environment, `STRIPE_SECRET_KEY` set in production only once provisioning is confirmed
 - [ ] Live runs: a renewal of a canceled test subscription, and an agreement sent by email on production
-- [ ] Record the demo video and set `DEMO_VIDEO_URL`; confirm `SITE.contactEmail` in `web/components/site/content.ts`
-- [ ] Choose one home-page concept and delete the other two under `/concepts/a|b|c`
+- [ ] Record the demo video and set `DEMO_VIDEO_URL`; confirm `SITE.contactEmail` in `web/components/site/content.ts` Video set 2026-12-14: `docs/demo.mp4` served as `/demo/walkthrough.mp4` (poster `walkthrough-poster.jpg`), shown on the design A demo preview; `SITE.contactEmail` still to confirm.
+- [x] Choose one home-page concept and delete the other two under `/concepts/a|b|c` Superseded 2026-12-14: site design A is the home page and `/concepts/a|b|c` are deleted.
 - [x] Rename Technical reports to Field Reports in every visible label, and add the voice assistant to the public pages (2026-12-14)
 - [x] Platform menu in the public header (with Field reports as the add-on module) and the `/platform` overview page, after BuildOps (2026-12-14)
 - [x] Field Reports concept chosen (C, particle halo, 2026-12-14): the halo is in the live assistant and follows the microphone; the list has month totals, date range, pages, Export CSV and bulk PDFs as a zip; concept pages removed
-- [ ] Choose one of the three full-page site designs at `/concepts/site/a|b|c` (built 2026-12-14 from a study of BuildOps and ServiceTitan), build it into `/`, and delete `web/app/concepts/site/`
+- [x] Choose one of the three full-page site designs at `/concepts/site/a|b|c` (built 2026-12-14 from a study of BuildOps and ServiceTitan), build it into `/`, and delete `web/app/concepts/site/` Owner chose A (2026-12-14); every public page is built in design A as a preview at `/concepts/site/a/<page>` (platform, product, field-reports, trades, demo, pricing, about, faq, developers, contact, terms, privacy, security), waiting for the owner's look before it replaces the live pages. Built into the live site 2026-12-14.
 - [ ] Decide on a refund or alert for a paid checkout the webhook refuses, and whether a "Resend email" control comes back
 - [ ] Optional: a plumber and an electrician review their starter packs (released 2026-11-09 on the owner's own review)
 

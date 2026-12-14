@@ -19,6 +19,8 @@ describe("proxy matcher", () => {
     "/a.gif",
     "/a.webp",
     "/a.ico",
+    "/demo/walkthrough.mp4",
+    "/a.webm",
   ])("C15: does not run for %s", (url) => {
     expect(matches(url)).toBe(false);
   });

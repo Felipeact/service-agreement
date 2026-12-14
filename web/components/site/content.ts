@@ -179,4 +179,7 @@ export const FAQS: readonly Faq[] = [
 ];
 
 /** The recorded walkthrough video, when there is one. A file under /public or an https URL; null leaves the video out and says nothing about one. */
-export const DEMO_VIDEO_URL: string | null = null;
+export const DEMO_VIDEO_URL: string | null = "/demo/walkthrough.mp4";
+
+/** The still shown before the walkthrough plays: its opening title card. */
+export const DEMO_VIDEO_POSTER = "/demo/walkthrough-poster.jpg";

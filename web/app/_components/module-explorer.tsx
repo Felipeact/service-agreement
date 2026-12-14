@@ -2,11 +2,11 @@
 
 import { motion } from "motion/react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MODULES } from "./concept-copy";
+import { MODULES } from "./home-copy";
 import { ModuleVisual } from "./module-visuals";
 
 /**
- * Concept A's "whole operation" panel: the parts of the product as a list of tabs on the left and the chosen part's
+ * The home page's "whole operation" panel: the parts of the product as a list of tabs on the left and the chosen part's
  * text and sample screen on the right. Below 1024px the list becomes a row that scrolls sideways.
  */
 export function ModuleExplorer() {

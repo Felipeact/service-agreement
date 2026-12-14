@@ -1,27 +1,40 @@
 import Link from "next/link";
-import * as motion from "motion/react-client";
-import { STAGGER, VIEWPORT } from "@/components/motion/variants";
-import { MockupFooter, MockupHeader } from "@/components/site/mockup-chrome";
+import { ActionLink, PageOpening, SitePage, Wrap } from "@/components/site/sheet/blocks";
+import { StaggerItem, StaggerList } from "@/components/site/sheet/effects";
 
-/** Generated from docs/service_pacts_404_not_found/code.html by the mockup converter, then edited by hand where the page needs data or behaviour. */
+/** Where a lost visitor most likely meant to go, with what each page is for. */
+const WAYS = [
+  { href: "/platform", title: "Platform", text: "Everything a maintenance contract runs on." },
+  { href: "/demo", title: "Demo", text: "A deal moving from the list to the signature." },
+  { href: "/pricing", title: "Pricing", text: "Plans in Canadian dollars." },
+  { href: "/modules/technical-reports", title: "Field Reports", text: "Service reports finished on site." },
+  { href: "/contact", title: "Contact", text: "Write to us and a person answers." },
+] as const;
+
+/** The public 404: the Night opening says what happened, then the pages a visitor most likely wanted. */
 export function Content() {
   return (
-    <div className="mk-nf bg-white text-gray-900 font-sans antialiased selection:bg-nf-brand-500 selection:text-white">
-
-
-
-<MockupHeader />
-
-
-
-<main><div className="relative min-h-[calc(100vh-4rem)] flex flex-col justify-between overflow-hidden bg-linear-to-b from-nf-brand-50/60 via-white to-slate-50/40 py-16"><div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[720px] h-[360px] bg-linear-to-br from-blue-300/25 via-sky-200/20 to-transparent blur-3xl rounded-full"></div><div className="pointer-events-none absolute top-1/3 -right-24 w-96 h-96 bg-blue-100/40 rounded-full blur-3xl"></div><div className="pointer-events-none absolute bottom-12 -left-20 w-80 h-80 bg-sky-100/40 rounded-full blur-3xl"></div><div className="relative mx-auto max-w-5xl px-4 sm:px-6 w-full my-auto"><div className="flex flex-col items-center text-center max-w-2xl mx-auto"><div className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/80 px-3.5 py-1 shadow-xs backdrop-blur-xs mb-6"><span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-nf-brand-500 opacity-75"></span><span className="relative inline-flex h-2 w-2 rounded-full bg-nf-brand-600"></span></span><span className="text-xs font-semibold text-nf-brand-700 tracking-wide uppercase">Error 404</span><span className="h-3 w-px bg-slate-200"></span><span className="text-xs text-slate-600 font-medium">Lost in the field • Route disconnected</span></div><div className="relative mb-3 flex items-center justify-center select-none"><h1 className="text-[110px] sm:text-[132px] font-black tracking-tight text-slate-900 leading-none bg-linear-to-b from-slate-900 via-slate-800 to-slate-700 bg-clip-text text-transparent">{" "}4<span className="text-nf-brand-600 bg-none">0</span>4{" "}</h1></div><h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">{" "}{"This agreement or route doesn't exist."}{" "}</h2><p className="mt-3 text-base text-slate-600 leading-relaxed max-w-lg">{" "}{"The commercial agreement, equipment schedule, or page you're looking for might have been moved, renamed, or is currently off-schedule."}{" "}</p><div className="mt-8 flex flex-wrap items-center justify-center gap-3"><Link className="inline-flex items-center gap-2 rounded-xl bg-nf-brand-600 hover:bg-nf-brand-700 text-white px-5 py-2.5 text-sm font-semibold shadow-xs hover:shadow-sm transition-all group" href="/"><span className="material-symbols-outlined text-lg transition-transform group-hover:-translate-x-0.5">arrow_back</span><span>Back to Home</span></Link><Link className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white/80 hover:bg-white text-slate-700 hover:text-slate-900 px-4 py-2.5 text-sm font-semibold shadow-2xs hover:shadow-xs transition-all" href="/demo"><span className="material-symbols-outlined text-lg text-nf-brand-600">play_circle</span><span>View Live Demo</span></Link></div><Link className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-nf-brand-600 transition-colors" href="/login"><span>Already have an account? Sign in to your workspace</span><span className="material-symbols-outlined text-sm">chevron_right</span></Link></div><div className="mt-14 pt-8 border-t border-slate-200/70"><div className="text-center mb-6"><p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Looking for one of these standard modules?</p></div><motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" initial="hidden" whileInView="show" viewport={VIEWPORT} variants={STAGGER}><Link className="group flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white/70 p-4 backdrop-blur-xs shadow-xs hover:border-nf-brand-500 hover:bg-white hover:shadow-md transition-all" href="/product"><div><div className="flex items-center justify-between mb-3"><div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-nf-brand-600 group-hover:bg-nf-brand-600 group-hover:text-white transition-colors"><span className="material-symbols-outlined text-xl">layers</span></div><span className="material-symbols-outlined text-slate-400 group-hover:text-nf-brand-600 group-hover:translate-x-0.5 transition-all text-base">arrow_outward</span></div><h3 className="text-sm font-semibold text-slate-900 group-hover:text-nf-brand-600 transition-colors">Product Architecture</h3><p className="mt-1 text-xs text-slate-500 leading-snug">{" "}See the six steps from the customer list to a signed agreement.{" "}</p></div></Link><Link className="group flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white/70 p-4 backdrop-blur-xs shadow-xs hover:border-nf-brand-500 hover:bg-white hover:shadow-md transition-all" href="/demo"><div><div className="flex items-center justify-between mb-3"><div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-nf-brand-600 group-hover:bg-nf-brand-600 group-hover:text-white transition-colors"><span className="material-symbols-outlined text-xl">terminal</span></div><span className="material-symbols-outlined text-slate-400 group-hover:text-nf-brand-600 group-hover:translate-x-0.5 transition-all text-base">arrow_outward</span></div><h3 className="text-sm font-semibold text-slate-900 group-hover:text-nf-brand-600 transition-colors">Interactive Demo</h3><p className="mt-1 text-xs text-slate-500 leading-snug">{" "}Step through a sample deal from list to signature.{" "}</p></div></Link><Link className="group flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white/70 p-4 backdrop-blur-xs shadow-xs hover:border-nf-brand-500 hover:bg-white hover:shadow-md transition-all" href="/pricing"><div><div className="flex items-center justify-between mb-3"><div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-nf-brand-600 group-hover:bg-nf-brand-600 group-hover:text-white transition-colors"><span className="material-symbols-outlined text-xl">payments</span></div><span className="material-symbols-outlined text-slate-400 group-hover:text-nf-brand-600 group-hover:translate-x-0.5 transition-all text-base">arrow_outward</span></div><h3 className="text-sm font-semibold text-slate-900 group-hover:text-nf-brand-600 transition-colors">{"Plans & Pricing"}</h3><p className="mt-1 text-xs text-slate-500 leading-snug">{" "}{"See the plans, priced in CAD."}{" "}</p></div></Link><Link className="group flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white/70 p-4 backdrop-blur-xs shadow-xs hover:border-nf-brand-500 hover:bg-white hover:shadow-md transition-all" href="/trades"><div><div className="flex items-center justify-between mb-3"><div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-nf-brand-600 group-hover:bg-nf-brand-600 group-hover:text-white transition-colors"><span className="material-symbols-outlined text-xl">grid_view</span></div><span className="material-symbols-outlined text-slate-400 group-hover:text-nf-brand-600 group-hover:translate-x-0.5 transition-all text-base">arrow_outward</span></div><h3 className="text-sm font-semibold text-slate-900 group-hover:text-nf-brand-600 transition-colors">Contractor Trades</h3><p className="mt-1 text-xs text-slate-500 leading-snug">{" "}{"Pre-built modules for HVAC, plumbing, hydronics & electrical."}{" "}</p></div></Link></motion.div></div></div></div></main>
-
-
-
-<MockupFooter />
-
-
-
-    </div>
+    <SitePage>
+      <PageOpening title="There is no page at this address." text="The link may be old, or the address may have a typo. Start again from the home page, or pick one of the pages below.">
+        <ActionLink href="/">Back to the home page</ActionLink>
+        <ActionLink href="/login" tone="ghost">
+          Go to the sign-in page
+        </ActionLink>
+      </PageOpening>
+      <section aria-label="Pages to try" className="bg-surface">
+        <Wrap className="py-16 lg:py-20">
+          <StaggerList className="grid gap-x-10 border-t-2 border-ink sm:grid-cols-2 lg:grid-cols-3">
+            {WAYS.map((way) => (
+              <StaggerItem key={way.href} className="border-b border-line-strong">
+                <Link href={way.href} className="flex min-h-11 flex-col gap-1 py-5 hover:text-action">
+                  <span className="text-[20px] font-bold tracking-[-0.02em]">{way.title}</span>
+                  <span className="text-[15px] text-ink-nav">{way.text}</span>
+                </Link>
+              </StaggerItem>
+            ))}
+          </StaggerList>
+        </Wrap>
+      </section>
+    </SitePage>
   );
 }

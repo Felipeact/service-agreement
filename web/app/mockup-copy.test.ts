@@ -9,7 +9,8 @@ vi.mock("@/composition", () => ({ getContainer: vi.fn(), getBillingContainer: vi
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ refresh: () => {} }), useSearchParams: () => new URLSearchParams() }));
 
 /**
- * The owner's mockups in docs/ are the design and copy source for these pages (decided 2026-11-22: exact copy). Each page
+ * The owner's mockups in docs/ are the design and copy source for these pages (decided 2026-11-22: exact copy). Home, product,
+ * pricing, demo, trades and the 404 left the mockups on 2026-12-14, when the owner chose site design A, so they are no longer listed. Each page
  * is rendered here and its visible text, run by run and in order, is compared with the mockup's. Anything the page says
  * that the mockup does not, or the other way round, fails, so a later edit cannot drift from the design unnoticed.
  */
@@ -74,12 +75,6 @@ type Case = {
 const fromPage = (load: () => Promise<{ default: ComponentType }>) => async () => createElement((await load()).default);
 
 const CASES: Record<string, Case> = {
-  "/ (home)": { mockup: "service_pacts_home_light_redesign", render: fromPage(() => import("./page")) },
-  "/product": { mockup: "service_pacts_product_elevated_animated", render: fromPage(() => import("./product/page")) },
-  "/pricing": { mockup: "service_pacts_pricing", render: fromPage(() => import("./pricing/page")) },
-  "/demo": { mockup: "service_pacts_demo", render: fromPage(() => import("./demo/page")) },
-  "/trades": { mockup: "service_pacts_trades", render: fromPage(() => import("./trades/page")) },
-  "404": { mockup: "service_pacts_404_not_found", render: fromPage(() => import("./not-found")) },
   "/register": {
     mockup: "service_pacts_register",
     extra: ["Monthly", "Annual", "-20%"],
