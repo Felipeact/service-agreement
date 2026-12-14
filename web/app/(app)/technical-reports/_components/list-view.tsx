@@ -61,12 +61,7 @@ export function ReportListView({ reports, filter, canCreate, canManage = false }
           ) : undefined
         }
       />
-      {reports.length === 0 ? (
-        <EmptyPanel title="No reports yet" text="Write the first report after your next job.">
-          {canCreate && <LinkButton href="/technical-reports/new" variant="primary">New report</LinkButton>}
-        </EmptyPanel>
-      ) : (
-        <>
+      <>
           <nav aria-label="Report status" className="-mb-px flex gap-1 overflow-x-auto border-b border-hairline">
             {REPORT_TABS.map((tab) => (
               <Link key={tab} href={listHref(filter, { tab })} aria-current={filter.tab === tab ? "page" : undefined} className={`inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-[13px] font-semibold ${filter.tab === tab ? "border-action text-action" : "border-transparent text-ink-nav hover:text-ink"}`}>
@@ -95,7 +90,11 @@ export function ReportListView({ reports, filter, canCreate, canManage = false }
             </div>
           </form>
 
-          {shown.length === 0 ? (
+          {reports.length === 0 ? (
+            <EmptyPanel title="No reports yet" text="Write the first report after your next job. Talk to the assistant, or start one by hand.">
+              {canCreate && <LinkButton href="/technical-reports/new" variant="primary">New report</LinkButton>}
+            </EmptyPanel>
+          ) : shown.length === 0 ? (
             <EmptyPanel title="No reports match" text="Try another status, or clear the search and filters.">
               <LinkButton href="/technical-reports">Show all reports</LinkButton>
             </EmptyPanel>
@@ -127,8 +126,7 @@ export function ReportListView({ reports, filter, canCreate, canManage = false }
             </div>
           )}
           <p className="text-[12px] text-ink-2">{shown.length} of {reports.length} {reports.length === 1 ? "report" : "reports"}. {canManage ? "You see every report in the company." : "You see only your own reports."}</p>
-        </>
-      )}
+      </>
     </div>
   );
 }
