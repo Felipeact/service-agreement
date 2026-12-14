@@ -389,6 +389,7 @@ Things only the owner can do. Each one is drawn from an open item above.
 - [ ] Choose one home-page concept and delete the other two under `/concepts/a|b|c`
 - [x] Rename Technical reports to Field Reports in every visible label, and add the voice assistant to the public pages (2026-12-14)
 - [x] Platform menu in the public header (with Field reports as the add-on module) and the `/platform` overview page, after BuildOps (2026-12-14)
+- [x] Field Reports concept chosen (C, particle halo, 2026-12-14): the halo is in the live assistant and follows the microphone; the list has month totals, date range, pages, Export CSV and bulk PDFs as a zip; concept pages removed
 - [ ] Choose one of the three full-page site designs at `/concepts/site/a|b|c` (built 2026-12-14 from a study of BuildOps and ServiceTitan), build it into `/`, and delete `web/app/concepts/site/`
 - [ ] Decide on a refund or alert for a paid checkout the webhook refuses, and whether a "Resend email" control comes back
 - [ ] Optional: a plumber and an electrician review their starter packs (released 2026-11-09 on the owner's own review)

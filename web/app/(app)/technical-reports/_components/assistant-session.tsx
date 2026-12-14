@@ -48,6 +48,13 @@ function draftFrom(blank: EditorValues): AssistantDraft {
   return { kind: blank.kind, clientName: "", siteAddress: "", summary: "", description: "", recommended: "", units: [] };
 }
 
+/** The loudness of a block of samples (root mean square), 0 to about 1. */
+function rms(samples: Float32Array): number {
+  let sum = 0;
+  for (const sample of samples) sum += sample * sample;
+  return samples.length === 0 ? 0 : Math.sqrt(sum / samples.length);
+}
+
 /** After this many answers in a row fail, the screen says so plainly and points to typing instead. */
 const FAILURES_BEFORE_FALLBACK = 2;
 const TYPING_HREF = "/technical-reports/new?by=typing";
@@ -113,6 +120,8 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
   const grantedSeconds = useRef(0);
   const startedAt = useRef(0);
   const keepPhotoRef = useRef<() => Promise<string>>(async () => "");
+  // How loud the technician is right now, 0 to 1, for the halo; null when not listening, so it plays its own rhythm.
+  const voiceLevel = useRef<number | null>(null);
 
   const goTo = (next: Phase) => {
     phaseRef.current = next;
@@ -282,7 +291,10 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
         if (ws.readyState === WebSocket.OPEN) ws.send(chunk.buffer as ArrayBuffer);
       });
       const tap = new AudioWorkletNode(ctx, "mic-tap");
-      tap.port.onmessage = (event: MessageEvent<Float32Array>) => send(floatToPcm16(event.data, ctx.sampleRate));
+      tap.port.onmessage = (event: MessageEvent<Float32Array>) => {
+        send(floatToPcm16(event.data, ctx.sampleRate));
+        voiceLevel.current = phaseRef.current === "listening" && !isStandbyRef.current ? Math.min(1, rms(event.data) * 6) : null;
+      };
       const silent = ctx.createGain();
       silent.gain.value = 0;
       ctx.createMediaStreamSource(stream).connect(tap).connect(silent).connect(ctx.destination);
@@ -491,11 +503,11 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
   // Hands full: the orb, what it said, and big buttons. For when the technician cannot touch the phone.
   if (isHandsFull && isLive) {
     return (
-      <Screen overlay={sheet}>
+      <Screen overlay={sheet} tone="blue">
         <ScreenHeader title="Hands full" back={{ onClick: () => setIsHandsFull(false), label: "Back to camera view" }} badge={rec} />
         {isCameraOn && <video ref={video} muted playsInline className="absolute right-3 top-[68px] z-[5] h-[106px] w-20 rounded-card border-2 border-surface bg-night object-cover shadow-md" aria-label="What the assistant can see" />}
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2.5 overflow-y-auto px-5 text-center">
-          <Orb state={orbState} size="lg" />
+          <Orb state={orbState} size="lg" level={voiceLevel} />
           <p role="status" aria-live="polite" className="text-[13px] text-ink-2">{statusText}{remainingMinutes !== null ? ` · ${remainingMinutes} min left after this` : ""}</p>
           {heard !== "" ? <p className="text-[14px] italic text-ink-2">{heard}</p> : null}
           {lastAssistantLine && <p className="text-[22px] font-semibold leading-[30px] tracking-tight">{lastAssistantLine}</p>}
@@ -522,9 +534,12 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
         <ScreenHeader title={unitLabel || "Field assistant"} badge={remainingMinutes !== null ? <Pill tone="grey">{remainingMinutes} min left after this</Pill> : undefined} />
         <CameraPanel videoRef={video} isOn={isCameraOn} isReading={isReading} onReadPlate={() => void handleReadPlate()} rec={rec} />
         <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-2.5">
-          <div className="rounded-card border border-pill-in-progress-border bg-action-tint px-3 py-2.5 text-[14px] leading-5">
-            <p role="status" aria-live="polite" className="text-[12px] text-ink-2">{ASSISTANT_NAME} · {statusText}</p>
-            {heard !== "" ? <p className="italic text-ink-2">{heard}</p> : <p>{lastAssistantLine || "Connecting…"}</p>}
+          <div className="flex items-start gap-2.5 rounded-card border border-pill-in-progress-border bg-action-tint px-3 py-2.5 text-[14px] leading-5">
+            <Orb state={orbState} size="xs" level={voiceLevel} />
+            <div className="min-w-0 flex-1">
+              <p role="status" aria-live="polite" className="text-[12px] text-ink-2">{ASSISTANT_NAME} · {statusText}</p>
+              {heard !== "" ? <p className="italic text-ink-2">{heard}</p> : <p>{lastAssistantLine || "Connecting…"}</p>}
+            </div>
           </div>
           {lastTechnicianLine && heard === "" && <p className="self-end rounded-card bg-board px-3 py-2 text-[13px] text-ink-nav"><span className="sr-only">You said: </span>{lastTechnicianLine}</p>}
           {alert}
