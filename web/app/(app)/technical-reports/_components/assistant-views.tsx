@@ -1,6 +1,7 @@
 import type { ReactNode, RefObject } from "react";
 import Link from "next/link";
 import { Camera, Check, ChevronLeft, Eye, Hand, Info, Mic, MicOff, Sparkles, TriangleAlert } from "lucide-react";
+import { AssistantHalo, type HaloState } from "./assistant-halo";
 import { Button } from "@/components/ui/button";
 import { ASSISTANT_NAME, type AssistantItem, type Nameplate } from "@/domain/technical-reports/assistant";
 
@@ -10,9 +11,11 @@ import { ASSISTANT_NAME, type AssistantItem, type Nameplate } from "@/domain/tec
  */
 
 /** The phone-width card every assistant screen sits in. `overlay` draws over it, for the nameplate sheet. */
-export function Screen({ children, overlay }: { children: ReactNode; overlay?: ReactNode }) {
+export function Screen({ children, overlay, tone = "plain" }: { children: ReactNode; overlay?: ReactNode; tone?: "plain" | "blue" }) {
+  // The hands-full screen sits on the halo's soft blue, so the points glow; every other screen stays white.
+  const ground = tone === "blue" ? "bg-[linear-gradient(180deg,#eef4ff_0%,#dbe7ff_55%,#c7d9ff_100%)]" : "bg-surface";
   return (
-    <div className="relative mx-auto flex h-[min(780px,calc(100svh-7rem))] min-h-[600px] w-full max-w-[420px] flex-col overflow-hidden rounded-panel border border-hairline bg-surface shadow-md">
+    <div className={`relative mx-auto flex h-[min(780px,calc(100svh-7rem))] min-h-[600px] w-full max-w-[420px] flex-col overflow-hidden rounded-panel border border-hairline shadow-md ${ground}`}>
       {children}
       {overlay}
     </div>
@@ -49,19 +52,15 @@ export const RecBadge = ({ isCameraOn }: { isCameraOn: boolean }) => (
   <Pill tone="red"><span aria-hidden="true" className="mr-1.5 size-1.5 animate-pulse rounded-full bg-danger" />{isCameraOn ? "Mic and camera on" : "Mic on"}</Pill>
 );
 
-/** The voice orb: the app's blue with the same halo as the mic button. It listens (rings), thinks (breathes) and speaks (pulses). */
-export function Orb({ state, size }: { state: "idle" | "listening" | "thinking" | "speaking"; size: "sm" | "lg" }) {
-  const box = size === "lg" ? "size-40" : "size-14";
-  const halo = size === "lg" ? "shadow-[0_0_0_10px_var(--color-action-tint),0_0_0_11px_#bfdbfe]" : "shadow-[0_0_0_5px_var(--color-action-tint),0_0_0_6px_#bfdbfe]";
-  const motion = state === "speaking" ? "animate-pulse" : state === "thinking" ? "scale-95 transition-transform duration-700" : "";
-  return (
-    <div className={`relative grid shrink-0 place-items-center ${size === "lg" ? "size-56" : "size-14"}`} aria-hidden="true">
-      {size === "lg" && state === "listening" && <span className="absolute size-40 animate-ping rounded-full border border-[#bfdbfe] [animation-duration:3s] motion-reduce:animate-none" />}
-      <span className={`grid ${box} place-items-center rounded-full bg-[radial-gradient(circle_at_34%_26%,var(--color-action-glow),var(--color-action)_52%,var(--color-action-press))] text-surface ${halo} ${motion} motion-reduce:animate-none`}>
-        <Mic className={size === "lg" ? "size-11" : "size-6"} />
-      </span>
-    </div>
-  );
+const ORB_LABEL = { idle: `${ASSISTANT_NAME} is ready`, listening: `${ASSISTANT_NAME} is listening`, thinking: `${ASSISTANT_NAME} is thinking`, speaking: `${ASSISTANT_NAME} is speaking` } as const;
+
+/**
+ * Pacts' picture: the particle halo (concept C). It listens (moves with the technician's voice when `level` is given), thinks (draws
+ * in and turns) and speaks (pulses). `lg` for the hands-full screen, `sm` beside a heading, `xs` inline with a status line.
+ */
+export function Orb({ state, size, level }: { state: HaloState; size: "xs" | "sm" | "lg"; level?: RefObject<number | null> }) {
+  const box = size === "lg" ? "size-64" : size === "sm" ? "size-16" : "size-10";
+  return <AssistantHalo state={state} level={level} label={ORB_LABEL[state]} className={box} />;
 }
 
 export function Tile({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {

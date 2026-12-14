@@ -41,12 +41,12 @@ export function ReportFilters({ filter, authors, canManage, active, clearHref }:
   useEffect(() => {
     const fields = form.current?.elements;
     if (!fields) return;
-    const values: Record<string, string> = { q: filter.q, kind: filter.kind ?? "", author: filter.author ?? "" };
+    const values: Record<string, string> = { q: filter.q, kind: filter.kind ?? "", author: filter.author ?? "", from: filter.from ?? "", to: filter.to ?? "" };
     for (const [name, value] of Object.entries(values)) {
       const field = fields.namedItem(name);
       if ((field instanceof HTMLInputElement || field instanceof HTMLSelectElement) && field !== document.activeElement && field.value !== value) field.value = value;
     }
-  }, [filter.q, filter.kind, filter.author]);
+  }, [filter.q, filter.kind, filter.author, filter.from, filter.to]);
 
   const handleApply = () => form.current?.requestSubmit();
 
@@ -57,22 +57,29 @@ export function ReportFilters({ filter, authors, canManage, active, clearHref }:
 
   return (
     <div className="flex flex-col gap-2.5">
-      <Form ref={form} action="/technical-reports" replace scroll={false} role="search" aria-label="Filter reports" className="flex flex-col gap-3 md:flex-row md:items-end">
+      <Form ref={form} action="/technical-reports" replace scroll={false} role="search" aria-label="Filter reports" className="grid gap-3 md:grid-cols-2 xl:flex xl:items-end">
         {filter.tab !== "all" && <input type="hidden" name="status" value={filter.tab} />}
-        <div className="flex flex-col gap-1.5 md:flex-1">
+        <div className="flex flex-col gap-1.5 md:col-span-2 xl:flex-1">
           <label htmlFor="report-search" className="text-[13px] font-medium text-ink">Search</label>
           <SearchInput id="report-search" name="q" label="Search reports" defaultValue={filter.q} placeholder="Client, site, technician or report number" onChange={handleType} className="lg:[&_input]:h-10" />
         </div>
-        <Select id="report-kind" name="kind" label="Type" defaultValue={filter.kind ?? ""} onChange={handleApply} className="md:w-52">
+        <Select id="report-kind" name="kind" label="Type" defaultValue={filter.kind ?? ""} onChange={handleApply} className="xl:w-48">
           <option value="">All types</option>
           {REPORT_KINDS.map((kind) => <option key={kind} value={kind}>{KIND_LABELS[kind]}</option>)}
         </Select>
         {canManage && authors.length > 1 && (
-          <Select id="report-author" name="author" label="Technician" defaultValue={filter.author ?? ""} onChange={handleApply} className="md:w-52">
+          <Select id="report-author" name="author" label="Technician" defaultValue={filter.author ?? ""} onChange={handleApply} className="xl:w-48">
             <option value="">All technicians</option>
             {authors.map((name) => <option key={name} value={name}>{name}</option>)}
           </Select>
         )}
+        <fieldset className="flex flex-col gap-1.5 md:col-span-2 xl:col-span-1">
+          <legend className="mb-1.5 text-[13px] font-medium text-ink">Work date</legend>
+          <div className="grid grid-cols-2 gap-2">
+            <input type="date" name="from" aria-label="From" defaultValue={filter.from ?? ""} max={filter.to ?? undefined} onChange={handleApply} className="h-11 rounded-control border border-field bg-surface px-2 text-[13px] text-ink lg:h-10" />
+            <input type="date" name="to" aria-label="To" defaultValue={filter.to ?? ""} min={filter.from ?? undefined} onChange={handleApply} className="h-11 rounded-control border border-field bg-surface px-2 text-[13px] text-ink lg:h-10" />
+          </div>
+        </fieldset>
       </Form>
       {active.length > 0 && (
         <div className="flex flex-wrap items-center gap-2" aria-label="Filters on">
