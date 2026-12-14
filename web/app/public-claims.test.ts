@@ -5,7 +5,6 @@ import { createElement, type ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import { HOSTING_APP, HOSTING_DATABASE } from "@/components/site/content";
-import { HomeA, HomeB, HomeC } from "@/components/site/home-concepts";
 import { PLANS } from "@/domain/billing";
 
 vi.mock("@/composition", () => ({ getContainer: vi.fn(), getBillingContainer: vi.fn() }));
@@ -62,9 +61,8 @@ const PAGES: [string, () => Promise<ComponentType>][] = [
   ["/privacy", fromPage(() => import("./privacy/page"))],
   ["/security", fromPage(() => import("./security/page"))],
   ["404", fromPage(() => import("./not-found"))],
-  ["home concept A", async () => HomeA],
-  ["home concept B", async () => HomeB],
-  ["home concept C", async () => HomeC],
+  ["/modules/technical-reports", fromPage(() => import("./modules/technical-reports/page"))],
+  ["/developers", fromPage(() => import("./developers/page"))],
   [
     "/login",
     async () => {

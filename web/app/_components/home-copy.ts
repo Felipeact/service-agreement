@@ -1,9 +1,9 @@
 /**
- * Copy shared by the three site concepts (/concepts/site/a|b|c). Every claim here is something the product does today
- * (CONTEXT.md, Public site): no customers, logos, ratings or results. Steps and trades come from the shared site copy.
+ * Copy of the home page. Every claim here is something the product does today (CONTEXT.md, Public site): no customers,
+ * logos, ratings or results. Steps and trades come from the shared site copy.
  */
 
-/** A part of the product the module explorer (concept A) and the path cards (concept B) present. */
+/** A part of the product the home page's module explorer presents. */
 export type ConceptModule = {
   key: "import" | "price" | "review" | "sign" | "renew" | "reports";
   label: string;
@@ -63,12 +63,4 @@ export const FACTS: readonly { title: string; text: string }[] = [
   { title: "Signed PDF and audit log", text: "Kept with the contract." },
   { title: "Priced in Canadian dollars", text: "Monthly or annual billing." },
   { title: "Database hosted in Canada", text: "AWS Canada Central." },
-];
-
-/** What Service Pacts connects to, as built. The AI connection and the API depend on the plan. */
-export const CONNECTIONS: readonly { name: string; text: string }[] = [
-  { name: "Claude and other AI clients", text: "Ask about agreements, customers and revenue through the AI connection (MCP)." },
-  { name: "Your own software", text: "Read agreements and add customers, sites and units through the API." },
-  { name: "E-signature", text: "Customers sign on a page run by DocuSeal; the signed PDF comes back to you." },
-  { name: "Card payments", text: "Your subscription is billed through Stripe." },
 ];

@@ -15,7 +15,7 @@ const VISUALS: readonly ReactNode[] = [
 ];
 
 /**
- * Concept B's six steps as one slide at a time (after servicetitan.com's feature carousel): the sample screen on the
+ * The demo's six steps as one slide at a time: the sample screen on the
  * left, the step on the right, and dots plus a "Next" control that names the next step. Nothing advances on its own.
  */
 export function StepCarousel() {

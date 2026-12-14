@@ -86,7 +86,7 @@ describe("the monthly/annual switch", () => {
       expect(text).toContain(`Billed ${yearly} CAD yearly, save 20%`);
       expect(html).toContain(`href="/register?plan=${plan}&amp;billing=annual"`);
     }
-    expect(html).toMatch(/aria-current="true"[^>]*><span>Annual/);
+    expect(html).toMatch(/aria-current="page"[^>]*>(<span[^>]*><\/span>)?<span class="relative">Annual/);
   });
 });
 

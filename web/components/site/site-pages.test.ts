@@ -4,15 +4,14 @@ import { createElement, type ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import { FAQS, FOOTER_LINKS, NAV } from "./content";
-import { HomeA, HomeB, HomeC } from "./home-concepts";
+import { Content as Home } from "@/app/_components/home-content";
 
 vi.mock("@/composition", () => ({ getBillingContainer: vi.fn() }));
 
 const ROOT = path.join(__dirname, "..", "..", "app");
 const pages: [string, ComponentType][] = [
-  ["home (concept A)", HomeA],
-  ["concept B", HomeB],
-  ["concept C", HomeC],
+  ["home", Home as ComponentType],
+  ["/platform", (await import("@/app/platform/page")).default],
   ["/product", (await import("@/app/product/page")).default],
   ["/demo", (await import("@/app/demo/page")).default],
   ["/trades", (await import("@/app/trades/page")).default],
@@ -65,9 +64,7 @@ describe("the public site", () => {
   });
 
   test("a demo sample is always labelled as sample data", () => {
-    expect(render(HomeA)).toContain("Sample data");
-    expect(render(HomeB)).toContain("Sample data");
-    expect(render(HomeC)).toContain("Sample data");
+    expect(render(Home as ComponentType)).toContain("Sample data");
   });
 
   test("the FAQ has unique questions and a plain answer for each", () => {
@@ -86,12 +83,12 @@ describe("the seat answer (register-seats)", () => {
     expect(answer.toLowerCase()).not.toContain("unlimited");
   });
 
-  test.each([["home (concept A)", HomeA], ["concept B", HomeB], ["concept C", HomeC]] as [string, ComponentType][])(
-    "C2624: %s shows the seats included per plan and 'Extra seats $19 a month'",
+  test.each([["home", Home]] as [string, ComponentType][])(
+    "C2624: %s shows the seats included per plan and 'Extra seats $19 CAD a month'",
     (_name, Home) => {
       const text = renderToStaticMarkup(createElement(Home)).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
       for (const included of ["2 seats included", "5 seats included", "10 seats included"]) expect(text).toContain(included);
-      expect(text).toContain("Extra seats $19 a month");
+      expect(text).toContain("Extra seats $19 CAD a month");
     },
   );
 });

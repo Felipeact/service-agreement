@@ -6,7 +6,7 @@ import { useState } from "react";
 import { TRADE_PAGES } from "@/components/site/content";
 
 /**
- * Concept A's trades: each trade's name set large, the open one in full ink and the rest muted, like a list of drawings.
+ * The home page's trades: each trade's name set large, the open one in full ink and the rest muted, like a list of drawings.
  * One opens at a time, by tap or keyboard, and shows its starter pack.
  */
 export function TradeList() {
