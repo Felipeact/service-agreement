@@ -77,6 +77,7 @@ export const RECIPES: Recipe[] = [
   plain("report_photos_retention"),
   plain("report_pdf"),
   plain("report_tidy_allowance"),
+  plain("assistant_allowance"),
   plain("report_webhook"),
   { name: "p0_launch_fixes", parts: ["fixture.sql", "p0_launch_fixes.sql"] },
   { name: "agreement_template_switch", parts: ["fixture.sql", "agreement_template_switch.sql"] },

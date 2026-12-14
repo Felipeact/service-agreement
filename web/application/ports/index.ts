@@ -1774,3 +1774,13 @@ export type NameplateReadResult = { ok: true; answer: unknown } | { ok: false; c
 export interface NameplateReader {
   read(photo: NameplatePhoto): Promise<NameplateReadResult>;
 }
+
+export type AssistantTime = { ok: true; granted: number; remaining: number } | { ok: false; reason: "exhausted" | "forbidden" | "unavailable" };
+
+/** The daily live assistant time per member. Taking time is one locked step, so two phones cannot both take the last minutes. */
+export interface AssistantAllowance {
+  /** Reserves up to `grant` seconds, never more than what is left of `limit` today. */
+  take(limit: number, grant: number): Promise<AssistantTime>;
+  /** Gives back the part of a session that was not used. */
+  giveBack(seconds: number): Promise<void>;
+}

@@ -7,9 +7,10 @@ const startAssistant = vi.fn();
 const assistantTurn = vi.fn();
 const speakAssistant = vi.fn();
 const readNameplate = vi.fn();
-vi.mock("@/composition", () => ({ getContainer: async () => ({ currentMember, reportModules, startAssistant, assistantTurn, speakAssistant, readNameplate }) }));
+const endAssistant = vi.fn();
+vi.mock("@/composition", () => ({ getContainer: async () => ({ currentMember, reportModules, startAssistant, assistantTurn, speakAssistant, readNameplate, endAssistant }) }));
 
-const { readNameplateAction, assistantTurnAction, speakAssistantAction, startAssistantAction } = await import("./assistant");
+const { endAssistantAction, readNameplateAction, assistantTurnAction, speakAssistantAction, startAssistantAction } = await import("./assistant");
 const member = (role: string) => ({ status: "member", userId: "u1", email: "t@example.test", orgId: "o1", orgName: "Org", role });
 const input = { draft: blankAssistantDraft(), turns: [{ role: "technician", text: "RTU-3 at Maple" }] };
 
@@ -37,8 +38,8 @@ describe("who may use the assistant", () => {
 
 describe("startAssistantAction", () => {
   test("gives the phone the pass and the session length, nothing else", async () => {
-    startAssistant.mockResolvedValueOnce({ ok: true, token: "t", expiresInSeconds: 60, maxSessionSeconds: 1200 });
-    expect(await startAssistantAction()).toEqual({ success: true, token: "t", maxSessionSeconds: 1200 });
+    startAssistant.mockResolvedValueOnce({ ok: true, token: "t", expiresInSeconds: 60, maxSessionSeconds: 1200, remainingSeconds: 0 });
+    expect(await startAssistantAction()).toEqual({ success: true, token: "t", maxSessionSeconds: 1200, remainingSeconds: 0 });
   });
 
   test("says it is not available, and offers writing by hand, when no pass could be made", async () => {
@@ -100,5 +101,26 @@ describe("readNameplateAction", () => {
     expect(await readNameplateAction(photo)).toEqual({ success: true, make: "Carrier", model: "48T", serial: "" });
     readNameplate.mockResolvedValueOnce({ ok: false, reason: "unreadable" });
     expect((await readNameplateAction(photo)).success).toBe(false);
+  });
+});
+
+describe("the daily time", () => {
+  test("says so when today's time is used up", async () => {
+    startAssistant.mockResolvedValueOnce({ ok: false, reason: "exhausted" });
+    const result = await startAssistantAction();
+    expect(result.success).toBe(false);
+    if (!result.success) expect(result.message).toContain("today's 20 minutes");
+  });
+
+  test("gives back unused seconds, only for a member and only sane numbers", async () => {
+    await endAssistantAction(300);
+    expect(endAssistant).toHaveBeenCalledWith(300);
+    await endAssistantAction(-1);
+    await endAssistantAction(99999);
+    await endAssistantAction("5");
+    expect(endAssistant).toHaveBeenCalledTimes(1);
+    currentMember.mockResolvedValueOnce(member("estimator"));
+    await endAssistantAction(60);
+    expect(endAssistant).toHaveBeenCalledTimes(1);
   });
 });

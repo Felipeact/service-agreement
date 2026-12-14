@@ -7,6 +7,10 @@ import { CHECKLIST_RESULTS, LIMITS, REPORT_KINDS, numbersIn, type ChecklistResul
 
 /** A session ends by itself after this long, and no live connection is allowed to outlast it. */
 export const ASSISTANT_SESSION_SECONDS = 20 * 60;
+/** How much live assistant time one member gets in a day, across all their sessions. */
+export const ASSISTANT_DAILY_SECONDS = 20 * 60;
+/** What is shown when the day's time is used up. */
+export const ASSISTANT_EXHAUSTED_MESSAGE = "You've used today's 20 minutes with the assistant. You can still write the report by hand. It starts again tomorrow.";
 /** The most turns the client may send for one reply: enough context, and a ceiling on what one request can cost. */
 export const ASSISTANT_MAX_TURNS = 40;
 /** A spoken turn longer than this is cut; a person speaking does not go past it in one breath. */
@@ -259,4 +263,28 @@ export function isNameplateRequest(heard: string): boolean {
 /** True when the technician asked to keep a picture ("take a photo", "keep that picture", "snap a pic"). */
 export function isPhotoRequest(heard: string): boolean {
   return /\b(take|keep|snap|save|grab)\b[^.?!]{0,20}\b(photo|picture|pic|shot)\b/i.test(heard);
+}
+
+/** What the assistant is called, and the words that wake it when it is standing by. */
+export const ASSISTANT_NAME = "Pacts";
+export const ASSISTANT_RESUME_GREETING = "I'm back. Carry on when you're ready.";
+export const ASSISTANT_STANDBY_REPLY = "Standing by. Say Hey Pacts when you need me.";
+export const ASSISTANT_AWAKE_REPLY = "Yes?";
+/** A saved session older than this is not offered back: the job has moved on. */
+export const ASSISTANT_RESUME_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+
+const WAKE = /^\s*(?:hey|hi|okay|ok|hello)[\s,.!-]+(?:pacts?|packs?|pax|pax's)\b[\s,.!?-]*/i;
+
+/**
+ * Standing by, the assistant ignores everything except its name. Heard "Hey Pacts, the belt is cracked" it wakes and the rest is the
+ * technician's first words; heard just "Hey Pacts" it wakes and waits. Speech recognition spells the name several ways, so a few are accepted.
+ */
+export function heardWakePhrase(heard: string): { woke: boolean; rest: string } {
+  const match = WAKE.exec(heard);
+  return match ? { woke: true, rest: heard.slice(match[0].length).trim() } : { woke: false, rest: "" };
+}
+
+/** True when the technician asked it to stand by ("stand by", "go to sleep", "pause for a minute"). */
+export function isStandbyRequest(heard: string): boolean {
+  return /\b(stand ?by|go to sleep|pause|hold on a (?:minute|sec))/i.test(heard) && heard.trim().split(/\s+/).length <= 8;
 }

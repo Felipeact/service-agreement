@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { applyNameplate, applyPatch, blankAssistantDraft, isEcho, isNameplateRequest, isPhotoRequest, nameplateIsEmpty, readNameplate, keepWhatWasHeard, missingFromDraft, readAssistantAnswer, replyIsFaithful, type AssistantTurn } from "./assistant";
+import { applyNameplate, applyPatch, blankAssistantDraft, heardWakePhrase, isEcho, isStandbyRequest, isNameplateRequest, isPhotoRequest, nameplateIsEmpty, readNameplate, keepWhatWasHeard, missingFromDraft, readAssistantAnswer, replyIsFaithful, type AssistantTurn } from "./assistant";
 
 const said = (text: string): AssistantTurn => ({ role: "technician", text });
 
@@ -133,5 +133,20 @@ describe("isPhotoRequest", () => {
   test("hears a request to keep a picture, not a mention of one", () => {
     for (const said of ["take a photo", "keep that picture", "Snap a pic of the coil"]) expect(isPhotoRequest(said)).toBe(true);
     for (const said of ["the photo is blurry", "belt is cracked"]) expect(isPhotoRequest(said)).toBe(false);
+  });
+});
+
+describe("wake phrase and standby", () => {
+  test("wakes on its name with a greeting, keeping what came after", () => {
+    expect(heardWakePhrase("Hey Pacts")).toEqual({ woke: true, rest: "" });
+    expect(heardWakePhrase("Okay, pax. The belt is cracked")).toEqual({ woke: true, rest: "The belt is cracked" });
+    expect(heardWakePhrase("the belt is cracked")).toEqual({ woke: false, rest: "" });
+    expect(heardWakePhrase("hey buddy hand me the pacts")).toEqual({ woke: false, rest: "" });
+  });
+
+  test("hears a short request to stand by, not a long sentence that mentions a pause", () => {
+    expect(isStandbyRequest("stand by")).toBe(true);
+    expect(isStandbyRequest("Go to sleep")).toBe(true);
+    expect(isStandbyRequest("the compressor will pause when the pressure switch trips and then restart after a minute")).toBe(false);
   });
 });

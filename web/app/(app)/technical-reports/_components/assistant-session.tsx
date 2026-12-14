@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { ASSISTANT_GREETING, ASSISTANT_MAX_TURN_CHARS, applyNameplate, isEcho, isNameplateRequest, isPhotoRequest, type AssistantDraft, type AssistantTurn, type Nameplate } from "@/domain/technical-reports/assistant";
+import { ASSISTANT_AWAKE_REPLY, ASSISTANT_GREETING, ASSISTANT_MAX_TURN_CHARS, ASSISTANT_NAME, ASSISTANT_RESUME_GREETING, ASSISTANT_STANDBY_REPLY, applyNameplate, heardWakePhrase, isEcho, isStandbyRequest, isNameplateRequest, isPhotoRequest, type AssistantDraft, type AssistantTurn, type Nameplate } from "@/domain/technical-reports/assistant";
 import { LIMITS } from "@/domain/technical-reports";
 import { fingerprint, writeDraft } from "@/lib/offline-draft";
+import { clearSession, isWorthResuming, loadSession, saveSession, type SavedSession } from "@/lib/assistant-session-store";
 import { keepSessionPhoto, listSessionPhotos } from "@/lib/session-photos";
 import type { AssistantSpeechState, AssistantStartState, AssistantTurnState, NameplateState } from "../_actions/assistant";
 import { STREAM_SAMPLE_RATE, floatToPcm16, makeChunker, parseStreamMessage, streamUrl } from "./assistant-stream";
@@ -23,6 +24,8 @@ type Props = {
   start: () => Promise<AssistantStartState>;
   turn: (input: { draft: AssistantDraft; turns: AssistantTurn[] }) => Promise<AssistantTurnState>;
   speak: (text: string) => Promise<AssistantSpeechState>;
+  /** Gives back the seconds of the session that were not used. */
+  end: (unusedSeconds: number) => Promise<void>;
   readPlate: (input: { mime: "image/jpeg"; base64: string }) => Promise<NameplateState>;
 };
 
@@ -62,7 +65,7 @@ function toEditorValues(blank: EditorValues, draft: AssistantDraft, needsUnit: b
  * the assistant, and its answer is spoken back and written into a draft on screen. Nothing is saved or sent: the technician opens the
  * draft in the editor, checks it, and saves it themselves.
  */
-export function AssistantSession({ blank, start, turn, speak, readPlate }: Props) {
+export function AssistantSession({ blank, start, turn, speak, readPlate, end }: Props) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("idle");
   const [notice, setNotice] = useState<string | null>(null);
@@ -73,6 +76,9 @@ export function AssistantSession({ blank, start, turn, speak, readPlate }: Props
   const [isCameraOn, setIsCameraOn] = useState(false);
   const [isReading, setIsReading] = useState(false);
   const [plate, setPlate] = useState<Nameplate | null>(null);
+  const [isStandby, setIsStandby] = useState(false);
+  const [resumable, setResumable] = useState<SavedSession | null>(null);
+  const [remainingMinutes, setRemainingMinutes] = useState<number | null>(null);
   const [keptUnits, setKeptUnits] = useState<number[]>([]);
 
   const draftRef = useRef(draft);
@@ -90,6 +96,9 @@ export function AssistantSession({ blank, start, turn, speak, readPlate }: Props
   const camera = useRef<MediaStream | null>(null);
   const video = useRef<HTMLVideoElement | null>(null);
   const readPlateRef = useRef<() => Promise<string>>(async () => "");
+  const isStandbyRef = useRef(false);
+  const grantedSeconds = useRef(0);
+  const startedAt = useRef(0);
   const keepPhotoRef = useRef<() => Promise<string>>(async () => "");
 
   const goTo = (next: Phase) => {
@@ -117,6 +126,13 @@ export function AssistantSession({ blank, start, turn, speak, readPlate }: Props
 
   const teardown = () => {
     isOver.current = true;
+    if (grantedSeconds.current > 0) {
+      // The part of the session that was not used goes back to today's time.
+      const used = Math.ceil((Date.now() - startedAt.current) / 1000);
+      const unused = Math.max(0, grantedSeconds.current - used);
+      grantedSeconds.current = 0;
+      void end(unused).catch(() => undefined);
+    }
     stopCamera();
     if (timer.current) window.clearTimeout(timer.current);
     handleStopSpeaking();
@@ -154,8 +170,32 @@ export function AssistantSession({ blank, start, turn, speak, readPlate }: Props
     if (!isOver.current && phaseRef.current === "speaking") goTo("listening");
   };
 
-  const handleHeard = async (text: string) => {
+  const setStandby = (value: boolean) => {
+    isStandbyRef.current = value;
+    setIsStandby(value);
+  };
+
+  const handleHeard = async (heardText: string) => {
     if (isOver.current) return;
+    let text = heardText;
+    if (isStandbyRef.current) {
+      // Standing by, nothing is written down or sent to the assistant except what follows its name.
+      const wake = heardWakePhrase(text);
+      if (!wake.woke) return;
+      setStandby(false);
+      if (wake.rest === "") {
+        addLine({ role: "assistant", text: ASSISTANT_AWAKE_REPLY });
+        await sayAloud(ASSISTANT_AWAKE_REPLY);
+        return;
+      }
+      text = wake.rest;
+    } else if (isStandbyRequest(text)) {
+      handleStopSpeaking();
+      setStandby(true);
+      addLine({ role: "assistant", text: ASSISTANT_STANDBY_REPLY });
+      await sayAloud(ASSISTANT_STANDBY_REPLY);
+      return;
+    }
     handleStopSpeaking();
     addLine({ role: "technician", text: text.slice(0, ASSISTANT_MAX_TURN_CHARS) });
     if (isPhotoRequest(text) && !isNameplateRequest(text)) {
@@ -212,6 +252,10 @@ export function AssistantSession({ blank, start, turn, speak, readPlate }: Props
       return;
     }
     isOver.current = false;
+    grantedSeconds.current = started.maxSessionSeconds;
+    startedAt.current = Date.now();
+    setRemainingMinutes(Math.floor(started.remainingSeconds / 60));
+    setStandby(false);
     mic.current = stream;
     try {
       const ctx = new AudioContext();
@@ -231,8 +275,9 @@ export function AssistantSession({ blank, start, turn, speak, readPlate }: Props
         const event = parseStreamMessage(message.data);
         if (!event) return;
         if (event.type === "begin") {
-          addLine({ role: "assistant", text: ASSISTANT_GREETING });
-          void sayAloud(ASSISTANT_GREETING);
+          const greeting = turnsRef.current.length > 0 ? ASSISTANT_RESUME_GREETING : ASSISTANT_GREETING;
+          addLine({ role: "assistant", text: greeting });
+          void sayAloud(greeting);
         } else if (event.type === "speech_started") {
           if (phaseRef.current === "speaking") handleStopSpeaking();
         } else if (event.type === "turn") {
@@ -355,6 +400,31 @@ export function AssistantSession({ blank, start, turn, speak, readPlate }: Props
     setPlate(null);
   };
 
+  // The conversation and draft are kept on the phone as they grow, so a dropped signal or a reload does not lose the job.
+  useEffect(() => {
+    // Browser storage can only be read after hydration, so the saved session arrives in an effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setResumable(((saved) => (saved && isWorthResuming(saved) ? saved : null))(loadSession(window.localStorage, Date.now())));
+  }, []);
+  useEffect(() => {
+    if (lines.some((line) => line.role === "technician")) saveSession(window.localStorage, draft, lines, Date.now());
+  }, [draft, lines]);
+
+  const handleResume = () => {
+    if (!resumable) return;
+    draftRef.current = resumable.draft;
+    setDraft(resumable.draft);
+    turnsRef.current = resumable.turns;
+    setLines(resumable.turns);
+    setResumable(null);
+    handleStart();
+  };
+
+  const handleDiscardSaved = () => {
+    clearSession(window.localStorage);
+    setResumable(null);
+  };
+
   const handleStart = () => {
     if (window.localStorage.getItem(NOTICE_KEY) === "yes") void handleBegin();
     else goTo("notice");
@@ -374,6 +444,7 @@ export function AssistantSession({ blank, start, turn, speak, readPlate }: Props
     const values = toEditorValues(blank, draft, keptUnits.length > 0);
     const isKept = writeDraft(window.localStorage, null, values, fingerprint(blank), Date.now());
     if (!isKept) return setNotice("This phone could not keep the draft. Nothing was lost on screen; try again.");
+    clearSession(window.localStorage);
     router.push("/technical-reports/new");
   };
 
@@ -423,7 +494,7 @@ export function AssistantSession({ blank, start, turn, speak, readPlate }: Props
           <div aria-hidden="true" className={`grid size-40 place-items-center rounded-full bg-[radial-gradient(circle_at_34%_26%,var(--color-action-glow),var(--color-action)_52%,var(--color-action-press))] shadow-[0_0_0_10px_var(--color-action-tint),0_0_0_11px_#bfdbfe] ${phase === "speaking" ? "animate-pulse" : ""} ${phase === "thinking" ? "scale-95 transition-transform" : ""}`}>
             <span className="size-10 rounded-full bg-surface/90" />
           </div>
-          <p role="status" aria-live="polite" className="text-[14px] text-ink-2">{PHASE_TEXT[phase]}</p>
+          <p role="status" aria-live="polite" className="text-[14px] text-ink-2">{isStandby ? `Standing by. Say Hey ${ASSISTANT_NAME}.` : PHASE_TEXT[phase]}</p>
           {heard !== "" && <p className="text-[14px] italic text-ink-2">{heard}</p>}
           {lastAssistantLine && <p className="max-w-sm text-[20px] font-semibold leading-7">{lastAssistantLine}</p>}
           {notice && <p role="alert" className="text-[13px] font-medium text-danger">{notice}</p>}
@@ -442,13 +513,14 @@ export function AssistantSession({ blank, start, turn, speak, readPlate }: Props
       <div className="flex flex-col gap-3 rounded-card border border-hairline bg-surface p-4" aria-label="Assistant status">
         <div className="flex items-center gap-3">
           <span aria-hidden="true" className={`size-3 rounded-full ${isLive ? "animate-pulse bg-danger" : "bg-ink-2/40"}`} />
-          <p role="status" aria-live="polite" className="text-[15px] font-semibold">{isLive ? `Microphone on · ${PHASE_TEXT[phase]}` : PHASE_TEXT[phase]}</p>
+          <p role="status" aria-live="polite" className="text-[15px] font-semibold">{isLive ? `Microphone on · ${isStandby ? `Standing by. Say Hey ${ASSISTANT_NAME}.` : PHASE_TEXT[phase]}${remainingMinutes !== null ? ` · ${remainingMinutes} min left after this` : ""}` : PHASE_TEXT[phase]}</p>
         </div>
-        {phase === "idle" && <p className="text-[14px] text-ink-2">Talk to the assistant like a coworker while you work. It writes a draft report as you go. You check and save it.</p>}
+        {phase === "idle" && <p className="text-[14px] text-ink-2">Talk to the assistant like a coworker while you work. It writes a draft report as you go. You check and save it. Say &quot;Stand by&quot; to pause it, and &quot;Hey Pacts&quot; to wake it. It keeps listening while standing by, so the time still counts.</p>}
         {isLive && heard !== "" && <p className="text-[14px] italic text-ink-2">{heard}</p>}
         {notice && <p role="alert" className="text-[13px] font-medium text-danger">{notice}</p>}
         <div className="flex flex-col gap-2 sm:flex-row">
           {phase === "idle" && <Button type="button" variant="primary" size="lg" onClick={handleStart}>Start talking</Button>}
+          {isLive && <Button type="button" size="lg" onClick={() => setStandby(!isStandby)}>{isStandby ? "Wake up" : "Stand by"}</Button>}
           {isLive && <Button type="button" size="lg" onClick={() => setIsHandsFull(true)}>Hands full</Button>}
           {isLive && <Button type="button" size="lg" onClick={handleEnd}>End session</Button>}
           {phase === "ended" && <Button type="button" size="lg" onClick={handleStart}>Start again</Button>}
@@ -466,6 +538,17 @@ export function AssistantSession({ blank, start, turn, speak, readPlate }: Props
       {cameraButtons}
       {keptUnits.length > 0 && <p className="text-[13px] text-ink-2" role="status">{keptUnits.length} photo{keptUnits.length === 1 ? "" : "s"} kept on this phone. They are added to the report after you save it in the editor.</p>}
       {plateSheet}
+
+      {resumable && phase === "idle" && (
+        <div className="flex flex-col gap-2 rounded-card border border-action-glow bg-action-tint p-4" role="region" aria-label="Resume your last session">
+          <p className="text-[14px] font-semibold">You have a session you didn&apos;t finish</p>
+          <p className="text-[13px] text-ink-2">It was kept on this phone. Resume to carry on with the same draft, or discard it.</p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button type="button" variant="primary" size="lg" onClick={handleResume}>Resume</Button>
+            <Button type="button" size="lg" onClick={handleDiscardSaved}>Discard</Button>
+          </div>
+        </div>
+      )}
 
       {phase === "notice" && (
         <div className="flex flex-col gap-3 rounded-card border border-hairline bg-action-tint p-4" role="dialog" aria-label="Before you start">

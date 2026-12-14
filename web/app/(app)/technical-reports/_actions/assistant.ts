@@ -3,10 +3,10 @@
 import { z } from "zod";
 import { getContainer } from "@/composition";
 import { TECHNICAL_REPORTS_MODULE, canReport, hasModule } from "@/domain/technical-reports";
-import { ASSISTANT_MAX_TURN_CHARS, ASSISTANT_MAX_TURNS, NAMEPLATE_MAX_BASE64, type AssistantDraft } from "@/domain/technical-reports/assistant";
+import { ASSISTANT_EXHAUSTED_MESSAGE, ASSISTANT_SESSION_SECONDS, ASSISTANT_MAX_TURN_CHARS, ASSISTANT_MAX_TURNS, NAMEPLATE_MAX_BASE64, type AssistantDraft } from "@/domain/technical-reports/assistant";
 import { CHECKLIST_RESULTS, LIMITS, REPORT_KINDS } from "@/domain/technical-reports";
 
-export type AssistantStartState = { success: true; token: string; maxSessionSeconds: number } | { success: false; message: string };
+export type AssistantStartState = { success: true; token: string; maxSessionSeconds: number; remainingSeconds: number } | { success: false; message: string };
 export type AssistantTurnState = { success: true; reply: string; draft: AssistantDraft } | { success: false; message: string };
 export type AssistantSpeechState = { success: true; audio: string; mime: string } | { success: false; message: string };
 
@@ -28,8 +28,21 @@ export async function startAssistantAction(): Promise<AssistantStartState> {
   const { container, message } = await allowed();
   if (message) return { success: false, message };
   const started = await container.startAssistant();
-  if (!started.ok) return { success: false, message: "The assistant is not available right now. You can write the report by hand." };
-  return { success: true, token: started.token, maxSessionSeconds: started.maxSessionSeconds };
+  if (!started.ok) return { success: false, message: started.reason === "exhausted" ? ASSISTANT_EXHAUSTED_MESSAGE : started.reason === "forbidden" ? DENIED : "The assistant is not available right now. You can write the report by hand." };
+  return { success: true, token: started.token, maxSessionSeconds: started.maxSessionSeconds, remainingSeconds: started.remainingSeconds };
+}
+
+/** Closes a session: the seconds that were not used go back to today's allowance. Best effort, and never an error for the person. */
+export async function endAssistantAction(unusedSeconds: unknown): Promise<void> {
+  const { container, message } = await allowed();
+  if (message) return;
+  const parsed = z.number().int().min(0).max(ASSISTANT_SESSION_SECONDS).safeParse(unusedSeconds);
+  if (!parsed.success) return;
+  try {
+    await container.endAssistant(parsed.data);
+  } catch {
+    // The time simply is not given back; the session is over either way.
+  }
 }
 
 const itemSchema = z.object({ description: z.string().max(LIMITS.name), result: z.enum(CHECKLIST_RESULTS).nullable(), note: z.string().max(LIMITS.note) });

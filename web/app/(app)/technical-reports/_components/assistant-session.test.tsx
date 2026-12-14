@@ -15,7 +15,7 @@ let root: Root;
 const start = vi.fn(async () => ({ success: false as const, message: "The assistant is not available right now. You can write the report by hand." }));
 const getUserMedia = vi.fn(async () => ({ getTracks: () => [{ stop: vi.fn() }] }));
 
-const mount = () => act(() => root.render(createElement(AssistantSession, { blank, start, turn: vi.fn(), speak: vi.fn(), readPlate: vi.fn() })));
+const mount = () => act(() => root.render(createElement(AssistantSession, { blank, start, turn: vi.fn(), speak: vi.fn(), readPlate: vi.fn(), end: vi.fn() })));
 const settle = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
 const button = (label: string) => [...container.querySelectorAll("button")].find((item) => item.textContent?.trim() === label) as HTMLButtonElement | undefined;
 const click = (label: string) => act(async () => button(label)!.click());

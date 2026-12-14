@@ -1,8 +1,9 @@
-import type { AssistantBrain, AssistantTokenIssuer, NameplatePhoto, NameplateReader, SpeechSynthesizer } from "@/application/ports";
+import type { AssistantAllowance, AssistantBrain, AssistantTokenIssuer, NameplatePhoto, NameplateReader, SpeechSynthesizer } from "@/application/ports";
 import {
   ASSISTANT_DID_NOT_CATCH,
   ASSISTANT_MAX_TURNS,
   ASSISTANT_MAX_TURN_CHARS,
+  ASSISTANT_DAILY_SECONDS,
   ASSISTANT_SESSION_SECONDS,
   NAMEPLATE_MAX_BASE64,
   nameplateIsEmpty,
@@ -17,13 +18,32 @@ import {
   type AssistantTurn,
 } from "@/domain/technical-reports/assistant";
 
-export type StartAssistant = () => Promise<{ ok: true; token: string; expiresInSeconds: number; maxSessionSeconds: number } | { ok: false }>;
+export type StartAssistant = () => Promise<
+  { ok: true; token: string; expiresInSeconds: number; maxSessionSeconds: number; remainingSeconds: number } | { ok: false; reason: "exhausted" | "forbidden" | "unavailable" }
+>;
 
-/** Hands the phone a live-speech pass that cannot run longer than one session. */
-export function makeStartAssistant({ tokens }: { tokens: AssistantTokenIssuer }): StartAssistant {
+/**
+ * Opens a session: takes the session's time from today's allowance first, then hands the phone a live-speech pass that cannot run longer
+ * than that time. If the pass cannot be issued, the time is given back.
+ */
+export function makeStartAssistant({ tokens, allowance }: { tokens: AssistantTokenIssuer; allowance: AssistantAllowance }): StartAssistant {
   return async () => {
-    const result = await tokens.issue(ASSISTANT_SESSION_SECONDS);
-    return result.ok ? result : { ok: false };
+    const time = await allowance.take(ASSISTANT_DAILY_SECONDS, ASSISTANT_SESSION_SECONDS);
+    if (!time.ok) return { ok: false, reason: time.reason };
+    const result = await tokens.issue(time.granted);
+    if (!result.ok) {
+      await allowance.giveBack(time.granted);
+      return { ok: false, reason: "unavailable" };
+    }
+    return { ...result, maxSessionSeconds: time.granted, remainingSeconds: time.remaining };
+  };
+}
+
+/** Closes a session: the seconds that were not used go back to today's allowance. Never more than one session's worth. */
+export function makeEndAssistant({ allowance }: { allowance: AssistantAllowance }) {
+  return async (unusedSeconds: number): Promise<void> => {
+    const seconds = Math.max(0, Math.min(ASSISTANT_SESSION_SECONDS, Math.floor(unusedSeconds)));
+    if (seconds > 0) await allowance.giveBack(seconds);
   };
 }
 

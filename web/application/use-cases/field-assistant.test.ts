@@ -1,16 +1,43 @@
 import { describe, expect, test, vi } from "vitest";
 import { ASSISTANT_DID_NOT_CATCH, blankAssistantDraft } from "@/domain/technical-reports/assistant";
-import { makeAssistantTurn, makeReadNameplate, makeSpeakAssistant, makeStartAssistant } from "./field-assistant";
+import { makeAssistantTurn, makeEndAssistant, makeReadNameplate, makeSpeakAssistant, makeStartAssistant } from "./field-assistant";
 
 const brainSaying = (answer: unknown) => ({ respond: vi.fn(async () => ({ ok: true as const, answer })) });
 const said = (text: string) => ({ role: "technician" as const, text });
 
 describe("makeStartAssistant", () => {
-  test("asks for a pass that cannot outlast one session", async () => {
-    const issue = vi.fn(async () => ({ ok: true as const, token: "t", expiresInSeconds: 60, maxSessionSeconds: 1200 }));
-    expect(await makeStartAssistant({ tokens: { issue } })()).toMatchObject({ ok: true, token: "t" });
-    expect(issue).toHaveBeenCalledWith(1200);
-    expect(await makeStartAssistant({ tokens: { issue: async () => ({ ok: false, code: "unavailable" }) } })()).toEqual({ ok: false });
+  const issue = vi.fn(async (seconds: number) => ({ ok: true as const, token: "t", expiresInSeconds: 60, maxSessionSeconds: seconds }));
+  const allowance = (over: Partial<{ take: unknown }> = {}) => ({ take: vi.fn(async () => ({ ok: true as const, granted: 600, remaining: 600 })), giveBack: vi.fn(async () => undefined), ...over }) as never;
+
+  test("takes the session's time first and asks for a pass that cannot outlast it", async () => {
+    const taken = allowance();
+    expect(await makeStartAssistant({ tokens: { issue }, allowance: taken })()).toMatchObject({ ok: true, token: "t", maxSessionSeconds: 600, remainingSeconds: 600 });
+    expect(issue).toHaveBeenCalledWith(600);
+  });
+
+  test("no time left means no pass is issued", async () => {
+    issue.mockClear();
+    const none = allowance({ take: vi.fn(async () => ({ ok: false as const, reason: "exhausted" as const })) });
+    expect(await makeStartAssistant({ tokens: { issue }, allowance: none })()).toEqual({ ok: false, reason: "exhausted" });
+    expect(issue).not.toHaveBeenCalled();
+  });
+
+  test("if the pass cannot be issued the time is given back", async () => {
+    const taken = allowance();
+    expect(await makeStartAssistant({ tokens: { issue: async () => ({ ok: false, code: "unavailable" }) }, allowance: taken })()).toEqual({ ok: false, reason: "unavailable" });
+    expect((taken as unknown as { giveBack: ReturnType<typeof vi.fn> }).giveBack).toHaveBeenCalledWith(600);
+  });
+});
+
+describe("makeEndAssistant", () => {
+  test("gives back what was not used, within one session's worth, and nothing for nothing", async () => {
+    const giveBack = vi.fn(async () => undefined);
+    const end = makeEndAssistant({ allowance: { take: vi.fn(), giveBack } as never });
+    await end(300.7);
+    await end(99999);
+    await end(0);
+    await end(-5);
+    expect(giveBack.mock.calls).toEqual([[300], [1200]]);
   });
 });
 

@@ -76,7 +76,8 @@ import { assemblyAiTokenIssuer } from "@/infrastructure/assemblyai/streaming-tok
 import { assemblyAiSpeech } from "@/infrastructure/assemblyai/speech";
 import { claudeFieldAssistant } from "@/infrastructure/claude/field-assistant";
 import { claudeNameplateReader } from "@/infrastructure/claude/nameplate-reader";
-import { makeAssistantTurn, makeReadNameplate, makeSpeakAssistant, makeStartAssistant } from "@/application/use-cases/field-assistant";
+import { supabaseAssistantAllowance } from "@/infrastructure/supabase/assistant-allowance";
+import { makeAssistantTurn, makeEndAssistant, makeReadNameplate, makeSpeakAssistant, makeStartAssistant } from "@/application/use-cases/field-assistant";
 import { claudeTypeSuggester } from "@/infrastructure/claude/type-suggester";
 import { supabaseEquipmentTypeCreator } from "@/infrastructure/supabase/equipment-types";
 import { makeResolveEquipmentTypes } from "@/application/use-cases/resolve-equipment-types";
@@ -334,7 +335,8 @@ export async function getContainer() {
     listReportPhotos: supabaseTechnicalReportPhotos(supabase).list,
     addReportPhoto: supabaseTechnicalReportPhotos(supabase).add,
     removeReportPhoto: supabaseTechnicalReportPhotos(supabase).remove,
-    startAssistant: makeStartAssistant({ tokens: assemblyAiTokenIssuer({ apiKey: process.env.ASSEMBLYAI_API_KEY }) }),
+    startAssistant: makeStartAssistant({ tokens: assemblyAiTokenIssuer({ apiKey: process.env.ASSEMBLYAI_API_KEY }), allowance: supabaseAssistantAllowance(supabase) }),
+    endAssistant: makeEndAssistant({ allowance: supabaseAssistantAllowance(supabase) }),
     assistantTurn: makeAssistantTurn({ brain: claudeFieldAssistant({ apiKey: process.env.ANTHROPIC_API_KEY }) }),
     readNameplate: makeReadNameplate({ reader: claudeNameplateReader({ apiKey: process.env.ANTHROPIC_API_KEY }) }),
     speakAssistant: makeSpeakAssistant({ voice: assemblyAiSpeech({ apiKey: process.env.ASSEMBLYAI_API_KEY, voice: process.env.ASSEMBLYAI_VOICE }) }),
