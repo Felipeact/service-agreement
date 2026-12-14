@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Field assistant, three options | Service Pacts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"/>
+<link rel="stylesheet" href="tokens.css"/>
+<style>
+/* Mockup only. Tokens come from tokens.css (Field Protocol). The assistant surface is deep navy so it reads in full sun and in a dim mechanical room. */
+:root { --ink: #0b1c30; --ink-2: #16304f; --ink-3: #213145; --glow-a: #2563eb; --glow-b: #38bdf8; --glow-c: #34d399; --on-ink: #eaf1ff; --on-ink-2: #a9bbd6; }
+.x-wrap { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 32px 20px 64px; }
+.x-intro { max-width: 720px; margin: 0 auto 32px; text-align: center; }
+.x-intro p { color: var(--text-3); margin-top: 8px; font-size: 15px; line-height: 22px; }
+.x-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 40px 24px; justify-items: center; align-items: start; }
+.x-option { display: grid; gap: 14px; width: 100%; max-width: 380px; }
+.x-option h2 { font-size: 18px; line-height: 24px; }
+.x-fit { display: grid; gap: 4px; font-size: 13px; line-height: 18px; color: var(--text-2); }
+.x-fit b { color: var(--text); font-weight: 600; }
+
+/* Phone frame */
+.x-phone { position: relative; width: 340px; height: 700px; border-radius: 40px; background: #0a0f1a; padding: 10px; box-shadow: 0 20px 40px -12px rgba(15,23,42,.35); }
+.x-screen { position: relative; width: 100%; height: 100%; border-radius: 30px; overflow: hidden; background: var(--ink); color: var(--on-ink); display: flex; flex-direction: column; }
+.x-status { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: 12px; font-weight: 600; flex: none; }
+.x-live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--on-ink); }
+.x-live i { width: 8px; height: 8px; border-radius: 50%; background: #f87171; box-shadow: 0 0 0 0 rgba(248,113,113,.6); animation: x-blink 1.6s infinite; }
+@keyframes x-blink { 70% { box-shadow: 0 0 0 7px rgba(248,113,113,0); } 100% { box-shadow: 0 0 0 0 rgba(248,113,113,0); } }
+.x-top { display: flex; align-items: center; justify-content: space-between; padding: 4px 14px 0 18px; min-height: 44px; flex: none; }
+.x-name { font-weight: 600; font-size: 15px; }
+.x-tbtn { width: 44px; height: 44px; border: 0; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.08); color: var(--on-ink); cursor: pointer; }
+.x-tbtn svg { width: 20px; height: 20px; }
+.x-tbtn.on { background: rgba(37,99,235,.35); }
+.x-end { min-height: 48px; padding: 0 20px; border: 0; border-radius: 9999px; background: #fff; color: var(--ink); font: 600 15px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.x-bar { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px 16px 18px; flex: none; }
+
+/* The orb: one conic ring, blurred, spinning. Listening breathes, thinking spins faster, speaking pulses with the voice. */
+.x-orb { position: relative; width: 168px; height: 168px; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 50%; flex: none; }
+.x-orb::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; background: conic-gradient(from 0deg, var(--glow-a), var(--glow-b), var(--glow-c), var(--glow-a)); filter: blur(14px); opacity: .9; animation: x-spin 9s linear infinite; }
+.x-orb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.85), rgba(255,255,255,0) 38%), radial-gradient(circle at 60% 70%, #1d4ed8, #0b1c30 78%); box-shadow: inset 0 0 28px rgba(147,197,253,.55); }
+.x-orb.sm { width: 56px; height: 56px; } .x-orb.sm::before { filter: blur(6px); inset: -3px; }
+[data-state="listening"] .x-orb { animation: x-breathe 3.2s ease-in-out infinite; }
+[data-state="thinking"] .x-orb::before { animation-duration: 1.6s; }
+[data-state="thinking"] .x-orb { animation: x-breathe 1.2s ease-in-out infinite; }
+[data-state="speaking"] .x-orb { animation: x-talk .9s ease-in-out infinite; }
+@keyframes x-spin { to { transform: rotate(360deg); } }
+@keyframes x-breathe { 50% { transform: scale(1.06); } }
+@keyframes x-talk { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.1); } 60% { transform: scale(.97); } }
+.x-ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(147,197,253,.5); opacity: 0; }
+[data-state="listening"] .x-ring { animation: x-ripple 3.2s ease-out infinite; } [data-state="listening"] .x-ring + .x-ring { animation-delay: 1.6s; }
+@keyframes x-ripple { from { transform: scale(1); opacity: .7; } to { transform: scale(1.9); opacity: 0; } }
+
+/* Captions */
+.x-state { font-size: 13px; color: var(--on-ink-2); text-align: center; min-height: 18px; }
+.x-say { display: grid; gap: 10px; padding: 0 22px; text-align: center; }
+.x-you { color: var(--on-ink-2); font-size: 15px; line-height: 22px; }
+.x-pacts { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; }
+
+/* Draft chips (option A) */
+.x-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 0 16px; }
+.x-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 9999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); font-size: 13px; font-weight: 500; }
+.x-chip.warn { background: rgba(217,119,6,.2); border-color: rgba(251,191,36,.5); color: #fde68a; }
+.x-chip.ok { background: rgba(5,150,105,.22); border-color: rgba(52,211,153,.5); color: #a7f3d0; }
+.x-chip svg { width: 13px; height: 13px; }
+
+/* Option B: viewfinder */
+.x-cam { position: relative; flex: none; height: 300px; margin: 0 10px; border-radius: 22px; overflow: hidden; background: linear-gradient(160deg, #3a4a60, #1a2536 70%); }
+.x-plate { position: absolute; left: 50%; top: 46%; width: 190px; height: 112px; transform: translate(-50%, -50%) rotate(-3deg); border-radius: 6px; background: linear-gradient(145deg, #cfd6df, #8f9aa9); box-shadow: 0 8px 20px rgba(0,0,0,.45); padding: 12px; display: grid; gap: 7px; align-content: start; }
+.x-plate i { display: block; height: 7px; border-radius: 2px; background: rgba(15,23,42,.55); } .x-plate i:nth-child(2) { width: 70%; } .x-plate i:nth-child(3) { width: 84%; } .x-plate i:nth-child(4) { width: 52%; }
+.x-reticle { position: absolute; left: 50%; top: 46%; width: 214px; height: 134px; transform: translate(-50%, -50%); }
+.x-reticle b { position: absolute; width: 22px; height: 22px; border: 3px solid #5eead4; }
+.x-reticle b:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 8px 0 0 0; } .x-reticle b:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 8px 0 0; }
+.x-reticle b:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 8px; } .x-reticle b:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 8px 0; }
+.x-tag { position: absolute; left: 12px; bottom: 12px; right: 12px; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; background: rgba(11,28,48,.82); backdrop-filter: blur(6px); font-size: 13px; line-height: 18px; }
+.x-wave { display: flex; align-items: center; gap: 3px; height: 28px; }
+.x-wave i { width: 3px; border-radius: 2px; background: var(--glow-b); height: 8px; }
+[data-state="listening"] .x-wave i, [data-state="speaking"] .x-wave i { animation: x-bars 1s ease-in-out infinite; }
+.x-wave i:nth-child(2n) { animation-delay: .15s !important; } .x-wave i:nth-child(3n) { animation-delay: .3s !important; } .x-wave i:nth-child(5n) { animation-delay: .45s !important; }
+@keyframes x-bars { 50% { height: 24px; } }
+.x-sheet { flex: 1; min-height: 0; margin-top: 10px; padding: 12px 16px 0; display: grid; align-content: start; gap: 8px; overflow: hidden; }
+.x-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; background: rgba(255,255,255,.07); font-size: 14px; }
+.x-row .tick { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; background: rgba(52,211,153,.25); color: #6ee7b7; } .x-row .tick svg { width: 13px; height: 13px; }
+.x-row.todo .tick { background: transparent; border: 2px dashed rgba(255,255,255,.3); color: transparent; }
+.x-row.issue .tick { background: rgba(251,191,36,.25); color: #fcd34d; }
+.x-row span.r { margin-left: auto; font-size: 12px; color: var(--on-ink-2); }
+
+/* Option C: the assistant lives inside the real form */
+.x-form { background: var(--layer0); color: var(--text); flex: 1; min-height: 0; padding: 14px 16px; display: grid; align-content: start; gap: 12px; position: relative; }
+.x-form .x-top { color: var(--text); padding: 0; }
+.x-form .lbl { font-size: 12px; }
+.x-fld { min-height: 44px; padding: 0 12px; border: 1px solid var(--field); border-radius: 8px; background: #fff; display: flex; align-items: center; font-size: 14px; color: var(--text-3); }
+.x-fld.filled { color: var(--text); border-color: var(--ok); background: var(--ok-bg); animation: x-pop .9s ease-out; }
+@keyframes x-pop { from { box-shadow: 0 0 0 6px rgba(52,211,153,.45); } to { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
+.x-fld small { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--ok); }
+.x-edge { position: absolute; inset: 0; pointer-events: none; border-radius: 30px; z-index: 3; opacity: 0; transition: opacity .3s;
+  box-shadow: inset 0 0 0 3px rgba(56,189,248,.9), inset 0 0 36px 6px rgba(37,99,235,.55), inset 0 0 70px 10px rgba(52,211,153,.28); }
+[data-state="listening"] .x-edge, [data-state="speaking"] .x-edge, [data-state="thinking"] .x-edge { opacity: 1; }
+[data-state="thinking"] .x-edge { animation: x-edge-pulse 1.2s ease-in-out infinite; }
+@keyframes x-edge-pulse { 50% { opacity: .55; } }
+.x-pill { position: absolute; left: 12px; right: 12px; bottom: 14px; z-index: 4; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 9999px; background: var(--ink); color: var(--on-ink); box-shadow: 0 10px 24px rgba(11,28,48,.4); }
+.x-pill .txt { flex: 1; min-width: 0; font-size: 13px; line-height: 17px; }
+.x-pill .txt b { display: block; font-weight: 600; font-size: 14px; }
+.x-pill .x-tbtn { width: 44px; height: 44px; flex: none; border-radius: 50%; }
+.x-lock { display: none; }
+
+/* Panels under the phones */
+.x-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-top: 56px; }
+.x-panels .panel { padding: 20px; display: grid; gap: 12px; align-content: start; }
+.x-panels ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--text-2); font-size: 14px; line-height: 20px; }
+.x-switch { display: inline-grid; grid-auto-flow: column; padding: 3px; background: var(--muted-surface); border-radius: 12px; gap: 2px; }
+.x-switch span { display: grid; place-items: center; min-height: 44px; padding: 0 18px; border-radius: 10px; font-weight: 500; color: var(--text-2); }
+.x-switch span.on { background: #fff; box-shadow: var(--shadow-card); color: var(--primary); font-weight: 600; }
+.x-mini { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--layer0); font-size: 13px; line-height: 18px; }
+@media (prefers-reduced-motion: reduce) { .x-orb, .x-orb::before, .x-ring, .x-live i, .x-wave i, .x-edge, .x-fld { animation: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M3 3l18 18"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v8M12 18h.01"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+</svg>
+
+<main class="x-wrap">
+  <header class="x-intro">
+    <h1>Talk to Pacts: three ways it could feel</h1>
+    <p>Each phone is live. Tap the orb or the round button to step through listening, thinking and speaking. The assistant is called Pacts here, so you say "Hey Pacts"; tell me if you want another name. Pacts only proposes. You check and save the report.</p>
+  </header>
+
+  <section class="x-grid" aria-label="Three options">
+
+    <!-- OPTION A: ORB -->
+    <article class="x-option">
+      <h2>A. The orb</h2>
+      <div class="x-phone"><div class="x-screen" data-demo="orb" data-state="listening">
+        <div class="x-status"><span>9:41</span><span class="x-live"><i></i>Microphone on</span></div>
+        <div class="x-top"><span class="x-name">Pacts</span><button class="x-tbtn" aria-label="Show the draft"><svg><use href="#i-check"/></svg></button></div>
+        <div style="flex:1;display:grid;place-items:center;align-content:center;gap:26px;padding-bottom:6px">
+          <div style="position:relative;display:grid;place-items:center"><span class="x-ring"></span><span class="x-ring"></span><button class="x-orb" aria-label="Pacts. Tap to hear it change state" data-cycle></button></div>
+          <div class="x-state" data-label>Listening</div>
+          <div class="x-say"><p class="x-you" data-you>I'm on RTU-3 at Maple Street Clinic. Annual service.</p><p class="x-pacts" data-pacts>Got it. RTU-3 at Maple Street Clinic. What did you check first?</p></div>
+          <div class="x-chips" aria-label="Draft so far"><span class="x-chip ok"><svg><use href="#i-check"/></svg>Maple Street Clinic</span><span class="x-chip ok"><svg><use href="#i-check"/></svg>RTU-3</span><span class="x-chip ok"><svg><use href="#i-check"/></svg>Filters, done</span><span class="x-chip warn"><svg><use href="#i-warn"/></svg>Belt, needs work</span></div>
+        </div>
+        <div class="x-bar"><button class="x-tbtn" aria-label="Mute"><svg><use href="#i-mute"/></svg></button><button class="x-end">End and review</button><button class="x-tbtn" aria-label="Camera"><svg><use href="#i-cam"/></svg></button></div>
+      </div></div>
+      <div class="x-fit"><p><b>Feels like:</b> Siri on a work phone. One big thing on screen, and you never have to look at it.</p><p><b>Best when:</b> hands are full, you are on a ladder, or the phone is propped on the unit.</p><p><b>Trade-off:</b> you see the draft only as small chips, so you check it all at the end.</p></div>
+    </article>
+
+    <!-- OPTION B: VIEWFINDER -->
+    <article class="x-option">
+      <h2>B. The viewfinder</h2>
+      <div class="x-phone"><div class="x-screen" data-demo="view" data-state="listening">
+        <div class="x-status"><span>9:41</span><span class="x-live"><i></i>Microphone and camera on</span></div>
+        <div class="x-top"><span class="x-name">Pacts is watching</span><button class="x-tbtn on" aria-label="Camera on"><svg><use href="#i-cam"/></svg></button></div>
+        <div class="x-cam" aria-label="Camera view">
+          <div class="x-plate"><i></i><i></i><i></i><i></i></div>
+          <div class="x-reticle"><b></b><b></b><b></b><b></b></div>
+          <div class="x-tag"><span class="x-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span data-pacts>I can read this nameplate. Model 48TC, serial ending 9102. Is that right?</span></div>
+        </div>
+        <div class="x-sheet" aria-label="Checklist for RTU-3">
+          <div class="x-row"><span class="tick"><svg><use href="#i-check"/></svg></span>Condenser coil<span class="r">Done</span></div>
+          <div class="x-row issue"><span class="tick"><svg><use href="#i-warn"/></svg></span>Belt and pulleys<span class="r">Needs work</span></div>
+          <div class="x-row todo"><span class="tick"></span>Thermostat and safeties<span class="r">Not yet</span></div>
+          <div class="x-row todo"><span class="tick"></span>Condensate drain<span class="r">Not yet</span></div>
+        </div>
+        <div class="x-bar"><button class="x-tbtn" aria-label="Mute"><svg><use href="#i-mute"/></svg></button><button class="x-orb sm" aria-label="Pacts" data-cycle></button><button class="x-end">End and review</button></div>
+      </div></div>
+      <div class="x-fit"><p><b>Feels like:</b> a coworker looking over your shoulder. It reads the nameplate and ticks the checklist as you speak.</p><p><b>Best when:</b> you want photos and nameplates captured without stopping.</p><p><b>Trade-off:</b> the camera is always on, so it uses more battery and more of the daily allowance.</p></div>
+    </article>
+
+    <!-- OPTION C: EDGE GLOW IN THE FORM -->
+    <article class="x-option">
+      <h2>C. Inside the report</h2>
+      <div class="x-phone"><div class="x-screen" data-demo="form" data-state="listening" style="background:var(--layer0)">
+        <span class="x-edge"></span>
+        <div class="x-status" style="color:var(--text)"><span>9:41</span><span class="x-live" style="color:var(--text)"><i></i>Microphone on</span></div>
+        <div class="x-form">
+          <div class="x-top"><span class="row" style="gap:6px"><svg style="width:20px;height:20px"><use href="#i-back"/></svg><b>New report</b></span><span class="badge b-draft">Step 1 of 5</span></div>
+          <div class="field"><span class="lbl">Client</span><div class="x-fld filled" data-fill="0">Maple Street Clinic<small>Pacts</small></div></div>
+          <div class="field"><span class="lbl">Site</span><div class="x-fld filled" data-fill="1">410 Maple Street<small>Pacts</small></div></div>
+          <div class="field"><span class="lbl">Unit</span><div class="x-fld filled" data-fill="2">RTU-3, rooftop unit<small>Pacts</small></div></div>
+          <div class="field"><span class="lbl">What was done</span><div class="x-fld" data-fill="3" style="min-height:96px;align-items:flex-start;padding-top:12px">Listening…</div></div>
+        </div>
+        <div class="x-pill"><button class="x-orb sm" aria-label="Pacts" data-cycle></button><div class="txt"><b data-label>Listening</b><span data-pacts>"Replaced two filters and the belt on RTU-3."</span></div><button class="x-tbtn" aria-label="Stop"><svg><use href="#i-x"/></svg></button></div>
+      </div></div>
+      <div class="x-fit"><p><b>Feels like:</b> the form fills itself while you work. The screen edge glows when Pacts is listening, like Siri.</p><p><b>Best when:</b> you want to see exactly what goes into the report as you talk, and fix a field with a tap.</p><p><b>Trade-off:</b> you glance at the phone more. It reuses the five-step editor, so it is the least to build.</p></div>
+    </article>
+  </section>
+
+  <section class="x-panels" aria-label="Admin and phone app">
+    <article class="panel">
+      <h2>Admins who also work in the field</h2>
+      <p class="muted">One person, one account, two modes. An owner or admin who also runs jobs switches in one tap. Nobody has to sign out.</p>
+      <div class="x-switch" role="tablist" aria-label="Working as"><span class="on" role="tab" aria-selected="true">In the field</span><span role="tab" aria-selected="false">Office</span></div>
+      <div class="x-mini"><b>In the field</b>Your own reports, a big New report button, and Hey Pacts. No team, billing or retention screens in the way.</div>
+      <div class="x-mini"><b>Office</b>All reports from every technician, the team, the webhook, data retention and exports. This is today's Field Reports menu.</div>
+      <ul><li>The choice sits in the workspace card, next to Service Pacts and Field Reports, and is remembered on each phone.</li><li>A technician who is not an admin only ever sees the field mode, with no switch.</li><li>An admin who is only in the office never sees the field mode.</li><li>Prices stay hidden in field mode even for an owner, so a phone left on a roof shows none.</li></ul>
+    </article>
+    <article class="panel">
+      <h2>As a phone app (PWA)</h2>
+      <p class="muted">Installed from the browser to the home screen. It opens full screen, with no browser bars, and works with a patchy signal.</p>
+      <ul>
+        <li><b>Hey Siri, start a field report.</b> On iPhone a Shortcut can open Pacts straight into a session. This is the real "Siri" route, and it works from the lock screen.</li>
+        <li><b>Hey Pacts</b> works only while the app is open with the screen on. A browser app cannot listen from a locked phone. A true always-on wake word needs a native app.</li>
+        <li><b>Screen stays awake</b> during a session, so the phone does not lock mid-sentence.</li>
+        <li><b>Keeps working offline</b>: the draft is kept on the phone and uploads when the signal returns. The voice itself needs a connection.</li>
+        <li><b>Earbuds and a propped phone</b> are the supported hands-free setup.</li>
+        <li><b>Share to Pacts</b>: send photos from the gallery straight into the open report.</li>
+      </ul>
+    </article>
+    <article class="panel">
+      <h2>My suggestion</h2>
+      <p>Build C first. It reuses the five-step editor, shows exactly what goes into the report, and works on every phone. Add A as the "hands full" screen inside the same session, and keep B for later, when nameplate reading is built.</p>
+      <p class="muted">Whichever you pick, the rules stay the same: Pacts never invents a number, never saves or sends, and shows when the microphone is on.</p>
+    </article>
+  </section>
+</main>
+
+<script>
+/* Demo only: tap the orb to step through the states. */
+const SCRIPT = {
+  listening: { label: 'Listening', you: "I'm on RTU-3 at Maple Street Clinic. Annual service.", pacts: 'Got it. RTU-3 at Maple Street Clinic. What did you check first?' },
+  thinking: { label: 'Thinking', you: 'The belt is cracked and I replaced both filters.', pacts: '' },
+  speaking: { label: 'Speaking', you: 'The belt is cracked and I replaced both filters.', pacts: 'Belt noted as needing work, filters done. Anything else on RTU-3?' }
+};
+const ORDER = ['listening', 'thinking', 'speaking'];
+document.querySelectorAll('[data-demo]').forEach((screen) => {
+  const labels = screen.querySelectorAll('[data-label]');
+  const you = screen.querySelector('[data-you]');
+  const pacts = screen.querySelectorAll('[data-pacts]');
+  const last = screen.querySelector('[data-fill="3"]');
+  screen.querySelectorAll('[data-cycle]').forEach((button) => button.addEventListener('click', () => {
+    const next = ORDER[(ORDER.indexOf(screen.dataset.state) + 1) % ORDER.length];
+    screen.dataset.state = next;
+    labels.forEach((el) => { el.textContent = SCRIPT[next].label; });
+    if (you) you.textContent = SCRIPT[next].you;
+    pacts.forEach((el) => { if (screen.dataset.demo === 'orb') el.textContent = SCRIPT[next].pacts || '…'; });
+    if (screen.dataset.demo === 'form' && last) {
+      if (next === 'speaking') { last.textContent = 'Replaced two filters and the belt on RTU-3. Belt was cracked.'; last.classList.add('filled'); last.style.color = 'var(--text)'; }
+      else if (next === 'listening') { last.textContent = 'Listening…'; last.classList.remove('filled'); }
+    }
+  }));
+});
+</script>
+</body>
+</html>
