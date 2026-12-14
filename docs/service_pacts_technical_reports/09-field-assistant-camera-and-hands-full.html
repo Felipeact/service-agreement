@@ -7,258 +7,213 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"/>
 <link rel="stylesheet" href="tokens.css"/>
 <style>
-/* Mockup only. Everything uses the Field Protocol tokens in tokens.css (light surfaces, blue primary, Inter, 8/12/16px radii).
-   The one memorable thing is the voice orb; the camera is the only dark surface because it shows the real world. */
-.y-wrap { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 32px 20px 64px; }
-.y-intro { max-width: 760px; margin: 0 auto 36px; text-align: center; }
-.y-intro p { color: var(--text-3); margin-top: 8px; font-size: 15px; line-height: 22px; }
-.y-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 44px 20px; justify-items: center; align-items: start; }
-.y-step { display: grid; gap: 12px; width: 100%; max-width: 360px; justify-items: start; }
-.y-step h2 { font-size: 16px; line-height: 22px; }
-.y-step p { color: var(--text-2); font-size: 13px; line-height: 18px; }
-.y-num { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 12px; font-weight: 700; vertical-align: 1px; }
+/* Same phone frame, header, bottom bar, tiles, badges and notes as 03-new-report-mobile (tokens.css).
+   Only three things are new: the camera view (the one dark surface, since it shows the real world),
+   the voice orb (the app's own blue with the same halo as the existing mic button) and a bottom sheet. */
+.camera { position: relative; flex: none; height: 230px; background: linear-gradient(160deg, #131f33, #0b1424 75%); overflow: hidden; }
+.camera.short { height: 178px; }
+.plate { position: absolute; left: 50%; top: 46%; width: 176px; height: 102px; transform: translate(-50%, -50%) rotate(-3deg); border-radius: 6px; background: linear-gradient(145deg, #e2e8f0, #94a3b8); box-shadow: 0 8px 20px rgba(0,0,0,.5); padding: 11px; display: grid; gap: 7px; align-content: start; }
+.camera.short .plate { transform: translate(-50%, -50%) rotate(-3deg) scale(.72); }
+.plate i { display: block; height: 7px; border-radius: 2px; background: rgba(15,23,42,.5); } .plate i:nth-child(2) { width: 72%; } .plate i:nth-child(3) { width: 86%; } .plate i:nth-child(4) { width: 50%; }
+.reticle { position: absolute; left: 50%; top: 46%; width: 200px; height: 126px; transform: translate(-50%, -50%); }
+.camera.short .reticle { transform: translate(-50%, -50%) scale(.72); }
+.reticle b { position: absolute; width: 22px; height: 22px; border: 3px solid #fff; }
+.reticle b:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 8px 0 0 0; } .reticle b:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 8px 0 0; }
+.reticle b:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 8px; } .reticle b:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 8px 0; }
+.cam-tag { position: absolute; left: 10px; top: 10px; }
+.cam-hint { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 8px 12px; border-radius: 8px; background: rgba(11,20,36,.82); color: #fff; font-size: 13px; line-height: 18px; display: flex; gap: 8px; align-items: center; }
+.cam-hint svg { width: 16px; height: 16px; flex: none; }
 
-.y-phone { position: relative; width: 340px; height: 700px; border-radius: 40px; background: #0f172a; padding: 10px; box-shadow: 0 20px 40px -12px rgba(15,23,42,.35); }
-.y-screen { position: relative; width: 100%; height: 100%; border-radius: 30px; overflow: hidden; background: var(--layer0); color: var(--text); display: flex; flex-direction: column; }
-.y-status { height: 32px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: 12px; font-weight: 600; }
-.y-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 0 8px 0 12px; background: #fff; border-bottom: 1px solid var(--border); flex: none; }
-.y-bar b { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
-.y-live { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; height: 26px; border-radius: 9999px; background: var(--bad-bg); border: 1px solid var(--bad-bd); color: var(--bad); font-size: 12px; font-weight: 600; white-space: nowrap; }
-.y-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); animation: y-blink 1.6s infinite; }
-@keyframes y-blink { 50% { opacity: .35; } }
-.y-body { flex: 1; min-height: 0; padding: 10px 14px; display: grid; align-content: start; gap: 8px; overflow: hidden; }
-.y-dock { flex: none; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 14px 16px; background: #fff; border-top: 1px solid var(--border); }
-.y-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--border); background: #fff; color: var(--text-2); cursor: pointer; flex: none; }
-.y-icon svg { width: 22px; height: 22px; }
-.y-shutter { width: 64px; height: 64px; border-radius: 50%; border: 4px solid var(--primary-subtle); background: var(--primary); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 0 0 2px var(--primary); flex: none; }
-.y-shutter svg { width: 26px; height: 26px; }
-.y-end { min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--border-strong); background: #fff; font: 600 14px/1 Inter, system-ui, sans-serif; color: var(--text); cursor: pointer; }
+.orb { width: 168px; height: 168px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; flex: none; position: relative; display: grid; place-items: center; color: #fff;
+  background: radial-gradient(circle at 34% 26%, #8fb0ff, #2563eb 52%, #1e40af 100%);
+  box-shadow: 0 0 0 10px var(--primary-subtle), 0 0 0 11px var(--info-bd); }
+.orb.sm { width: 56px; height: 56px; box-shadow: 0 0 0 5px var(--primary-subtle), 0 0 0 6px var(--info-bd); cursor: default; }
+.orb svg { width: 44px; height: 44px; } .orb.sm svg { width: 24px; height: 24px; }
+.orb-wrap { position: relative; display: grid; place-items: center; width: 232px; height: 232px; }
+.orb-wrap .ring { position: absolute; width: 168px; height: 168px; border-radius: 50%; border: 1.5px solid var(--info-bd); opacity: 0; }
+[data-state="listening"] .ring { animation: ripple 3.2s ease-out infinite; } [data-state="listening"] .ring + .ring { animation-delay: 1.6s; }
+[data-state="thinking"] .orb { animation: breathe 1.1s ease-in-out infinite; }
+[data-state="speaking"] .orb { animation: talk .9s ease-in-out infinite; }
+@keyframes ripple { from { transform: scale(1); opacity: .9; } to { transform: scale(1.38); opacity: 0; } }
+@keyframes breathe { 50% { transform: scale(.94); } } @keyframes talk { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.07); } 60% { transform: scale(.98); } }
 
-/* The camera: dark because it shows the real world. Pacts looks when asked, not all the time. */
-.y-cam { position: relative; flex: none; height: 250px; background: linear-gradient(160deg, #3a4a60, #1a2536 70%); overflow: hidden; }
-.y-plate { position: absolute; left: 50%; top: 48%; width: 178px; height: 104px; transform: translate(-50%, -50%) rotate(-3deg); border-radius: 6px; background: linear-gradient(145deg, #d4dae3, #909baa); box-shadow: 0 8px 20px rgba(0,0,0,.45); padding: 11px; display: grid; gap: 7px; align-content: start; }
-.y-plate i { display: block; height: 7px; border-radius: 2px; background: rgba(15,23,42,.55); } .y-plate i:nth-child(2) { width: 72%; } .y-plate i:nth-child(3) { width: 86%; } .y-plate i:nth-child(4) { width: 50%; }
-.y-ret { position: absolute; left: 50%; top: 48%; width: 202px; height: 128px; transform: translate(-50%, -50%); }
-.y-ret b { position: absolute; width: 22px; height: 22px; border: 3px solid #fff; }
-.y-ret b:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 8px 0 0 0; } .y-ret b:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 8px 0 0; }
-.y-ret b:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 8px; } .y-ret b:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 8px 0; }
-.y-hint { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(15,23,42,.78); color: #fff; font-size: 13px; line-height: 18px; display: flex; gap: 8px; align-items: center; }
-.y-hint svg { width: 16px; height: 16px; flex: none; }
-.y-unit { position: absolute; left: 10px; top: 10px; padding: 0 10px; height: 26px; border-radius: 9999px; background: rgba(15,23,42,.78); color: #fff; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; }
+.say { padding: 10px 12px; border-radius: 12px; background: var(--primary-subtle); border: 1px solid var(--info-bd); font-size: 14px; line-height: 20px; }
+.say small { display: block; color: var(--text-3); font-size: 12px; margin-bottom: 2px; }
+.rows { display: grid; gap: 8px; }
+.item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--r-card); background: #fff; font-size: 14px; }
+.item .badge { margin-left: auto; }
+.dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-bd); } .dot svg { width: 12px; height: 12px; }
+.dot.warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-bd); } .dot.todo { background: #fff; border: 2px dashed var(--field); }
+.dock { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.dock .icon-btn { border: 1px solid var(--border); background: #fff; border-radius: var(--r-control); flex: none; color: var(--text); }
+.dock .btn { flex: 1; }
+.shutter { width: 60px; height: 60px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--primary); color: #fff; flex: none; box-shadow: 0 0 0 5px var(--primary-subtle), 0 0 0 6px var(--info-bd); cursor: pointer; }
+.shutter svg { width: 26px; height: 26px; }
 
-/* Orb (brand blue to teal to green ring) */
-.y-orb { position: relative; width: 176px; height: 176px; border: 0; padding: 0; background: none; border-radius: 50%; cursor: pointer; flex: none; }
-.y-orb::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; background: conic-gradient(from 0deg, #2563eb, #38bdf8, #34d399, #2563eb); filter: blur(14px); opacity: .85; animation: y-spin 9s linear infinite; }
-.y-orb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.9), rgba(255,255,255,0) 38%), radial-gradient(circle at 60% 70%, #2563eb, #0b1c30 80%); box-shadow: inset 0 0 28px rgba(147,197,253,.6); }
-.y-orb.sm { width: 40px; height: 40px; } .y-orb.sm::before { inset: -3px; filter: blur(5px); }
-[data-state="listening"] .y-orb { animation: y-breathe 3.2s ease-in-out infinite; }
-[data-state="thinking"] .y-orb { animation: y-breathe 1.2s ease-in-out infinite; } [data-state="thinking"] .y-orb::before { animation-duration: 1.6s; }
-[data-state="speaking"] .y-orb { animation: y-talk .9s ease-in-out infinite; }
-@keyframes y-spin { to { transform: rotate(360deg); } } @keyframes y-breathe { 50% { transform: scale(1.06); } } @keyframes y-talk { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.1); } 60% { transform: scale(.97); } }
+.phone { position: relative; }
+.dim { position: absolute; inset: 0; background: rgba(15,23,42,.5); z-index: 2; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; background: #fff; border-radius: 20px 20px 0 0; padding: 16px; display: grid; gap: 10px; box-shadow: 0 -8px 24px rgba(15,23,42,.25); }
+.kvrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--layer0); }
+.kvrow span { color: var(--text-3); font-size: 13px; } .kvrow b { font-weight: 600; }
+.kvrow.gap { background: var(--warn-bg); border-color: var(--warn-bd); } .kvrow.gap b { color: var(--warn); font-weight: 500; font-size: 13px; }
 
-/* Hands full: huge type, huge targets, almost nothing else. Readable in full sun. */
-.y-full { flex: 1; min-height: 0; display: grid; align-content: center; justify-items: center; gap: 22px; padding: 0 20px; text-align: center; background: #fff; }
-.y-full .big { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -.015em; }
-.y-full .you { font-size: 16px; line-height: 24px; color: var(--text-3); }
-.y-pip { position: absolute; right: 12px; top: 90px; width: 84px; height: 112px; border-radius: 12px; overflow: hidden; border: 2px solid #fff; box-shadow: var(--shadow-pop); background: linear-gradient(160deg, #3a4a60, #1a2536 70%); z-index: 2; }
-.y-pip .y-plate { width: 62px; height: 38px; padding: 5px; gap: 3px; } .y-pip .y-plate i { height: 3px; }
-.y-pip small { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 0; text-align: center; background: rgba(15,23,42,.7); color: #fff; font-size: 10px; font-weight: 600; }
-.y-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-.y-big { min-height: 64px; padding: 0 22px; font-size: 18px; border-radius: 14px; }
-
-.y-check { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; background: #fff; font-size: 14px; }
-.y-check .dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-bd); } .y-check .dot svg { width: 12px; height: 12px; }
-.y-check.issue .dot { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-bd); }
-.y-check.todo .dot { background: #fff; border: 2px dashed var(--field); color: transparent; }
-.y-check .badge { margin-left: auto; }
-.y-say { padding: 10px 12px; border-radius: 12px; background: var(--primary-subtle); border: 1px solid var(--info-bd); font-size: 14px; line-height: 20px; }
-.y-say small { display: block; color: var(--text-3); font-size: 12px; margin-bottom: 2px; }
-
-.y-sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 20px 20px 0 0; padding: 16px 16px 18px; display: grid; gap: 10px; box-shadow: 0 -10px 30px rgba(15,23,42,.25); z-index: 3; }
-.y-dim { position: absolute; inset: 0; background: rgba(15,23,42,.45); z-index: 2; }
-.y-kv { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--layer0); }
-.y-kv span { color: var(--text-3); font-size: 13px; } .y-kv b { font-weight: 600; } .y-kv.gap { border-color: var(--warn-bd); background: var(--warn-bg); } .y-kv.gap b { color: var(--warn); font-weight: 500; font-size: 13px; }
-.y-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-top: 56px; }
-.y-notes .panel { padding: 20px; display: grid; gap: 10px; align-content: start; }
-.y-notes ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--text-2); font-size: 14px; line-height: 20px; }
-@media (prefers-reduced-motion: reduce) { .y-orb, .y-orb::before, .y-live i { animation: none !important; } }
+.full { flex: 1; min-height: 0; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 0 20px; text-align: center; }
+.full .big { font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: -.015em; }
+.pip { position: absolute; right: 12px; top: 68px; width: 80px; height: 106px; border-radius: 12px; overflow: hidden; border: 2px solid #fff; box-shadow: var(--shadow-pop); background: linear-gradient(160deg, #131f33, #0b1424 75%); z-index: 2; }
+.pip .plate { width: 58px; height: 36px; padding: 5px; gap: 3px; top: 44%; } .pip .plate i { height: 3px; }
+.pip small { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 0; text-align: center; background: rgba(11,20,36,.8); color: #fff; font-size: 10px; font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.big-btn { min-height: 56px; font-size: 16px; }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 20px; margin: 40px auto 0; max-width: 1200px; }
+.notes .panel { background: #fff; border: 1px solid var(--border); border-radius: var(--r-card); padding: 20px; display: grid; gap: 10px; align-content: start; }
+.notes ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--text-2); }
+@media (prefers-reduced-motion: reduce) { .ring, .orb { animation: none !important; } }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M3 3l18 18"/></symbol>
   <symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></symbol>
   <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v8M12 18h.01"/></symbol>
-  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></symbol>
   <symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5m0-1V4.5a1.5 1.5 0 0 1 3 0V11m0-4.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-3 0-4.5-2-6-4.5L4 13.5a1.5 1.5 0 0 1 2.5-1.5L8 13.5"/></symbol>
 </svg>
 
-<main class="y-wrap">
-  <header class="y-intro">
+<div class="canvas touch">
+  <div class="page-head" style="margin:0 auto;max-width:760px;display:block;text-align:center">
     <h1>Pacts with the camera, and a hands full mode</h1>
-    <p>Five screens in the real Service Pacts design: light surfaces, blue actions, Inter. Pacts listens all the time the session is on, but it only looks through the camera when you ask ("read the nameplate", "take a photo") or tap the round button. Tap the orb to see it listen, think and speak.</p>
-  </header>
+    <p class="designnote" style="margin:8px auto 0">Same phone frame, header, bottom bar, tiles and badges as the new-report flow. Pacts listens the whole session but looks through the camera only when you ask ("read the nameplate") or tap the round button. Tap the round button on screen 2, or the orb on screen 4, to see it listen, think and speak.</p>
+  </div>
 
-  <section class="y-flow" aria-label="The five screens">
+  <div class="frames">
 
-    <!-- 1 Before you start -->
-    <article class="y-step">
-      <h2><span class="y-num">1</span>Before you start</h2>
-      <div class="y-phone"><div class="y-screen">
-        <div class="y-status"><span>9:41</span><span></span></div>
-        <div class="y-bar"><span class="row" style="gap:4px"><svg style="width:22px;height:22px"><use href="#i-back"/></svg><b>Field assistant</b></span><span class="badge b-done">20 minutes left today</span></div>
-        <div class="y-body" style="gap:14px;padding-top:18px">
-          <div style="display:flex;align-items:center;gap:14px"><button class="y-orb sm" aria-label="Pacts" style="width:56px;height:56px"></button><div><h3>Hey, I'm Pacts</h3><p class="muted">Talk through the job. I write the draft.</p></div></div>
-          <ul style="margin:0;padding-left:18px;display:grid;gap:6px;color:var(--text-2)"><li>I listen, and I look when you ask me to.</li><li>I read nameplates and take photos for you.</li><li>I never save or send. You check the draft.</li></ul>
-          <div class="note" style="background:var(--info-bg);border-color:var(--info-bd);color:#1e3a8a"><svg><use href="#i-info"/></svg><span>If people are nearby, tell them the microphone and camera are on, and get their agreement first.</span></div>
-          <div class="stack-sm">
-            <div class="tile"><span class="check on"><svg><use href="#i-check"/></svg></span><div><b>Microphone</b><p class="hint">Allowed</p></div></div>
-            <div class="tile"><span class="check"><svg><use href="#i-check"/></svg></span><div><b>Camera</b><p class="hint">Needs your OK. Voice only works without it.</p></div></div>
-          </div>
+    <section aria-labelledby="f1"><p class="frame-cap" id="f1">1. Before you start <span>first time only</span></p>
+    <div class="phone">
+      <div class="ph-head"><button class="icon-btn" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Field assistant</h2><span class="badge b-done">20 min left today</span></div>
+      <div class="ph-body">
+        <div class="row" style="gap:14px"><span class="orb sm" aria-hidden="true"><svg><use href="#i-mic"/></svg></span><div><h3>Hey, I'm Pacts</h3><p class="muted">Talk through the job. I write the draft.</p></div></div>
+        <div class="stack-sm">
+          <div class="tile"><svg style="width:20px;height:20px;color:var(--primary);flex:none"><use href="#i-mic"/></svg><div><b>I listen</b><div class="small muted">All the time the session is on.</div></div></div>
+          <div class="tile"><svg style="width:20px;height:20px;color:var(--primary);flex:none"><use href="#i-eye"/></svg><div><b>I look when you ask</b><div class="small muted">I read nameplates and keep photos on request.</div></div></div>
+          <div class="tile"><svg style="width:20px;height:20px;color:var(--primary);flex:none"><use href="#i-check"/></svg><div><b>You decide</b><div class="small muted">I never save or send. You check the draft.</div></div></div>
         </div>
-        <div class="y-dock" style="flex-direction:column;gap:8px"><button class="btn lg block">Start with Pacts</button><button class="btn secondary lg block">Write it by hand instead</button></div>
-      </div></div>
-      <p>First time only, the notice shows. Refusing the camera still gives a voice session.</p>
-    </article>
-
-    <!-- 2 Camera live -->
-    <article class="y-step">
-      <h2><span class="y-num">2</span>Camera and voice</h2>
-      <div class="y-phone"><div class="y-screen" data-demo data-state="listening">
-        <div class="y-status"><span>9:41</span><span></span></div>
-        <div class="y-bar"><b>RTU-3, Maple Street Clinic</b><span class="y-live"><i></i>Mic and camera on</span></div>
-        <div class="y-cam" aria-label="Camera view" style="height:186px">
-          <span class="y-unit">RTU-3</span>
-          <div class="y-plate" style="top:44%;transform:translate(-50%,-50%) rotate(-3deg) scale(.74)"><i></i><i></i><i></i><i></i></div>
-          <div class="y-ret" style="top:44%;transform:translate(-50%,-50%) scale(.74)"><b></b><b></b><b></b><b></b></div>
-          <div class="y-hint"><svg><use href="#i-eye"/></svg>Say "read the nameplate" or tap the round button</div>
+        <div class="note info"><svg><use href="#i-info"/></svg><span>If people are nearby, tell them the microphone and camera are on, and get their agreement first.</span></div>
+        <div class="stack-sm">
+          <div class="tile sel"><span class="check on"><svg><use href="#i-check"/></svg></span><div><b>Microphone</b><div class="small muted">Allowed</div></div></div>
+          <div class="tile"><span class="check"></span><div><b>Camera</b><div class="small muted">Needs your OK. Voice alone works without it.</div></div></div>
         </div>
-        <div class="y-body">
-          <div class="y-say"><small>Pacts</small><span data-pacts>Filters done on RTU-3. Anything on the belt?</span></div>
-          <div class="y-check"><span class="dot"><svg><use href="#i-check"/></svg></span>Condenser coil<span class="badge b-done">Done</span></div>
-          <div class="y-check"><span class="dot"><svg><use href="#i-check"/></svg></span>Filters<span class="badge b-done">Done</span></div>
-          <div class="y-check issue"><span class="dot"><svg><use href="#i-warn"/></svg></span>Belt and pulleys<span class="badge b-wait">Needs work</span></div>
-          <div class="y-check todo"><span class="dot"></span>Thermostat and safeties<span class="badge b-off">Not yet</span></div>
-        </div>
-        <div class="y-dock"><button class="y-icon" aria-label="Mute"><svg><use href="#i-mute"/></svg></button><button class="y-shutter" aria-label="Look and take a photo" data-cycle><svg><use href="#i-cam"/></svg></button><button class="y-icon" aria-label="Hands full mode" title="Hands full"><svg><use href="#i-hand"/></svg></button><button class="y-end">End</button></div>
-      </div></div>
-      <p>The checklist ticks as you talk. The round button looks and keeps a photo. The hand button switches to hands full.</p>
-    </article>
+      </div>
+      <div class="ph-bar"><button class="btn lg block">Start with Pacts</button></div>
+    </div></section>
 
-    <!-- 3 Nameplate check -->
-    <article class="y-step">
-      <h2><span class="y-num">3</span>Nameplate: check it</h2>
-      <div class="y-phone"><div class="y-screen">
-        <div class="y-status"><span>9:41</span><span></span></div>
-        <div class="y-bar"><b>RTU-3, Maple Street Clinic</b><span class="y-live"><i></i>On</span></div>
-        <div class="y-cam" style="height:250px"><span class="y-unit">RTU-3</span><div class="y-plate"><i></i><i></i><i></i><i></i></div><div class="y-ret"><b></b><b></b><b></b><b></b></div></div>
-        <div class="y-dim"></div>
-        <div class="y-sheet">
-          <div class="row between"><h3>Pacts read the nameplate</h3><span class="badge b-draft">Proposed</span></div>
-          <div class="y-kv"><span>Make</span><b>Carrier</b></div>
-          <div class="y-kv"><span>Model</span><b>48TCED08</b></div>
-          <div class="y-kv gap"><span>Serial</span><b>Couldn't read it. Say it or retake.</b></div>
-          <p class="hint">Nothing is saved until you tap Use these. Fields Pacts can't read stay empty; it never guesses.</p>
-          <button class="btn lg block">Use these</button>
-          <div class="row" style="gap:8px"><button class="btn secondary lg" style="flex:1">Retake</button><button class="btn secondary lg" style="flex:1">Say the serial</button></div>
+    <section aria-labelledby="f2"><p class="frame-cap" id="f2">2. Camera and voice <span>tap the round button</span></p>
+    <div class="phone" data-demo data-state="listening">
+      <div class="ph-head"><button class="icon-btn" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>RTU-3, Maple Street Clinic</h2></div>
+      <div class="camera short" aria-label="Camera view">
+        <span class="badge b-bad cam-tag">Mic and camera on</span>
+        <div class="plate"><i></i><i></i><i></i><i></i></div>
+        <div class="reticle"><b></b><b></b><b></b><b></b></div>
+        <div class="cam-hint"><svg><use href="#i-eye"/></svg>Say "read the nameplate" or tap the round button</div>
+      </div>
+      <div class="ph-body" style="gap:8px;padding:10px 16px">
+        <div class="say"><small>Pacts</small><span data-pacts>Filters done on RTU-3. Anything on the belt?</span></div>
+        <div class="rows">
+          <div class="item"><span class="dot"><svg><use href="#i-check"/></svg></span>Condenser coil<span class="badge b-done">Done</span></div>
+          <div class="item"><span class="dot"><svg><use href="#i-check"/></svg></span>Filters<span class="badge b-done">Done</span></div>
+          <div class="item"><span class="dot warn"><svg><use href="#i-warn"/></svg></span>Belt and pulleys<span class="badge b-wait">Needs work</span></div>
+          <div class="item"><span class="dot todo"></span>Thermostat and safeties<span class="badge b-off">Not yet</span></div>
         </div>
-      </div></div>
-      <p>This is the safety rule made visible: it proposes, you confirm, and a blank beats a wrong serial number.</p>
-    </article>
+      </div>
+      <div class="ph-bar"><div class="dock"><button class="icon-btn" aria-label="Mute"><svg><use href="#i-mute"/></svg></button><button class="shutter" aria-label="Look and keep a photo" data-cycle><svg><use href="#i-cam"/></svg></button><button class="icon-btn" aria-label="Hands full mode"><svg><use href="#i-hand"/></svg></button><button class="btn secondary">End</button></div></div>
+    </div></section>
 
-    <!-- 4 Hands full -->
-    <article class="y-step">
-      <h2><span class="y-num">4</span>Hands full</h2>
-      <div class="y-phone"><div class="y-screen" data-demo data-state="speaking">
-        <div class="y-status"><span>9:41</span><span></span></div>
-        <div class="y-bar"><b>Hands full</b><span class="y-live"><i></i>Mic and camera on</span></div>
-        <div class="y-pip" aria-label="What Pacts can see"><div class="y-plate"><i></i><i></i><i></i></div><small>Camera</small></div>
-        <div class="y-full">
-          <button class="y-orb" aria-label="Pacts. Tap to hear it change state" data-cycle></button>
-          <p class="you" data-you>The belt is cracked, I'm swapping it now.</p>
-          <p class="big" data-pacts>Belt on RTU-3, needs work. I'll note the replacement. Anything else?</p>
-          <div class="y-chips"><span class="badge b-done">Filters done</span><span class="badge b-wait">Belt needs work</span><span class="badge b-draft">3 photos</span></div>
+    <section aria-labelledby="f3"><p class="frame-cap" id="f3">3. Check the nameplate <span>you confirm it</span></p>
+    <div class="phone">
+      <div class="ph-head"><button class="icon-btn" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>RTU-3, Maple Street Clinic</h2></div>
+      <div class="camera" aria-label="Camera view"><div class="plate"><i></i><i></i><i></i><i></i></div><div class="reticle"><b></b><b></b><b></b><b></b></div></div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <div class="row between"><h3>Pacts read the nameplate</h3><span class="badge b-draft">Proposed</span></div>
+        <div class="kvrow"><span>Make</span><b>Carrier</b></div>
+        <div class="kvrow"><span>Model</span><b>48TCED08</b></div>
+        <div class="kvrow gap"><span>Serial</span><b>Couldn't read it. Say it or retake.</b></div>
+        <p class="hint">Nothing is saved until you tap Use these. A field Pacts can't read stays empty. It never guesses.</p>
+        <button class="btn lg block">Use these</button>
+        <div class="row" style="gap:8px"><button class="btn secondary lg" style="flex:1">Retake</button><button class="btn secondary lg" style="flex:1">Say the serial</button></div>
+      </div>
+    </div></section>
+
+    <section aria-labelledby="f4"><p class="frame-cap" id="f4">4. Hands full <span>tap the orb</span></p>
+    <div class="phone" data-demo data-state="speaking">
+      <div class="ph-head"><button class="icon-btn" aria-label="Back to camera view"><svg><use href="#i-back"/></svg></button><h2>Hands full</h2><span class="badge b-bad">Mic and camera on</span></div>
+      <div class="pip" aria-label="What Pacts can see"><div class="plate"><i></i><i></i><i></i></div><small>Camera</small></div>
+      <div class="full">
+        <div class="orb-wrap"><span class="ring"></span><span class="ring"></span><button class="orb" aria-label="Pacts. Tap to see it change state" data-cycle><svg><use href="#i-mic"/></svg></button></div>
+        <p class="muted" data-you>The belt is cracked, I'm swapping it now.</p>
+        <p class="big" data-pacts>Belt on RTU-3, needs work. I'll note the replacement. Anything else?</p>
+        <div class="chips"><span class="badge b-done">Filters done</span><span class="badge b-wait">Belt needs work</span><span class="badge b-draft">3 photos</span></div>
+      </div>
+      <div class="ph-bar"><div class="dock"><button class="icon-btn" aria-label="Mute" style="width:56px;height:56px"><svg><use href="#i-mute"/></svg></button><button class="btn big-btn"><svg><use href="#i-cam"/></svg>Camera view</button><button class="btn secondary big-btn" style="flex:none">End</button></div></div>
+    </div></section>
+
+    <section aria-labelledby="f5"><p class="frame-cap" id="f5">5. Review <span>then the editor</span></p>
+    <div class="phone">
+      <div class="ph-head"><button class="icon-btn" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Session ended</h2><span class="badge b-draft">Draft</span></div>
+      <div class="ph-body">
+        <div class="card pad stack-sm">
+          <div class="row between"><b>Maple Street Clinic</b><span class="badge b-off">Not saved</span></div>
+          <p class="muted">410 Maple Street, annual service</p>
+          <div class="tile"><div><b>RTU-3, Rooftop unit</b><div class="small muted">Carrier 48TCED08</div></div></div>
+          <div class="row wrap" style="gap:6px"><span class="badge b-done">4 checks done</span><span class="badge b-wait">1 needs work</span><span class="badge b-off">1 not answered</span><span class="badge b-draft">3 photos</span></div>
         </div>
-        <div class="y-dock"><button class="y-icon" aria-label="Mute" style="width:56px;height:56px"><svg><use href="#i-mute"/></svg></button><button class="btn y-big" style="flex:1"><svg style="width:22px;height:22px"><use href="#i-cam"/></svg>Camera view</button><button class="y-end" style="min-height:56px">End</button></div>
-      </div></div>
-      <p>Same session, big type, huge buttons. For a ladder, gloves, or a phone propped on the unit. Readable in full sun.</p>
-    </article>
+        <div class="ai"><span class="tag"><svg><use href="#i-spark"/></svg>Proposed by Pacts</span><p style="margin-top:6px">Everything here is a proposal. Check each answer in the editor. Nothing is final until you save, and a sent report is locked.</p></div>
+        <div class="note warn"><svg><use href="#i-info"/></svg><span>The serial number is empty. Add it in the editor, or go back and retake the nameplate.</span></div>
+      </div>
+      <div class="ph-bar"><button class="btn lg block">Open in the editor</button><button class="btn secondary lg block">Keep talking</button></div>
+    </div></section>
+  </div>
 
-    <!-- 5 Review -->
-    <article class="y-step">
-      <h2><span class="y-num">5</span>Review, then the editor</h2>
-      <div class="y-phone"><div class="y-screen">
-        <div class="y-status"><span>9:41</span><span></span></div>
-        <div class="y-bar"><b>Session ended</b><span class="badge b-draft">Draft</span></div>
-        <div class="y-body" style="gap:12px;padding-top:14px">
-          <div class="card pad" style="display:grid;gap:8px">
-            <div class="row between"><b>Maple Street Clinic</b><span class="badge b-off">Not saved</span></div>
-            <p class="muted">410 Maple Street, annual service</p>
-            <div class="y-kv"><span>Unit</span><b>RTU-3, Carrier 48TCED08</b></div>
-            <div class="row" style="gap:6px;flex-wrap:wrap"><span class="badge b-done">4 checks done</span><span class="badge b-wait">1 needs work</span><span class="badge b-off">1 not answered</span><span class="badge b-draft">3 photos</span></div>
-          </div>
-          <div class="note" style="background:var(--warn-bg);border-color:var(--warn-bd);color:#92400e"><svg><use href="#i-info"/></svg><span>Serial number is empty. You can add it in the editor, or retake the nameplate now.</span></div>
-          <p class="hint">Everything here is proposed. Nothing is final until you save, and a sent report is locked.</p>
-        </div>
-        <div class="y-dock" style="flex-direction:column;gap:8px"><button class="btn lg block">Open in the editor</button><button class="btn secondary lg block">Keep talking</button></div>
-      </div></div>
-      <p>It lands in the five-step editor you already have, with the answers filled in and marked as proposed.</p>
-    </article>
-  </section>
-
-  <section class="y-notes" aria-label="How it behaves and what it adds">
-    <article class="panel">
-      <h2>How it behaves</h2>
+  <div class="notes">
+    <section class="panel"><h2>How it behaves</h2>
       <ul>
-        <li><b>Listening is continuous, looking is on request.</b> The camera view is always live on screen, but a picture goes to the AI only when you say so or tap the round button. This keeps the cost down and the privacy tight.</li>
-        <li><b>Photos you take follow the report rules:</b> private storage, location data removed, up to 20 per unit, locked once sent. Frames you don't keep are thrown away.</li>
-        <li><b>Pacts never invents a number.</b> A serial or model it can't read stays empty and it asks.</li>
-        <li><b>The red dot and "Mic and camera on"</b> show on every screen while it's on.</li>
-        <li><b>If the signal drops,</b> what's been heard and kept stays in the draft, marked interrupted.</li>
-        <li><b>An admin who is also a technician</b> sees this under "In the field" mode.</li>
-      </ul>
-    </article>
-    <article class="panel">
-      <h2>What this adds to the build</h2>
+        <li><b>Listening is continuous, looking is on request.</b> A picture goes to the AI only when you say so or tap the round button.</li>
+        <li><b>Photos you keep follow the report rules:</b> private, location removed, up to 20 per unit, locked once sent. Other frames are thrown away.</li>
+        <li><b>Pacts never invents a number.</b> A serial or model it can't read stays empty.</li>
+        <li><b>The red badge</b> shows on every screen while the microphone or camera is on.</li>
+        <li><b>If the signal drops,</b> what was heard and kept stays in the draft, marked interrupted.</li>
+      </ul></section>
+    <section class="panel"><h2>What this adds to the build</h2>
       <ul>
         <li>Camera and photo capture inside the session, tied to the current unit.</li>
-        <li>The AI looking at one picture on request (Claude vision, already your AI provider).</li>
-        <li>Nameplate reading with the confirm sheet, and matching an existing unit.</li>
-        <li>The hands full screen, switching in the same session.</li>
-        <li>The per-person daily minutes limit (one migration you'd apply).</li>
-        <li>Step 5 handing the draft to the editor with "proposed" marks.</li>
-      </ul>
-      <p class="muted">The voice conversation, the number-safety rules and the draft hand-off from the first slice stay as they are.</p>
-    </article>
-    <article class="panel">
-      <h2>To decide before I build</h2>
-      <ul>
-        <li><b>Name:</b> Pacts, or something else?</li>
-        <li><b>Daily minutes:</b> 20 per person is my default.</li>
-        <li><b>Hands full as default?</b> Start in camera view (shown), or start in hands full?</li>
-      </ul>
-      <p class="muted">None of this is built yet. Tell me what to change on these five screens first.</p>
-    </article>
-  </section>
-</main>
+        <li>The AI looking at one picture on request.</li>
+        <li>Nameplate reading with the confirm sheet.</li>
+        <li>Hands full screen, in the same session.</li>
+        <li>A daily minutes limit per person (one migration you would apply).</li>
+        <li>The draft handed to the editor with "proposed" marks.</li>
+      </ul></section>
+    <section class="panel"><h2>To decide before I build</h2>
+      <ul><li><b>Name:</b> Pacts, or something else?</li><li><b>Daily minutes:</b> 20 per person is my default.</li><li><b>Start in:</b> camera view (shown), or hands full?</li></ul>
+      <p class="muted">None of this is built yet.</p></section>
+  </div>
+</div>
 
 <script>
-/* Demo only: tap the orb or the round button to step through listening, thinking and speaking. */
+/* Demo only: step through listening, thinking and speaking. */
 const SCRIPT = {
-  listening: { you: 'The belt is cracked, I\'m swapping it now.', pacts: 'Filters done on RTU-3. Anything on the belt?' },
-  thinking: { you: 'The belt is cracked, I\'m swapping it now.', pacts: 'One moment…' },
-  speaking: { you: 'The belt is cracked, I\'m swapping it now.', pacts: 'Belt on RTU-3, needs work. I\'ll note the replacement. Anything else?' }
+  listening: { pacts: 'Filters done on RTU-3. Anything on the belt?' },
+  thinking: { pacts: 'One moment…' },
+  speaking: { pacts: "Belt on RTU-3, needs work. I'll note the replacement. Anything else?" }
 };
 const ORDER = ['listening', 'thinking', 'speaking'];
 document.querySelectorAll('[data-demo]').forEach((screen) => {
   screen.querySelectorAll('[data-cycle]').forEach((button) => button.addEventListener('click', () => {
     const next = ORDER[(ORDER.indexOf(screen.dataset.state) + 1) % ORDER.length];
     screen.dataset.state = next;
-    const you = screen.querySelector('[data-you]'); if (you) you.textContent = SCRIPT[next].you;
     screen.querySelectorAll('[data-pacts]').forEach((el) => { el.textContent = SCRIPT[next].pacts; });
   }));
 });
