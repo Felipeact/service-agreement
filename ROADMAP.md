@@ -377,7 +377,7 @@ Things only the owner can do. Each one is drawn from an open item above.
 - [ ] Lawyer to draft limitation of liability, governing law (BC) and e-signature wording for /terms (placeholder section is live); then review /terms, /privacy and /security
 - [ ] Sender identity: product domain, SPF, DKIM, DMARC, sender name "Service Pacts"; then change the contact address
 - [ ] DocuSeal production plan; then verify the embedded form, the date format and a full signing
-- [ ] Apply migrations `20261117100000`, `20261117300000` and `20261117400000` to the hosted project (import duplicate detection, shared type aliases)
+- [x] Apply migrations `20261117100000`, `20261117300000` and `20261117400000` to the hosted project (import duplicate detection, shared type aliases) (applied by the owner 2026-12-14)
 - [ ] Starter templates (commercial HVAC quarterly, boiler annual, backflow annual); hide empty "Agreement" templates
 - [ ] Stripe test-card run (sign-up, upgrade, downgrade, cancel, failed card) and a renewal run
 - [x] Apply migration `20261115100000_db_freeze.sql` to the hosted project, then run the freeze check live
