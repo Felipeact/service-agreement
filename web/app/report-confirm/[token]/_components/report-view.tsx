@@ -13,7 +13,7 @@ export function ClientReport({ view }: { view: Ok }) {
       <header className="flex flex-col gap-1">
         <p className="text-label-sm font-semibold text-ink-2">{view.company}</p>
         <h1 className="text-[22px] leading-7 font-extrabold tracking-[-0.02em]">Service report {view.report}{view.version > 1 ? ` (correction ${view.version})` : ""}</h1>
-        <p className="text-[13px] text-ink-2">{KIND_LABELS[view.kind]} · {day.format(new Date(view.workDate))} · {view.technician}</p>
+        <p className="text-body-md text-ink-2">{KIND_LABELS[view.kind]} · {day.format(new Date(view.workDate))} · {view.technician}</p>
         <p className="text-body-md">{view.clientName}{view.siteAddress ? ` · ${view.siteAddress}` : ""}</p>
       </header>
       {view.summary && <p className="text-body-md font-medium">{view.summary}</p>}

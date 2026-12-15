@@ -39,7 +39,7 @@ export function RedactForm({ reportId, redact, defaultReason = "" }: Props) {
         <Button type="button" onClick={() => setIsOpen(true)} className="self-start">Remove personal data</Button>
       ) : (
         <div className="flex flex-col gap-3 rounded-card border border-hairline p-3 sm:p-4">
-          <p className="text-[13px] text-ink-2">
+          <p className="text-body-md text-ink-2">
             This removes the client&apos;s email and the name and role of whoever signed. The rest of the report stays exactly as sent. It can&apos;t be undone, and it is recorded.
           </p>
           <TextInput id={`redact-${reportId}`} label="Reason" value={reason} maxLength={500} onChange={(event) => setReason(event.target.value)} />
@@ -49,7 +49,7 @@ export function RedactForm({ reportId, redact, defaultReason = "" }: Props) {
           </div>
         </div>
       )}
-      {message && <p role="status" className="text-[13px] text-ink-2">{message}</p>}
+      {message && <p role="status" className="text-body-md text-ink-2">{message}</p>}
     </div>
   );
 }

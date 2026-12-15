@@ -42,7 +42,7 @@ export function EquipmentPicker({
   };
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2 text-[13px]">
+      <div className="flex items-center justify-between gap-2 text-body-md">
         <span className="font-semibold text-ink">{total === 0 ? "No units selected" : `${total} ${total === 1 ? "unit" : "units"} selected`}</span>
         <Button type="button" onClick={() => onChange({})} disabled={disabled || total === 0}>
           Reset list
@@ -53,7 +53,7 @@ export function EquipmentPicker({
           const quantity = picked[type.id] ?? 0;
           return (
             <li key={type.id} className="flex min-h-11 items-center justify-between gap-3 px-3 py-1.5">
-              <span className="min-w-0 text-[13px]">
+              <span className="min-w-0 text-body-md">
                 <span className={quantity > 0 ? "font-semibold text-ink" : "text-ink"}>{type.name}</span>
                 {quantity > 0 && <span className="ml-2 text-label-sm text-action">Qty: {quantity}</span>}
               </span>
@@ -63,7 +63,7 @@ export function EquipmentPicker({
                     <button type="button" aria-label={`Fewer ${type.name}`} disabled={disabled} onClick={() => set(type.id, quantity - 1)} className={STEP}>
                       <MinusIcon aria-hidden="true" className="size-3.5" />
                     </button>
-                    <span aria-hidden="true" className="w-6 text-center text-[13px] font-semibold tabular-nums">
+                    <span aria-hidden="true" className="w-6 text-center text-body-md font-semibold tabular-nums">
                       {quantity}
                     </span>
                   </>

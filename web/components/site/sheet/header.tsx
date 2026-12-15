@@ -30,7 +30,7 @@ function MenuEntry({ item }: { item: PlatformItem }) {
           <Icon aria-hidden="true" className="mt-0.5 size-[18px] shrink-0 text-action-glow" strokeWidth={1.8} />
           <span className="flex flex-col gap-0.5">
             <span className="text-body-md font-semibold text-surface">{item.name}</span>
-            <span className="text-[13px] leading-snug text-night-ink">{item.summary}</span>
+            <span className="text-body-md leading-snug text-night-ink">{item.summary}</span>
           </span>
         </Link>
       </NavigationMenuLink>
@@ -75,7 +75,7 @@ export function SiteHeader() {
                 <NavigationMenuContent className="!fixed inset-x-3 !top-16 !mt-0 mx-auto !w-auto max-w-[56rem] !rounded-panel border border-night-line !bg-night !p-0 !shadow-float !ring-0">
                   <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
                     <div className="flex flex-col gap-2 p-5">
-                      <p className="px-2.5 text-[13px] font-semibold text-night-ink">Service agreements</p>
+                      <p className="px-2.5 text-body-md font-semibold text-night-ink">Service agreements</p>
                       <ul className="grid grid-cols-2 gap-1">
                         {PLATFORM_CAPABILITIES.map((item) => (
                           <MenuEntry key={item.id} item={item} />
@@ -83,11 +83,11 @@ export function SiteHeader() {
                       </ul>
                     </div>
                     <div className="flex flex-col gap-2 border-l border-night-line bg-night-raised/60 p-5">
-                      <p className="px-2.5 text-[13px] font-semibold text-night-ink">Add-on module</p>
+                      <p className="px-2.5 text-body-md font-semibold text-night-ink">Add-on module</p>
                       <ul>
                         <MenuEntry item={FIELD_REPORTS} />
                       </ul>
-                      <p className="mt-2 px-2.5 text-[13px] font-semibold text-night-ink">Platform</p>
+                      <p className="mt-2 px-2.5 text-body-md font-semibold text-night-ink">Platform</p>
                       <ul>
                         {PLATFORM_FOUNDATION.map((item) => (
                           <MenuEntry key={item.id} item={item} />
@@ -140,7 +140,7 @@ export function SiteHeader() {
               </svg>
             </summary>
             <nav aria-label="Menu" className="absolute right-0 z-20 mt-2 flex max-h-[calc(100dvh-5rem)] w-[min(20rem,calc(100vw-2rem))] flex-col overflow-y-auto rounded-panel border border-night-line bg-night p-2 shadow-float">
-              <p className="px-3 pt-2 pb-1 text-[13px] font-semibold text-night-ink">Platform</p>
+              <p className="px-3 pt-2 pb-1 text-body-md font-semibold text-night-ink">Platform</p>
               {[{ href: "/platform", name: "Platform overview" }, ...PLATFORM_CAPABILITIES, FIELD_REPORTS, ...PLATFORM_FOUNDATION].map((item) => (
                 <Link key={item.href} href={item.href} className={`flex min-h-11 items-center rounded-control px-3 text-[15px] hover:bg-night-raised ${isCurrent(item.href) ? "font-semibold text-surface" : "text-night-ink"}`}>
                   {item.name}

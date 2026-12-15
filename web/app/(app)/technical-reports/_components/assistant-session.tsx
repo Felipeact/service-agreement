@@ -483,7 +483,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
   const hasSpoken = lines.some((line) => line.role === "technician");
   const isStruggling = failures >= FAILURES_BEFORE_FALLBACK;
   const fallback = isStruggling ? (
-    <div role="alert" className="flex flex-col gap-2 rounded-card border border-pill-sent-border bg-pill-sent p-3 text-[13px] text-pill-sent-ink">
+    <div role="alert" className="flex flex-col gap-2 rounded-card border border-pill-sent-border bg-pill-sent p-3 text-body-md text-pill-sent-ink">
       <p className="font-semibold">{ASSISTANT_NAME} can&apos;t answer right now.</p>
       <p>What you said is kept. End the session to type the report from your words, or keep talking and try again.</p>
     </div>
@@ -498,7 +498,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
   const counts = { done: answered.filter((item) => item.result === "done").length, needsWork: answered.filter((item) => item.result === "needs_work").length, open: answered.filter((item) => !item.result).length };
   const standbyButton = <DockIcon label={isStandby ? "Wake up" : "Stand by"} onClick={() => setStandby(!isStandby)}>{DockIcons.mute}</DockIcon>;
   const sheet = plate ? <PlateSheet plate={plate} onUse={handleUsePlate} onRetake={() => { setPlate(null); void handleReadPlate(); }} onDismiss={() => setPlate(null)} /> : undefined;
-  const alert = isStruggling ? fallback : notice ? <p role="alert" className="text-[13px] font-medium text-danger">{notice}</p> : null;
+  const alert = isStruggling ? fallback : notice ? <p role="alert" className="text-body-md font-medium text-danger">{notice}</p> : null;
 
   // Hands full: the orb, what it said, and big buttons. For when the technician cannot touch the phone.
   if (isHandsFull && isLive) {
@@ -508,7 +508,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
         {isCameraOn && <video ref={video} muted playsInline className="absolute right-3 top-[68px] z-[5] h-[106px] w-20 rounded-card border-2 border-surface bg-night object-cover shadow-md" aria-label="What the assistant can see" />}
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2.5 overflow-y-auto px-5 text-center">
           <Orb state={orbState} size="lg" level={voiceLevel} />
-          <p role="status" aria-live="polite" className="text-[13px] text-ink-2">{statusText}{remainingMinutes !== null ? ` · ${remainingMinutes} min left after this` : ""}</p>
+          <p role="status" aria-live="polite" className="text-body-md text-ink-2">{statusText}{remainingMinutes !== null ? ` · ${remainingMinutes} min left after this` : ""}</p>
           {heard !== "" ? <p className="text-body-md italic text-ink-2">{heard}</p> : null}
           {lastAssistantLine && <p className="text-[22px] font-semibold leading-[30px] tracking-tight">{lastAssistantLine}</p>}
           {alert}
@@ -541,10 +541,10 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
               {heard !== "" ? <p className="italic text-ink-2">{heard}</p> : <p>{lastAssistantLine || "Connecting…"}</p>}
             </div>
           </div>
-          {lastTechnicianLine && heard === "" && <p className="self-end rounded-card bg-board px-3 py-2 text-[13px] text-ink-nav"><span className="sr-only">You said: </span>{lastTechnicianLine}</p>}
+          {lastTechnicianLine && heard === "" && <p className="self-end rounded-card bg-board px-3 py-2 text-body-md text-ink-nav"><span className="sr-only">You said: </span>{lastTechnicianLine}</p>}
           {alert}
           {unit && unit.items.length > 0 && <ul className="flex flex-col gap-2" aria-label="Checks so far">{unit.items.map((item) => <ChecklistRow key={item.description} item={item} />)}</ul>}
-          {unit && unit.items.length === 0 && <p className="text-[13px] text-ink-2">Tell me what you checked and I will list it here.</p>}
+          {unit && unit.items.length === 0 && <p className="text-body-md text-ink-2">Tell me what you checked and I will list it here.</p>}
           {keptUnits.length > 0 && <p className="text-label-sm text-ink-2">{keptUnits.length} photo{keptUnits.length === 1 ? "" : "s"} kept on this phone. They are added after you save the report.</p>}
         </div>
         <Dock>
@@ -568,7 +568,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
           {(hasDraft || keptUnits.length > 0) ? (
             <div className="flex flex-col gap-2.5 rounded-card border border-hairline bg-surface p-4" aria-label="Draft so far">
               <div className="flex items-center justify-between gap-2"><p className="font-semibold">{draft.clientName || "No client yet"}</p><Pill tone="grey">Not saved</Pill></div>
-              {draft.siteAddress && <p className="text-[13px] text-ink-2">{draft.siteAddress}</p>}
+              {draft.siteAddress && <p className="text-body-md text-ink-2">{draft.siteAddress}</p>}
               {draft.units.map((item, index) => (
                 <div key={`${item.tag}-${index}`} className="rounded-card border border-hairline p-3">
                   <p className="text-body-md font-semibold">{[item.tag, item.type].filter(Boolean).join(", ") || `Unit ${index + 1}`}</p>
@@ -581,20 +581,20 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
                 {counts.open > 0 && <Pill tone="grey">{counts.open} not answered</Pill>}
                 {keptUnits.length > 0 && <Pill tone="blue">{keptUnits.length} photo{keptUnits.length === 1 ? "" : "s"}</Pill>}
               </div>
-              {draft.description && <p className="whitespace-pre-wrap text-[13px]">{draft.description}</p>}
-              {draft.recommended && <p className="whitespace-pre-wrap text-[13px]"><span className="font-semibold">Recommended: </span>{draft.recommended}</p>}
+              {draft.description && <p className="whitespace-pre-wrap text-body-md">{draft.description}</p>}
+              {draft.recommended && <p className="whitespace-pre-wrap text-body-md"><span className="font-semibold">Recommended: </span>{draft.recommended}</p>}
             </div>
           ) : hasSpoken ? (
             <div className="flex flex-col gap-1 rounded-card border border-hairline bg-surface p-4">
               <p className="font-semibold">No draft yet, but your words are kept</p>
-              <p className="text-[13px] text-ink-2">{ASSISTANT_NAME} couldn&apos;t turn them into a draft. Type the report and what you said goes into the description, ready to tidy.</p>
+              <p className="text-body-md text-ink-2">{ASSISTANT_NAME} couldn&apos;t turn them into a draft. Type the report and what you said goes into the description, ready to tidy.</p>
             </div>
           ) : <p className="text-body-md text-ink-2">Nothing was written down this time.</p>}
           <ProposedBlock>Everything here is a proposal. Check each answer in the editor. Nothing is final until you save, and a sent report is locked.</ProposedBlock>
           {hasDraft && hasSerialGap && <Note tone="warn">A serial number is empty. Add it in the editor, or keep talking and read the nameplate.</Note>}
           {alert}
           {lines.length > 0 && (
-            <details open={!hasDraft} className="rounded-card border border-hairline p-3 text-[13px]">
+            <details open={!hasDraft} className="rounded-card border border-hairline p-3 text-body-md">
               <summary className="min-h-6 cursor-pointer font-semibold">What was said</summary>
               <ul className="mt-2 flex flex-col gap-1.5">{lines.slice(-12).map((line, index) => <li key={`${index}-${line.role}`} className={line.role === "assistant" ? "text-ink-2" : "font-medium"}><span className="font-semibold">{line.role === "assistant" ? ASSISTANT_NAME : "You"}: </span>{line.text}</li>)}</ul>
             </details>
@@ -621,7 +621,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
       <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-4">
         <div className="flex items-center gap-3.5">
           <Orb state="idle" size="sm" />
-          <div><h2 className="text-[17px] font-semibold">Hey, I&apos;m {ASSISTANT_NAME}</h2><p className="text-[13px] text-ink-2">Talk through the job. I write the draft.</p></div>
+          <div><h2 className="text-[17px] font-semibold">Hey, I&apos;m {ASSISTANT_NAME}</h2><p className="text-body-md text-ink-2">Talk through the job. I write the draft.</p></div>
         </div>
         <p role="status" aria-live="polite" className="sr-only">{PHASE_TEXT[phase]}</p>
         {resumable && phase === "idle" && (
@@ -641,7 +641,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
         {phase === "notice" && (
           <div className="flex flex-col gap-2 rounded-card border border-hairline bg-action-tint p-3" role="dialog" aria-label="Before you start">
             <p className="text-body-md font-semibold">Before you start</p>
-            <p className="text-[13px]">The assistant listens through your microphone while the session is on, and the red badge shows when it is. If people are nearby, tell them and get their agreement first.</p>
+            <p className="text-body-md">The assistant listens through your microphone while the session is on, and the red badge shows when it is. If people are nearby, tell them and get their agreement first.</p>
             <div className="flex gap-2"><Button type="button" variant="primary" size="lg" className="flex-1" onClick={handleAcceptNotice}>Continue</Button><Button type="button" size="lg" className="flex-1" onClick={() => goTo("idle")}>Not now</Button></div>
           </div>
         )}

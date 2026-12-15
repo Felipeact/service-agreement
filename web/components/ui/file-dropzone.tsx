@@ -57,7 +57,7 @@ export function FileDropzone({ id, label, accept, hint, file, error, disabled = 
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-medium text-ink">
+      <label htmlFor={id} className="text-body-md font-medium text-ink">
         {label}
       </label>
       <div
@@ -92,7 +92,7 @@ export function FileDropzone({ id, label, accept, hint, file, error, disabled = 
               type="button"
               onClick={remove}
               disabled={disabled}
-              className="relative z-10 inline-flex min-h-11 items-center rounded-control px-3 text-[13px] font-medium text-action hover:bg-surface lg:min-h-[34px]"
+              className="relative z-10 inline-flex min-h-11 items-center rounded-control px-3 text-body-md font-medium text-action hover:bg-surface lg:min-h-[34px]"
             >
               Remove file
             </button>

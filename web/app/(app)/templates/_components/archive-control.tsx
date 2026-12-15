@@ -21,7 +21,7 @@ type PromptProps = {
   className?: string;
 };
 
-const ITEM = "flex min-h-11 w-full items-center px-3 text-left text-[13px] font-medium text-danger hover:bg-ground lg:min-h-9";
+const ITEM = "flex min-h-11 w-full items-center px-3 text-left text-body-md font-medium text-danger hover:bg-ground lg:min-h-9";
 
 /** Two steps, as `RemovePrompt`: Archive only asks, naming the template, and nothing changes until Confirm (agreement-templates AC 20). */
 export function ArchivePrompt({ templateId, name, confirming, pending, state, onStart, onCancel, action, look = "item", className }: PromptProps) {
@@ -31,8 +31,8 @@ export function ArchivePrompt({ templateId, name, confirming, pending, state, on
       {confirming ? (
         <form action={action} className="flex flex-col gap-2 px-3 py-2">
           <input type="hidden" name="templateId" value={templateId} />
-          <p className="text-[13px] font-medium text-ink">{`Archive ${name}?`}</p>
-          <p className="text-[13px] text-ink-2">It leaves the list. Agreements already using it keep their wording.</p>
+          <p className="text-body-md font-medium text-ink">{`Archive ${name}?`}</p>
+          <p className="text-body-md text-ink-2">It leaves the list. Agreements already using it keep their wording.</p>
           <div className="flex flex-wrap items-center gap-2">
             <Button type="submit" variant="danger" disabled={pending}>
               {pending ? "Archiving…" : "Confirm archive"}
@@ -50,7 +50,7 @@ export function ArchivePrompt({ templateId, name, confirming, pending, state, on
         </div>
       )}
       {failed && (
-        <p role="alert" className="px-3 pb-2 text-[13px] font-medium text-danger">
+        <p role="alert" className="px-3 pb-2 text-body-md font-medium text-danger">
           {TEMPLATE_MESSAGES[state.status as keyof typeof TEMPLATE_MESSAGES]}
         </p>
       )}

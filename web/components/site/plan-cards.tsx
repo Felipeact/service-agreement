@@ -46,7 +46,7 @@ function PlanCard({ plan, interval }: CardProps) {
     <motion.div className={`relative rounded-3xl p-7 transition-all duration-300 flex flex-col justify-between ${tone.card}`} variants={ITEM} data-plan={plan.key} data-featured={isFeatured || undefined}>
       {isFeatured && (
         <div className="absolute -top-3.5 right-6 bg-blue-600 text-white text-label-sm font-bold uppercase tracking-widest px-3.5 py-1 rounded-full shadow-lg shadow-blue-500/40 flex items-center gap-1">
-          <span className="material-symbols-outlined text-[13px]" aria-hidden="true">verified</span> Recommended
+          <span className="material-symbols-outlined text-body-md" aria-hidden="true">verified</span> Recommended
         </div>
       )}
       <div className="space-y-5">

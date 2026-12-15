@@ -29,7 +29,7 @@ export function RetentionSetting({ years, save }: Props) {
     <div className="flex flex-col gap-3 sm:max-w-sm">
       <TextInput id="retention-years" label="Keep personal data for (years)" type="number" inputMode="numeric" min={RETENTION_YEARS.min} max={RETENTION_YEARS.max} value={value} onChange={(event) => setValue(event.target.value)} />
       <Button type="button" onClick={handleSave} disabled={isWorking || value === String(years)} className="self-start">{isWorking ? "Saving…" : "Save period"}</Button>
-      {message && <p role="status" className="text-[13px] text-ink-2">{message}</p>}
+      {message && <p role="status" className="text-body-md text-ink-2">{message}</p>}
     </div>
   );
 }

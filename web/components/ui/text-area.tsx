@@ -18,7 +18,7 @@ export function TextArea({ id, label, hint, error, className = "", rows = 5, ...
   const hintId = `${id}-hint`;
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label htmlFor={id} className="text-[13px] font-medium text-ink">
+      <label htmlFor={id} className="text-body-md font-medium text-ink">
         {label}
       </label>
       {hint && (

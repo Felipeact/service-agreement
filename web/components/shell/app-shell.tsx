@@ -187,7 +187,7 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
           </button>
           <form method="get" action={searchAction} role="search" className="relative hidden w-full max-w-md flex-1 lg:block">
             <SearchIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-ink-2" />
-            <input ref={topSearchRef} type="search" name="q" maxLength={SEARCH_MAX} aria-label="Search" aria-keyshortcuts="Control+K Meta+K" placeholder={isFieldReports ? "Search reports by client, site or number" : "Search customers, sites, agreements"} className="h-10 w-full rounded-control border border-field bg-surface pr-12 pl-8 text-[13px] text-ink" />
+            <input ref={topSearchRef} type="search" name="q" maxLength={SEARCH_MAX} aria-label="Search" aria-keyshortcuts="Control+K Meta+K" placeholder={isFieldReports ? "Search reports by client, site or number" : "Search customers, sites, agreements"} className="h-10 w-full rounded-control border border-field bg-surface pr-12 pl-8 text-body-md text-ink" />
             <kbd aria-hidden="true" className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded-[4px] border border-hairline bg-ground px-1.5 text-label-sm text-ink-2">⌘K</kbd>
           </form>
           <div className="ml-auto flex items-center gap-1">
@@ -208,7 +208,7 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
                     {modules.map((module) => (
                       <Link key={module.id} href={module.href} aria-current={module.id === current.id ? "true" : undefined} className={`flex min-h-12 items-center gap-2.5 rounded-xl px-3 ${module.id === current.id ? "bg-action-tint" : "hover:bg-board"}`}>
                         <ModuleMark module={module} className="size-8" />
-                        <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink">{module.name}</span>
+                        <span className="min-w-0 flex-1 truncate text-body-md font-semibold text-ink">{module.name}</span>
                       </Link>
                     ))}
                   </div>
@@ -220,7 +220,7 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
         </div>
 
         {frozen && (
-          <div role="status" className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-hairline bg-board px-4 py-3 text-[13px] text-ink md:px-6 lg:px-8">
+          <div role="status" className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-hairline bg-board px-4 py-3 text-body-md text-ink md:px-6 lg:px-8">
             <p className="font-medium">
               Your plan has ended, so this workspace is read-only. Everything is still here.
               {!frozen.canRenew && " Ask your owner to renew."}

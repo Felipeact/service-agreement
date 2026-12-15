@@ -38,7 +38,7 @@ type LineFormProps = {
   words?: ItemWords;
 };
 
-const legend = "text-[13px] font-medium text-ink";
+const legend = "text-body-md font-medium text-ink";
 
 /**
  * The suggested price a visit for the checked equipment: the labour of all its units at the shop rate, as the standard plan
@@ -138,7 +138,7 @@ export function LineForm({
         {onCancel && <Button onClick={onCancel}>Cancel</Button>}
       </div>
       {message && (
-        <p role="alert" className="text-[13px] font-medium text-danger">
+        <p role="alert" className="text-body-md font-medium text-danger">
           {message}
         </p>
       )}

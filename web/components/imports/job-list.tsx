@@ -49,7 +49,7 @@ type ImportJobListProps = {
 /** A site's import jobs, in the order given (newest first). */
 export function ImportJobList({ jobs, discard, read, extract, words = DEFAULT_ITEM_WORDS }: ImportJobListProps) {
   if (jobs.length === 0) {
-    return <p className="rounded-panel border border-hairline bg-surface shadow-card px-4 py-8 text-center text-[13px] text-ink-2">{itemText("No equipment lists imported yet", words)}</p>;
+    return <p className="rounded-panel border border-hairline bg-surface shadow-card px-4 py-8 text-center text-body-md text-ink-2">{itemText("No equipment lists imported yet", words)}</p>;
   }
   return (
     <ul className="flex flex-col divide-y divide-hairline rounded-panel border border-hairline bg-surface shadow-card">
@@ -62,16 +62,16 @@ export function ImportJobList({ jobs, discard, read, extract, words = DEFAULT_IT
               <p className="text-body-md font-semibold break-all">{job.originalName}</p>
               <StatusPill tone={ATTENTION.has(job.status) ? "attention" : "neutral"} label={STATUS_LABELS[job.status]} />
             </div>
-            <p className="text-[13px] text-ink-2">
+            <p className="text-body-md text-ink-2">
               {formatFileSize(job.sizeBytes)} · {job.uploadedBy ?? "Former member"} · {date.format(job.createdAt)}
             </p>
-            {line && <p className="text-[13px] text-ink">{line}</p>}
+            {line && <p className="text-body-md text-ink">{line}</p>}
             {read && job.status === "uploaded" && <ReadFileControl action={read(job.id)} />}
             {extract && (job.status === "parsed" || job.status === "extracting") && (
               <ExtractControl jobId={job.id} extract={extract} resume={job.status === "extracting"} />
             )}
             {REVIEWABLE.has(job.status) && (
-              <Link href={`/imports/${job.id}`} className="inline-flex min-h-11 items-center self-start text-[13px] font-medium text-action lg:min-h-0">
+              <Link href={`/imports/${job.id}`} className="inline-flex min-h-11 items-center self-start text-body-md font-medium text-action lg:min-h-0">
                 Review rows
               </Link>
             )}

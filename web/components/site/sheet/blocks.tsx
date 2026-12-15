@@ -165,7 +165,7 @@ export function SiteFooter() {
           ))}
         </div>
       </Wrap>
-      <Wrap className="flex flex-col gap-2 border-t border-night-line py-6 text-[13px] sm:flex-row sm:justify-between">
+      <Wrap className="flex flex-col gap-2 border-t border-night-line py-6 text-body-md sm:flex-row sm:justify-between">
         <span>{COPYRIGHT}</span>
         <span>{HOSTING_SHORT}</span>
       </Wrap>

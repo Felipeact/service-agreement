@@ -41,7 +41,7 @@ function Bubble({ entry, onNavigate }: { entry: ChatEntry; onNavigate: () => voi
       <div className="flex flex-col items-start gap-2">
         <p className={`rounded-card rounded-tl-sm px-3.5 py-2 text-body-md whitespace-pre-wrap ${entry.isError ? "bg-danger-tint text-danger" : "bg-board text-ink"}`}>{entry.text}</p>
         {entry.link && (
-          <Link href={entry.link.path} onClick={onNavigate} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-action/30 bg-action-tint px-4 text-[13px] font-semibold text-action-press transition-colors hover:bg-action hover:text-white lg:min-h-9">
+          <Link href={entry.link.path} onClick={onNavigate} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-action/30 bg-action-tint px-4 text-body-md font-semibold text-action-press transition-colors hover:bg-action hover:text-white lg:min-h-9">
             {entry.link.label}
             <ArrowRightIcon aria-hidden="true" className="size-3.5" />
           </Link>
@@ -128,7 +128,7 @@ export default function SiteAgentPanel({ onClose }: { onClose: () => void }) {
             <div className="flex flex-col gap-2 rounded-card border border-hairline bg-surface p-3">
               <p className="text-label-sm font-semibold tracking-[0.05em] text-ink-2 uppercase">Try asking</p>
               {STARTERS.map((starter) => (
-                <button key={starter} type="button" onClick={() => handleAsk(starter)} className="flex min-h-11 items-center justify-between gap-2 rounded-control px-2 text-left text-[13px] font-medium text-ink hover:bg-board">
+                <button key={starter} type="button" onClick={() => handleAsk(starter)} className="flex min-h-11 items-center justify-between gap-2 rounded-control px-2 text-left text-body-md font-medium text-ink hover:bg-board">
                   {starter}
                   <ArrowRightIcon aria-hidden="true" className="size-4 shrink-0 text-ink-2" />
                 </button>
@@ -136,7 +136,7 @@ export default function SiteAgentPanel({ onClose }: { onClose: () => void }) {
             </div>
             <div className="flex flex-wrap gap-2">
               {QUICK_LINKS.map((link) => (
-                <Link key={link.href} href={link.href} onClick={onClose} className="inline-flex min-h-11 items-center rounded-full border border-hairline bg-surface px-4 text-[13px] font-semibold text-ink-nav hover:bg-board">
+                <Link key={link.href} href={link.href} onClick={onClose} className="inline-flex min-h-11 items-center rounded-full border border-hairline bg-surface px-4 text-body-md font-semibold text-ink-nav hover:bg-board">
                   {link.label}
                 </Link>
               ))}
@@ -173,12 +173,12 @@ export default function SiteAgentPanel({ onClose }: { onClose: () => void }) {
                   <Bubble key={index} entry={entry} onNavigate={onClose} />
                 ))}
                 {chat.isPending && (
-                  <li className="flex items-center gap-2 self-start text-[13px] text-ink-2" role="status">
+                  <li className="flex items-center gap-2 self-start text-body-md text-ink-2" role="status">
                     <Avatar className="size-7" />
                     Thinking…
                   </li>
                 )}
-                {chat.isAtLimit && <li className="rounded-card bg-attention-bg px-3.5 py-2 text-[13px] text-attention-fg">{chat.limitText}</li>}
+                {chat.isAtLimit && <li className="rounded-card bg-attention-bg px-3.5 py-2 text-body-md text-attention-fg">{chat.limitText}</li>}
               </ol>
               <form onSubmit={handleSubmit} className="flex items-center gap-2 border-t border-hairline bg-surface p-3">
                 <label htmlFor="site-agent-question" className="sr-only">
@@ -235,15 +235,15 @@ function HelpTab({ onNavigate }: { onNavigate: () => void }): ReactNode {
       <div className="flex flex-col divide-y divide-hairline rounded-card border border-hairline bg-surface">
         {FAQS.map((faq) => (
           <details key={faq.q} className="group">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2 text-[13px] font-semibold text-ink marker:hidden [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2 text-body-md font-semibold text-ink marker:hidden [&::-webkit-details-marker]:hidden">
               {faq.q}
               <span aria-hidden="true" className="text-ink-2 transition-transform group-open:rotate-45">+</span>
             </summary>
-            <p className="px-3.5 pb-3 text-[13px] text-ink-nav">{faq.a}</p>
+            <p className="px-3.5 pb-3 text-body-md text-ink-nav">{faq.a}</p>
           </details>
         ))}
       </div>
-      <div className="rounded-card border border-hairline bg-surface p-3.5 text-[13px] text-ink-nav">
+      <div className="rounded-card border border-hairline bg-surface p-3.5 text-body-md text-ink-nav">
         <p className="font-semibold text-ink">Talk to a person</p>
         <p className="mt-1">
           <span className="block">Buying:</span>

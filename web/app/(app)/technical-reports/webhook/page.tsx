@@ -89,7 +89,7 @@ export default async function WebhookPage() {
 
       <SectionPanel id="webhook-notes" title="What your system receives" note={`One POST for each confirmed report, event ${WEBHOOK_EVENT}. It holds no client name, address or contact.`}>
         <div className="grid gap-5 lg:grid-cols-2">
-          <div className="flex flex-col gap-3 text-[13px] text-ink-nav">
+          <div className="flex flex-col gap-3 text-body-md text-ink-nav">
             <ol className="flex flex-col gap-3">
               <li className="flex gap-3"><Step n={1} /><span><span className="font-semibold text-ink">Check the signature.</span> The <code className="rounded bg-board px-1">Service-Pacts-Signature</code> header is <code className="rounded bg-board px-1">t=&lt;seconds&gt;,v1=&lt;hex&gt;</code>: an HMAC-SHA256 of <code className="rounded bg-board px-1">&lt;seconds&gt;.&lt;the exact body&gt;</code> with your secret. Refuse it when the time is more than 5 minutes old.</span></li>
               <li className="flex gap-3"><Step n={2} /><span><span className="font-semibold text-ink">Answer with a 2xx status</span> quickly. If you don&apos;t, we try again, up to 6 tries in all, then mark it failed below.</span></li>

@@ -57,11 +57,11 @@ export function SendPanel({ reportId, reasonsByMode, send }: Props) {
           </div>
         )}
         {reasons.length > 0 && (
-          <ul className="list-disc pl-5 text-[13px] text-ink-2" aria-label="Still to do before sending">
+          <ul className="list-disc pl-5 text-body-md text-ink-2" aria-label="Still to do before sending">
             {reasons.map((reason) => <li key={reason}>{reason}</li>)}
           </ul>
         )}
-        {message && <p role="alert" className="text-[13px] font-medium text-danger">{message}</p>}
+        {message && <p role="alert" className="text-body-md font-medium text-danger">{message}</p>}
         <Button type="button" variant="primary" onClick={handleSend} disabled={isSending || reasons.length > 0 || (mode === "on_site" && name.trim() === "")} className="self-start">
           {isSending ? "Sending…" : "Send report"}
         </Button>

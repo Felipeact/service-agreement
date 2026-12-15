@@ -60,7 +60,7 @@ export function ReportFilters({ filter, authors, canManage, active, clearHref }:
       <Form ref={form} action="/technical-reports" replace scroll={false} role="search" aria-label="Filter reports" className="grid gap-3 md:grid-cols-2 xl:flex xl:items-end">
         {filter.tab !== "all" && <input type="hidden" name="status" value={filter.tab} />}
         <div className="flex flex-col gap-1.5 md:col-span-2 xl:flex-1">
-          <label htmlFor="report-search" className="text-[13px] font-medium text-ink">Search</label>
+          <label htmlFor="report-search" className="text-body-md font-medium text-ink">Search</label>
           <SearchInput id="report-search" name="q" label="Search reports" defaultValue={filter.q} placeholder="Client, site, technician or report number" onChange={handleType} className="lg:[&_input]:h-10" />
         </div>
         <Select id="report-kind" name="kind" label="Type" defaultValue={filter.kind ?? ""} onChange={handleApply} className="xl:w-48">
@@ -74,22 +74,22 @@ export function ReportFilters({ filter, authors, canManage, active, clearHref }:
           </Select>
         )}
         <fieldset className="flex flex-col gap-1.5 md:col-span-2 xl:col-span-1">
-          <legend className="mb-1.5 text-[13px] font-medium text-ink">Work date</legend>
+          <legend className="mb-1.5 text-body-md font-medium text-ink">Work date</legend>
           <div className="grid grid-cols-2 gap-2">
-            <input type="date" name="from" aria-label="From" defaultValue={filter.from ?? ""} max={filter.to ?? undefined} onChange={handleApply} className="h-11 rounded-control border border-field bg-surface px-2 text-[13px] text-ink lg:h-10" />
-            <input type="date" name="to" aria-label="To" defaultValue={filter.to ?? ""} min={filter.from ?? undefined} onChange={handleApply} className="h-11 rounded-control border border-field bg-surface px-2 text-[13px] text-ink lg:h-10" />
+            <input type="date" name="from" aria-label="From" defaultValue={filter.from ?? ""} max={filter.to ?? undefined} onChange={handleApply} className="h-11 rounded-control border border-field bg-surface px-2 text-body-md text-ink lg:h-10" />
+            <input type="date" name="to" aria-label="To" defaultValue={filter.to ?? ""} min={filter.from ?? undefined} onChange={handleApply} className="h-11 rounded-control border border-field bg-surface px-2 text-body-md text-ink lg:h-10" />
           </div>
         </fieldset>
       </Form>
       {active.length > 0 && (
         <div className="flex flex-wrap items-center gap-2" aria-label="Filters on">
           {active.map((chip) => (
-            <Link key={chip.label} href={chip.removeHref} replace scroll={false} aria-label={`Remove filter: ${chip.label}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-pill-in-progress-border bg-pill-in-progress pr-2.5 pl-3 text-[13px] font-medium text-pill-in-progress-ink hover:border-action lg:min-h-8">
+            <Link key={chip.label} href={chip.removeHref} replace scroll={false} aria-label={`Remove filter: ${chip.label}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-pill-in-progress-border bg-pill-in-progress pr-2.5 pl-3 text-body-md font-medium text-pill-in-progress-ink hover:border-action lg:min-h-8">
               {chip.label}
               <X aria-hidden="true" className="size-3.5" />
             </Link>
           ))}
-          <Link href={clearHref} replace scroll={false} className="inline-flex min-h-11 items-center px-2 text-[13px] font-semibold text-action hover:underline lg:min-h-8">Clear all</Link>
+          <Link href={clearHref} replace scroll={false} className="inline-flex min-h-11 items-center px-2 text-body-md font-semibold text-action hover:underline lg:min-h-8">Clear all</Link>
         </div>
       )}
     </div>

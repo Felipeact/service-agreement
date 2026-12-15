@@ -183,7 +183,7 @@ export function AgreementView({
     <ReviewProvider actions={lineActions ? review : undefined}>
       <div className="flex flex-col gap-6">
         <header className="flex flex-col gap-4">
-          <Link href="/agreements" className="inline-flex min-h-11 w-fit items-center text-[13px] font-semibold text-action hover:underline lg:min-h-8">
+          <Link href="/agreements" className="inline-flex min-h-11 w-fit items-center text-body-md font-semibold text-action hover:underline lg:min-h-8">
             Agreements
           </Link>
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -229,7 +229,7 @@ export function AgreementView({
             </div>
           </div>
           {!isDraftView && (
-            <div className="flex flex-col gap-1 text-[13px] text-ink-2">
+            <div className="flex flex-col gap-1 text-body-md text-ink-2">
               <p>{shown.current ? `Version ${shown.versionNo}. ${label}, read-only` : `Version ${shown.versionNo} of ${latest}, read-only`}</p>
               {agreement.status === "sent" && shown.current && (
                 <>
@@ -282,7 +282,7 @@ export function AgreementView({
             {agreement.compare && <VersionCompare fromNo={agreement.compare.versionNo} toNo={shown.versionNo} from={agreement.compare.lines} to={shown.lines} words={words} />}
 
             {skippedCodes.length > 0 && (
-              <p role="status" className="rounded-control bg-attention-bg px-3 py-2 text-[13px] font-medium text-attention-fg">
+              <p role="status" className="rounded-control bg-attention-bg px-3 py-2 text-body-md font-medium text-attention-fg">
                 {itemText("These equipment types are not in your catalog and were left off: ", words) + skippedCodes.join(", ")}
               </p>
             )}

@@ -30,10 +30,10 @@ export function GenerateContractPrompt({ signer, term, annualCents, confirming, 
     <div className="flex flex-col gap-2">
       {confirming ? (
         <form action={action} className="flex flex-col gap-2">
-          <p className="text-[13px] font-medium text-ink">Generate the contract? It freezes who signs and cannot be regenerated.</p>
-          <p className="text-[13px] text-ink-2">Signer: {signer ? `${signer.name} · ${signer.email}` : "No signer with an email yet."}</p>
-          <p className="text-[13px] text-ink-2">{termSummary(term)}</p>
-          <p className="text-[13px] text-ink-2">
+          <p className="text-body-md font-medium text-ink">Generate the contract? It freezes who signs and cannot be regenerated.</p>
+          <p className="text-body-md text-ink-2">Signer: {signer ? `${signer.name} · ${signer.email}` : "No signer with an email yet."}</p>
+          <p className="text-body-md text-ink-2">{termSummary(term)}</p>
+          <p className="text-body-md text-ink-2">
             Total per year <span>{formatCadExact(annualCents)}</span>
           </p>
           <div className="flex flex-wrap items-center gap-3">
@@ -51,7 +51,7 @@ export function GenerateContractPrompt({ signer, term, annualCents, confirming, 
         </div>
       )}
       {message && (
-        <p role="alert" className="text-[13px] font-medium text-danger">
+        <p role="alert" className="text-body-md font-medium text-danger">
           {message}
         </p>
       )}

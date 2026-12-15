@@ -56,7 +56,7 @@ export function PhotoStrip({ reportId, unitId, unitIndex, photos, actions }: Pro
 
   return (
     <div className="flex flex-col gap-3" aria-label={`Photos of unit ${unitIndex + 1}`}>
-      <p className="text-[13px] font-semibold">Photos · {photos.length} of {LIMITS.photosPerUnit}</p>
+      <p className="text-body-md font-semibold">Photos · {photos.length} of {LIMITS.photosPerUnit}</p>
       {photos.length > 0 && (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {photos.map((photo) => (
@@ -79,7 +79,7 @@ export function PhotoStrip({ reportId, unitId, unitIndex, photos, actions }: Pro
       <Button type="button" onClick={() => input.current?.click()} disabled={isWorking || isFull} className="self-start">
         {isWorking ? "Working…" : isFull ? "Photo limit reached" : "Add a photo"}
       </Button>
-      {message && <p role="alert" className="text-[13px] font-medium text-danger">{message}</p>}
+      {message && <p role="alert" className="text-body-md font-medium text-danger">{message}</p>}
     </div>
   );
 }

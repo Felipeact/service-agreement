@@ -78,7 +78,7 @@ function TemplateTable({ item }: { item: TableItem }) {
           <thead className="border-b border-hairline bg-ground">
             <tr>
               {head.map((cell, column) => (
-                <th key={column} scope="col" className="px-4 py-2 text-[13px] font-semibold">
+                <th key={column} scope="col" className="px-4 py-2 text-body-md font-semibold">
                   {cell}
                 </th>
               ))}
@@ -316,8 +316,8 @@ export function ReviewView({ token, view, state, actions, logoUrl = null, imageU
         <div className={`mx-auto flex max-w-[760px] flex-col gap-0.5 px-4 py-4 ${header.align === "center" ? "items-center text-center" : ""}`}>
           {logoUrl && header.logo && <TenantLogoImage src={logoUrl} name={tenantName} size={header.logoSize} centered={header.align === "center"} />}
           {header.name && <p className="text-[18px] font-bold break-words">{tenantName}</p>}
-          {header.address && view.tenant?.address && <p className="text-[13px] text-ink-2">{view.tenant.address}</p>}
-          {header.phone && view.tenant?.phone && <p className="text-[13px] text-ink-2">{view.tenant.phone}</p>}
+          {header.address && view.tenant?.address && <p className="text-body-md text-ink-2">{view.tenant.address}</p>}
+          {header.phone && view.tenant?.phone && <p className="text-body-md text-ink-2">{view.tenant.phone}</p>}
         </div>
         )}
       </header>

@@ -53,7 +53,7 @@ function DraftReview({ trade, initial, acceptAction, initialAccept }: { trade: s
               </Button>
             </div>
             <fieldset className="flex flex-col gap-1.5">
-              <legend className="text-[13px] font-medium text-ink">Visit months</legend>
+              <legend className="text-body-md font-medium text-ink">Visit months</legend>
               <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6 lg:grid-cols-12">
                 {MONTHS.map((label, index) => {
                   const month = index + 1;
@@ -75,7 +75,7 @@ function DraftReview({ trade, initial, acceptAction, initialAccept }: { trade: s
             {type.tasks.length > 0 && (
               <ul className="flex flex-col gap-1.5">
                 {type.tasks.map((task, position) => (
-                  <li key={`${position}-${task}`} className="flex items-center justify-between gap-2 text-[13px] text-ink-2">
+                  <li key={`${position}-${task}`} className="flex items-center justify-between gap-2 text-body-md text-ink-2">
                     <span>{task}</span>
                     <Button variant="secondary" aria-label={`Remove task ${task}`} onClick={() => change(type.key, (t) => ({ ...t, tasks: t.tasks.filter((_, i) => i !== position) }))}>
                       Remove task
@@ -87,7 +87,7 @@ function DraftReview({ trade, initial, acceptAction, initialAccept }: { trade: s
           </li>
         ))}
       </ul>
-      <p className="text-[13px] text-ink-2">
+      <p className="text-body-md text-ink-2">
         This is a starting point drafted by an AI. You own these checklists, so read them before you add them.
       </p>
       <div className="flex flex-wrap items-center gap-3">
@@ -95,7 +95,7 @@ function DraftReview({ trade, initial, acceptAction, initialAccept }: { trade: s
           {pending ? "Adding…" : "Add these to my catalog"}
         </Button>
         {state.status === "failed" && (
-          <p role="alert" className="text-[13px] font-medium text-danger">
+          <p role="alert" className="text-body-md font-medium text-danger">
             {ACCEPT_MESSAGES[state.code]}
           </p>
         )}
@@ -128,7 +128,7 @@ export function DraftPanel({ draftAction, acceptAction, initialDraft, initialPen
           <h2 id="draft-title" className="text-[15px] font-semibold tracking-tight">
             Review your draft
           </h2>
-          <p className="text-[13px] text-ink-2">
+          <p className="text-body-md text-ink-2">
             {state.types.length} {state.types.length === 1 ? "type" : "types"} for {state.trade}. Rename or remove what is wrong, then add the rest.
           </p>
         </div>
@@ -148,35 +148,35 @@ export function DraftPanel({ draftAction, acceptAction, initialDraft, initialPen
         <h2 id="draft-title" className="text-[15px] font-semibold tracking-tight">
           Draft your catalog
         </h2>
-        <p className="text-[13px] text-ink-2">
+        <p className="text-body-md text-ink-2">
           Tell us your trade and Claude drafts the types you service, with a checklist and visit months for each. Attach the proposal you send today, or describe your work in a few words.
         </p>
       </div>
       <form onSubmit={submit} className="flex flex-col gap-4">
         <TextInput id="draft-trade" name="trade" label="Your trade" placeholder="Pest control" defaultValue={kept.trade} error={state.status === "failed" && state.code === "invalid" ? DRAFT_MESSAGES.invalid : undefined} />
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="draft-notes" className="text-[13px] font-medium text-ink">
+          <label htmlFor="draft-notes" className="text-body-md font-medium text-ink">
             About your work (optional)
           </label>
-          <textarea id="draft-notes" name="notes" maxLength={2000} rows={3} defaultValue={kept.notes} className="w-full rounded-control border border-field bg-surface px-3 py-2 text-[13px] text-ink" />
+          <textarea id="draft-notes" name="notes" maxLength={2000} rows={3} defaultValue={kept.notes} className="w-full rounded-control border border-field bg-surface px-3 py-2 text-body-md text-ink" />
         </div>
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="draft-file" className="text-[13px] font-medium text-ink">
+          <label htmlFor="draft-file" className="text-body-md font-medium text-ink">
             Your current proposal (optional)
           </label>
-          <input id="draft-file" name="file" type="file" accept={IMPORT_ACCEPT} className="min-h-11 text-[13px] text-ink-2" />
+          <input id="draft-file" name="file" type="file" accept={IMPORT_ACCEPT} className="min-h-11 text-body-md text-ink-2" />
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" variant="primary" disabled={pending}>
             {pending ? "Drafting…" : state.status === "failed" && state.code === "unavailable" ? "Try again" : "Draft my catalog"}
           </Button>
           {pending && (
-            <p role="status" className="text-[13px] text-ink-2">
+            <p role="status" className="text-body-md text-ink-2">
               Claude is drafting your catalog. This can take up to a minute.
             </p>
           )}
           {state.status === "failed" && state.code !== "invalid" && !pending && (
-            <p role="alert" className="text-[13px] font-medium text-danger">
+            <p role="alert" className="text-body-md font-medium text-danger">
               {DRAFT_MESSAGES[state.code]}
             </p>
           )}

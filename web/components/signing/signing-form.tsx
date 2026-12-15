@@ -31,7 +31,7 @@ export function SigningForm(props: { src: string; email?: string }) {
   const mounted = useMounted();
   if (!mounted) {
     return (
-      <div role="status" aria-busy="true" className={`${BOX} flex items-center justify-center text-[13px] text-ink-2`}>
+      <div role="status" aria-busy="true" className={`${BOX} flex items-center justify-center text-body-md text-ink-2`}>
         Loading the signing form…
       </div>
     );

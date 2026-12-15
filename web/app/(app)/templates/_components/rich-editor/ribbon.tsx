@@ -114,7 +114,7 @@ export function InsertTab({ editor, document, part, onPicture, uploading }: { ed
           </Popover.Trigger>
           <Popover.Portal>
             <Popover.Content sideOffset={6} align="end" className="z-50 w-[min(20rem,calc(100vw-2rem))] rounded-panel border border-hairline bg-surface p-3 shadow-card" onOpenAutoFocus={(event) => event.preventDefault()}>
-              <p className="mb-2 text-[13px] font-semibold">Put a field at the cursor</p>
+              <p className="mb-2 text-body-md font-semibold">Put a field at the cursor</p>
               <FieldChips editor={editor} />
             </Popover.Content>
           </Popover.Portal>

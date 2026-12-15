@@ -42,7 +42,7 @@ export function CustomerDetailView({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-6">
-        <Link href="/customers" className="inline-flex min-h-11 items-center gap-1 text-[13px] font-semibold text-action hover:underline lg:min-h-8">
+        <Link href="/customers" className="inline-flex min-h-11 items-center gap-1 text-body-md font-semibold text-action hover:underline lg:min-h-8">
           <span aria-hidden="true">←</span> Customers
         </Link>
         <PageHeader
@@ -70,7 +70,7 @@ export function CustomerDetailView({
       <div className="flex min-w-0 flex-col gap-6 xl:order-1">
       <SectionPanel id="customer-agreements" title="Agreements" flush>
         {customer.agreements.length === 0 ? (
-          <p className="px-4 py-6 text-center text-[13px] text-ink-2">No agreements yet</p>
+          <p className="px-4 py-6 text-center text-body-md text-ink-2">No agreements yet</p>
         ) : (
           <>
             <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1fr)_9rem_7rem] gap-4 border-b border-hairline bg-ground/70 px-5 py-2.5 text-label-sm font-semibold text-ink-2 md:grid">
@@ -106,7 +106,7 @@ export function CustomerDetailView({
         action={customer.sites.length > 0 ? <ShowInactiveToggle href={`/customers/${customer.id}`} showing={showInactive} /> : undefined}
       >
         {sites.length === 0 ? (
-          <p className="py-2 text-center text-[13px] text-ink-2">{customer.sites.length === 0 ? "No sites yet" : "No active sites."}</p>
+          <p className="py-2 text-center text-body-md text-ink-2">{customer.sites.length === 0 ? "No sites yet" : "No active sites."}</p>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {sites.map((site) => (
@@ -131,7 +131,7 @@ export function CustomerDetailView({
       <div className="min-w-0 xl:order-2">
       <SectionPanel id="customer-contacts" title="Contacts" action={canWrite ? <LinkButton href={`/customers/${customer.id}/contacts/new`}>Add</LinkButton> : undefined}>
         {customer.contacts.length === 0 ? (
-          <p className="py-2 text-center text-[13px] text-ink-2">No contacts yet</p>
+          <p className="py-2 text-center text-body-md text-ink-2">No contacts yet</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {customer.contacts.map((contact) => (
@@ -158,7 +158,7 @@ export function CustomerDetailView({
                   </span>
                 </span>
                 {canWrite && (
-                  <Link href={`/contacts/${contact.id}/edit`} aria-label={`Edit ${contact.name}`} className="inline-flex h-11 min-w-11 items-center justify-center rounded-control px-3 text-[13px] font-semibold text-ink-nav hover:bg-board hover:text-ink lg:h-9">
+                  <Link href={`/contacts/${contact.id}/edit`} aria-label={`Edit ${contact.name}`} className="inline-flex h-11 min-w-11 items-center justify-center rounded-control px-3 text-body-md font-semibold text-ink-nav hover:bg-board hover:text-ink lg:h-9">
                     Edit
                   </Link>
                 )}

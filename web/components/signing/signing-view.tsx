@@ -47,19 +47,19 @@ export function SigningView({ result, logoUrl = null }: SigningViewProps) {
         <div className="mx-auto flex max-w-[760px] flex-col gap-0.5 px-4 py-4">
           {logoUrl && <TenantLogoImage src={logoUrl} name={tenantName} />}
           <p className="text-[18px] font-bold break-words">{tenantName}</p>
-          {tenant?.address && <p className="text-[13px] text-ink-2">{tenant.address}</p>}
-          {tenant?.phone && <p className="text-[13px] text-ink-2">{tenant.phone}</p>}
+          {tenant?.address && <p className="text-body-md text-ink-2">{tenant.address}</p>}
+          {tenant?.phone && <p className="text-body-md text-ink-2">{tenant.phone}</p>}
         </div>
       </header>
       <main className="mx-auto flex max-w-[760px] flex-col gap-4 px-4 py-6">
         <div className="flex flex-col gap-2">
           <div data-accent-rule="" style={{ backgroundColor: accent }} className="h-1 w-16 rounded-full" />
           <h1 className="text-[20px] font-bold">{`Contract ${agreementNumber}`}</h1>
-          <p className="text-[13px] text-ink-2">{`Signer: ${signerName}`}</p>
+          <p className="text-body-md text-ink-2">{`Signer: ${signerName}`}</p>
         </div>
         {state === "open" && embedSrc && <SigningForm src={embedSrc} />}
         {state === "open" && embedSrc && (
-          <p className="text-[13px] text-ink-2">
+          <p className="text-body-md text-ink-2">
             {"Form not showing? "}
             <a href={embedSrc} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-medium text-action underline underline-offset-2">
               Open signing page

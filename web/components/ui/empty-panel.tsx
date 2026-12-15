@@ -17,7 +17,7 @@ export function EmptyPanel({ title, text, art, children }: EmptyPanelProps) {
       {art && <EmptyMedia className="mb-0 text-ink-2">{art}</EmptyMedia>}
       <EmptyHeader className="max-w-none gap-1">
         <EmptyTitle className="text-[15px] font-semibold tracking-tight text-ink">{title}</EmptyTitle>
-        {text && <EmptyDescription className="text-[13px] text-ink-2">{text}</EmptyDescription>}
+        {text && <EmptyDescription className="text-body-md text-ink-2">{text}</EmptyDescription>}
       </EmptyHeader>
       {children}
     </Empty>

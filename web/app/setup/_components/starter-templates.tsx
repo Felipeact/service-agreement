@@ -16,7 +16,7 @@ export const STARTER_COPY = {
 } as const;
 
 /** The same tap area the screen's other inline links use. */
-const LINK = "inline-block py-3.5 -my-3.5 text-[13px] font-semibold text-action hover:underline lg:py-0 lg:my-0";
+const LINK = "inline-block py-3.5 -my-3.5 text-body-md font-semibold text-action hover:underline lg:py-0 lg:my-0";
 
 /** One stable value: the preview frame requests again whenever its `values` change. */
 const SYSTEM_FORM = templateFormFromBody(SYSTEM_AGREEMENT_BODY);
@@ -33,7 +33,7 @@ export function StarterTemplates({ settings }: { settings: OrgSettingsValue }) {
         <h2 id="starter-title" className="text-[15px] font-semibold tracking-tight">
           {STARTER_COPY.title}
         </h2>
-        <p className="text-[13px] text-ink-2">{STARTER_COPY.saved}</p>
+        <p className="text-body-md text-ink-2">{STARTER_COPY.saved}</p>
       </div>
       <div className="grid grid-cols-1 gap-6">
         <div className="flex min-w-0 flex-col gap-2" data-half="agreement">
@@ -45,11 +45,11 @@ export function StarterTemplates({ settings }: { settings: OrgSettingsValue }) {
         </div>
         <div className="flex min-w-0 flex-col gap-2" data-half="contract">
           <h3 className="text-body-md font-semibold">Contract</h3>
-          <p className="text-[13px] text-ink-2">{STARTER_COPY.contractNote}</p>
-          <div className="flex flex-col gap-2 rounded-control border border-hairline bg-ground p-4 text-[13px]">
+          <p className="text-body-md text-ink-2">{STARTER_COPY.contractNote}</p>
+          <div className="flex flex-col gap-2 rounded-control border border-hairline bg-ground p-4 text-body-md">
             {blocks.map((block, index) =>
               block.type === "heading" ? (
-                <h4 key={index} className="text-[13px] font-semibold">
+                <h4 key={index} className="text-body-md font-semibold">
                   {block.text}
                 </h4>
               ) : (

@@ -54,7 +54,7 @@ export function PartOptions({ row, id, at, onChange }: PartProps) {
         <div className="flex flex-col gap-3">
           {title("Service and price")}
           <fieldset className="flex flex-col gap-3">
-            <legend className="mb-1.5 text-[13px] font-medium text-ink">Column labels</legend>
+            <legend className="mb-1.5 text-body-md font-medium text-ink">Column labels</legend>
             <p className="-mt-1 text-label-sm text-ink-2">Leave all five empty to use the standard labels.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {PRICE_COLUMN_KEYS.map((key) => (
@@ -121,7 +121,7 @@ export function PartOptions({ row, id, at, onChange }: PartProps) {
         </div>
       );
     case "terms":
-      return <p className="text-[13px] text-ink-2">Prints the agreement terms. It has no options.</p>;
+      return <p className="text-body-md text-ink-2">Prints the agreement terms. It has no options.</p>;
   }
 }
 
@@ -144,7 +144,7 @@ export function PresetLines({ lines, types, errors, onChange }: PresetProps) {
   return (
     <section aria-label="Preset lines" className="flex flex-col gap-3">
       <div className="flex flex-col gap-0.5">
-        <h3 className="text-[13px] font-semibold text-ink">Preset lines</h3>
+        <h3 className="text-body-md font-semibold text-ink">Preset lines</h3>
         <p className="text-label-sm text-ink-2">Copied into a new agreement as ordinary lines. A price left empty stays empty for the estimator.</p>
       </div>
       {errors["preset.lines"] && <p className="text-label-sm font-medium text-danger">{errors["preset.lines"]}</p>}
@@ -183,7 +183,7 @@ export function PresetLines({ lines, types, errors, onChange }: PresetProps) {
               errorId={`line-${index}-months-error`}
             />
             <fieldset className="flex flex-col gap-1.5">
-              <legend className="mb-1.5 text-[13px] font-medium text-ink">{itemText("Equipment types", words)}</legend>
+              <legend className="mb-1.5 text-body-md font-medium text-ink">{itemText("Equipment types", words)}</legend>
               {codes.length === 0 ? (
                 <p className="text-label-sm text-ink-2">{itemText("Your catalog has no equipment types yet.", words)}</p>
               ) : (
@@ -244,7 +244,7 @@ function HeaderLogoControl({ actions }: { actions: LogoActions }) {
       live = false;
     };
   }, [actions]);
-  if (path === undefined) return <p className="text-[13px] text-ink-2">Loading the logo…</p>;
+  if (path === undefined) return <p className="text-body-md text-ink-2">Loading the logo…</p>;
   return (
     <div className="flex flex-col gap-1">
       <LogoField
@@ -314,7 +314,7 @@ export function ThemeFields({ doc, onChange }: { doc: DocOptions; onChange: (nex
   return (
     <div className="flex flex-col gap-3">
       <fieldset>
-        <legend className="mb-1.5 text-[13px] font-medium">Colour</legend>
+        <legend className="mb-1.5 text-body-md font-medium">Colour</legend>
         <div className="flex flex-wrap gap-2">
           <label className="relative">
             <input type="radio" name="theme-accent" checked={theme.accent === undefined} onChange={() => setTheme({ accent: undefined })} className="peer sr-only" />

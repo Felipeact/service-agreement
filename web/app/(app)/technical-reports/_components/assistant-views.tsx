@@ -76,7 +76,7 @@ export const TILE_ICONS = { listen: <Mic className="size-5" />, look: <Eye class
 
 export function Note({ tone, children }: { tone: "info" | "warn"; children: ReactNode }) {
   const look = tone === "info" ? "border-pill-in-progress-border bg-pill-in-progress text-pill-in-progress-ink" : "border-pill-sent-border bg-pill-sent text-pill-sent-ink";
-  return <div className={`flex gap-2.5 rounded-[10px] border p-3 text-[13px] leading-[18px] ${look}`}><Info className="mt-px size-[18px] shrink-0" /><span>{children}</span></div>;
+  return <div className={`flex gap-2.5 rounded-[10px] border p-3 text-body-md leading-[18px] ${look}`}><Info className="mt-px size-[18px] shrink-0" /><span>{children}</span></div>;
 }
 
 const RESULT: Record<string, { label: string; tone: "green" | "amber" | "grey" }> = {
@@ -108,10 +108,10 @@ export function CameraPanel({ videoRef, isOn, isReading, onReadPlate, rec }: { v
     <div className="relative h-[190px] shrink-0 overflow-hidden bg-[linear-gradient(160deg,var(--color-night-raised),var(--color-night)_75%)]" aria-label="Camera view">
       {isOn
         ? <video ref={videoRef} muted playsInline className="size-full object-cover" aria-label="What the assistant can see" />
-        : <div className="grid size-full place-items-center px-6 text-center text-[13px] text-night-ink"><span className="flex flex-col items-center gap-2"><Camera className="size-7" />Camera is off. Tap the round button to turn it on.</span></div>}
+        : <div className="grid size-full place-items-center px-6 text-center text-body-md text-night-ink"><span className="flex flex-col items-center gap-2"><Camera className="size-7" />Camera is off. Tap the round button to turn it on.</span></div>}
       <span className="absolute left-2.5 top-2.5">{rec}</span>
       {isOn && (
-        <div className="absolute inset-x-2.5 bottom-2.5 flex items-center gap-2 rounded-control bg-night/85 px-3 py-1.5 text-[13px] text-surface">
+        <div className="absolute inset-x-2.5 bottom-2.5 flex items-center gap-2 rounded-control bg-night/85 px-3 py-1.5 text-body-md text-surface">
           <Eye className="size-4 shrink-0" />
           <span className="min-w-0 flex-1">Say &quot;read the nameplate&quot;</span>
           <Button type="button" variant="primary" size="sm" disabled={isReading} onClick={onReadPlate}>{isReading ? "Reading…" : "Read the nameplate"}</Button>
@@ -153,7 +153,7 @@ export function PlateSheet({ plate, onUse, onRetake, onDismiss }: { plate: Namep
         {([["Make", plate.make], ["Model", plate.model], ["Serial", plate.serial]] as const).map(([label, value]) => (
           <div key={label} className={`flex min-h-11 items-center justify-between gap-2 rounded-control border px-3 text-body-md ${value ? "border-hairline bg-ground" : "border-pill-sent-border bg-pill-sent"}`}>
             <span className="text-ink-2">{label}</span>
-            <span className={value ? "font-semibold" : "text-[13px] text-pill-sent-ink"}>{value || "Couldn't read it. Say it or retake."}</span>
+            <span className={value ? "font-semibold" : "text-body-md text-pill-sent-ink"}>{value || "Couldn't read it. Say it or retake."}</span>
           </div>
         ))}
         <p className="text-label-sm text-ink-2">Nothing is saved until you tap Use these. A field I can&apos;t read stays empty. I never guess.</p>
@@ -165,7 +165,7 @@ export function PlateSheet({ plate, onUse, onRetake, onDismiss }: { plate: Namep
 }
 
 export const ProposedBlock = ({ children }: { children: ReactNode }) => (
-  <div className="rounded-card border border-pill-accepted-border bg-pill-accepted p-3 text-[13px] text-ink-nav">
+  <div className="rounded-card border border-pill-accepted-border bg-pill-accepted p-3 text-body-md text-ink-nav">
     <span className="inline-flex items-center gap-1.5 font-semibold text-pill-accepted-ink"><Sparkles className="size-3.5" />Proposed by {ASSISTANT_NAME}</span>
     <p className="mt-1.5">{children}</p>
   </div>
