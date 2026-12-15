@@ -69,6 +69,12 @@ const nextConfig: NextConfig = {
           { key: "X-Robots-Tag", value: "noindex" },
         ],
       },
+      // Static files from public/ (logo marks, the walkthrough video and its poster) never change under the same name in a release:
+      // Next serves them with `max-age=0`, so every visit re-downloaded them. A day in the browser, a week more while it revalidates.
+      {
+        source: "/:dir(brand|demo)/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
       // The service worker is checked for a new version on every visit, never served from a cache (lib/pwa/manifest.ts).
       {
         source: "/sw.js",
