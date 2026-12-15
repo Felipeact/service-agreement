@@ -23,12 +23,12 @@ export function UserMenu({ email, role, orgName, canManageBilling, signOut }: { 
           aria-label={`Account menu for ${email}`}
           className="group flex items-center gap-2.5 rounded-control border-l border-hairline py-1 pr-1 pl-3 text-left transition-colors duration-150 hover:bg-board"
         >
-          <span aria-hidden="true" className="inline-flex size-8 items-center justify-center rounded-full bg-action text-[12px] font-semibold text-surface shadow-card">
+          <span aria-hidden="true" className="inline-flex size-8 items-center justify-center rounded-full bg-action text-label-sm font-semibold text-surface shadow-card">
             {initialsOf(email)}
           </span>
           <span className="flex flex-col leading-tight">
-            <span className="max-w-[180px] truncate text-[12px] font-semibold text-ink group-hover:text-action">{name}</span>
-            <span className="text-[12px] text-ink-2">{roleLabel(role) ?? "Workspace"}</span>
+            <span className="max-w-[180px] truncate text-label-sm font-semibold text-ink group-hover:text-action">{name}</span>
+            <span className="text-label-sm text-ink-2">{roleLabel(role) ?? "Workspace"}</span>
           </span>
           <ChevronDownIcon aria-hidden="true" className="size-4 text-ink-2" />
         </button>
@@ -36,7 +36,7 @@ export function UserMenu({ email, role, orgName, canManageBilling, signOut }: { 
       <DropdownMenuContent align="end" className="w-60 rounded-panel border border-hairline bg-surface p-1 shadow-lift">
         <DropdownMenuLabel className="flex flex-col gap-0.5 px-2 py-2 font-normal">
           <span className="truncate text-[13px] font-semibold text-ink">{email}</span>
-          <span className="truncate text-[12px] text-ink-2">{`${roleLabel(role) ?? "Member"} · ${orgName}`}</span>
+          <span className="truncate text-label-sm text-ink-2">{`${roleLabel(role) ?? "Member"} · ${orgName}`}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-hairline" />
         <DropdownMenuItem asChild className={ITEM}>

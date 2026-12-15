@@ -16,10 +16,10 @@ export function ProgressSteps({ stage }: { stage: PipelineStage }) {
     <ol aria-label="Progress" className="grid grid-cols-4 gap-1 rounded-panel border border-hairline bg-surface p-3 shadow-card">
       {STEPS.map((step, index) => (
         <li key={step.stage} aria-current={index === reached ? "step" : undefined} className="flex flex-col items-center gap-1.5 text-center">
-          <span className={`flex size-7 items-center justify-center rounded-full text-[12px] font-bold ${index <= reached ? "bg-action text-surface" : "bg-board text-ink-2"}`}>
+          <span className={`flex size-7 items-center justify-center rounded-full text-label-sm font-bold ${index <= reached ? "bg-action text-surface" : "bg-board text-ink-2"}`}>
             {index < reached ? <CheckIcon aria-hidden="true" className="size-4" /> : index + 1}
           </span>
-          <span className={`text-[12px] font-semibold ${index <= reached ? "text-ink" : "text-ink-2"}`}>{step.label}</span>
+          <span className={`text-label-sm font-semibold ${index <= reached ? "text-ink" : "text-ink-2"}`}>{step.label}</span>
         </li>
       ))}
     </ol>

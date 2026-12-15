@@ -33,7 +33,7 @@ function RolePill({ role }: { role: MemberRole }) {
   return (
     <span
       data-role={role}
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] leading-4 font-semibold ${role === "owner" ? "bg-action-tint text-action" : "bg-board text-ink-2"}`}
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-label-sm leading-4 font-semibold ${role === "owner" ? "bg-action-tint text-action" : "bg-board text-ink-2"}`}
     >
       {ROLE_LABELS[role]}
     </span>
@@ -76,7 +76,7 @@ export function MembersView({ members, invitations, currentUserId, role, orgName
                       <span className="min-w-0 font-semibold break-all">{member.email}</span>
                       {own && <StatusPill tone="neutral" label="You" />}
                     </span>
-                    <span className="text-[12px] text-ink-2">{`Joined ${date.format(member.joinedAt)}`}</span>
+                    <span className="text-label-sm text-ink-2">{`Joined ${date.format(member.joinedAt)}`}</span>
                   </div>
                   <RolePill role={member.role} />
                 </div>
@@ -110,7 +110,7 @@ export function MembersView({ members, invitations, currentUserId, role, orgName
                     <Avatar email={invitation.email} icon="mail" />
                     <div className="flex min-w-0 flex-1 flex-col">
                       <span className="min-w-0 font-semibold break-all">{invitation.email}</span>
-                      <span className="flex flex-wrap items-center gap-x-2 text-[12px] text-ink-2">
+                      <span className="flex flex-wrap items-center gap-x-2 text-label-sm text-ink-2">
                         <span>{`Invited ${date.format(invitation.invitedAt)}`}</span>
                         {isExpired(invitation.expiresAt, now) ? (
                           <StatusPill tone="attention" label="Expired" />

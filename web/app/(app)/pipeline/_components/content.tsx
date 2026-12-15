@@ -65,7 +65,7 @@ type PipelineViewProps = {
 /** "Live" beside the title: the board re-reads the server on its own (see `LiveRefresh`). */
 function LivePill() {
   return (
-    <span className="inline-flex h-[22px] items-center gap-1.5 rounded-full border border-pill-completed-border bg-pill-completed px-2.5 text-[12px] leading-4 font-semibold whitespace-nowrap text-pill-completed-ink">
+    <span className="inline-flex h-[22px] items-center gap-1.5 rounded-full border border-pill-completed-border bg-pill-completed px-2.5 text-label-sm leading-4 font-semibold whitespace-nowrap text-pill-completed-ink">
       <span aria-hidden="true" className="size-1.5 rounded-full bg-stage-completed" />
       Live CAD
     </span>
@@ -175,7 +175,7 @@ export function PipelineView({ cards, title = "Sales Pipeline", canCreate = fals
                 className="inline-flex h-11 items-center gap-2 rounded-control border border-hairline bg-surface px-3 text-[13px] font-semibold whitespace-nowrap text-ink transition-colors duration-150 hover:border-line-strong aria-pressed:border-action aria-pressed:bg-action-tint aria-pressed:text-action-press lg:h-10"
               >
                 Follow-ups due
-                <span className={`rounded-full px-1.5 text-[12px] ${stats.followUpCount > 0 ? "bg-attention-bg text-attention-fg" : "bg-board text-ink-2"}`}>{stats.followUpCount}</span>
+                <span className={`rounded-full px-1.5 text-label-sm ${stats.followUpCount > 0 ? "bg-attention-bg text-attention-fg" : "bg-board text-ink-2"}`}>{stats.followUpCount}</span>
               </button>
               <label className="flex flex-col gap-1">
                 <span className="sr-only">Time in stage</span>
@@ -247,7 +247,7 @@ export function PipelineView({ cards, title = "Sales Pipeline", canCreate = fals
                         {label}
                         <span className={active ? "text-action" : "text-ink-2"}>{countOf(view)}</span>
                         {waiting > 0 && (
-                          <span className="rounded-full bg-attention-bg px-1.5 text-[12px] leading-4 font-semibold text-attention-fg">
+                          <span className="rounded-full bg-attention-bg px-1.5 text-label-sm leading-4 font-semibold text-attention-fg">
                             {waiting}
                             <span className="sr-only"> to follow up</span>
                           </span>

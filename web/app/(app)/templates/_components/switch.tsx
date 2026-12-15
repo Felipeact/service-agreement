@@ -6,10 +6,10 @@ export function Switch({ id, label, hint, checked, onChange, error }: { id: stri
         <input id={id} type="checkbox" role="switch" checked={checked} onChange={(event) => onChange(event.target.checked)} className="size-4 shrink-0 accent-action" />
         <span className="flex flex-col">
           <span className="text-[13px] font-medium text-ink">{label}</span>
-          {hint && <span className="text-[12px] text-ink-2">{hint}</span>}
+          {hint && <span className="text-label-sm text-ink-2">{hint}</span>}
         </span>
       </label>
-      {error && <p className="text-[12px] font-medium text-danger">{error}</p>}
+      {error && <p className="text-label-sm font-medium text-danger">{error}</p>}
     </div>
   );
 }

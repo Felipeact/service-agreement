@@ -37,14 +37,14 @@ export function StarterTemplates({ settings }: { settings: OrgSettingsValue }) {
       </div>
       <div className="grid grid-cols-1 gap-6">
         <div className="flex min-w-0 flex-col gap-2" data-half="agreement">
-          <h3 className="text-[14px] font-semibold">Agreement</h3>
+          <h3 className="text-body-md font-semibold">Agreement</h3>
           <TemplatePreviewFrame values={SYSTEM_FORM} />
           <Link href="/templates" className={LINK}>
             {STARTER_COPY.customize}
           </Link>
         </div>
         <div className="flex min-w-0 flex-col gap-2" data-half="contract">
-          <h3 className="text-[14px] font-semibold">Contract</h3>
+          <h3 className="text-body-md font-semibold">Contract</h3>
           <p className="text-[13px] text-ink-2">{STARTER_COPY.contractNote}</p>
           <div className="flex flex-col gap-2 rounded-control border border-hairline bg-ground p-4 text-[13px]">
             {blocks.map((block, index) =>

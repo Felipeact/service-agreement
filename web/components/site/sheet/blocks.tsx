@@ -72,7 +72,7 @@ export function Heading({ title, text, id, onNight = false }: { title: string; t
   return (
     <div className="flex max-w-3xl flex-col gap-4">
       <RisingHeading id={id} text={title} className="text-[32px] leading-[1.02] font-extrabold tracking-[-0.04em] text-balance sm:text-[44px]" />
-      {text && <p className={`max-w-[60ch] text-[16px] leading-relaxed ${onNight ? "text-night-ink" : "text-ink-nav"}`}>{text}</p>}
+      {text && <p className={`max-w-[60ch] text-body-lg leading-relaxed ${onNight ? "text-night-ink" : "text-ink-nav"}`}>{text}</p>}
     </div>
   );
 }
@@ -95,7 +95,7 @@ export function FactRow({ facts }: { facts: readonly { title: string; text: stri
       {facts.map((fact) => (
         <li key={fact.title} className="flex flex-col gap-1 py-5 lg:px-6 lg:first:pl-0">
           <span className="text-[15px] font-semibold">{fact.title}</span>
-          <span className="text-[14px] text-ink-2">{fact.text}</span>
+          <span className="text-body-md text-ink-2">{fact.text}</span>
         </li>
       ))}
     </ul>
@@ -125,7 +125,7 @@ export function ClosingBand({ title, text, href = "/register", action = "Get sta
       <Wrap className="relative flex flex-col items-start gap-8 py-16 lg:flex-row lg:items-end lg:justify-between lg:py-24">
         <Settle className="flex max-w-4xl flex-col gap-4">
           <RisingHeading text={title} className="text-[36px] leading-[0.98] font-extrabold tracking-[-0.045em] text-balance sm:text-[56px]" />
-          {text && <p className="max-w-[56ch] text-[16px] text-night-ink">{text}</p>}
+          {text && <p className="max-w-[56ch] text-body-lg text-night-ink">{text}</p>}
         </Settle>
         <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
           <ActionLink href={href}>{action}</ActionLink>
@@ -146,16 +146,16 @@ export function SiteFooter() {
             <ProductMark className="size-7" />
             <span className="text-[17px] font-extrabold tracking-[-0.03em]">Service Pacts</span>
           </Link>
-          <p className="max-w-[40ch] text-[14px] leading-relaxed">Recurring service agreements for trade contractors, from the customer&apos;s list to signature. Built for Canada outside Quebec, priced in Canadian dollars.</p>
+          <p className="max-w-[40ch] text-body-md leading-relaxed">Recurring service agreements for trade contractors, from the customer&apos;s list to signature. Built for Canada outside Quebec, priced in Canadian dollars.</p>
         </div>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
           {FOOTER_GROUPS.map((group) => (
             <div key={group.title} className="flex flex-col gap-2">
-              <h2 className="text-[14px] font-semibold text-surface">{group.title}</h2>
+              <h2 className="text-body-md font-semibold text-surface">{group.title}</h2>
               <ul className="flex flex-col">
                 {group.links.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="inline-flex min-h-11 min-w-11 items-center text-[14px] hover:text-surface">
+                    <Link href={link.href} className="inline-flex min-h-11 min-w-11 items-center text-body-md hover:text-surface">
                       {link.label}
                     </Link>
                   </li>

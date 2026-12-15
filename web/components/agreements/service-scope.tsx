@@ -54,7 +54,7 @@ function scopeParts({ scope, siteId, canAddEquipment, noLinesYet = false, words 
     );
   }
 
-  const recordedNote = recorded && <p className="border-b border-hairline px-4 py-2 text-[12px] text-ink-2">{recorded}</p>;
+  const recordedNote = recorded && <p className="border-b border-hairline px-4 py-2 text-label-sm text-ink-2">{recorded}</p>;
   return { types, empty, recordedNote, words };
 }
 
@@ -74,7 +74,7 @@ export function ServiceIncludedSection(props: ServiceScopeSectionsProps & Sectio
         <ul className="divide-y divide-hairline">
           {types.map((type) => (
             <li key={type.code} className="flex flex-col gap-1 px-4 py-3">
-              <p className="text-[14px] font-medium">{headingText(type)}</p>
+              <p className="text-body-md font-medium">{headingText(type)}</p>
               {type.tasks.length === 0 ? (
                 <p className="text-[13px] text-ink-2">No checklist for this type yet.</p>
               ) : (
@@ -83,7 +83,7 @@ export function ServiceIncludedSection(props: ServiceScopeSectionsProps & Sectio
                     <li key={index}>
                       {taskLabel(task)}
                       {lines && isUnreached(task, type.code, lines) && (
-                        <span className="ml-2 rounded-sm bg-attention-bg px-1.5 py-0.5 text-[12px] font-medium text-attention-fg">No visit in these months</span>
+                        <span className="ml-2 rounded-sm bg-attention-bg px-1.5 py-0.5 text-label-sm font-medium text-attention-fg">No visit in these months</span>
                       )}
                     </li>
                   ))}
@@ -114,7 +114,7 @@ export function ServiceEquipmentSection(props: ServiceScopeSectionsProps & Pick<
             const details = unitDetails(type.assets);
             return (
               <li key={type.code} className="flex flex-col gap-1 px-4 py-3">
-                <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-[14px]">
+                <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-body-md">
                   <span className="font-medium">{type.name}</span>
                   <span className="tabular-nums text-ink-2">{unitCount(type.assets.length)}</span>
                 </p>

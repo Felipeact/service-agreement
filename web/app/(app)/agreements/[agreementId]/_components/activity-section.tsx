@@ -28,7 +28,7 @@ function Entry({ entry, last }: { entry: TimelineEntry; last: boolean }) {
       <div className="flex min-w-0 flex-col gap-0.5">
         <div className="flex flex-wrap items-baseline gap-x-2">
           <span className="font-semibold text-ink">{entry.label}</span>
-          {entry.versionNo !== null && <span className="rounded-full bg-board px-2 text-[12px] leading-5 font-medium text-ink-2">Version {entry.versionNo}</span>}
+          {entry.versionNo !== null && <span className="rounded-full bg-board px-2 text-label-sm leading-5 font-medium text-ink-2">Version {entry.versionNo}</span>}
         </div>
         <p className="text-ink-2">
           {dateTime.format(entry.at)}

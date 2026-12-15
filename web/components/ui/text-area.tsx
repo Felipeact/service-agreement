@@ -22,7 +22,7 @@ export function TextArea({ id, label, hint, error, className = "", rows = 5, ...
         {label}
       </label>
       {hint && (
-        <p id={hintId} className="text-[12px] text-ink-2">
+        <p id={hintId} className="text-label-sm text-ink-2">
           {hint}
         </p>
       )}
@@ -35,7 +35,7 @@ export function TextArea({ id, label, hint, error, className = "", rows = 5, ...
         {...props}
       />
       {error && (
-        <p id={errorId} className="text-[12px] font-medium text-danger">
+        <p id={errorId} className="text-label-sm font-medium text-danger">
           {error}
         </p>
       )}

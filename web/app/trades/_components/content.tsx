@@ -14,7 +14,7 @@ export function Content() {
         <ul className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6 lg:px-8">
           {TRADE_PAGES.map((trade) => (
             <li key={trade.code} className="shrink-0">
-              <a href={`#${trade.code}`} className="inline-flex min-h-12 items-center px-3 text-[14px] font-semibold text-ink-nav hover:text-ink">
+              <a href={`#${trade.code}`} className="inline-flex min-h-12 items-center px-3 text-body-md font-semibold text-ink-nav hover:text-ink">
                 {trade.name}
               </a>
             </li>
@@ -30,7 +30,7 @@ export function Content() {
               <p className="max-w-[52ch] text-[17px] leading-relaxed text-ink-nav">{trade.blurb}</p>
             </Settle>
             <Settle className="flex flex-col gap-4 self-end" delay={0.15}>
-              <p className="text-[14px] font-semibold text-ink">{trade.count ? `${trade.count}, for example` : "For example"}</p>
+              <p className="text-body-md font-semibold text-ink">{trade.count ? `${trade.count}, for example` : "For example"}</p>
               <StaggerList className="flex flex-col border-t-2 border-ink">
                 {trade.items.map((item) => (
                   <StaggerItem key={item} className="border-b border-line-strong py-3 text-[17px] font-semibold">

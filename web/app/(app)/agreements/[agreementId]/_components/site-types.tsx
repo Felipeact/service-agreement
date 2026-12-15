@@ -64,10 +64,10 @@ function EquipmentRow({ type, siteId, setCount, words }: { type: SiteType; siteI
 
   if (!isEditing) {
     return (
-      <li className="flex items-center justify-between gap-3 px-5 py-2 text-[14px]">
+      <li className="flex items-center justify-between gap-3 px-5 py-2 text-body-md">
         <span className="flex min-w-0 flex-col">
           <span className="font-medium">{type.name}</span>
-          {type.location && <span className="text-[12px] text-ink-2">{type.location}</span>}
+          {type.location && <span className="text-label-sm text-ink-2">{type.location}</span>}
         </span>
         <span className="flex shrink-0 items-center gap-1">
           <span className="tabular-nums text-ink-2">{units(type.units)}</span>
@@ -89,7 +89,7 @@ function EquipmentRow({ type, siteId, setCount, words }: { type: SiteType; siteI
   }
   return (
     <li className="flex flex-col gap-3 bg-ground px-5 py-3">
-      <p className="text-[14px] font-semibold">{type.name}</p>
+      <p className="text-body-md font-semibold">{type.name}</p>
       <div className="flex flex-wrap gap-3">
         <label className="flex flex-col gap-1 text-[13px] font-medium">
           Units
@@ -108,7 +108,7 @@ function EquipmentRow({ type, siteId, setCount, words }: { type: SiteType; siteI
         <button type="button" onClick={() => setIsEditing(false)} disabled={isPending} className={secondaryButton}>
           Cancel
         </button>
-        <button type="button" onClick={() => save(0, null)} disabled={isPending} className="ml-auto inline-flex min-h-11 items-center px-2 text-[14px] font-semibold text-danger hover:underline lg:min-h-9">
+        <button type="button" onClick={() => save(0, null)} disabled={isPending} className="ml-auto inline-flex min-h-11 items-center px-2 text-body-md font-semibold text-danger hover:underline lg:min-h-9">
           Remove from site
         </button>
       </div>
@@ -199,7 +199,7 @@ export function EquipmentSection({
           <div className="w-full">
             <Failure state={state} siteId={siteId} words={words} />
           </div>
-          <p className="w-full text-[12px] text-ink-2">Have a list? Upload it from the site page and the rows are added for you.</p>
+          <p className="w-full text-label-sm text-ink-2">Have a list? Upload it from the site page and the rows are added for you.</p>
         </form>
       </div>
       )}

@@ -36,7 +36,7 @@ export function GoesTo({ siteId, name, email, address, change }: Props) {
   }
 
   return (
-    <section aria-label="Goes to" className={`flex flex-col gap-2 p-5 text-[14px] ${panel}`}>
+    <section aria-label="Goes to" className={`flex flex-col gap-2 p-5 text-body-md ${panel}`}>
       <div className="flex items-center justify-between">
         <h2 className="text-[15px] font-bold">Goes to</h2>
         {!isEditing && (

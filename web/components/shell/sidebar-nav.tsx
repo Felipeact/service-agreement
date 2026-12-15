@@ -16,7 +16,7 @@ function CountBadge({ count, active }: { count: number; active: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={`ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[12px] leading-none font-semibold ${active ? "bg-blue-100 text-action-press" : "bg-board text-ink-2"}`}
+      className={`ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-label-sm leading-none font-semibold ${active ? "bg-blue-100 text-action-press" : "bg-board text-ink-2"}`}
     >
       {count > 99 ? "99+" : count}
     </span>

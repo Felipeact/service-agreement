@@ -509,7 +509,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2.5 overflow-y-auto px-5 text-center">
           <Orb state={orbState} size="lg" level={voiceLevel} />
           <p role="status" aria-live="polite" className="text-[13px] text-ink-2">{statusText}{remainingMinutes !== null ? ` · ${remainingMinutes} min left after this` : ""}</p>
-          {heard !== "" ? <p className="text-[14px] italic text-ink-2">{heard}</p> : null}
+          {heard !== "" ? <p className="text-body-md italic text-ink-2">{heard}</p> : null}
           {lastAssistantLine && <p className="text-[22px] font-semibold leading-[30px] tracking-tight">{lastAssistantLine}</p>}
           {alert}
           <div className="flex flex-wrap justify-center gap-1.5">
@@ -520,8 +520,8 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
         </div>
         <Dock>
           {standbyButton}
-          <Button type="button" variant="primary" className="h-14 flex-1 text-[16px]" onClick={() => setIsHandsFull(false)}><Camera className="size-5" />Camera view</Button>
-          <Button type="button" className="h-14 text-[16px]" onClick={handleEnd}>End session</Button>
+          <Button type="button" variant="primary" className="h-14 flex-1 text-body-lg" onClick={() => setIsHandsFull(false)}><Camera className="size-5" />Camera view</Button>
+          <Button type="button" className="h-14 text-body-lg" onClick={handleEnd}>End session</Button>
         </Dock>
       </Screen>
     );
@@ -534,10 +534,10 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
         <ScreenHeader title={unitLabel || "Field assistant"} badge={remainingMinutes !== null ? <Pill tone="grey">{remainingMinutes} min left after this</Pill> : undefined} />
         <CameraPanel videoRef={video} isOn={isCameraOn} isReading={isReading} onReadPlate={() => void handleReadPlate()} rec={rec} />
         <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-2.5">
-          <div className="flex items-start gap-2.5 rounded-card border border-pill-in-progress-border bg-action-tint px-3 py-2.5 text-[14px] leading-5">
+          <div className="flex items-start gap-2.5 rounded-card border border-pill-in-progress-border bg-action-tint px-3 py-2.5 text-body-md leading-5">
             <Orb state={orbState} size="xs" level={voiceLevel} />
             <div className="min-w-0 flex-1">
-              <p role="status" aria-live="polite" className="text-[12px] text-ink-2">{ASSISTANT_NAME} · {statusText}</p>
+              <p role="status" aria-live="polite" className="text-label-sm text-ink-2">{ASSISTANT_NAME} · {statusText}</p>
               {heard !== "" ? <p className="italic text-ink-2">{heard}</p> : <p>{lastAssistantLine || "Connecting…"}</p>}
             </div>
           </div>
@@ -545,7 +545,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
           {alert}
           {unit && unit.items.length > 0 && <ul className="flex flex-col gap-2" aria-label="Checks so far">{unit.items.map((item) => <ChecklistRow key={item.description} item={item} />)}</ul>}
           {unit && unit.items.length === 0 && <p className="text-[13px] text-ink-2">Tell me what you checked and I will list it here.</p>}
-          {keptUnits.length > 0 && <p className="text-[12px] text-ink-2">{keptUnits.length} photo{keptUnits.length === 1 ? "" : "s"} kept on this phone. They are added after you save the report.</p>}
+          {keptUnits.length > 0 && <p className="text-label-sm text-ink-2">{keptUnits.length} photo{keptUnits.length === 1 ? "" : "s"} kept on this phone. They are added after you save the report.</p>}
         </div>
         <Dock>
           {standbyButton}
@@ -571,8 +571,8 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
               {draft.siteAddress && <p className="text-[13px] text-ink-2">{draft.siteAddress}</p>}
               {draft.units.map((item, index) => (
                 <div key={`${item.tag}-${index}`} className="rounded-card border border-hairline p-3">
-                  <p className="text-[14px] font-semibold">{[item.tag, item.type].filter(Boolean).join(", ") || `Unit ${index + 1}`}</p>
-                  {(item.model || item.serial) && <p className="text-[12px] text-ink-2">{[item.model, item.serial && `Serial ${item.serial}`].filter(Boolean).join(" · ")}</p>}
+                  <p className="text-body-md font-semibold">{[item.tag, item.type].filter(Boolean).join(", ") || `Unit ${index + 1}`}</p>
+                  {(item.model || item.serial) && <p className="text-label-sm text-ink-2">{[item.model, item.serial && `Serial ${item.serial}`].filter(Boolean).join(" · ")}</p>}
                 </div>
               ))}
               <div className="flex flex-wrap gap-1.5">
@@ -589,7 +589,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
               <p className="font-semibold">No draft yet, but your words are kept</p>
               <p className="text-[13px] text-ink-2">{ASSISTANT_NAME} couldn&apos;t turn them into a draft. Type the report and what you said goes into the description, ready to tidy.</p>
             </div>
-          ) : <p className="text-[14px] text-ink-2">Nothing was written down this time.</p>}
+          ) : <p className="text-body-md text-ink-2">Nothing was written down this time.</p>}
           <ProposedBlock>Everything here is a proposal. Check each answer in the editor. Nothing is final until you save, and a sent report is locked.</ProposedBlock>
           {hasDraft && hasSerialGap && <Note tone="warn">A serial number is empty. Add it in the editor, or keep talking and read the nameplate.</Note>}
           {alert}
@@ -626,8 +626,8 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
         <p role="status" aria-live="polite" className="sr-only">{PHASE_TEXT[phase]}</p>
         {resumable && phase === "idle" && (
           <div className="flex flex-col gap-2 rounded-card border border-action-glow bg-action-tint p-3" role="region" aria-label="Resume your last session">
-            <p className="text-[14px] font-semibold">You have a session you didn&apos;t finish</p>
-            <p className="text-[12px] text-ink-2">It was kept on this phone. Resume to carry on with the same draft.</p>
+            <p className="text-body-md font-semibold">You have a session you didn&apos;t finish</p>
+            <p className="text-label-sm text-ink-2">It was kept on this phone. Resume to carry on with the same draft.</p>
             <div className="flex gap-2"><Button type="button" variant="primary" size="lg" className="flex-1" onClick={handleResume}>Resume</Button><Button type="button" size="lg" className="flex-1" onClick={handleDiscardSaved}>Discard</Button></div>
           </div>
         )}
@@ -640,7 +640,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
         {alert}
         {phase === "notice" && (
           <div className="flex flex-col gap-2 rounded-card border border-hairline bg-action-tint p-3" role="dialog" aria-label="Before you start">
-            <p className="text-[14px] font-semibold">Before you start</p>
+            <p className="text-body-md font-semibold">Before you start</p>
             <p className="text-[13px]">The assistant listens through your microphone while the session is on, and the red badge shows when it is. If people are nearby, tell them and get their agreement first.</p>
             <div className="flex gap-2"><Button type="button" variant="primary" size="lg" className="flex-1" onClick={handleAcceptNotice}>Continue</Button><Button type="button" size="lg" className="flex-1" onClick={() => goTo("idle")}>Not now</Button></div>
           </div>

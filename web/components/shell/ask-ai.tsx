@@ -169,7 +169,7 @@ export function AskAi({ actions }: { actions: AskAiActions }) {
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
         aria-controls="ask-ai-panel"
-        className="mr-1 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-3.5 text-[12px] font-semibold text-violet-700 transition-colors hover:bg-violet-100 lg:min-h-9"
+        className="mr-1 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-3.5 text-label-sm font-semibold text-violet-700 transition-colors hover:bg-violet-100 lg:min-h-9"
       >
         <SparklesIcon aria-hidden="true" className="size-3.5" />
         <span className="max-sm:sr-only">Ask AI</span>
@@ -188,7 +188,7 @@ export function AskAi({ actions }: { actions: AskAiActions }) {
             className="fixed inset-0 z-[55] flex flex-col overflow-hidden bg-surface outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-6 lg:inset-y-3 lg:right-3 lg:left-auto lg:w-[420px] lg:rounded-panel lg:shadow-float"
           >
             <header className="flex items-center justify-between gap-2 border-b border-hairline px-4 py-2.5">
-              <h2 className="flex items-center gap-2 text-[16px] font-semibold tracking-tight text-ink">
+              <h2 className="flex items-center gap-2 text-body-lg font-semibold tracking-tight text-ink">
                 <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-full bg-violet-100 text-violet-700">
                   <SparklesIcon className="size-3.5" />
                 </span>
@@ -237,7 +237,7 @@ export function AskAi({ actions }: { actions: AskAiActions }) {
                     className={entry.role === "user" ? "flex max-w-[88%] flex-col items-end gap-1.5 self-end rounded-card rounded-br-sm bg-action px-3.5 py-2 text-[13px] whitespace-pre-wrap text-white" : `flex max-w-[94%] flex-col items-start gap-2 self-start rounded-card rounded-tl-sm px-3.5 py-2 text-[13px] whitespace-pre-wrap ${entry.error ? "bg-danger-tint text-danger" : "bg-surface text-ink ring-1 ring-hairline"}`}
                   >
                     {entry.fileName && (
-                      <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/20 px-2 py-0.5 text-[12px]">
+                      <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/20 px-2 py-0.5 text-label-sm">
                         <PaperclipIcon aria-hidden="true" className="size-3 shrink-0" />
                         <span className="truncate">{entry.fileName}</span>
                       </span>
@@ -271,7 +271,7 @@ export function AskAi({ actions }: { actions: AskAiActions }) {
               {(file || fileError) && (
                 <div className="flex items-center gap-2">
                   {file && (
-                    <span className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-hairline bg-board pr-1 pl-3 text-[12px] text-ink">
+                    <span className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-hairline bg-board pr-1 pl-3 text-label-sm text-ink">
                       <PaperclipIcon aria-hidden="true" className="size-3.5 shrink-0 text-ink-2" />
                       <span className="truncate">
                         {file.name} · {formatFileSize(file.size)}
@@ -282,7 +282,7 @@ export function AskAi({ actions }: { actions: AskAiActions }) {
                     </span>
                   )}
                   {fileError && (
-                    <p role="alert" className="text-[12px] text-danger">
+                    <p role="alert" className="text-label-sm text-danger">
                       {fileError}
                     </p>
                   )}
@@ -310,7 +310,7 @@ export function AskAi({ actions }: { actions: AskAiActions }) {
                   autoComplete="off"
                   onKeyDown={handleInputKeyDown}
                   placeholder="Ask, or tell me what to set up…"
-                  className="max-h-32 min-h-[52px] min-w-0 flex-1 resize-none rounded-card border border-field bg-surface px-3 py-2 text-[14px] text-ink placeholder:text-ink-2 focus:border-action focus:ring-3 focus:ring-action/15 focus:outline-none"
+                  className="max-h-32 min-h-[52px] min-w-0 flex-1 resize-none rounded-card border border-field bg-surface px-3 py-2 text-body-md text-ink placeholder:text-ink-2 focus:border-action focus:ring-3 focus:ring-action/15 focus:outline-none"
                 />
                 {isPending ? (
                   <button type="button" onClick={handleStop} aria-label="Stop" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-white hover:bg-ink-nav">
@@ -323,7 +323,7 @@ export function AskAi({ actions }: { actions: AskAiActions }) {
                 )}
               </div>
             </form>
-            <p className="bg-surface px-4 pb-2.5 text-[12px] text-ink-2">
+            <p className="bg-surface px-4 pb-2.5 text-label-sm text-ink-2">
               {itemText("Your question, an attached list and the records it needs go to Claude. When you ask, I create customers, sites, equipment and draft agreements; I never send or sign anything. The chat stays in this tab.", words)}
               {left !== null && ` ${left} ${left === 1 ? "question" : "questions"} left for now.`}{" "}
               <Link href="/security" className="inline-flex min-h-11 items-center underline lg:min-h-0">

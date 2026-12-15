@@ -62,7 +62,7 @@ export function Content({ interval = "month" }: { interval?: BillingInterval }) 
       <section className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
         <div className="flex max-w-3xl flex-col gap-4">
           <RisingHeading text="One agreement, from the list to the renewal" className="text-[34px] leading-[1.02] font-extrabold tracking-[-0.04em] sm:text-[48px]" />
-          <p className="max-w-[60ch] text-[16px] leading-relaxed text-ink-nav">Every step works on the same record, so nothing is typed twice between the estimate, the contract and the field.</p>
+          <p className="max-w-[60ch] text-body-lg leading-relaxed text-ink-nav">Every step works on the same record, so nothing is typed twice between the estimate, the contract and the field.</p>
         </div>
         <ModuleExplorer />
       </section>
@@ -77,7 +77,7 @@ export function Content({ interval = "month" }: { interval?: BillingInterval }) 
       <section id="pricing" className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
         <div className="flex max-w-3xl flex-col gap-4">
           <RisingHeading text="Plans priced in Canadian dollars" className="text-[34px] leading-[1.02] font-extrabold tracking-[-0.04em] sm:text-[48px]" />
-          <p className="text-[16px] leading-relaxed text-ink-nav">Every plan has every app feature. They differ in how many agreements are live at once, AI imports and seats.</p>
+          <p className="text-body-lg leading-relaxed text-ink-nav">Every plan has every app feature. They differ in how many agreements are live at once, AI imports and seats.</p>
         </div>
         <PlanCards interval={interval} />
       </section>

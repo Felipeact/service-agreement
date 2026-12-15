@@ -11,19 +11,19 @@ import { DEFAULT_ITEM_WORDS, itemText, type ItemWords } from "@/domain/org-setti
 
 const ROW = "flex min-h-11 min-w-0 flex-col justify-center gap-0.5 px-4 py-2 hover:bg-ground lg:min-h-0";
 const TITLE = "text-[13px] font-semibold break-words text-action";
-const DETAIL = "flex min-w-0 flex-wrap gap-x-2 text-[12px] break-words text-ink-2";
+const DETAIL = "flex min-w-0 flex-wrap gap-x-2 text-label-sm break-words text-ink-2";
 
 function Group<T extends { id: string }>({ title, group, row }: { title: string; group: SearchGroup<T>; row: (hit: T) => ReactNode }) {
   if (group.hits.length === 0) return null;
   const id = `search-${title.toLowerCase()}`;
   return (
-    <SectionPanel id={id} title={title} flush action={<span className="inline-flex h-[22px] items-center rounded-full bg-board px-2.5 text-[12px] font-semibold text-ink-2">{group.hits.length}</span>}>
+    <SectionPanel id={id} title={title} flush action={<span className="inline-flex h-[22px] items-center rounded-full bg-board px-2.5 text-label-sm font-semibold text-ink-2">{group.hits.length}</span>}>
       <ul className="divide-y divide-hairline">
         {group.hits.map((hit) => (
           <li key={hit.id}>{row(hit)}</li>
         ))}
       </ul>
-      {group.more && <p className="border-t border-hairline px-4 py-2 text-[12px] text-ink-2">{`Showing the first ${SEARCH_GROUP_LIMIT}. Refine your search.`}</p>}
+      {group.more && <p className="border-t border-hairline px-4 py-2 text-label-sm text-ink-2">{`Showing the first ${SEARCH_GROUP_LIMIT}. Refine your search.`}</p>}
     </SectionPanel>
   );
 }

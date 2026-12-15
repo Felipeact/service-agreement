@@ -27,7 +27,7 @@ const link = "inline-flex min-h-11 items-center font-medium text-action lg:min-h
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <dt className="text-[12px] font-medium text-ink-2">{label}</dt>
+      <dt className="text-label-sm font-medium text-ink-2">{label}</dt>
       <dd className="text-[13px] break-words">{children}</dd>
     </div>
   );
@@ -103,7 +103,7 @@ export function ContractView({ contract, agreement, signing }: ContractViewProps
 
 
       <SectionPanel id="contract-term" title="Term">
-        <p data-term className="text-[14px] text-ink-nav">
+        <p data-term className="text-body-md text-ink-nav">
           {termSummary(agreement.term)}
         </p>
       </SectionPanel>
@@ -120,10 +120,10 @@ export function ContractView({ contract, agreement, signing }: ContractViewProps
           </ul>
         )}
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-hairline px-4 py-3">
-          <p className="text-[14px] font-semibold">
+          <p className="text-body-md font-semibold">
             Total per year <span>{formatCadExact(shown.annualCents)}</span>
           </p>
-          <p className="text-[12px] text-ink-2">Before tax</p>
+          <p className="text-label-sm text-ink-2">Before tax</p>
         </div>
       </section>
 

@@ -12,7 +12,7 @@ export function ListPanel({ columns, headings, children, footer, joined = false 
     <div className={`overflow-hidden rounded-panel border border-hairline bg-surface shadow-card ${joined ? "rounded-t-none border-t-0" : ""}`}>
       <div
         aria-hidden="true"
-        className={`hidden h-10 items-center border-b border-hairline bg-ground/70 px-5 text-[12px] font-semibold text-ink-2 md:grid md:gap-x-4 ${columns}`}
+        className={`hidden h-10 items-center border-b border-hairline bg-ground/70 px-5 text-label-sm font-semibold text-ink-2 md:grid md:gap-x-4 ${columns}`}
       >
         {headings.map((heading, index) => (
           <span key={index}>{heading}</span>

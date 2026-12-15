@@ -33,7 +33,7 @@ export function Content() {
                   {step.title}
                 </h2>
                 <p className="text-[19px] leading-snug font-semibold">{step.summary}</p>
-                <p className="max-w-[56ch] text-[16px] leading-relaxed text-ink-nav">{step.detail}</p>
+                <p className="max-w-[56ch] text-body-lg leading-relaxed text-ink-nav">{step.detail}</p>
               </Settle>
               <Settle className="min-w-0" delay={0.15}>
                 <Drift distance={30}>{STEP_VISUALS[index]}</Drift>

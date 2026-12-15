@@ -62,14 +62,14 @@ export function PlanSwitcher({ current, seats, trialEndsOn, readOnlyReason, acti
           return (
             <li key={plan.key} className={`flex flex-col gap-3 rounded-card border p-4 ${isCurrent ? "border-action bg-action-tint ring-1 ring-action/30" : "border-hairline"}`}>
               <div className="flex items-center gap-2">
-                <h3 className="mr-auto text-[16px] font-bold">{plan.name}</h3>
-                {isCurrent && <span className="inline-flex h-[22px] items-center rounded-full bg-blue-100 px-2.5 text-[12px] font-semibold whitespace-nowrap text-action-press">Current plan</span>}
+                <h3 className="mr-auto text-body-lg font-bold">{plan.name}</h3>
+                {isCurrent && <span className="inline-flex h-[22px] items-center rounded-full bg-blue-100 px-2.5 text-label-sm font-semibold whitespace-nowrap text-action-press">Current plan</span>}
               </div>
               <p className="text-[26px] font-bold tracking-tight">
                 {formatPlanPrice(plan.monthlyCents)}
                 <span className="text-[13px] font-medium text-ink-2"> /month CAD</span>
               </p>
-              <p className="text-[12px] text-ink-2">{`${plan.liveAgreements} live agreements · ${plan.includedSeats} seats included`}</p>
+              <p className="text-label-sm text-ink-2">{`${plan.liveAgreements} live agreements · ${plan.includedSeats} seats included`}</p>
               {!isCurrent && !readOnlyReason && current && (
                 <Button
                   variant="primary"

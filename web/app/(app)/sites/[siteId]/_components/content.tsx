@@ -77,7 +77,7 @@ export function SiteRegisterView({ site, initialQuery = "", role, newAgreement, 
             <span className="flex flex-wrap items-center gap-2">
               {!site.active && <StatusPill tone="neutral" label="Inactive" />}
               {site.liveAgreement && (
-                <Link href={`/agreements/${site.liveAgreement.id}`} className="relative inline-flex h-[22px] items-center rounded-full bg-pill-completed px-2.5 text-[12px] font-semibold text-pill-completed-ink after:absolute after:-inset-y-3 after:inset-x-0 hover:underline">
+                <Link href={`/agreements/${site.liveAgreement.id}`} className="relative inline-flex h-[22px] items-center rounded-full bg-pill-completed px-2.5 text-label-sm font-semibold text-pill-completed-ink after:absolute after:-inset-y-3 after:inset-x-0 hover:underline">
                   {`${site.liveAgreement.number} · ${statusLabel(site.liveAgreement.status)}`}
                 </Link>
               )}
@@ -116,17 +116,17 @@ export function SiteRegisterView({ site, initialQuery = "", role, newAgreement, 
         >
           {listed.length === 0 ? (
             <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
-              <p className="text-[14px] font-semibold">No active assets.</p>
+              <p className="text-body-md font-semibold">No active assets.</p>
               {toggle}
             </div>
           ) : groups.length === 0 ? (
             <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
-              <p className="text-[14px] font-semibold">{`No ${words.plural} ${itemVerb(words, "matches", "match")} "${query}"`}</p>
+              <p className="text-body-md font-semibold">{`No ${words.plural} ${itemVerb(words, "matches", "match")} "${query}"`}</p>
               <Button onClick={clearSearch}>Clear search</Button>
             </div>
           ) : (
             <>
-              <div aria-hidden="true" className={`hidden h-10 items-center gap-x-3 border-b border-hairline bg-ground/70 px-4 text-[12px] font-semibold text-ink-2 md:grid ${canWrite ? "md:grid-cols-[9rem_6rem_minmax(0,2fr)_minmax(0,2fr)_6rem_3rem]" : "md:grid-cols-[9rem_6rem_minmax(0,2fr)_minmax(0,2fr)_6rem]"}`}>
+              <div aria-hidden="true" className={`hidden h-10 items-center gap-x-3 border-b border-hairline bg-ground/70 px-4 text-label-sm font-semibold text-ink-2 md:grid ${canWrite ? "md:grid-cols-[9rem_6rem_minmax(0,2fr)_minmax(0,2fr)_6rem_3rem]" : "md:grid-cols-[9rem_6rem_minmax(0,2fr)_minmax(0,2fr)_6rem]"}`}>
                 <span>Type</span>
                 <span>Unit</span>
                 <span>Model</span>
@@ -145,7 +145,7 @@ export function SiteRegisterView({ site, initialQuery = "", role, newAgreement, 
                         key={asset.id}
                         className={`grid grid-cols-2 gap-x-3 gap-y-1 px-4 py-3 md:items-center ${GRID_CLASS}`}
                       >
-                        <span className="col-span-2 text-[12px] font-semibold text-ink-2 md:col-span-1 md:text-[14px] md:font-medium md:text-ink">{group.heading.replace(/^[^-]*-\s*/, "")}</span>
+                        <span className="col-span-2 text-label-sm font-semibold text-ink-2 md:col-span-1 md:text-body-md md:font-medium md:text-ink">{group.heading.replace(/^[^-]*-\s*/, "")}</span>
                         <span className="flex flex-wrap items-center gap-2 font-semibold">
                           {value(asset.unitNo)}
                           {!asset.active && <StatusPill tone="neutral" label={asset.replacedBy ? `Removed · replaced by ${asset.replacedBy}` : "Removed"} />}

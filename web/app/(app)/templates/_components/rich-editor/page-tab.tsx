@@ -13,7 +13,7 @@ function Choice({ pressed, onClick, label, disabled, children }: { pressed: bool
       aria-pressed={pressed}
       disabled={disabled}
       onClick={onClick}
-      className="flex min-h-14 min-w-[4.5rem] shrink-0 flex-col items-center justify-center gap-1 rounded-control border border-transparent px-2 py-1.5 text-[12px] font-medium text-ink hover:bg-surface aria-pressed:border-action aria-pressed:bg-surface aria-pressed:text-action aria-pressed:shadow-card disabled:opacity-40"
+      className="flex min-h-14 min-w-[4.5rem] shrink-0 flex-col items-center justify-center gap-1 rounded-control border border-transparent px-2 py-1.5 text-label-sm font-medium text-ink hover:bg-surface aria-pressed:border-action aria-pressed:bg-surface aria-pressed:text-action aria-pressed:shadow-card disabled:opacity-40"
     >
       {children}
       <span className="leading-tight">{label}</span>
@@ -87,7 +87,7 @@ export function PageTab({ doc, onDoc, hasHeader, onHeader, onResetHeader, compan
           type="button"
           onClick={onResetHeader}
           disabled={!hasHeader}
-          className="flex min-h-14 min-w-[4.5rem] shrink-0 flex-col items-center justify-center gap-1 rounded-control px-2 text-[12px] font-medium text-ink-2 hover:bg-surface hover:text-ink disabled:opacity-40"
+          className="flex min-h-14 min-w-[4.5rem] shrink-0 flex-col items-center justify-center gap-1 rounded-control px-2 text-label-sm font-medium text-ink-2 hover:bg-surface hover:text-ink disabled:opacity-40"
         >
           <RotateCcw className="size-5" aria-hidden="true" />
           Standard
@@ -111,7 +111,7 @@ export function PageTab({ doc, onDoc, hasHeader, onHeader, onResetHeader, compan
                 className="relative flex size-11 items-center justify-center rounded-full ring-offset-2 ring-offset-board aria-checked:ring-2 aria-checked:ring-ink lg:size-8"
                 style={{ backgroundColor: colour }}
               >
-                {!key && <span className="text-[12px] font-bold text-surface">Co</span>}
+                {!key && <span className="text-label-sm font-bold text-surface">Co</span>}
               </button>
             );
           })}

@@ -29,8 +29,8 @@ export function TradeList() {
                 onClick={() => handleToggle(trade.code)}
                 className="flex min-h-16 w-full items-center justify-between gap-4 py-4 text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-action"
               >
-                <span className={`text-[28px] leading-none font-extrabold tracking-[-0.04em] transition-colors sm:text-[44px] lg:text-[56px] ${isOpen ? "text-ink" : "text-line-strong hover:text-ink-2"}`}>{trade.name}</span>
-                <span className={`shrink-0 rounded-full px-3 py-1 text-[12px] font-semibold ${trade.code === "other" ? "bg-board text-ink-2" : "bg-pill-completed text-pill-completed-ink"}`}>{trade.status}</span>
+                <span className={`text-headline-lg leading-none font-extrabold tracking-[-0.04em] transition-colors sm:text-[44px] lg:text-[56px] ${isOpen ? "text-ink" : "text-line-strong hover:text-ink-2"}`}>{trade.name}</span>
+                <span className={`shrink-0 rounded-full px-3 py-1 text-label-sm font-semibold ${trade.code === "other" ? "bg-board text-ink-2" : "bg-pill-completed text-pill-completed-ink"}`}>{trade.status}</span>
               </button>
             </h3>
             <AnimatePresence initial={false}>
@@ -56,7 +56,7 @@ export function TradeList() {
                           </li>
                         ))}
                       </ul>
-                      <Link href={`/trades#${trade.code}`} className="inline-flex min-h-11 w-fit items-center text-[14px] font-semibold text-action underline-offset-4 hover:underline">
+                      <Link href={`/trades#${trade.code}`} className="inline-flex min-h-11 w-fit items-center text-body-md font-semibold text-action underline-offset-4 hover:underline">
                         {trade.code === "other" ? "How a pack is drafted for your trade" : `See the ${trade.name.toLowerCase()} pack`}
                       </Link>
                     </div>

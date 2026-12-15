@@ -39,11 +39,11 @@ export function StepCarousel() {
           >
             <div className="order-2 min-w-0 lg:order-1">{VISUALS[index]}</div>
             <div className="order-1 flex flex-col gap-4 lg:order-2" aria-live="polite">
-              <p className="text-[14px] font-semibold text-action">
+              <p className="text-body-md font-semibold text-action">
                 Step {step.n} of {STEPS.length}, {step.who.toLowerCase()}
               </p>
-              <h3 className="text-[28px] leading-tight font-semibold tracking-[-0.03em] text-ink sm:text-[32px]">{step.summary}</h3>
-              <p className="max-w-[48ch] text-[16px] leading-relaxed text-ink-nav">{step.detail}</p>
+              <h3 className="text-headline-lg leading-tight font-semibold tracking-[-0.03em] text-ink sm:text-[32px]">{step.summary}</h3>
+              <p className="max-w-[48ch] text-body-lg leading-relaxed text-ink-nav">{step.detail}</p>
             </div>
           </motion.div>
         </AnimatePresence>

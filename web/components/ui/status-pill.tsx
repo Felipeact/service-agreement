@@ -20,7 +20,7 @@ const TONE_CLASSES = {
 export function StatusPill({ label, stage, tone, filled }: StatusPillProps) {
   if (stage && filled) {
     return (
-      <Badge data-stage-pill={stage} title={STAGE_META[stage].label} className={cn("h-[22px] rounded-full px-2.5 text-[12px] leading-4 font-semibold", STAGE_META[stage].pillClass)}>
+      <Badge data-stage-pill={stage} title={STAGE_META[stage].label} className={cn("h-[22px] rounded-full px-2.5 text-label-sm leading-4 font-semibold", STAGE_META[stage].pillClass)}>
         {label}
       </Badge>
     );
@@ -34,7 +34,7 @@ export function StatusPill({ label, stage, tone, filled }: StatusPillProps) {
     );
   }
   return (
-    <Badge data-tone={tone} className={cn("h-auto rounded-full px-2 py-0.5 text-[12px] leading-4 font-semibold", TONE_CLASSES[tone!])}>
+    <Badge data-tone={tone} className={cn("h-auto rounded-full px-2 py-0.5 text-label-sm leading-4 font-semibold", TONE_CLASSES[tone!])}>
       {label}
     </Badge>
   );

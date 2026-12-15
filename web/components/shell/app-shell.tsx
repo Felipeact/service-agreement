@@ -188,7 +188,7 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
           <form method="get" action={searchAction} role="search" className="relative hidden w-full max-w-md flex-1 lg:block">
             <SearchIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-ink-2" />
             <input ref={topSearchRef} type="search" name="q" maxLength={SEARCH_MAX} aria-label="Search" aria-keyshortcuts="Control+K Meta+K" placeholder={isFieldReports ? "Search reports by client, site or number" : "Search customers, sites, agreements"} className="h-10 w-full rounded-control border border-field bg-surface pr-12 pl-8 text-[13px] text-ink" />
-            <kbd aria-hidden="true" className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded-[4px] border border-hairline bg-ground px-1.5 text-[12px] text-ink-2">⌘K</kbd>
+            <kbd aria-hidden="true" className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded-[4px] border border-hairline bg-ground px-1.5 text-label-sm text-ink-2">⌘K</kbd>
           </form>
           <div className="ml-auto flex items-center gap-1">
             {askAi}
@@ -204,7 +204,7 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
               <div className="menu-pop absolute right-0 z-40 mt-2 flex max-h-[calc(100dvh-5rem)] w-72 flex-col overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-panel border border-hairline bg-surface p-2 shadow-float">
                 {modules.length > 1 && (
                   <div className="mb-2 flex flex-col gap-0.5 border-b border-hairline pb-2">
-                    <p className="px-3 py-1 text-[12px] font-semibold text-ink-2">Your modules</p>
+                    <p className="px-3 py-1 text-label-sm font-semibold text-ink-2">Your modules</p>
                     {modules.map((module) => (
                       <Link key={module.id} href={module.href} aria-current={module.id === current.id ? "true" : undefined} className={`flex min-h-12 items-center gap-2.5 rounded-xl px-3 ${module.id === current.id ? "bg-action-tint" : "hover:bg-board"}`}>
                         <ModuleMark module={module} className="size-8" />

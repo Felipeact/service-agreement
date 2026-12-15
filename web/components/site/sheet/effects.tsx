@@ -60,7 +60,7 @@ export function DraftingCursor() {
       <motion.div className="absolute inset-x-0 top-0 h-px bg-action-glow/30" style={{ y: springY }} />
       <motion.div className="absolute top-0 left-0" style={{ x: springX, y: springY }}>
         <span className="absolute -top-1 -left-1 size-2 rounded-full border border-action-glow" />
-        <span className="absolute top-2 left-3 rounded-sm bg-night-raised/90 px-1.5 py-0.5 text-[12px] font-semibold text-action-glow tabular-nums">{label}</span>
+        <span className="absolute top-2 left-3 rounded-sm bg-night-raised/90 px-1.5 py-0.5 text-label-sm font-semibold text-action-glow tabular-nums">{label}</span>
       </motion.div>
     </div>
   );
@@ -235,7 +235,7 @@ export function VoiceWave({ bars = 32 }: { bars?: number }) {
         <span className={`absolute inset-0 rounded-full bg-action-glow ${isReduced ? "" : "animate-ping"} opacity-60`} />
         <span className="relative size-3 rounded-full bg-action-glow" />
       </span>
-      <span className="text-[14px] font-semibold text-surface">Pacts is listening</span>
+      <span className="text-body-md font-semibold text-surface">Pacts is listening</span>
       <div aria-hidden="true" className="flex h-8 flex-1 items-center justify-end gap-[3px]">
         {Array.from({ length: bars }, (_, index) => {
           // A fixed, varied rhythm per bar (no randomness, so the server and the browser draw the same thing).
@@ -280,7 +280,7 @@ export function SectionIndex({ sections }: { sections: readonly { id: string; la
         return (
           <li key={section.id} className="relative border-b border-hairline">
             {isCurrent && <motion.span layoutId="section-marker" aria-hidden="true" className="absolute inset-y-1 -left-3 w-0.5 rounded-full bg-action" transition={{ type: "spring", stiffness: 400, damping: 35 }} />}
-            <a href={`#${section.id}`} aria-current={isCurrent ? "location" : undefined} className={`flex min-h-11 items-start gap-3 py-2.5 text-[14px] transition-colors ${isCurrent ? "font-semibold text-ink" : "text-ink-nav hover:text-ink"}`}>
+            <a href={`#${section.id}`} aria-current={isCurrent ? "location" : undefined} className={`flex min-h-11 items-start gap-3 py-2.5 text-body-md transition-colors ${isCurrent ? "font-semibold text-ink" : "text-ink-nav hover:text-ink"}`}>
               <span className="w-5 shrink-0 font-semibold tabular-nums text-ink">{index + 1}</span>
               {section.label}
             </a>
@@ -298,7 +298,7 @@ export function BillingSwitch({ choices, current }: { choices: readonly { key: s
       {choices.map((choice) => {
         const isOn = choice.key === current;
         return (
-          <Link key={choice.key} href={choice.href} replace scroll={false} aria-current={isOn ? "page" : undefined} className={`relative inline-flex min-h-11 items-center rounded-[6px] px-4 text-[14px] font-semibold transition-colors ${isOn ? "text-ink" : "text-night-ink hover:text-surface"}`}>
+          <Link key={choice.key} href={choice.href} replace scroll={false} aria-current={isOn ? "page" : undefined} className={`relative inline-flex min-h-11 items-center rounded-[6px] px-4 text-body-md font-semibold transition-colors ${isOn ? "text-ink" : "text-night-ink hover:text-surface"}`}>
             {isOn && <motion.span layoutId="billing-pill" aria-hidden="true" className="absolute inset-0 rounded-[6px] bg-surface" transition={{ type: "spring", stiffness: 450, damping: 35 }} />}
             <span className="relative">{choice.label}</span>
           </Link>

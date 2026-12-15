@@ -55,7 +55,7 @@ export function EquipmentPicker({
             <li key={type.id} className="flex min-h-11 items-center justify-between gap-3 px-3 py-1.5">
               <span className="min-w-0 text-[13px]">
                 <span className={quantity > 0 ? "font-semibold text-ink" : "text-ink"}>{type.name}</span>
-                {quantity > 0 && <span className="ml-2 text-[12px] text-action">Qty: {quantity}</span>}
+                {quantity > 0 && <span className="ml-2 text-label-sm text-action">Qty: {quantity}</span>}
               </span>
               <span className="flex shrink-0 items-center gap-1.5">
                 {quantity > 0 && (
@@ -76,7 +76,7 @@ export function EquipmentPicker({
           );
         })}
       </ul>
-      <p className="text-[12px] text-ink-2">{itemText("Tap + beside each equipment type on site, or adjust the quantities.", words)}</p>
+      <p className="text-label-sm text-ink-2">{itemText("Tap + beside each equipment type on site, or adjust the quantities.", words)}</p>
     </div>
   );
 }

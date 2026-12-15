@@ -429,9 +429,9 @@ export function NewAgreementDialog({ customers, sites, actions, templates, initi
               ))}
             </Select>
             {templates === null ? (
-              <p className="text-[12px] text-ink-2">{TEMPLATES_UNAVAILABLE}</p>
+              <p className="text-label-sm text-ink-2">{TEMPLATES_UNAVAILABLE}</p>
             ) : (
-              <p className="text-[12px] text-ink-2">
+              <p className="text-label-sm text-ink-2">
                 {chosenTemplate?.description && <span className="block">{chosenTemplate.description}</span>}
                 <span className="block font-medium">{presetLabel(chosenTemplate?.presetLines ?? 0, chosenTemplate?.termMonths ?? null)}</span>
               </p>

@@ -24,13 +24,13 @@ export function SectionView({ node, selected, editor, getPos }: NodeViewProps) {
       className={`rich-live my-[6pt] rounded-control border bg-action-tint/40 px-[8pt] pt-[4pt] pb-[6pt] ${selected ? "border-action ring-2 ring-action/30" : "border-action/25"}`}
     >
       <div className="mb-[3pt] flex items-center justify-between gap-2" contentEditable={false}>
-        <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-action not-italic">
+        <span className="inline-flex items-center gap-1.5 text-label-sm font-semibold text-action not-italic">
           <span data-drag-handle className="cursor-grab select-none px-0.5 text-ink-2" aria-hidden="true">
             ⠿
           </span>
           Live data · {sectionName(key, words)}
         </span>
-        {selected && <span className="text-[12px] text-ink-2">Options are in the side panel</span>}
+        {selected && <span className="text-label-sm text-ink-2">Options are in the side panel</span>}
       </div>
       <div contentEditable={false} className="select-none">
         <SectionSample row={row} lines={env.presetLines} accent={env.accent} />

@@ -22,7 +22,7 @@ export function LegalPage(copy: LegalCopy) {
         <Wrap className="relative flex flex-col gap-5 pt-14 pb-12 lg:pt-20 lg:pb-16">
           <OpeningTitle text={copy.title} className="text-[40px] leading-[0.98] font-extrabold tracking-[-0.045em] sm:text-[56px]" />
           <p className="max-w-[60ch] text-[17px] leading-relaxed text-night-ink">{copy.intro}</p>
-          <p role="note" className="w-fit max-w-full rounded-control border border-night-line px-3 py-2 text-[14px] font-medium text-surface">
+          <p role="note" className="w-fit max-w-full rounded-control border border-night-line px-3 py-2 text-body-md font-medium text-surface">
             {LEGAL_NOTICE}. Last updated {copy.updated}.
           </p>
         </Wrap>
@@ -40,7 +40,7 @@ export function LegalPage(copy: LegalCopy) {
                   {section.heading}
                 </h2>
                 {section.body.map((paragraph, i) => (
-                  <p key={i} className="text-[16px] leading-relaxed text-ink-nav">
+                  <p key={i} className="text-body-lg leading-relaxed text-ink-nav">
                     {paragraph}
                   </p>
                 ))}

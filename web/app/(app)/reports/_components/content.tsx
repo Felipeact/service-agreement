@@ -83,8 +83,8 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
   return (
     <div className="flex min-w-0 flex-col gap-1 rounded-panel border border-hairline bg-surface p-4 shadow-card">
       <dt className="text-[13px] font-medium text-ink-2">{label}</dt>
-      <dd className="text-[28px] leading-9 font-semibold tracking-tight break-words tabular-nums">{value}</dd>
-      {note && <dd className="border-t border-hairline pt-2 text-[12px] text-ink-2">{note}</dd>}
+      <dd className="text-headline-lg leading-9 font-semibold tracking-tight break-words tabular-nums">{value}</dd>
+      {note && <dd className="border-t border-hairline pt-2 text-label-sm text-ink-2">{note}</dd>}
     </div>
   );
 }
@@ -141,7 +141,7 @@ function FunnelSection({ part, range, money }: { part: Part<FunnelRow[]>; range:
                 </span>
                 <span className="text-right font-semibold">{r.n}<span className="sr-only"> {r.n === 1 ? "agreement" : "agreements"}</span></span>
               </div>
-              <p className="pl-[5.75rem] text-[12px] text-ink-2">
+              <p className="pl-[5.75rem] text-label-sm text-ink-2">
                 {money && r.valueCents !== null && `${formatCad(r.valueCents)} a year`}
                 {money && r.valueCents !== null && i > 0 && " · "}
                 {i > 0 && (r.n === 0 && rows[i - 1].n === 0 ? "No agreements at this stage" : `${drops[i]}% dropped off`)}
@@ -178,7 +178,7 @@ function AgingSection({ part, range }: { part: Part<Aging>; range: ReportRange }
                 <Row key={s.agreementId}>
                   <AgreementLink id={s.agreementId} number={s.number} />
                   <span>{s.customer}, {s.site}</span>
-                  <span className="ml-auto inline-flex h-[22px] items-center rounded-full bg-attention-bg px-2.5 text-[12px] font-semibold whitespace-nowrap text-attention-fg">{s.status.replaceAll("_", " ")} for {s.ageDays} {s.ageDays === 1 ? "day" : "days"}</span>
+                  <span className="ml-auto inline-flex h-[22px] items-center rounded-full bg-attention-bg px-2.5 text-label-sm font-semibold whitespace-nowrap text-attention-fg">{s.status.replaceAll("_", " ")} for {s.ageDays} {s.ageDays === 1 ? "day" : "days"}</span>
                 </Row>
               ))}
             </Rows>

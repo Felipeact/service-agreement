@@ -55,7 +55,7 @@ export function PartOptions({ row, id, at, onChange }: PartProps) {
           {title("Service and price")}
           <fieldset className="flex flex-col gap-3">
             <legend className="mb-1.5 text-[13px] font-medium text-ink">Column labels</legend>
-            <p className="-mt-1 text-[12px] text-ink-2">Leave all five empty to use the standard labels.</p>
+            <p className="-mt-1 text-label-sm text-ink-2">Leave all five empty to use the standard labels.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {PRICE_COLUMN_KEYS.map((key) => (
                 <TextInput
@@ -145,9 +145,9 @@ export function PresetLines({ lines, types, errors, onChange }: PresetProps) {
     <section aria-label="Preset lines" className="flex flex-col gap-3">
       <div className="flex flex-col gap-0.5">
         <h3 className="text-[13px] font-semibold text-ink">Preset lines</h3>
-        <p className="text-[12px] text-ink-2">Copied into a new agreement as ordinary lines. A price left empty stays empty for the estimator.</p>
+        <p className="text-label-sm text-ink-2">Copied into a new agreement as ordinary lines. A price left empty stays empty for the estimator.</p>
       </div>
-      {errors["preset.lines"] && <p className="text-[12px] font-medium text-danger">{errors["preset.lines"]}</p>}
+      {errors["preset.lines"] && <p className="text-label-sm font-medium text-danger">{errors["preset.lines"]}</p>}
       {lines.map((line, index) => {
         const at = (key: string) => errors[`preset.lines.${index}.${key}`];
         const codes = [...types.map((type) => type.code), ...line.assetTypeCodes.filter((code) => !types.some((type) => type.code === code))];
@@ -185,7 +185,7 @@ export function PresetLines({ lines, types, errors, onChange }: PresetProps) {
             <fieldset className="flex flex-col gap-1.5">
               <legend className="mb-1.5 text-[13px] font-medium text-ink">{itemText("Equipment types", words)}</legend>
               {codes.length === 0 ? (
-                <p className="text-[12px] text-ink-2">{itemText("Your catalog has no equipment types yet.", words)}</p>
+                <p className="text-label-sm text-ink-2">{itemText("Your catalog has no equipment types yet.", words)}</p>
               ) : (
                 <div className="flex flex-wrap gap-1.5">
                   {codes.map((code) => (
@@ -203,9 +203,9 @@ export function PresetLines({ lines, types, errors, onChange }: PresetProps) {
                   ))}
                 </div>
               )}
-              {at("assetTypeCodes") && <p className="text-[12px] font-medium text-danger">{at("assetTypeCodes")}</p>}
+              {at("assetTypeCodes") && <p className="text-label-sm font-medium text-danger">{at("assetTypeCodes")}</p>}
             </fieldset>
-            {errors[`preset.lines.${index}`] && <p className="text-[12px] font-medium text-danger">{errors[`preset.lines.${index}`]}</p>}
+            {errors[`preset.lines.${index}`] && <p className="text-label-sm font-medium text-danger">{errors[`preset.lines.${index}`]}</p>}
             <div className="flex justify-end">
               <Button onClick={() => onChange(lines.filter((_, at) => at !== index))}>{`Remove line ${index + 1}`}</Button>
             </div>
@@ -216,7 +216,7 @@ export function PresetLines({ lines, types, errors, onChange }: PresetProps) {
         <Button onClick={() => onChange([...lines, { ...EMPTY_PRESET_LINE }])} disabled={full}>
           Add line
         </Button>
-        {full && <span className="text-[12px] text-ink-2">{`A template can have at most ${MAX_PRESET_LINES} lines.`}</span>}
+        {full && <span className="text-label-sm text-ink-2">{`A template can have at most ${MAX_PRESET_LINES} lines.`}</span>}
       </div>
     </section>
   );
@@ -318,7 +318,7 @@ export function ThemeFields({ doc, onChange }: { doc: DocOptions; onChange: (nex
         <div className="flex flex-wrap gap-2">
           <label className="relative">
             <input type="radio" name="theme-accent" checked={theme.accent === undefined} onChange={() => setTheme({ accent: undefined })} className="peer sr-only" />
-            <span className="flex min-h-11 items-center rounded-control border border-hairline px-3 text-[12px] font-semibold peer-checked:border-action peer-checked:bg-action-tint peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action lg:min-h-9">
+            <span className="flex min-h-11 items-center rounded-control border border-hairline px-3 text-label-sm font-semibold peer-checked:border-action peer-checked:bg-action-tint peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action lg:min-h-9">
               Company colour
             </span>
           </label>
@@ -331,7 +331,7 @@ export function ThemeFields({ doc, onChange }: { doc: DocOptions; onChange: (nex
             </label>
           ))}
         </div>
-        <p className="mt-1 text-[12px] text-ink-2">Headings, the letterhead rule and table headings print in this colour.</p>
+        <p className="mt-1 text-label-sm text-ink-2">Headings, the letterhead rule and table headings print in this colour.</p>
       </fieldset>
       <Select id="theme-font" name="themeFont" label="Text face" value={theme.font ?? "sans"} onChange={(event) => setTheme({ font: event.target.value as ThemeFont })}>
         {THEME_FONTS.map((font) => (

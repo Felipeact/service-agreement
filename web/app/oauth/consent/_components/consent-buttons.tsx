@@ -25,10 +25,10 @@ export function ConsentButtons({ authorizationId, clientName }: { authorizationI
         </p>
       )}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <button type="button" disabled={isPending} onClick={() => handleDecide("deny")} className="inline-flex min-h-11 items-center justify-center rounded-control border border-hairline bg-surface px-5 text-[14px] font-semibold text-ink hover:bg-board disabled:opacity-60">
+        <button type="button" disabled={isPending} onClick={() => handleDecide("deny")} className="inline-flex min-h-11 items-center justify-center rounded-control border border-hairline bg-surface px-5 text-body-md font-semibold text-ink hover:bg-board disabled:opacity-60">
           Cancel
         </button>
-        <button type="button" disabled={isPending} onClick={() => handleDecide("approve")} className="inline-flex min-h-11 items-center justify-center rounded-control bg-action px-5 text-[14px] font-semibold text-white hover:bg-action-hover active:bg-action-press disabled:opacity-60">
+        <button type="button" disabled={isPending} onClick={() => handleDecide("approve")} className="inline-flex min-h-11 items-center justify-center rounded-control bg-action px-5 text-body-md font-semibold text-white hover:bg-action-hover active:bg-action-press disabled:opacity-60">
           Allow
         </button>
       </div>

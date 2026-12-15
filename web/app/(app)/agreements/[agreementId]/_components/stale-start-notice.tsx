@@ -8,7 +8,7 @@ import { STALE_START_DAYS, formatTermDate, isStaleStart, isTermStart } from "@/d
 export function StaleStartNotice({ start }: { start: string }) {
   if (!isTermStart(start) || !isStaleStart(start, new Date())) return null;
   return (
-    <p role="status" data-testid="stale-start-notice" className="flex items-start gap-1.5 text-[12px] font-medium text-amber-700">
+    <p role="status" data-testid="stale-start-notice" className="flex items-start gap-1.5 text-label-sm font-medium text-amber-700">
       <TriangleAlertIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
       <span>{`${formatTermDate(start)} is more than ${STALE_START_DAYS} days in the past. It prints on the agreement, so check the year.`}</span>
     </p>

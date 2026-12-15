@@ -134,7 +134,7 @@ function LineEditor({
             const other = lines.find((line) => line.id !== draft.id && line.equipment.some((covered) => covered.id === type.id));
             const isOn = draft.typeIds.includes(type.id);
             return (
-              <label key={type.id} className="flex min-h-11 items-center gap-2.5 text-[14px] lg:min-h-9">
+              <label key={type.id} className="flex min-h-11 items-center gap-2.5 text-body-md lg:min-h-9">
                 <input
                   type="checkbox"
                   checked={isOn}
@@ -143,7 +143,7 @@ function LineEditor({
                 />
                 <span>
                   {type.name} <span className="tabular-nums text-ink-2">{type.units ?? 0}</span>
-                  {other && !isOn && <span className="text-[12px] text-ink-2"> (on {frequencyLabel(other.visitMonths).toLowerCase()} line, moves here)</span>}
+                  {other && !isOn && <span className="text-label-sm text-ink-2"> (on {frequencyLabel(other.visitMonths).toLowerCase()} line, moves here)</span>}
                 </span>
               </label>
             );
@@ -283,7 +283,7 @@ export function LinesSection({
             const months = choice ? recipeFor(choice).months : [];
             const line = lines.find((candidate) => sameMonths(candidate.visitMonths, months));
             return (
-              <li key={type.code} className="flex flex-wrap items-center justify-between gap-2 text-[14px]">
+              <li key={type.code} className="flex flex-wrap items-center justify-between gap-2 text-body-md">
                 <span>
                   <span className="font-semibold">{type.name}</span>, {units(type.assetCount)}, is not on any line.
                 </span>
@@ -306,15 +306,15 @@ export function LinesSection({
         bare
         footer={
           <div className="flex items-baseline justify-between border-t border-hairline px-5 py-3">
-            <p className="text-[14px] font-semibold">Total a year</p>
+            <p className="text-body-md font-semibold">Total a year</p>
             <p className="text-right">
               <span className="text-[17px] font-extrabold tabular-nums">{money(totalCents)}</span>
-              <span className="block text-[12px] text-ink-2">Before tax</span>
+              <span className="block text-label-sm text-ink-2">Before tax</span>
             </p>
           </div>
         }
       >
-        <div className="hidden grid-cols-[minmax(0,1fr)_9rem_6.5rem_6.5rem_5.5rem] gap-x-3 border-b border-hairline px-5 py-2 text-[12px] font-medium text-ink-2 md:grid">
+        <div className="hidden grid-cols-[minmax(0,1fr)_9rem_6.5rem_6.5rem_5.5rem] gap-x-3 border-b border-hairline px-5 py-2 text-label-sm font-medium text-ink-2 md:grid">
           <span>Service line</span>
           <span>Visits</span>
           <span className="text-right">A visit</span>
@@ -329,14 +329,14 @@ export function LinesSection({
                 <LineEditor initial={draftOf(line)} lines={lines} choices={choices} words={words} onSave={handleSave} onCancel={() => setEditing(null)} />
               </li>
             ) : (
-              <li key={line.id} className="grid grid-cols-2 items-center gap-x-3 gap-y-1 px-5 py-3 text-[14px] md:grid-cols-[minmax(0,1fr)_9rem_6.5rem_6.5rem_5.5rem]">
+              <li key={line.id} className="grid grid-cols-2 items-center gap-x-3 gap-y-1 px-5 py-3 text-body-md md:grid-cols-[minmax(0,1fr)_9rem_6.5rem_6.5rem_5.5rem]">
                 <span className="col-span-2 flex min-w-0 flex-col md:col-span-1">
                   <span className="font-semibold break-words">{line.description}</span>
-                  <span className="text-[12px] text-ink-2">{line.equipment.map((type) => type.name).join(", ")}</span>
+                  <span className="text-label-sm text-ink-2">{line.equipment.map((type) => type.name).join(", ")}</span>
                 </span>
                 <span className="col-span-2 text-ink-nav md:col-span-1">
                   {monthsText(line.visitMonths)}
-                  <span className="block text-[12px] text-ink-2">
+                  <span className="block text-label-sm text-ink-2">
                     {line.visitsPerYear} a year, {units(unitsOf(line))}
                   </span>
                 </span>

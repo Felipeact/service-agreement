@@ -14,7 +14,7 @@ export function ContactTrigger({ customer }: { customer: CustomerSummary }) {
   const open = useContext(OpenContext);
   const contact = customer.primaryContact;
   return (
-    <button type="button" aria-haspopup="dialog" onClick={open} className="relative z-10 flex min-h-11 min-w-0 items-center text-left text-[12px] text-ink-2 lg:min-h-0">
+    <button type="button" aria-haspopup="dialog" onClick={open} className="relative z-10 flex min-h-11 min-w-0 items-center text-left text-label-sm text-ink-2 lg:min-h-0">
       <span className="truncate">{contact ?? "No contact yet"}</span>
     </button>
   );
@@ -46,7 +46,7 @@ export function CustomerSheet({ customer, canEdit, children }: { customer: Custo
         title={customer.name}
         sub={`${customer.agreementCount} ${customer.agreementCount === 1 ? "agreement" : "agreements"} · ${customer.siteCount} ${customer.siteCount === 1 ? "site" : "sites"} · ${customer.active ? "Active" : "Inactive"}`}
       >
-        <div className="flex flex-col gap-4 text-[14px]">
+        <div className="flex flex-col gap-4 text-body-md">
           <p className="flex items-center gap-3">
             <UserIcon aria-hidden="true" className="size-4 text-action" />
             <span>
@@ -70,7 +70,7 @@ export function CustomerSheet({ customer, canEdit, children }: { customer: Custo
               </a>
             </p>
           )}
-          {customer.agreementNumbers.length > 0 && <p className="font-mono text-[12px] text-ink-2">{customer.agreementNumbers.join(" · ")}</p>}
+          {customer.agreementNumbers.length > 0 && <p className="font-mono text-label-sm text-ink-2">{customer.agreementNumbers.join(" · ")}</p>}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             {canEdit && customer.primaryContactId && <LinkButton href={`/contacts/${customer.primaryContactId}/edit`}>Edit contact</LinkButton>}
             <Link href={`/customers/${customer.id}`} className="inline-flex h-11 shrink-0 items-center justify-center rounded-control bg-action px-4 text-[13px] font-semibold whitespace-nowrap text-surface shadow-md shadow-action/20 transition-colors hover:bg-action-hover lg:h-[38px]">
