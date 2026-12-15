@@ -49,6 +49,7 @@ export const RECIPES: Recipe[] = [
   plain("contact_roles"),
   plain("members"),
   plain("search"),
+  plain("search_in_database"),
   plain("type_editor"),
   { name: "item_vocabulary", parts: ["fixture.sql", SEED_BODY, "item_vocabulary.sql"] },
   plain("synonyms_as_data"),

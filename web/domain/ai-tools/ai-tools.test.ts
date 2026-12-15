@@ -28,8 +28,11 @@ describe("parseToolCall", () => {
   });
 
   test("defaults and bounds the result count", () => {
-    expect(parseToolCall("search_customers", {})).toEqual({ ok: true, call: { tool: "search_customers", query: "", limit: 10 } });
+    expect(parseToolCall("search_customers", {})).toEqual({ ok: true, call: { tool: "search_customers", query: "", limit: 10, offset: 0 } });
     expect(parseToolCall("search_customers", { limit: 26 }).ok).toBe(false);
+    expect(parseToolCall("search_agreements", { offset: 25 })).toMatchObject({ ok: true, call: { offset: 25 } });
+    expect(parseToolCall("search_technical_reports", { offset: 1.5 }).ok).toBe(false);
+    expect(parseToolCall("search_customers", { offset: 10_001 }).ok).toBe(false);
     expect(parseToolCall("search_customers", { limit: 1.5 }).ok).toBe(false);
   });
 

@@ -121,6 +121,7 @@ import { supabaseStripeEvents } from "@/infrastructure/supabase/stripe-events";
 import { supabaseSignedCopyReader } from "@/infrastructure/supabase/signed-copy";
 import { supabaseImportReviewReader, supabaseImportRowStore } from "@/infrastructure/supabase/import-review";
 import { supabaseTaskLibraryReader, supabaseTaskLibraryStore } from "@/infrastructure/supabase/task-library";
+import { supabaseAgreementSearch, supabaseCustomerSearch, supabaseTechnicalReportSearch } from "@/infrastructure/supabase/search";
 import { supabaseReportConfirmation, supabaseTechnicalReportContracts, supabaseTechnicalReportLifecycle, supabaseTechnicalReportReader, supabaseTechnicalReportWriter } from "@/infrastructure/supabase/technical-reports";
 import { supabaseInvitationAcceptor, supabaseInvitationLinkSender, supabaseMemberAdmin, supabaseMemberRoster } from "@/infrastructure/supabase/members";
 import { supabaseImportHistory, supabaseImportJobReader, supabaseImportJobStore } from "@/infrastructure/supabase/imports";
@@ -650,7 +651,9 @@ export type BillingContainer = Awaited<ReturnType<typeof getBillingContainer>>;
 function aiToolRunner(supabase: SupabaseClient<Database>, source: "mcp" | "api" | "app", audit: ToolAudit, writesEnabled: boolean) {
   const agreementReader = supabaseAgreementReader(supabase);
   return makeRunAiTool({
-    agreements: supabaseAgreementLister(supabase),
+    agreements: supabaseAgreementSearch(supabase),
+    customerSearch: supabaseCustomerSearch(supabase),
+    technicalReportSearch: supabaseTechnicalReportSearch(supabase),
     agreementReader,
     agreementStore: supabaseAgreementStore(supabase),
     customerStore: supabaseCustomerStore(supabase),

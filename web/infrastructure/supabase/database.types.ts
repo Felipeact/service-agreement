@@ -1685,6 +1685,46 @@ export type Database = {
         Args: { p_agreement_id: string; p_note: string }
         Returns: undefined
       }
+      search_agreements: {
+        Args: {
+          p_expiring_from: string | null
+          p_expiring_to: string | null
+          p_limit: number
+          p_offset: number
+          p_query: string
+          p_site_id: string | null
+          p_status: string | null
+        }
+        Returns: {
+          annual_cents: number | null
+          contract_status: string | null
+          customer: string
+          id: string
+          number: string | null
+          site: string
+          status: string
+          term_end: string | null
+          updated_at: string
+          version_no: number
+        }[]
+      }
+      find_customer_by_name: {
+        Args: { p_name: string }
+        Returns: { id: string; name: string }[]
+      }
+      search_customers: {
+        Args: { p_limit: number; p_offset: number; p_query: string }
+        Returns: {
+          agreement_count: number
+          annual_cents: number
+          id: string
+          name: string
+          primary_contact: string | null
+          primary_email: string | null
+          primary_phone: string | null
+          site_count: number
+        }[]
+      }
       search_records: {
         Args: { p_limit: number; p_query: string }
         Returns: {
@@ -1696,6 +1736,21 @@ export type Database = {
           site_name: string
           title: string
           type_name: string
+        }[]
+      }
+      search_technical_reports: {
+        Args: { p_limit: number; p_offset: number; p_query: string; p_status: string | null }
+        Returns: {
+          author_name: string
+          client_name: string
+          id: string
+          kind: string
+          number: number
+          site_address: string | null
+          status: string
+          unit_count: number
+          version: number
+          work_date: string
         }[]
       }
       send_agreement:
