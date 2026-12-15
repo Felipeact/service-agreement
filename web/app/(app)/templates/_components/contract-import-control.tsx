@@ -44,22 +44,22 @@ export function ContractImportControl({ importAction, dirty, onImported }: Props
 
   return (
     <div className="flex max-w-3xl flex-col gap-2 rounded-control border border-hairline p-3">
-      <label htmlFor="contract-import-file" className="text-[13px] font-medium text-ink">
+      <label htmlFor="contract-import-file" className="text-body-md font-medium text-ink">
         Import your existing contract (Word or PDF)
       </label>
-      <input ref={input} id="contract-import-file" type="file" accept={CONTRACT_IMPORT_ACCEPT} disabled={pending} className="min-h-11 w-full text-[13px] text-ink-2" />
+      <input ref={input} id="contract-import-file" type="file" accept={CONTRACT_IMPORT_ACCEPT} disabled={pending} className="min-h-11 w-full text-body-md text-ink-2" />
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" disabled={pending} onClick={run}>
           {pending ? "Reading…" : "Read my contract"}
         </Button>
         {pending && (
-          <p role="status" className="text-[13px] text-ink-2">
+          <p role="status" className="text-body-md text-ink-2">
             Claude is reading your contract. This can take up to a minute.
           </p>
         )}
       </div>
       {failure && (
-        <p role="alert" className="text-[13px] font-medium text-danger">
+        <p role="alert" className="text-body-md font-medium text-danger">
           {IMPORT_MESSAGES[failure]}
         </p>
       )}

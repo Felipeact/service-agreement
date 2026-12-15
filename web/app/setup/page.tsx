@@ -29,7 +29,7 @@ export default function SetupPage() {
     <main>
       <Suspense
         fallback={
-          <p role="status" className="px-4 py-12 text-[13px] text-ink-2">
+          <p role="status" className="px-4 py-12 text-body-md text-ink-2">
             Loading…
           </p>
         }

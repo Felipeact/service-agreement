@@ -169,7 +169,7 @@ export function RichDocumentEditor<V extends RichValues>(props: Props<V>) {
       <form onSubmit={submit} noValidate className="flex min-w-0 flex-col gap-4">
         <div className="z-20 overflow-hidden rounded-panel border border-hairline bg-surface shadow-card">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
-            <Link href={cancelHref} className="inline-flex min-h-11 items-center gap-1 rounded-control px-1.5 text-[13px] font-medium text-ink-2 hover:text-ink lg:min-h-8">
+            <Link href={cancelHref} className="inline-flex min-h-11 items-center gap-1 rounded-control px-1.5 text-body-md font-medium text-ink-2 hover:text-ink lg:min-h-8">
               <span aria-hidden="true">←</span> Templates
             </Link>
             <div className="min-w-0 flex-1 basis-48">{heading}</div>
@@ -195,7 +195,7 @@ export function RichDocumentEditor<V extends RichValues>(props: Props<V>) {
                       if (each === "preview") setPreviewValues(current());
                       setMode(each);
                     }}
-                    className="inline-flex min-h-11 items-center rounded-[6px] px-3 text-[13px] font-semibold text-ink-2 aria-pressed:bg-ink aria-pressed:text-surface lg:min-h-8"
+                    className="inline-flex min-h-11 items-center rounded-[6px] px-3 text-body-md font-semibold text-ink-2 aria-pressed:bg-ink aria-pressed:text-surface lg:min-h-8"
                   >
                     {each === "edit" ? "Edit" : "Preview"}
                   </button>
@@ -218,7 +218,7 @@ export function RichDocumentEditor<V extends RichValues>(props: Props<V>) {
                       role="tab"
                       aria-selected={tab === each}
                       onClick={() => setTab(each)}
-                      className="min-h-11 rounded-t-control px-4 text-[13px] font-semibold text-ink-2 aria-selected:bg-board aria-selected:text-ink lg:min-h-9"
+                      className="min-h-11 rounded-t-control px-4 text-body-md font-semibold text-ink-2 aria-selected:bg-board aria-selected:text-ink lg:min-h-9"
                     >
                       {each}
                     </button>
@@ -235,7 +235,7 @@ export function RichDocumentEditor<V extends RichValues>(props: Props<V>) {
                 {tab === "Page" && <PageTab doc={values.doc} onDoc={setDoc} hasHeader={hasHeader} onHeader={showHeader} onResetHeader={resetHeader} companyAccent={env.accent} />}
               </div>
               {upload.error && (
-                <p role="alert" className="border-t border-hairline px-3 py-2 text-[13px] font-medium text-danger">
+                <p role="alert" className="border-t border-hairline px-3 py-2 text-body-md font-medium text-danger">
                   {upload.error}
                 </p>
               )}
@@ -247,7 +247,7 @@ export function RichDocumentEditor<V extends RichValues>(props: Props<V>) {
         {(messages.length > 0 || warnings.length > 0) && (
           <section aria-label="Before you save" className="flex flex-col gap-1 rounded-panel border border-hairline bg-surface px-4 py-3 shadow-card">
             <h2 className="text-body-md font-semibold">Before you save</h2>
-            <ul className="flex flex-col gap-1 text-[13px]">
+            <ul className="flex flex-col gap-1 text-body-md">
               {messages.map((message) => (
                 <li key={message} role="alert" className="font-medium text-danger">
                   {message}
@@ -345,7 +345,7 @@ export function RichDocumentEditor<V extends RichValues>(props: Props<V>) {
             <span>{(JSON.stringify(values.content).match(/"type":"section"/g) ?? []).length} live sections</span>
             {/* Below the widest layout a selected part's options open in a sheet. */}
             {selected && (
-              <button type="button" onClick={() => setOptionsOpen(true)} className="ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-full bg-action px-4 text-[13px] font-semibold text-surface lg:hidden">
+              <button type="button" onClick={() => setOptionsOpen(true)} className="ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-full bg-action px-4 text-body-md font-semibold text-surface lg:hidden">
                 <SlidersHorizontal className="size-4" aria-hidden="true" /> Options
               </button>
             )}

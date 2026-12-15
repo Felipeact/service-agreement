@@ -7,7 +7,7 @@ import { initialsOf } from "@/lib/initials";
 import { clearAllDrafts } from "@/lib/offline-draft";
 import { roleLabel } from "./sidebar-account";
 
-const ITEM = "flex min-h-9 cursor-pointer items-center gap-2 rounded-control px-2 text-[13px] text-ink outline-none data-[highlighted]:bg-board";
+const ITEM = "flex min-h-9 cursor-pointer items-center gap-2 rounded-control px-2 text-body-md text-ink outline-none data-[highlighted]:bg-board";
 
 /**
  * The signed-in member's chip at the right of the top bar, with the menu its arrow promises: who they are, Settings,
@@ -35,7 +35,7 @@ export function UserMenu({ email, role, orgName, canManageBilling, signOut }: { 
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60 rounded-panel border border-hairline bg-surface p-1 shadow-lift">
         <DropdownMenuLabel className="flex flex-col gap-0.5 px-2 py-2 font-normal">
-          <span className="truncate text-[13px] font-semibold text-ink">{email}</span>
+          <span className="truncate text-body-md font-semibold text-ink">{email}</span>
           <span className="truncate text-label-sm text-ink-2">{`${roleLabel(role) ?? "Member"} · ${orgName}`}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-hairline" />

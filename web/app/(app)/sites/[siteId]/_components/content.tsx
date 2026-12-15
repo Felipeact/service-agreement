@@ -68,7 +68,7 @@ export function SiteRegisterView({ site, initialQuery = "", role, newAgreement, 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-6">
-        <Link href={`/customers/${site.customerId}`} className="inline-flex min-h-11 items-center gap-1 text-[13px] font-semibold text-action hover:underline lg:min-h-8">
+        <Link href={`/customers/${site.customerId}`} className="inline-flex min-h-11 items-center gap-1 text-body-md font-semibold text-action hover:underline lg:min-h-8">
           <span aria-hidden="true">←</span> {site.customerName}
         </Link>
         <PageHeader

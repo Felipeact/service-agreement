@@ -25,7 +25,7 @@ type StatCardProps = {
 export function StatCard({ label, value, unit, note, indicator, className }: StatCardProps) {
   return (
     <div data-slot="stat-card" className={cn("flex flex-col gap-1 rounded-panel border border-hairline bg-surface p-4 shadow-card", className)}>
-      <p className="text-[13px] font-medium text-ink-2">{label}</p>
+      <p className="text-body-md font-medium text-ink-2">{label}</p>
       <div className="flex items-end justify-between gap-2">
         <p className="text-[26px] leading-9 font-bold tracking-tight text-ink">
           {value}

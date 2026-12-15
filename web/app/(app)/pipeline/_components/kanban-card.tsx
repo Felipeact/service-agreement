@@ -37,7 +37,7 @@ export function KanbanCard({ card, index = 0 }: { card: PipelineCard; index?: nu
       <h3 className={`mt-2.5 text-[15px] leading-snug tracking-tight ${closed ? "font-medium" : "font-semibold"}`}>{card.site}</h3>
       {showCustomer && <p className="text-label-sm text-ink-2">{card.customer}</p>}
       {(card.attention || followUp) && (
-        <ul className="mt-2 flex flex-col gap-0.5 text-[13px] font-semibold text-attention-fg">
+        <ul className="mt-2 flex flex-col gap-0.5 text-body-md font-semibold text-attention-fg">
           {card.attention && <li>{card.attention}</li>}
           {followUp && <li>{followUp}</li>}
         </ul>

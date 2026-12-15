@@ -24,7 +24,7 @@ export function ContactTrigger({ customer }: { customer: CustomerSummary }) {
 export function DetailsTrigger() {
   const open = useContext(OpenContext);
   return (
-    <button type="button" aria-haspopup="dialog" onClick={open} className="-mr-2 inline-flex h-11 items-center rounded-control px-3 text-[13px] font-semibold text-action hover:bg-board after:absolute after:inset-0 lg:h-[38px]">
+    <button type="button" aria-haspopup="dialog" onClick={open} className="-mr-2 inline-flex h-11 items-center rounded-control px-3 text-body-md font-semibold text-action hover:bg-board after:absolute after:inset-0 lg:h-[38px]">
       View details
     </button>
   );
@@ -73,7 +73,7 @@ export function CustomerSheet({ customer, canEdit, children }: { customer: Custo
           {customer.agreementNumbers.length > 0 && <p className="font-mono text-label-sm text-ink-2">{customer.agreementNumbers.join(" · ")}</p>}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             {canEdit && customer.primaryContactId && <LinkButton href={`/contacts/${customer.primaryContactId}/edit`}>Edit contact</LinkButton>}
-            <Link href={`/customers/${customer.id}`} className="inline-flex h-11 shrink-0 items-center justify-center rounded-control bg-action px-4 text-[13px] font-semibold whitespace-nowrap text-surface shadow-md shadow-action/20 transition-colors hover:bg-action-hover lg:h-[38px]">
+            <Link href={`/customers/${customer.id}`} className="inline-flex h-11 shrink-0 items-center justify-center rounded-control bg-action px-4 text-body-md font-semibold whitespace-nowrap text-surface shadow-md shadow-action/20 transition-colors hover:bg-action-hover lg:h-[38px]">
               Open customer
             </Link>
           </div>

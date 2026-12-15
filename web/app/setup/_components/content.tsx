@@ -48,8 +48,8 @@ export function CatalogReview({ groups, words }: { groups: SetupCatalogGroup[]; 
         <h2 id="catalog-title" className="text-[15px] font-semibold tracking-tight">
           What we set up
         </h2>
-        <p className="text-[13px] font-medium text-ink">No types yet</p>
-        <p className="text-[13px] text-ink-2">
+        <p className="text-body-md font-medium text-ink">No types yet</p>
+        <p className="text-body-md text-ink-2">
           Your {words.plural} will appear here once your catalog is set up.
         </p>
       </section>
@@ -61,11 +61,11 @@ export function CatalogReview({ groups, words }: { groups: SetupCatalogGroup[]; 
         <h2 id="catalog-title" className="text-[15px] font-semibold tracking-tight">
           What we set up
         </h2>
-        <p className="text-[13px] text-ink-2">Your starter catalog, with a checklist for each type.</p>
+        <p className="text-body-md text-ink-2">Your starter catalog, with a checklist for each type.</p>
       </div>
       {groups.map((group) => (
         <div key={group.pack ?? "added"} className="flex flex-col gap-2">
-          <p className="text-[13px] font-semibold text-ink">
+          <p className="text-body-md font-semibold text-ink">
             {group.label} <span className="font-normal text-ink-2">· {group.countText}</span>
           </p>
           <ul className="flex flex-wrap gap-1.5">
@@ -126,7 +126,7 @@ export function SetupView({ settings, groups, words, action, initialState = IDLE
             <TextInput id="accentColor" name="accentColor" label="Accent colour" placeholder="#1f6f8b" defaultValue={values.accentColor} error={errors.accentColor} />
             <TextInput id="itemSingular" name="itemSingular" label="Item, singular" defaultValue={values.itemSingular} error={errors.itemSingular} />
             <TextInput id="itemPlural" name="itemPlural" label="Item, plural" defaultValue={values.itemPlural} error={errors.itemPlural} />
-            <p className="text-[13px] text-ink-2 sm:col-span-2">
+            <p className="text-body-md text-ink-2 sm:col-span-2">
               What you call the things you service, as customers read it, for example &ldquo;station&rdquo; and &ldquo;stations&rdquo;. Use one word for both if it has no plural.
             </p>
           </div>
@@ -144,7 +144,7 @@ export function SetupView({ settings, groups, words, action, initialState = IDLE
             Skip for now
           </Button>
           {(state.status === "forbidden" || state.status === "unavailable") && (
-            <p role="alert" className="text-[13px] font-medium text-danger">
+            <p role="alert" className="text-body-md font-medium text-danger">
               {MESSAGES[state.status]}
             </p>
           )}

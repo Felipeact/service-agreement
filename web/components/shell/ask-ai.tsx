@@ -212,7 +212,7 @@ export function AskAi({ actions }: { actions: AskAiActions }) {
                   <SparklesIcon className="size-9 text-violet-600" />
                 </span>
                 <h3 className="text-[22px] leading-7 font-semibold tracking-tight text-ink">Let&apos;s chat!</h3>
-                <p className="max-w-[320px] text-[13px] text-ink-nav">
+                <p className="max-w-[320px] text-body-md text-ink-nav">
                   {itemText("I can look through your agreements, and set things up for you: create a customer, a site and its equipment, and start the agreement. Attach an equipment list (Excel, CSV, Word or PDF) with the paperclip and tell me which customer and site it is for.", words)}
                 </p>
                 <div className="mt-2 flex w-full flex-col gap-2.5">
@@ -221,7 +221,7 @@ export function AskAi({ actions }: { actions: AskAiActions }) {
                       key={suggestion}
                       type="button"
                       onClick={() => handleAsk(index === 0 ? `I want to ${startFromList.charAt(0).toLowerCase()}${startFromList.slice(1)}. Ask me whatever you need, and tell me when to attach the list.` : suggestion)}
-                      className="flex min-h-11 w-full items-center justify-between gap-3 rounded-full border border-hairline bg-surface px-4 text-left text-[13px] font-medium text-ink transition-colors hover:border-action hover:bg-action-tint"
+                      className="flex min-h-11 w-full items-center justify-between gap-3 rounded-full border border-hairline bg-surface px-4 text-left text-body-md font-medium text-ink transition-colors hover:border-action hover:bg-action-tint"
                     >
                       {suggestion}
                       <ArrowRightIcon aria-hidden="true" className="size-4 shrink-0 text-action" />
@@ -234,7 +234,7 @@ export function AskAi({ actions }: { actions: AskAiActions }) {
                 {entries.map((entry, index) => (
                   <li
                     key={index}
-                    className={entry.role === "user" ? "flex max-w-[88%] flex-col items-end gap-1.5 self-end rounded-card rounded-br-sm bg-action px-3.5 py-2 text-[13px] whitespace-pre-wrap text-white" : `flex max-w-[94%] flex-col items-start gap-2 self-start rounded-card rounded-tl-sm px-3.5 py-2 text-[13px] whitespace-pre-wrap ${entry.error ? "bg-danger-tint text-danger" : "bg-surface text-ink ring-1 ring-hairline"}`}
+                    className={entry.role === "user" ? "flex max-w-[88%] flex-col items-end gap-1.5 self-end rounded-card rounded-br-sm bg-action px-3.5 py-2 text-body-md whitespace-pre-wrap text-white" : `flex max-w-[94%] flex-col items-start gap-2 self-start rounded-card rounded-tl-sm px-3.5 py-2 text-body-md whitespace-pre-wrap ${entry.error ? "bg-danger-tint text-danger" : "bg-surface text-ink ring-1 ring-hairline"}`}
                   >
                     {entry.fileName && (
                       <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/20 px-2 py-0.5 text-label-sm">
@@ -250,7 +250,7 @@ export function AskAi({ actions }: { actions: AskAiActions }) {
                             key={link.path}
                             type="button"
                             onClick={() => handleLink(link)}
-                            className="inline-flex min-h-11 items-center rounded-full bg-action px-4 text-[13px] font-semibold text-white hover:bg-action-hover lg:min-h-9"
+                            className="inline-flex min-h-11 items-center rounded-full bg-action px-4 text-body-md font-semibold text-white hover:bg-action-hover lg:min-h-9"
                           >
                             {link.label}
                           </button>
@@ -260,7 +260,7 @@ export function AskAi({ actions }: { actions: AskAiActions }) {
                   </li>
                 ))}
                 {isPending && (
-                  <li role="status" className="self-start text-[13px] text-ink-2">
+                  <li role="status" className="self-start text-body-md text-ink-2">
                     {file ? "Reading the list and working on it…" : "Working on it…"}
                   </li>
                 )}

@@ -10,7 +10,7 @@ import { SearchIcon } from "lucide-react";
 import { DEFAULT_ITEM_WORDS, itemText, type ItemWords } from "@/domain/org-settings";
 
 const ROW = "flex min-h-11 min-w-0 flex-col justify-center gap-0.5 px-4 py-2 hover:bg-ground lg:min-h-0";
-const TITLE = "text-[13px] font-semibold break-words text-action";
+const TITLE = "text-body-md font-semibold break-words text-action";
 const DETAIL = "flex min-w-0 flex-wrap gap-x-2 text-label-sm break-words text-ink-2";
 
 function Group<T extends { id: string }>({ title, group, row }: { title: string; group: SearchGroup<T>; row: (hit: T) => ReactNode }) {

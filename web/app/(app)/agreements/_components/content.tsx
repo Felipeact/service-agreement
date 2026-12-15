@@ -140,7 +140,7 @@ export function AgreementsListView({ rows, filter, role, newAgreement: newAgreem
                 key={segment.label}
                 href={segment.href}
                 aria-current={segment.active ? "true" : undefined}
-                className={`inline-flex h-11 shrink-0 items-center rounded-control px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 lg:h-9 ${
+                className={`inline-flex h-11 shrink-0 items-center rounded-control px-3.5 text-body-md font-medium whitespace-nowrap transition-colors duration-150 lg:h-9 ${
                   segment.active ? "bg-action-tint font-semibold text-action-press" : "text-ink-nav hover:bg-board hover:text-ink"
                 }`}
               >
@@ -154,7 +154,7 @@ export function AgreementsListView({ rows, filter, role, newAgreement: newAgreem
           <Link
             href={agreementsHref(filter, filter.status, !filter.expiring)}
             aria-current={filter.expiring ? "true" : undefined}
-            className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-control border px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 lg:h-[34px] ${
+            className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-control border px-3.5 text-body-md font-medium whitespace-nowrap transition-colors duration-150 lg:h-[34px] ${
               filter.expiring ? "border-action bg-action-tint text-action" : "border-hairline bg-surface text-ink hover:bg-ground"
             }`}
           >
@@ -166,7 +166,7 @@ export function AgreementsListView({ rows, filter, role, newAgreement: newAgreem
       </div>
 
       {filter.siteId && (
-        <p className="flex flex-wrap items-center gap-2 text-[13px] text-ink-2">
+        <p className="flex flex-wrap items-center gap-2 text-body-md text-ink-2">
           Showing one site.
           <Link href={agreementsHref({ ...filter, siteId: undefined }, filter.status, filter.expiring)} className="inline-flex min-h-11 items-center font-medium text-action lg:min-h-0">
             Show every site
@@ -229,7 +229,7 @@ export function AgreementsListView({ rows, filter, role, newAgreement: newAgreem
                       <span className="text-label-sm text-ink-2">{`${row.number ?? "Draft"} · v${row.versionNo}`}</span>
                     </span>
                   </span>
-                  <span className="col-span-2 min-w-0 text-[13px] text-ink-2 md:col-span-1">{row.customer}</span>
+                  <span className="col-span-2 min-w-0 text-body-md text-ink-2 md:col-span-1">{row.customer}</span>
                   <span className="col-span-2 flex flex-wrap items-center gap-x-2 gap-y-1 md:col-span-1">
                     {stage ? <StatusPill stage={stage} label={statusLabel(row.status)} filled /> : <StatusPill tone="neutral" label={statusLabel(row.status)} />}
                   </span>

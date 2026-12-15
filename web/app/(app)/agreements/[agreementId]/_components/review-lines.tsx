@@ -119,21 +119,21 @@ export function ReviewBanner() {
 
   if (isReviewing) {
     return (
-      <p role="status" className="rounded-panel border border-violet-200 bg-violet-50 px-4 py-3 text-[13px] text-violet-800">
+      <p role="status" className="rounded-panel border border-violet-200 bg-violet-50 px-4 py-3 text-body-md text-violet-800">
         Reviewing the whole agreement: equipment, service lines, visits, prices and term…
       </p>
     );
   }
   if (failure) {
     return (
-      <p role="alert" className="rounded-panel border border-hairline bg-surface px-4 py-3 text-[13px] font-medium text-danger">
+      <p role="alert" className="rounded-panel border border-hairline bg-surface px-4 py-3 text-body-md font-medium text-danger">
         {failure}
       </p>
     );
   }
   if (applyState.status === "applied") {
     return (
-      <p role="status" className="rounded-panel border border-hairline bg-surface px-4 py-3 text-[13px] text-ink-2">
+      <p role="status" className="rounded-panel border border-hairline bg-surface px-4 py-3 text-body-md text-ink-2">
         {`Applied. The agreement now has ${applyState.lines} service ${applyState.lines === 1 ? "line" : "lines"}.`}
       </p>
     );
@@ -148,11 +148,11 @@ export function ReviewBanner() {
         <SparklesIcon className="mt-0.5 size-4 shrink-0 text-violet-700" aria-hidden="true" />
         <div className="flex min-w-0 flex-col gap-1">
           <h2 className="text-[15px] font-semibold text-violet-900">AI review of this agreement</h2>
-          <p className="text-[13px] text-violet-900">{ready.summary}</p>
+          <p className="text-body-md text-violet-900">{ready.summary}</p>
           {ready.source === "standard" && <p className="text-label-sm font-medium text-attention-fg">Standard plan shown: the AI review could not run.</p>}
         </div>
       </div>
-      <dl className="grid grid-cols-1 gap-2 text-[13px] sm:grid-cols-3">
+      <dl className="grid grid-cols-1 gap-2 text-body-md sm:grid-cols-3">
         <div>
           <dt className="text-violet-800">Now, per year</dt>
           <dd className="font-semibold tabular-nums">{formatCadExact(ready.diff.totalFromCents)}</dd>
@@ -167,7 +167,7 @@ export function ReviewBanner() {
         </div>
       </dl>
       {applyFailure && (
-        <p role="alert" className="text-[13px] font-medium text-danger">
+        <p role="alert" className="text-body-md font-medium text-danger">
           {applyFailure}
         </p>
       )}
@@ -215,14 +215,14 @@ function SuggestedRow({ row }: { row: ProposalRow }) {
         <p className="text-label-sm text-ink-2">{line.equipment.join(", ")}</p>
         {line.reason && <p className="text-label-sm text-violet-800">{line.reason}</p>}
       </div>
-      <p className="text-[13px]">
+      <p className="text-body-md">
         <Was isChanged={changed("visitMonths")} before={before ? visits(before.visitMonths) : ""} after={visits(line.visitMonths)} />
       </p>
-      <p className="text-[13px] tabular-nums md:text-right">
+      <p className="text-body-md tabular-nums md:text-right">
         <Was isChanged={changed("costPerVisitCents")} before={before ? formatCadExact(before.costPerVisitCents) : ""} after={formatCadExact(line.costPerVisitCents)} />
         <span className="md:hidden"> a visit</span>
       </p>
-      <p className="text-[13px] font-semibold tabular-nums md:text-right">
+      <p className="text-body-md font-semibold tabular-nums md:text-right">
         {formatCadExact(line.annualCents)}
         <span className="font-normal md:hidden"> a year</span>
       </p>
@@ -246,7 +246,7 @@ export function ReviewableLines({ children, footer, bare = false }: { children: 
       className={bare ? (ready ? "border-y-2 border-violet-300" : "") : `overflow-hidden rounded-panel border bg-surface shadow-card ${ready ? "border-violet-400 ring-2 ring-violet-200" : "border-hairline"}`}
     >
       {bare ? (
-        ready && <p className="border-b border-violet-200 bg-violet-50 px-5 py-2 text-[13px] font-semibold text-violet-900">Suggested by the AI review. Apply all or Discard at the top of the page.</p>
+        ready && <p className="border-b border-violet-200 bg-violet-50 px-5 py-2 text-body-md font-semibold text-violet-900">Suggested by the AI review. Apply all or Discard at the top of the page.</p>
       ) : (
         <h2 className="border-b border-hairline px-4 py-3 text-[15px] font-semibold tracking-tight">{ready ? "Service lines: suggested" : "Service lines"}</h2>
       )}
@@ -259,12 +259,12 @@ export function ReviewableLines({ children, footer, bare = false }: { children: 
           </ul>
           {ready.diff.removed.length > 0 && (
             <details className="border-t border-hairline bg-ground">
-              <summary className="flex min-h-11 cursor-pointer items-center px-4 text-[13px] font-medium text-danger">
+              <summary className="flex min-h-11 cursor-pointer items-center px-4 text-body-md font-medium text-danger">
                 {`${ready.diff.removed.length} current ${ready.diff.removed.length === 1 ? "line" : "lines"} would be removed`}
               </summary>
               <ul className="divide-y divide-hairline border-t border-hairline">
                 {ready.diff.removed.map((line, index) => (
-                  <li key={index} className="flex flex-wrap justify-between gap-x-3 px-4 py-2 text-[13px] text-ink-2 line-through decoration-ink-2/60">
+                  <li key={index} className="flex flex-wrap justify-between gap-x-3 px-4 py-2 text-body-md text-ink-2 line-through decoration-ink-2/60">
                     <span className="min-w-0 break-words">{line.description}</span>
                     <span className="tabular-nums">{`${visits(line.visitMonths)} · ${formatCadExact(line.costPerVisitCents)}`}</span>
                   </li>

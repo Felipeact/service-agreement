@@ -36,7 +36,7 @@ export function ExtractPrompt({ pending, progress, state, resume = false, action
       </div>
       {state.status === "plan_limit" && <PlanLimitAlert message={state.message} billingHref={state.billingHref} />}
       {message && (
-        <p role="alert" className="text-[13px] font-medium text-danger">
+        <p role="alert" className="text-body-md font-medium text-danger">
           {message}
         </p>
       )}

@@ -19,7 +19,7 @@ function Alert({ message }: { message: string | null }) {
   const words = useItemWords();
   if (!message) return null;
   return (
-    <p role="alert" className="text-[13px] font-medium text-danger">
+    <p role="alert" className="text-body-md font-medium text-danger">
       {itemText(message, words)}
     </p>
   );
@@ -197,7 +197,7 @@ export function MapPrompt({ spelling, types, state, pending, index, action, sugg
         </Button>
       </div>
       {state.status === "mapped" && (
-        <p role="status" className="text-[13px] text-ink">{`Applied to ${state.rows} ${state.rows === 1 ? "row" : "rows"}`}</p>
+        <p role="status" className="text-body-md text-ink">{`Applied to ${state.rows} ${state.rows === 1 ? "row" : "rows"}`}</p>
       )}
       <Alert message={rowMessage(state)} />
     </form>
@@ -295,12 +295,12 @@ export function MappingSection({ spellings, types, map, suggest }: MappingSectio
           <span className="text-label-sm text-ink-2">Suggestions are a starting point: check the ones marked low confidence.</span>
         </div>
       )}
-      {note && <p role="alert" className="text-[13px] font-medium text-danger">{note}</p>}
+      {note && <p role="alert" className="text-body-md font-medium text-danger">{note}</p>}
       {spellings.map((spelling, index) => (
         <MapControl key={spelling.key} spelling={spelling} types={types} index={index} map={map} onMapped={setApplied} suggestion={suggestions[spelling.key]} />
       ))}
       {spellings.length === 0 && applied !== null && (
-        <p role="status" className="text-[13px] text-ink">{itemText(`Applied to ${applied} ${applied === 1 ? "row" : "rows"}. Every equipment type is recognised.`, words)}</p>
+        <p role="status" className="text-body-md text-ink">{itemText(`Applied to ${applied} ${applied === 1 ? "row" : "rows"}. Every equipment type is recognised.`, words)}</p>
       )}
       </div>
     </SectionPanel>
@@ -328,7 +328,7 @@ export function CommitPrompt({ label, siteName, added, blocked, confirming, pend
     <div className="flex flex-col gap-2">
       {confirming ? (
         <form action={action} className="flex flex-col gap-2">
-          <p className="text-[13px] font-medium text-ink">{`Add ${added} ${added === 1 ? "asset" : "assets"} to ${siteName}? Skipped rows stay on the import.`}</p>
+          <p className="text-body-md font-medium text-ink">{`Add ${added} ${added === 1 ? "asset" : "assets"} to ${siteName}? Skipped rows stay on the import.`}</p>
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" variant="primary" disabled={pending}>
               {pending ? "Adding…" : "Add assets"}
@@ -344,7 +344,7 @@ export function CommitPrompt({ label, siteName, added, blocked, confirming, pend
           </Button>
         </div>
       )}
-      {blocked && <p className="text-[13px] text-ink-2">{blocked}</p>}
+      {blocked && <p className="text-body-md text-ink-2">{blocked}</p>}
       <Alert message={commitMessage(state)} />
     </div>
   );

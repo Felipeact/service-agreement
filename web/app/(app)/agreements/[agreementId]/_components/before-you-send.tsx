@@ -58,7 +58,7 @@ export function BeforeYouSend({ number, items, term, recipient, words = DEFAULT_
           </li>
         ))}
       </ul>
-      <label className="flex flex-col gap-1 text-[13px] font-medium">
+      <label className="flex flex-col gap-1 text-body-md font-medium">
         Term starts
         <input
           type="date"

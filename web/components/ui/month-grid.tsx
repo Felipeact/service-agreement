@@ -1,11 +1,11 @@
 import { MONTH_PRESETS, MONTH_SHORT, PRESET_LABELS, type MonthPreset } from "@/domain/agreement";
 import { Button } from "@/components/ui/button";
 
-const legend = "text-[13px] font-medium text-ink";
+const legend = "text-body-md font-medium text-ink";
 export const monthBox = "size-4 shrink-0 accent-action";
 /** A checkbox and its label as one 44px target (34px on desktop); a checked one wears the action tint. */
 export const monthChoice =
-  "flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control border border-hairline bg-surface text-[13px] text-ink has-[:checked]:border-action has-[:checked]:bg-action-tint lg:min-h-[34px]";
+  "flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control border border-hairline bg-surface text-body-md text-ink has-[:checked]:border-action has-[:checked]:bg-action-tint lg:min-h-[34px]";
 
 const PRESETS = Object.keys(MONTH_PRESETS) as MonthPreset[];
 

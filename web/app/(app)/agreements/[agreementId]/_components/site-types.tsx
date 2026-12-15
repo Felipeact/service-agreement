@@ -35,7 +35,7 @@ function Failure({ state, siteId, words }: { state: SiteEditState; siteId: strin
   const message = failure(state, siteId);
   if (!message) return null;
   return (
-    <p role="alert" className="text-[13px] font-medium text-danger">
+    <p role="alert" className="text-body-md font-medium text-danger">
       {itemText(message.text, words)}{" "}
       {message.link && (
         <Link href={message.link} className="inline-flex min-h-11 items-center underline lg:min-h-0">
@@ -91,11 +91,11 @@ function EquipmentRow({ type, siteId, setCount, words }: { type: SiteType; siteI
     <li className="flex flex-col gap-3 bg-ground px-5 py-3">
       <p className="text-body-md font-semibold">{type.name}</p>
       <div className="flex flex-wrap gap-3">
-        <label className="flex flex-col gap-1 text-[13px] font-medium">
+        <label className="flex flex-col gap-1 text-body-md font-medium">
           Units
           <input inputMode="numeric" value={count} onChange={(event) => setCountText(event.target.value.replace(/\D/g, ""))} className={`w-24 tabular-nums ${field}`} />
         </label>
-        <label className="flex min-w-0 flex-1 flex-col gap-1 text-[13px] font-medium">
+        <label className="flex min-w-0 flex-1 flex-col gap-1 text-body-md font-medium">
           Location or tag
           <input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="For example Roof, or RTU-1 to RTU-7" maxLength={200} className={field} />
         </label>
@@ -174,7 +174,7 @@ export function EquipmentSection({
           }}
           className="flex flex-wrap items-end gap-3 border-t border-hairline bg-ground px-5 py-4"
         >
-          <label className="flex min-w-0 flex-1 flex-col gap-1 text-[13px] font-medium">
+          <label className="flex min-w-0 flex-1 flex-col gap-1 text-body-md font-medium">
             {itemText("Add equipment", words)}
             <select value={adding.assetTypeId} onChange={(event) => setAdding({ ...adding, assetTypeId: event.target.value })} className={field}>
               <option value="">Choose a kind</option>
@@ -185,11 +185,11 @@ export function EquipmentSection({
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-[13px] font-medium">
+          <label className="flex flex-col gap-1 text-body-md font-medium">
             Units
             <input inputMode="numeric" value={adding.units} onChange={(event) => setAdding({ ...adding, units: event.target.value.replace(/\D/g, "") })} className={`w-20 tabular-nums ${field}`} />
           </label>
-          <label className="flex min-w-0 flex-1 flex-col gap-1 text-[13px] font-medium">
+          <label className="flex min-w-0 flex-1 flex-col gap-1 text-body-md font-medium">
             Location
             <input value={adding.location} onChange={(event) => setAdding({ ...adding, location: event.target.value })} placeholder="Optional" maxLength={200} className={field} />
           </label>

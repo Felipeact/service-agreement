@@ -34,12 +34,12 @@ export function InvitationControls({ invitation, resend, revoke }: { invitation:
         </form>
       </div>
       {resent.status !== "idle" && (
-        <p role={resendFailed ? "alert" : "status"} className={`text-[13px] font-medium ${resendFailed ? "text-danger" : "text-ink"}`}>
+        <p role={resendFailed ? "alert" : "status"} className={`text-body-md font-medium ${resendFailed ? "text-danger" : "text-ink"}`}>
           {INVITE_MESSAGES[resent.status](resent.email)}
         </p>
       )}
       {revoked.status !== "idle" && (
-        <p role={revoked.status === "revoked" ? "status" : "alert"} className={`text-[13px] font-medium ${revoked.status === "revoked" ? "text-ink" : "text-danger"}`}>
+        <p role={revoked.status === "revoked" ? "status" : "alert"} className={`text-body-md font-medium ${revoked.status === "revoked" ? "text-ink" : "text-danger"}`}>
           {REVOKE_MESSAGES[revoked.status]}
         </p>
       )}

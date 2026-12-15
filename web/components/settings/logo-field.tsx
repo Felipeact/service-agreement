@@ -73,14 +73,14 @@ export function LogoFieldView({ path, src, status, error, readOnly, onPick, onRe
               {fieldName !== "" && <input type="hidden" name={fieldName} value={path} />}
             </div>
           )}
-          {status === "ready" && <span className="text-[13px] font-medium text-ink">Logo ready</span>}
-          {status === "uploading" && <span className="text-[13px] font-medium text-ink">Uploading logo</span>}
+          {status === "ready" && <span className="text-body-md font-medium text-ink">Logo ready</span>}
+          {status === "uploading" && <span className="text-body-md font-medium text-ink">Uploading logo</span>}
           {status === "ready" && <span className="text-label-sm text-ink-2">{readyNote}</span>}
           <p className="text-label-sm text-ink-2">{`Shown on your agreements, PDFs and emails.${!has && status === "idle" ? ` ${NOTE}.` : ""}`}</p>
         </div>
       </div>
       {error && (
-        <p role="alert" className="text-[13px] font-medium text-danger">
+        <p role="alert" className="text-body-md font-medium text-danger">
           {error}
         </p>
       )}

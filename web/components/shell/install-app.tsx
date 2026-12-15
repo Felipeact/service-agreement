@@ -80,11 +80,11 @@ export function InstallAppBanner() {
       <div className="min-w-0 flex-1">
         <p className="text-body-md font-semibold">Put Field Reports on your home screen</p>
         {way === "ios" ? (
-          <p className="text-[13px] text-ink-2">
+          <p className="text-body-md text-ink-2">
             Tap <Share aria-label="Share" className="inline size-4 align-[-3px]" /> Share, then <span className="font-semibold text-ink">Add to Home Screen</span>. It opens full screen, like an app.
           </p>
         ) : (
-          <p className="text-[13px] text-ink-2">It opens full screen, like an app, with New report one tap away.</p>
+          <p className="text-body-md text-ink-2">It opens full screen, like an app, with New report one tap away.</p>
         )}
       </div>
       {way === "prompt" && <Button type="button" variant="primary" onClick={() => void handleInstall()} className="shrink-0">Install</Button>}

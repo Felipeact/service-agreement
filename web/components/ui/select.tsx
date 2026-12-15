@@ -15,7 +15,7 @@ export function Select({ id, label, error, className = "", children, ...props }:
   const errorId = `${id}-error`;
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label htmlFor={id} className="text-[13px] font-medium text-ink">
+      <label htmlFor={id} className="text-body-md font-medium text-ink">
         {label}
       </label>
       <select

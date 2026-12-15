@@ -27,7 +27,7 @@ export function SavedPreview({ pdfPath, agreements, agreementId, editHref, frame
   return (
     <section aria-label="Preview" className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-end justify-between gap-3 rounded-panel border border-hairline bg-surface px-4 py-3 shadow-card">
-        <label className="flex min-w-0 flex-1 basis-64 flex-col gap-1 text-[13px] font-medium text-ink">
+        <label className="flex min-w-0 flex-1 basis-64 flex-col gap-1 text-body-md font-medium text-ink">
           Show it with
           <select
             value={agreementId ?? ""}
@@ -44,7 +44,7 @@ export function SavedPreview({ pdfPath, agreements, agreementId, editHref, frame
         </label>
         <div className="flex flex-wrap items-center gap-2">
           {pending && (
-            <p role="status" className="text-[13px] text-ink-2">
+            <p role="status" className="text-body-md text-ink-2">
               Drawing the PDF…
             </p>
           )}

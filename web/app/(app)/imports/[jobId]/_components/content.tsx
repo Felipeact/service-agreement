@@ -104,7 +104,7 @@ export function ReviewView({ review, types, siteAssets, show, page, actions, agr
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-6">
-        <Link href="/imports" className="inline-flex min-h-11 items-center gap-1 text-[13px] font-semibold text-action hover:underline lg:min-h-8">
+        <Link href="/imports" className="inline-flex min-h-11 items-center gap-1 text-body-md font-semibold text-action hover:underline lg:min-h-8">
           <span aria-hidden="true">←</span> Imports
         </Link>
         <PageHeader title={job.originalName} badge={<StatusPill tone="neutral" label={open ? "Extracted" : "Added to site"} />} subtitle={job.siteName} />
@@ -112,7 +112,7 @@ export function ReviewView({ review, types, siteAssets, show, page, actions, agr
 
       {agreementId && (
         <section aria-label="Your agreement" className="flex flex-col gap-2 rounded-panel bg-action-tint px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[13px] text-ink">
+          <p className="text-body-md text-ink">
             {job.committed
               ? `The ${words.plural} ${itemVerb(words, "is", "are")} on the site. Your agreement is ready to build.`
               : `This list is for the agreement you just started. Check the rows and add them to ${job.siteName}: the service lines are built from them and the agreement opens.`}
@@ -125,12 +125,12 @@ export function ReviewView({ review, types, siteAssets, show, page, actions, agr
 
       {job.committed && (
         <SectionPanel id="import-committed" title="Added to site" note={committedSummary(job.committed.added, job.committed.skipped)} action={<LinkButton href={`/sites/${job.siteId}`}>{`View ${job.siteName}`}</LinkButton>}>
-          <p className="text-[13px] text-ink-2">The rows below are what went onto the site.</p>
+          <p className="text-body-md text-ink-2">The rows below are what went onto the site.</p>
         </SectionPanel>
       )}
 
       {rows.length === 0 ? (
-        <p className="rounded-panel border border-hairline bg-surface shadow-card px-4 py-8 text-center text-[13px] text-ink-2">{`No ${words.plural} ${itemVerb(words, "was", "were")} found in this file.`}</p>
+        <p className="rounded-panel border border-hairline bg-surface shadow-card px-4 py-8 text-center text-body-md text-ink-2">{`No ${words.plural} ${itemVerb(words, "was", "were")} found in this file.`}</p>
       ) : (
         <>
           {writer && (
@@ -160,7 +160,7 @@ export function ReviewView({ review, types, siteAssets, show, page, actions, agr
                     key={key}
                     href={hrefFor(job.id, key, undefined, agreementId)}
                     aria-current={show === key ? "page" : undefined}
-                    className={`inline-flex h-11 items-center rounded-control px-3 text-[13px] font-semibold lg:h-9 ${show === key ? "bg-action-tint text-action-press" : "text-ink-nav hover:bg-board hover:text-ink"}`}
+                    className={`inline-flex h-11 items-center rounded-control px-3 text-body-md font-semibold lg:h-9 ${show === key ? "bg-action-tint text-action-press" : "text-ink-nav hover:bg-board hover:text-ink"}`}
                   >
                     {label}
                   </Link>
@@ -170,7 +170,7 @@ export function ReviewView({ review, types, siteAssets, show, page, actions, agr
             flush
           >
             {pageRows.length === 0 ? (
-              <p className="px-4 py-8 text-center text-[13px] text-ink-2">Every row is ready to add.</p>
+              <p className="px-4 py-8 text-center text-body-md text-ink-2">Every row is ready to add.</p>
             ) : (
               <div className="relative md:overflow-x-auto">
                 {/* `relative` keeps the `md:sr-only` column labels (absolutely positioned) inside the scroll area. */}
@@ -186,7 +186,7 @@ export function ReviewView({ review, types, siteAssets, show, page, actions, agr
                       const ink = row.skipped ? "text-ink-2" : "text-ink";
                       return (
                         <li key={row.id} data-row={row.position} className="flex flex-col gap-2 px-4 py-3">
-                          <div className={`grid grid-cols-2 gap-x-3 gap-y-2 text-[13px] md:grid-cols-[40px_1.3fr_1fr_0.8fr_1fr_1.2fr_0.7fr_0.8fr] ${ink}`}>
+                          <div className={`grid grid-cols-2 gap-x-3 gap-y-2 text-body-md md:grid-cols-[40px_1.3fr_1fr_0.8fr_1fr_1.2fr_0.7fr_0.8fr] ${ink}`}>
                             <Cell label="#">{row.position}</Cell>
                             <Cell label={itemText("Equipment type", words)} className="font-medium">
                               {row.assetTypeId ? (typeLabel.get(row.assetTypeId) ?? "Unknown type") : "Needs a type"}
@@ -218,7 +218,7 @@ export function ReviewView({ review, types, siteAssets, show, page, actions, agr
           </SectionPanel>
 
             {pager.pages > 1 && (
-              <nav aria-label="Pages" className="flex flex-wrap items-center gap-4 text-[13px]">
+              <nav aria-label="Pages" className="flex flex-wrap items-center gap-4 text-body-md">
                 {pager.page > 1 && (
                   <Link href={hrefFor(job.id, show, pager.page - 1, agreementId)} className="inline-flex min-h-11 items-center font-medium text-action lg:min-h-0">
                     Previous

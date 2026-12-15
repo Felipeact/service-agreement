@@ -89,7 +89,7 @@ function Table({ node, context }: { node: TableNode; context: Context }) {
   const total = widths.every((width) => typeof width === "number") ? (widths as number[]).reduce((sum, width) => sum + width, 0) : 0;
   return (
     <div className="-mx-1 overflow-x-auto px-1">
-      <table className="w-full min-w-[420px] border-collapse text-[13px]">
+      <table className="w-full min-w-[420px] border-collapse text-body-md">
         {total > 0 && (
           <colgroup>
             {(widths as number[]).map((width, index) => (

@@ -81,17 +81,17 @@ export function TemplateEditor({ templateId, initial, types, save, env, converte
       notices={
         <>
           {converted && (
-            <p role="status" className="rounded-control bg-ground px-3 py-2 text-[13px] font-medium text-ink">
+            <p role="status" className="rounded-control bg-ground px-3 py-2 text-body-md font-medium text-ink">
               This template opens in the new page editor. Saving updates it; agreements already sent keep the version they used.
             </p>
           )}
           {Object.keys(saveErrors).length > 0 && (
-            <p role="alert" className="rounded-control bg-attention-bg px-3 py-2 text-[13px] font-medium text-attention-fg">
+            <p role="alert" className="rounded-control bg-attention-bg px-3 py-2 text-body-md font-medium text-attention-fg">
               Fix what is listed under Before you save, then save again. Nothing you typed is lost.
             </p>
           )}
           {message && (
-            <p role="alert" className="text-[13px] font-medium text-danger">
+            <p role="alert" className="text-body-md font-medium text-danger">
               {message}
             </p>
           )}

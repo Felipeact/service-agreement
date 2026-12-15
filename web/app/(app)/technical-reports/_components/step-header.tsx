@@ -25,7 +25,7 @@ export function StepHeader({ current, onGo }: { current: number; onGo: (index: n
       </ol>
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[17px] font-semibold tracking-tight">{step.title}</h2>
-        <p className="shrink-0 text-[13px] text-ink-2">Step {current + 1} of {STEPS.length}</p>
+        <p className="shrink-0 text-body-md text-ink-2">Step {current + 1} of {STEPS.length}</p>
       </div>
     </header>
   );

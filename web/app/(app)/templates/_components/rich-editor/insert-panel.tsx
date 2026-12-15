@@ -19,7 +19,7 @@ type Selected = { type: "section" | "image" | "companyLogo"; attrs: Record<strin
 function Segments<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: readonly { value: T; label: string }[]; onChange: (value: T) => void }) {
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1 text-[13px] font-medium">{label}</legend>
+      <legend className="mb-1 text-body-md font-medium">{label}</legend>
       <div className="flex gap-1.5">
         {options.map((option) => (
           <button key={String(option.value)} type="button" className={SEGMENT} aria-pressed={value === option.value} onClick={() => onChange(option.value)}>

@@ -14,9 +14,9 @@ export function ResendLinkButton({ reportId, resend }: { reportId: string; resen
   };
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-[13px] text-ink-2">Waiting for the client to confirm.</p>
+      <p className="text-body-md text-ink-2">Waiting for the client to confirm.</p>
       <Button type="button" onClick={handleClick} disabled={isWorking} className="self-start">{isWorking ? "Sending…" : "Send the link again"}</Button>
-      {message && <p role="status" className="text-[13px] font-medium">{message}</p>}
+      {message && <p role="status" className="text-body-md font-medium">{message}</p>}
     </div>
   );
 }

@@ -92,7 +92,7 @@ export function NewReportChoice() {
                 </span>
               </span>
               <span className="text-body-md leading-5 text-ink-nav">{choice.text}</span>
-              <ul className="flex flex-col gap-1 text-[13px] text-ink-2">
+              <ul className="flex flex-col gap-1 text-body-md text-ink-2">
                 {choice.points.map((point) => (
                   <li key={point} className="flex gap-2"><span aria-hidden="true" className="mt-[7px] size-1 shrink-0 rounded-full bg-ink-2" />{point}</li>
                 ))}
@@ -104,7 +104,7 @@ export function NewReportChoice() {
           </li>
         ))}
       </ul>
-      <p className="text-[13px] text-ink-2">Whichever you pick, nothing is sent until you check the report and send it yourself. The voice options use your 20 minutes of assistant time a day.</p>
+      <p className="text-body-md text-ink-2">Whichever you pick, nothing is sent until you check the report and send it yourself. The voice options use your 20 minutes of assistant time a day.</p>
     </div>
   );
 }

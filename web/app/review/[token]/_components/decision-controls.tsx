@@ -58,7 +58,7 @@ export function DecisionPanel({ mode, reason, state, pending = false, tenantName
           </Button>
         </div>
         {!reasonError && message && (
-          <p role="alert" className="text-[13px] font-medium text-danger">
+          <p role="alert" className="text-body-md font-medium text-danger">
             {message}
           </p>
         )}
@@ -72,7 +72,7 @@ export function DecisionPanel({ mode, reason, state, pending = false, tenantName
         <p className="text-[15px] font-semibold">Accept this agreement?</p>
       ) : (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="reason" className="text-[13px] font-medium">
+          <label htmlFor="reason" className="text-body-md font-medium">
             {REASON_LABEL[mode]}
           </label>
           <textarea
@@ -83,13 +83,13 @@ export function DecisionPanel({ mode, reason, state, pending = false, tenantName
             onChange={(event) => onReason?.(event.target.value)}
             aria-invalid={reasonError ? true : undefined}
             aria-describedby={reasonError ? "reason-error" : "reason-count"}
-            className={`w-full rounded-control border bg-surface px-3 py-2 text-base text-ink sm:text-[13px] ${reasonError ? "border-danger" : "border-field"}`}
+            className={`w-full rounded-control border bg-surface px-3 py-2 text-base text-ink sm:text-body-md ${reasonError ? "border-danger" : "border-field"}`}
           />
           <p id="reason-count" className={`text-label-sm ${typed > MAX_REASON ? "font-medium text-danger" : "text-ink-2"}`}>
             {`${typed} of ${MAX_REASON} characters`}
           </p>
           {reasonError && (
-            <p id="reason-error" role="alert" className="text-[13px] font-medium text-danger">
+            <p id="reason-error" role="alert" className="text-body-md font-medium text-danger">
               {reasonError}
             </p>
           )}
@@ -104,7 +104,7 @@ export function DecisionPanel({ mode, reason, state, pending = false, tenantName
         </Button>
       </div>
       {!reasonError && message && (
-        <p role="alert" className="text-[13px] font-medium text-danger">
+        <p role="alert" className="text-body-md font-medium text-danger">
           {message}
         </p>
       )}

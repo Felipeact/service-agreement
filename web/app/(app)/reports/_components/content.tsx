@@ -71,18 +71,18 @@ function Section({ id, title, note, download, range, children, bare = false }: {
 
 function Failed({ what }: { what: string }) {
   return (
-    <p role="alert" className="rounded-control bg-ground px-3 py-2.5 text-[13px] text-ink-2">
+    <p role="alert" className="rounded-control bg-ground px-3 py-2.5 text-body-md text-ink-2">
       {what} could not be read right now. The other reports are unaffected; reload to try again.
     </p>
   );
 }
 
-const Empty = ({ children }: { children: ReactNode }) => <p className="rounded-control bg-ground px-3 py-2.5 text-[13px] text-ink-2">{children}</p>;
+const Empty = ({ children }: { children: ReactNode }) => <p className="rounded-control bg-ground px-3 py-2.5 text-body-md text-ink-2">{children}</p>;
 
 function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-1 rounded-panel border border-hairline bg-surface p-4 shadow-card">
-      <dt className="text-[13px] font-medium text-ink-2">{label}</dt>
+      <dt className="text-body-md font-medium text-ink-2">{label}</dt>
       <dd className="text-headline-lg leading-9 font-semibold tracking-tight break-words tabular-nums">{value}</dd>
       {note && <dd className="border-t border-hairline pt-2 text-label-sm text-ink-2">{note}</dd>}
     </div>
@@ -94,7 +94,7 @@ function Rows({ children }: { children: ReactNode }) {
 }
 
 function Row({ children }: { children: ReactNode }) {
-  return <li className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 py-2.5 text-[13px]">{children}</li>;
+  return <li className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 py-2.5 text-body-md">{children}</li>;
 }
 
 const AgreementLink = ({ id, number }: { id: string; number: string }) => (
@@ -134,7 +134,7 @@ function FunnelSection({ part, range, money }: { part: Part<FunnelRow[]>; range:
         <ul className="flex flex-col gap-3">
           {rows.map((r, i) => (
             <li key={r.stage} className="flex flex-col gap-0.5">
-              <div className="grid grid-cols-[5rem_1fr_2rem] items-center gap-3 text-[13px]">
+              <div className="grid grid-cols-[5rem_1fr_2rem] items-center gap-3 text-body-md">
                 <span className="font-medium">{STAGE_LABEL[r.stage]}</span>
                 <span aria-hidden="true" className="h-6 overflow-hidden rounded-control bg-board">
                   <span className={`block h-full rounded-control ${STAGE_BAR[r.stage]}`} style={{ width: `${(r.n / top) * 100}%` }} />
@@ -204,7 +204,7 @@ function LossesSection({ part, range, money }: { part: Part<LossRow[]>; range: R
           if (rows.length === 0) return null;
           return (
             <div key={outcome} className="flex flex-col gap-1">
-              <h3 className="text-[13px] font-semibold">{OUTCOME_LABEL[outcome]} · {rows.length}</h3>
+              <h3 className="text-body-md font-semibold">{OUTCOME_LABEL[outcome]} · {rows.length}</h3>
               <Rows>
                 {rows.map((r) => (
                   <Row key={`${r.agreementId}-${r.outcome}`}>
@@ -238,9 +238,9 @@ function RenewalsSection({ part, range, money }: { part: Part<RenewalRow[]>; ran
           const low = bucket === 30 ? 0 : bucket - 29;
           return (
             <div key={bucket} className="flex flex-col gap-1">
-              <h3 className="text-[13px] font-semibold">{low} to {bucket} days · {rows.length}</h3>
+              <h3 className="text-body-md font-semibold">{low} to {bucket} days · {rows.length}</h3>
               {rows.length === 0 ? (
-                <p className="text-[13px] text-ink-2">None.</p>
+                <p className="text-body-md text-ink-2">None.</p>
               ) : (
                 <Rows>
                   {rows.map((r) => (
@@ -307,7 +307,7 @@ export function ReportsView({ range, notice, empty, headline, funnel, aging, los
         </LinkButton>
       </form>
       {notice && (
-        <p role="status" className="rounded-control bg-action-tint px-3 py-2.5 text-[13px] text-ink">
+        <p role="status" className="rounded-control bg-action-tint px-3 py-2.5 text-body-md text-ink">
           {notice}
         </p>
       )}

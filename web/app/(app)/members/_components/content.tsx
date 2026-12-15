@@ -43,7 +43,7 @@ function RolePill({ role }: { role: MemberRole }) {
 /** A round tile with the first two letters of an email, standing in for a photo. */
 function Avatar({ email, icon }: { email: string; icon?: IconName }) {
   return (
-    <span aria-hidden="true" className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-action-tint font-display text-[13px] font-bold text-action-press">
+    <span aria-hidden="true" className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-action-tint font-display text-body-md font-bold text-action-press">
       {icon ? <Icon name={icon} className="size-[18px]" /> : email.slice(0, 2).toUpperCase()}
     </span>
   );
@@ -68,7 +68,7 @@ export function MembersView({ members, invitations, currentUserId, role, orgName
           {members.map((member) => {
             const own = member.userId === currentUserId;
             return (
-              <li key={member.userId} data-member={member.userId} className="flex flex-col gap-3 px-5 py-4 text-[13px]">
+              <li key={member.userId} data-member={member.userId} className="flex flex-col gap-3 px-5 py-4 text-body-md">
                 <div className="flex items-center gap-3">
                   <Avatar email={member.email} />
                   <div className="flex min-w-0 flex-1 flex-col">
@@ -82,7 +82,7 @@ export function MembersView({ members, invitations, currentUserId, role, orgName
                 </div>
                 {manage && !own && (
                   <details className="group border-t border-hairline pt-1">
-                    <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-action lg:min-h-9 [&::-webkit-details-marker]:hidden">
+                    <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 text-body-md font-medium text-action lg:min-h-9 [&::-webkit-details-marker]:hidden">
                       Manage
                       <Icon name="chevron" className="size-3.5 transition-transform duration-150 group-open:rotate-90" />
                     </summary>
@@ -101,11 +101,11 @@ export function MembersView({ members, invitations, currentUserId, role, orgName
       {manage && invitations && (
         <SectionPanel id="members-pending" title="Pending invitations" flush>
           {invitations.length === 0 ? (
-            <p className="px-5 py-6 text-center text-[13px] text-ink-2">No pending invitations.</p>
+            <p className="px-5 py-6 text-center text-body-md text-ink-2">No pending invitations.</p>
           ) : (
             <Rows>
               {invitations.map((invitation) => (
-                <li key={invitation.id} data-invitation={invitation.id} className="flex flex-col gap-3 px-5 py-4 text-[13px]">
+                <li key={invitation.id} data-invitation={invitation.id} className="flex flex-col gap-3 px-5 py-4 text-body-md">
                   <div className="flex items-center gap-3">
                     <Avatar email={invitation.email} icon="mail" />
                     <div className="flex min-w-0 flex-1 flex-col">

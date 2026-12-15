@@ -13,7 +13,7 @@ type RemoveAction = (state: RemoveFormState, formData: FormData) => Promise<Remo
 
 function Outcome({ ok, message }: { ok: boolean; message: string }) {
   return (
-    <p role={ok ? "status" : "alert"} className={`text-[13px] font-medium ${ok ? "text-ink" : "text-danger"}`}>
+    <p role={ok ? "status" : "alert"} className={`text-body-md font-medium ${ok ? "text-ink" : "text-danger"}`}>
       {message}
     </p>
   );

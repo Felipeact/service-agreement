@@ -36,7 +36,7 @@ function CardFace({ module, orgName, planName, markClass, isMenu }: { module: Ap
       <ModuleMark module={module} className={markClass} />
       <div className="min-w-0 flex-1 text-left">
         <div className="flex items-center gap-1.5">
-          <span className="truncate text-[13px] leading-tight font-bold text-ink">{module.name}</span>
+          <span className="truncate text-body-md leading-tight font-bold text-ink">{module.name}</span>
           {badge && <span className="shrink-0 rounded-full border border-blue-100 bg-action-tint px-2 text-label-sm leading-4 font-semibold text-action-press">{badge}</span>}
         </div>
         <div className="truncate pt-0.5 text-label-sm leading-snug text-ink-2" title={orgName}>{orgName}</div>
@@ -73,7 +73,7 @@ export function WorkspaceCard({ orgName, planName, markClass = "size-9", modules
             <Link href={module.href} aria-current={module.id === current.id ? "true" : undefined}>
               <ModuleMark module={module} className="size-9" />
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-[13px] leading-tight font-semibold text-ink">{module.name}</span>
+                <span className="truncate text-body-md leading-tight font-semibold text-ink">{module.name}</span>
                 <span className="truncate pt-0.5 text-label-sm leading-snug text-ink-2">{module.description}</span>
               </span>
               {module.id === current.id && <CheckIcon aria-hidden="true" className="size-4 shrink-0 text-action" />}

@@ -72,7 +72,7 @@ export function ImportHistoryView({ rows, sites, filter, banner, words = DEFAULT
         </Select>
         <Button type="submit">Apply filters</Button>
         {filtered && (
-          <Link href="/imports" className={`${LINK} text-[13px] font-medium`}>
+          <Link href="/imports" className={`${LINK} text-body-md font-medium`}>
             Clear filters
           </Link>
         )}
@@ -84,7 +84,7 @@ export function ImportHistoryView({ rows, sites, filter, banner, words = DEFAULT
           <EmptyPanel title="No imports match these filters." text="Try a different status or site, or clear the filters." />
         ) : (
           <EmptyPanel title="No imports yet" text={itemText("Equipment lists you upload to a site appear here.", words)} art={<Spot kind="sheet" />}>
-            <Link href="/sites" className={`${LINK} text-[13px] font-medium`}>
+            <Link href="/sites" className={`${LINK} text-body-md font-medium`}>
               {`Go to Sites & ${words.plural}`}
             </Link>
           </EmptyPanel>
@@ -133,7 +133,7 @@ export function ImportHistoryView({ rows, sites, filter, banner, words = DEFAULT
                     <p className="sr-only">{`${recognized} recognized · ${found.unmatched} flagged`}</p>
                   </div>
                 ) : (
-                  <p className="text-[13px] text-ink-2">{line ?? "Not read yet"}</p>
+                  <p className="text-body-md text-ink-2">{line ?? "Not read yet"}</p>
                 )}
               </li>
             );

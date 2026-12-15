@@ -53,7 +53,7 @@ export function Content({ interval = "month" }: { interval?: BillingInterval }) 
           {FACTS.map((fact) => (
             <li key={fact.title} className="flex flex-col gap-1 py-6 lg:px-6 lg:first:pl-0">
               <span className="text-[15px] font-semibold">{fact.title}</span>
-              <span className="text-[13px] text-ink-2">{fact.text}</span>
+              <span className="text-body-md text-ink-2">{fact.text}</span>
             </li>
           ))}
         </ul>

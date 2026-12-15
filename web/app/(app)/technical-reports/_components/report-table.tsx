@@ -39,7 +39,7 @@ export function ReportTable({ reports, canExport }: { reports: ReportSummary[]; 
         </div>
       )}
       <div className="overflow-hidden rounded-card border border-hairline bg-surface">
-        <table className="w-full text-left text-[13px]">
+        <table className="w-full text-left text-body-md">
           <caption className="sr-only">Reports, newest work first</caption>
           <thead className="max-md:sr-only">
             <tr className="border-b border-hairline bg-ground text-label-sm text-ink-2">
@@ -89,7 +89,7 @@ export function ReportTable({ reports, canExport }: { reports: ReportSummary[]; 
                   {canExport && (
                     <td className={`${CELL} md:text-right`}>
                       {!isDraft && (
-                        <a href={`/technical-reports/${report.id}/pdf`} download aria-label={`Download the PDF of ${number}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-field px-3 text-[13px] font-semibold text-ink hover:bg-board md:min-h-9">
+                        <a href={`/technical-reports/${report.id}/pdf`} download aria-label={`Download the PDF of ${number}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-field px-3 text-body-md font-semibold text-ink hover:bg-board md:min-h-9">
                           <Download aria-hidden="true" className="size-4" />PDF
                         </a>
                       )}

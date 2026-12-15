@@ -25,7 +25,7 @@ const date = new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "
 
 const panel = "overflow-hidden rounded-panel border border-hairline bg-surface shadow-card";
 const heading = "border-b border-hairline px-4 py-3 text-[15px] font-semibold tracking-tight";
-const note = "px-4 py-6 text-center text-[13px] text-ink-2";
+const note = "px-4 py-6 text-center text-body-md text-ink-2";
 
 const units = (count: number) => `${count} ${count === 1 ? "unit" : "units"}`;
 
@@ -76,9 +76,9 @@ export function ServiceIncludedSection(props: ServiceScopeSectionsProps & Sectio
             <li key={type.code} className="flex flex-col gap-1 px-4 py-3">
               <p className="text-body-md font-medium">{headingText(type)}</p>
               {type.tasks.length === 0 ? (
-                <p className="text-[13px] text-ink-2">No checklist for this type yet.</p>
+                <p className="text-body-md text-ink-2">No checklist for this type yet.</p>
               ) : (
-                <ul className="list-disc pl-5 text-[13px]">
+                <ul className="list-disc pl-5 text-body-md">
                   {type.tasks.map((task, index) => (
                     <li key={index}>
                       {taskLabel(task)}
@@ -119,7 +119,7 @@ export function ServiceEquipmentSection(props: ServiceScopeSectionsProps & Pick<
                   <span className="tabular-nums text-ink-2">{unitCount(type.assets.length)}</span>
                 </p>
                 {details.length > 0 && (
-                  <ul className="flex flex-col gap-0.5 text-[13px] text-ink-2">
+                  <ul className="flex flex-col gap-0.5 text-body-md text-ink-2">
                     {details.map((detail) => (
                       <li key={detail.label} className="break-words">
                         {detailText(detail)}

@@ -37,7 +37,7 @@ export function GuidedSection({
           </span>
         )}
         <h2 className="text-body-lg font-bold tracking-tight">{title}</h2>
-        {state && <p className={`text-[13px] ${isOpen ? "font-semibold text-amber-700" : "text-ink-2"}`}>{state}</p>}
+        {state && <p className={`text-body-md ${isOpen ? "font-semibold text-amber-700" : "text-ink-2"}`}>{state}</p>}
         {action && <div className="ml-auto">{action}</div>}
       </div>
       {children}
@@ -53,7 +53,7 @@ export function FactsStrip({ facts }: { facts: Fact[] }) {
     <dl aria-label="At a glance" className={`grid grid-cols-2 overflow-hidden lg:grid-cols-4 lg:divide-x lg:divide-hairline ${panel}`}>
       {facts.map((fact) => (
         <div key={fact.label} className="flex flex-col gap-0.5 px-5 py-4">
-          <dt className="text-[13px] text-ink-2">{fact.label}</dt>
+          <dt className="text-body-md text-ink-2">{fact.label}</dt>
           <dd className={`text-[22px] leading-tight font-extrabold tabular-nums tracking-tight ${fact.isOpen ? "text-amber-700" : ""}`}>{fact.value}</dd>
           <dd className={`text-label-sm ${fact.isOpen ? "font-medium text-amber-700" : "text-ink-2"}`}>{fact.note}</dd>
         </div>

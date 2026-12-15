@@ -51,7 +51,7 @@ export function TradeList() {
                     <div className="flex flex-col gap-4">
                       <ul className="flex flex-wrap gap-2">
                         {trade.items.map((item) => (
-                          <li key={item} className="rounded-full border border-hairline bg-surface px-3 py-1.5 text-[13px] font-medium text-ink">
+                          <li key={item} className="rounded-full border border-hairline bg-surface px-3 py-1.5 text-body-md font-medium text-ink">
                             {item}
                           </li>
                         ))}

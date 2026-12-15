@@ -72,7 +72,7 @@ export function BoardMock({ className = "" }: { className?: string }) {
                 <p className="text-label-sm text-ink-2">{card.customer}</p>
                 <p className="text-label-sm text-ink-2">{card.age}</p>
                 {card.attention && <p className="w-fit rounded-full bg-attention-bg px-2 py-0.5 text-label-sm font-semibold text-attention-fg">{card.attention}</p>}
-                <p className="mt-1 border-t border-hairline pt-1.5 text-[13px] font-semibold">{card.amount}</p>
+                <p className="mt-1 border-t border-hairline pt-1.5 text-body-md font-semibold">{card.amount}</p>
               </div>
             ))}
           </div>
@@ -213,10 +213,10 @@ export function ScopeMock({ className = "" }: { className?: string }) {
         <p className="font-display text-body-lg font-semibold tracking-tight">Service included</p>
         {SCOPE.map((group) => (
           <div key={group.type} className="flex flex-col gap-1.5">
-            <p className="text-[13px] font-semibold">{group.type}</p>
+            <p className="text-body-md font-semibold">{group.type}</p>
             <ul className="flex flex-col gap-1">
               {group.tasks.map((task) => (
-                <li key={task} className="flex items-center gap-2 text-[13px] text-ink-2">
+                <li key={task} className="flex items-center gap-2 text-body-md text-ink-2">
                   <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0 fill-none stroke-stage-completed" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="m4 10 4 4 8-9" />
                   </svg>
@@ -275,7 +275,7 @@ export function YearBand({ className = "" }: { className?: string }) {
 function YearRow({ name, months }: { name: string; months: number[] }) {
   return (
     <>
-      <span className="text-[13px] leading-tight font-medium">{name}</span>
+      <span className="text-body-md leading-tight font-medium">{name}</span>
       {MONTHS.map((_, i) => (
         <span key={i} className={`mx-auto h-8 w-full rounded-[4px] ${months.includes(i) ? "sa-pop bg-action" : "bg-board"}`} style={months.includes(i) ? { animationDelay: `${0.2 + i * 0.05}s` } : undefined}>
           <span className="sr-only">{months.includes(i) ? `Visit in month ${i + 1}` : ""}</span>
@@ -291,7 +291,7 @@ export function PortalMock({ className = "" }: { className?: string }) {
     <figure className={`flex flex-col gap-2 ${className}`}>
       <div className="flex flex-col gap-4 rounded-panel bg-surface p-5 shadow-panel">
         <div className="flex items-center gap-3">
-          <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-control bg-night font-display text-[13px] font-semibold text-surface">
+          <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-control bg-night font-display text-body-md font-semibold text-surface">
             BH
           </span>
           <div>
@@ -300,12 +300,12 @@ export function PortalMock({ className = "" }: { className?: string }) {
           </div>
         </div>
         <p className="text-[24px] leading-none font-semibold tracking-tight">
-          $14,280<span className="text-[13px] font-normal text-ink-2">/yr</span>
+          $14,280<span className="text-body-md font-normal text-ink-2">/yr</span>
         </p>
         <div className="grid gap-2 sm:grid-cols-3">
-          <span className="flex h-11 items-center justify-center rounded-control bg-night text-[13px] font-semibold text-surface">Accept</span>
-          <span className="flex h-11 items-center justify-center rounded-control border border-hairline text-[13px] font-semibold">Request changes</span>
-          <span className="flex h-11 items-center justify-center rounded-control border border-hairline text-[13px] font-semibold">Refuse</span>
+          <span className="flex h-11 items-center justify-center rounded-control bg-night text-body-md font-semibold text-surface">Accept</span>
+          <span className="flex h-11 items-center justify-center rounded-control border border-hairline text-body-md font-semibold">Request changes</span>
+          <span className="flex h-11 items-center justify-center rounded-control border border-hairline text-body-md font-semibold">Refuse</span>
         </div>
       </div>
       <figcaption className="flex items-center gap-2 text-label-sm text-ink-2">
@@ -368,7 +368,7 @@ export function ReportMock() {
             </li>
           ))}
         </ul>
-        <span className="flex h-11 items-center justify-center rounded-control bg-action text-[13px] font-semibold text-surface">Ask the site contact to sign</span>
+        <span className="flex h-11 items-center justify-center rounded-control bg-action text-body-md font-semibold text-surface">Ask the site contact to sign</span>
       </div>
       <figcaption className="flex items-center justify-center gap-2 text-label-sm text-ink-2">
         <SampleLabel /> An invented visit.
@@ -392,8 +392,8 @@ export function EmailMock() {
             <span className="font-semibold">Your service agreement for Harbour Point Tower</span>
           </p>
         </div>
-        <p className="text-[13px] leading-relaxed text-ink-nav">Here is the maintenance agreement we discussed. You can read it, download the PDF and give us your answer on this page.</p>
-        <span className="flex h-11 w-fit items-center rounded-control bg-night px-5 text-[13px] font-semibold text-surface">Review the agreement</span>
+        <p className="text-body-md leading-relaxed text-ink-nav">Here is the maintenance agreement we discussed. You can read it, download the PDF and give us your answer on this page.</p>
+        <span className="flex h-11 w-fit items-center rounded-control bg-night px-5 text-body-md font-semibold text-surface">Review the agreement</span>
       </div>
       <figcaption className="flex items-center gap-2 text-label-sm text-ink-2">
         <SampleLabel /> A fictitious contractor&apos;s email.

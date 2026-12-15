@@ -40,7 +40,7 @@ function ActiveAlert({ kind, state }: { kind: ActiveKind; state: ActiveState }) 
   const message = activeMessage(kind, state);
   if (!message) return <FormAlert status={state.status} />;
   return (
-    <p role="alert" className="text-[13px] font-medium text-danger">
+    <p role="alert" className="text-body-md font-medium text-danger">
       {message}
     </p>
   );
@@ -70,9 +70,9 @@ export function DeactivatePrompt({ kind, name, withdraws, replacements = [], con
     <section className="flex max-w-xl flex-col gap-3 border-t border-hairline pt-5">
       {confirming ? (
         <form action={action} className="flex flex-col gap-3">
-          <p className="text-[13px] font-medium text-ink">{question}</p>
-          {kind === "site" && withdraws && <p className="text-[13px] text-ink-2">{`This withdraws ${withdraws}.`}</p>}
-          {kind === "customer" && <p className="text-[13px] text-ink-2">Their sites are deactivated too, and each site&apos;s open agreement is withdrawn.</p>}
+          <p className="text-body-md font-medium text-ink">{question}</p>
+          {kind === "site" && withdraws && <p className="text-body-md text-ink-2">{`This withdraws ${withdraws}.`}</p>}
+          {kind === "customer" && <p className="text-body-md text-ink-2">Their sites are deactivated too, and each site&apos;s open agreement is withdrawn.</p>}
           {kind === "asset" && replacements.length > 0 && (
             <Select id="replacedBy" name="replacedBy" label="Replaced by" defaultValue="" className="max-w-xs">
               <option value="">None</option>

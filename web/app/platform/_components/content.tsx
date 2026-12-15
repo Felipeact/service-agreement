@@ -59,11 +59,11 @@ function SheetIndex() {
           return (
             <StaggerItem key={item.id} className="border-b border-night-line last:border-b-0">
               <a href={`#${item.id}`} className="flex min-h-14 items-center gap-4 rounded-control px-3 hover:bg-night-raised">
-                <span aria-hidden="true" className="w-6 text-[13px] font-semibold tabular-nums text-night-ink">{String(index + 1).padStart(2, "0")}</span>
+                <span aria-hidden="true" className="w-6 text-body-md font-semibold tabular-nums text-night-ink">{String(index + 1).padStart(2, "0")}</span>
                 <Icon aria-hidden="true" className="size-5 shrink-0 text-action-glow" strokeWidth={1.8} />
                 <span className="flex min-w-0 flex-col">
                   <span className="text-[15px] font-semibold text-surface">{item.name}</span>
-                  <span className="truncate text-[13px] text-night-ink">{item.summary}</span>
+                  <span className="truncate text-body-md text-night-ink">{item.summary}</span>
                 </span>
               </a>
             </StaggerItem>

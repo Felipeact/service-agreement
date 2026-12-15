@@ -15,7 +15,7 @@ export const CONTRACT_DECLINED = "This contract was declined.";
 function Alert({ state }: { state: SendSignatureState }) {
   const message = signingMessageFor(state.status);
   return message ? (
-    <p role="alert" className="text-[13px] font-medium text-danger">
+    <p role="alert" className="text-body-md font-medium text-danger">
       {message}
     </p>
   ) : null;
@@ -44,17 +44,17 @@ export function SendForSignaturePrompt({ customer, memberEmail, confirming, pend
     <div className="flex flex-col gap-2">
       {confirming ? (
         <form action={action} className="flex flex-col gap-2">
-          <p className="text-[13px] font-medium text-ink">Send this contract for signature? The customer signs first, then you.</p>
-          <p className="text-[13px] text-ink-2">Customer signer: {customer ? `${customer.name} · ${customer.email}` : "No signer recorded."}</p>
-          <p className="text-[13px] text-ink-2">You sign as: {memberEmail}</p>
-          <label className="flex flex-col gap-1 text-[13px] font-medium text-ink">
+          <p className="text-body-md font-medium text-ink">Send this contract for signature? The customer signs first, then you.</p>
+          <p className="text-body-md text-ink-2">Customer signer: {customer ? `${customer.name} · ${customer.email}` : "No signer recorded."}</p>
+          <p className="text-body-md text-ink-2">You sign as: {memberEmail}</p>
+          <label className="flex flex-col gap-1 text-body-md font-medium text-ink">
             Your name
             <input
               name="name"
               required
               maxLength={SIGNER_NAME_MAX}
               autoComplete="name"
-              className="min-h-11 rounded-control border border-field bg-ground px-3 text-[13px] font-normal lg:min-h-[34px]"
+              className="min-h-11 rounded-control border border-field bg-ground px-3 text-body-md font-normal lg:min-h-[34px]"
             />
           </label>
           <div className="flex flex-wrap items-center gap-3">
@@ -82,13 +82,13 @@ type LinkPanelProps = { url: string; copied?: boolean; onCopy?: () => void };
 export function SigningLinkPanel({ url, copied = false, onCopy }: LinkPanelProps) {
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-[13px] text-ink-2">Give the customer&apos;s signer this link. It opens the contract for signature.</p>
+      <p className="text-body-md text-ink-2">Give the customer&apos;s signer this link. It opens the contract for signature.</p>
       <div className="flex flex-wrap items-center gap-2">
         <input
           readOnly
           value={url}
           aria-label="Customer signing link address"
-          className="min-h-11 min-w-0 flex-1 rounded-control border border-field bg-ground px-3 text-[13px] lg:min-h-[34px]"
+          className="min-h-11 min-w-0 flex-1 rounded-control border border-field bg-ground px-3 text-body-md lg:min-h-[34px]"
         />
         <Button variant="primary" onClick={onCopy}>
           {copied ? "Copied" : "Copy"}
@@ -104,7 +104,7 @@ const downloadLink = "inline-flex min-h-11 items-center font-medium text-action 
 export function SignedCopy({ contractId, signed }: { contractId?: string; signed: SignedCopyView | null }) {
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-[13px] text-ink-2">Both parties have signed.</p>
+      <p className="text-body-md text-ink-2">Both parties have signed.</p>
       {contractId && signed && (
         <div className="flex flex-wrap gap-x-4">
           <a href={`/contracts/${contractId}/signed-pdf`} className={downloadLink}>
@@ -116,7 +116,7 @@ export function SignedCopy({ contractId, signed }: { contractId?: string; signed
         </div>
       )}
       {signed && (
-        <ul className="flex flex-col gap-1 text-[13px]">
+        <ul className="flex flex-col gap-1 text-body-md">
           {signed.signers.map((signer) => (
             <li key={signer.role}>{signerLine(signer)}</li>
           ))}
@@ -188,7 +188,7 @@ export function SigningArea(props: SigningAreaProps) {
   if (kind === "none") return null;
   return (
     <section aria-label="Signature" className="flex flex-col gap-2 rounded-panel border border-hairline bg-surface shadow-card px-4 py-3">
-      <h2 className="text-[13px] font-semibold">Signature</h2>
+      <h2 className="text-body-md font-semibold">Signature</h2>
       {kind === "send" && (
         <SendForSignaturePrompt
           customer={customer}
@@ -201,10 +201,10 @@ export function SigningArea(props: SigningAreaProps) {
           action={action}
         />
       )}
-      {kind === "sending" && <p className="text-[13px] text-ink-2">This contract is being sent for signature.</p>}
+      {kind === "sending" && <p className="text-body-md text-ink-2">This contract is being sent for signature.</p>}
       {kind === "waiting" && (
         <>
-          <p className="text-[13px] text-ink-2">{WAITING_FOR_CUSTOMER}</p>
+          <p className="text-body-md text-ink-2">{WAITING_FOR_CUSTOMER}</p>
           {customerLinkUrl && canSignContracts(role) && <SigningLinkPanel url={customerLinkUrl} copied={copied} onCopy={copy} />}
         </>
       )}
@@ -212,7 +212,7 @@ export function SigningArea(props: SigningAreaProps) {
         (contractorSrc ? (
           <>
             <SigningForm src={contractorSrc} email={memberEmail} />
-            <p className="text-[13px] text-ink-2">
+            <p className="text-body-md text-ink-2">
               {"Form not showing? "}
               <a href={contractorSrc} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-medium text-action underline underline-offset-2">
                 Open signing page
@@ -220,12 +220,12 @@ export function SigningArea(props: SigningAreaProps) {
             </p>
           </>
         ) : (
-          <p role="alert" className="text-[13px] font-medium text-danger">
+          <p role="alert" className="text-body-md font-medium text-danger">
             The countersignature form could not be opened. Reload the page to try again.
           </p>
         ))}
-      {kind === "no_request" && <p className="text-[13px] text-ink-2">{NO_REQUEST_RECORDED}</p>}
-      {kind === "declined" && <p className="text-[13px] text-ink-2">{CONTRACT_DECLINED}</p>}
+      {kind === "no_request" && <p className="text-body-md text-ink-2">{NO_REQUEST_RECORDED}</p>}
+      {kind === "declined" && <p className="text-body-md text-ink-2">{CONTRACT_DECLINED}</p>}
       {kind === "signed" && <SignedCopy contractId={contractId} signed={signed ?? null} />}
     </section>
   );

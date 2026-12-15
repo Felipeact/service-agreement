@@ -26,7 +26,7 @@ export function Content() {
               <Settle className={`flex flex-col gap-5 ${index % 2 === 1 ? "lg:order-2" : ""}`}>
                 <div className="flex items-baseline gap-4">
                   <StepNumber n={step.n} />
-                  <span className="rounded-full bg-board px-3 py-1 text-[13px] font-semibold text-ink-nav">{step.who}</span>
+                  <span className="rounded-full bg-board px-3 py-1 text-body-md font-semibold text-ink-nav">{step.who}</span>
                 </div>
                 <h2 className="text-[32px] leading-[1.02] font-extrabold tracking-[-0.04em] sm:text-[44px]">
                   <span className="sr-only">Step {step.n}: </span>
