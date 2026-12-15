@@ -39,8 +39,8 @@ export default async function RetentionPage() {
             {data.due.map((report) => (
               <li key={report.id} className="flex flex-col gap-3 px-4 py-4 sm:px-5">
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-[14px] font-semibold">{formatReportNumber(report.number)}{report.version > 1 ? ` v${report.version}` : ""} · {report.clientName}</span>
-                  <span className="text-[12px] text-ink-2">Sent {date.format(new Date(report.sentAt))}</span>
+                  <span className="text-body-md font-semibold">{formatReportNumber(report.number)}{report.version > 1 ? ` v${report.version}` : ""} · {report.clientName}</span>
+                  <span className="text-label-sm text-ink-2">Sent {date.format(new Date(report.sentAt))}</span>
                 </div>
                 <RedactForm reportId={report.id} redact={redactReportAction} defaultReason="Past the retention period" />
               </li>

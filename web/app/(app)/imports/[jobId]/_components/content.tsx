@@ -60,7 +60,7 @@ const COLUMNS = ["#", "Equipment type", "In file", "Unit #", "Type/model", "Loca
 function Cell({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={`min-w-0 break-words ${className}`}>
-      <span className="block text-[11px] font-medium text-ink-2 md:sr-only">{label}</span>
+      <span className="block text-label-sm font-medium text-ink-2 md:sr-only">{label}</span>
       {children}
     </div>
   );
@@ -175,7 +175,7 @@ export function ReviewView({ review, types, siteAssets, show, page, actions, agr
               <div className="relative md:overflow-x-auto">
                 {/* `relative` keeps the `md:sr-only` column labels (absolutely positioned) inside the scroll area. */}
                 <div className="md:min-w-[960px]">
-                  <div aria-hidden="true" className="hidden grid-cols-[40px_1.3fr_1fr_0.8fr_1fr_1.2fr_0.7fr_0.8fr] gap-3 border-b border-hairline bg-ground/70 px-4 py-2.5 text-[12px] font-semibold text-ink-2 md:grid">
+                  <div aria-hidden="true" className="hidden grid-cols-[40px_1.3fr_1fr_0.8fr_1fr_1.2fr_0.7fr_0.8fr] gap-3 border-b border-hairline bg-ground/70 px-4 py-2.5 text-label-sm font-semibold text-ink-2 md:grid">
                     {COLUMNS.map((column) => (
                       <span key={column}>{itemText(column, words)}</span>
                     ))}

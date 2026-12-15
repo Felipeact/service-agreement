@@ -29,13 +29,13 @@ export function ScreenHeader({ title, badge, back }: { title: string; badge?: Re
       {back && ("href" in back
         ? <Link href={back.href} aria-label={back.label ?? "Back to reports"} className={backClass}><ChevronLeft className="size-5" /></Link>
         : <button type="button" aria-label={back.label} onClick={back.onClick} className={backClass}><ChevronLeft className="size-5" /></button>)}
-      <h1 className="min-w-0 flex-1 truncate px-1 text-[16px] font-semibold">{title}</h1>
+      <h1 className="min-w-0 flex-1 truncate px-1 text-body-lg font-semibold">{title}</h1>
       {badge}
     </header>
   );
 }
 
-const BADGE = "inline-flex h-[22px] items-center whitespace-nowrap rounded-full border px-2.5 text-[12px] font-semibold";
+const BADGE = "inline-flex h-[22px] items-center whitespace-nowrap rounded-full border px-2.5 text-label-sm font-semibold";
 export const Pill = ({ tone, children }: { tone: "blue" | "green" | "amber" | "grey" | "red"; children: ReactNode }) => {
   const tones = {
     blue: "border-pill-in-progress-border bg-pill-in-progress text-pill-in-progress-ink",
@@ -67,7 +67,7 @@ export function Tile({ icon, title, text }: { icon: ReactNode; title: string; te
   return (
     <div className="flex items-start gap-3 rounded-card border border-hairline bg-surface p-3">
       <span className="mt-0.5 shrink-0 text-action">{icon}</span>
-      <div><p className="text-[14px] font-semibold">{title}</p><p className="text-[12px] text-ink-2">{text}</p></div>
+      <div><p className="text-body-md font-semibold">{title}</p><p className="text-label-sm text-ink-2">{text}</p></div>
     </div>
   );
 }
@@ -75,7 +75,7 @@ export function Tile({ icon, title, text }: { icon: ReactNode; title: string; te
 export const TILE_ICONS = { listen: <Mic className="size-5" />, look: <Eye className="size-5" />, decide: <Check className="size-5" /> };
 
 export function Note({ tone, children }: { tone: "info" | "warn"; children: ReactNode }) {
-  const look = tone === "info" ? "border-pill-in-progress-border bg-pill-in-progress text-[#1e3a8a]" : "border-pill-sent-border bg-pill-sent text-[#78350f]";
+  const look = tone === "info" ? "border-pill-in-progress-border bg-pill-in-progress text-pill-in-progress-ink" : "border-pill-sent-border bg-pill-sent text-pill-sent-ink";
   return <div className={`flex gap-2.5 rounded-[10px] border p-3 text-[13px] leading-[18px] ${look}`}><Info className="mt-px size-[18px] shrink-0" /><span>{children}</span></div>;
 }
 
@@ -91,7 +91,7 @@ export function ChecklistRow({ item }: { item: AssistantItem }) {
   const result = item.result ? RESULT[item.result]! : { label: "Not yet", tone: "grey" as const };
   const dot = item.result === "done" ? "border-pill-completed-border bg-pill-completed text-pill-completed-ink" : item.result === "needs_work" ? "border-pill-sent-border bg-pill-sent text-pill-sent-ink" : "border-dashed border-field bg-surface";
   return (
-    <li className="flex min-h-11 items-center gap-2.5 rounded-card border border-hairline bg-surface px-3 text-[14px]">
+    <li className="flex min-h-11 items-center gap-2.5 rounded-card border border-hairline bg-surface px-3 text-body-md">
       <span aria-hidden="true" className={`grid size-[22px] shrink-0 place-items-center rounded-full border ${dot}`}>
         {item.result === "done" && <Check className="size-3" strokeWidth={3} />}
         {item.result === "needs_work" && <TriangleAlert className="size-3" strokeWidth={3} />}
@@ -151,12 +151,12 @@ export function PlateSheet({ plate, onUse, onRetake, onDismiss }: { plate: Namep
       <div role="dialog" aria-label="Nameplate read" className="absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2.5 rounded-t-[20px] bg-surface p-4 shadow-[0_-8px_24px_rgba(15,23,42,.25)]">
         <div className="flex items-center justify-between gap-2"><h2 className="text-[15px] font-semibold">I read the nameplate</h2><Pill tone="blue">Proposed</Pill></div>
         {([["Make", plate.make], ["Model", plate.model], ["Serial", plate.serial]] as const).map(([label, value]) => (
-          <div key={label} className={`flex min-h-11 items-center justify-between gap-2 rounded-control border px-3 text-[14px] ${value ? "border-hairline bg-ground" : "border-pill-sent-border bg-pill-sent"}`}>
+          <div key={label} className={`flex min-h-11 items-center justify-between gap-2 rounded-control border px-3 text-body-md ${value ? "border-hairline bg-ground" : "border-pill-sent-border bg-pill-sent"}`}>
             <span className="text-ink-2">{label}</span>
             <span className={value ? "font-semibold" : "text-[13px] text-pill-sent-ink"}>{value || "Couldn't read it. Say it or retake."}</span>
           </div>
         ))}
-        <p className="text-[12px] text-ink-2">Nothing is saved until you tap Use these. A field I can&apos;t read stays empty. I never guess.</p>
+        <p className="text-label-sm text-ink-2">Nothing is saved until you tap Use these. A field I can&apos;t read stays empty. I never guess.</p>
         <Button type="button" variant="primary" size="lg" onClick={onUse}>Use these</Button>
         <div className="flex gap-2"><Button type="button" size="lg" className="flex-1" onClick={onRetake}>Retake</Button><Button type="button" size="lg" className="flex-1" onClick={onDismiss}>Dismiss</Button></div>
       </div>

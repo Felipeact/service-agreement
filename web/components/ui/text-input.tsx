@@ -19,7 +19,7 @@ export function TextInput({ id, label, error, className = "", ...props }: TextIn
       </label>
       <Input id={id} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined} {...props} />
       {error && (
-        <p id={errorId} className="text-[12px] font-medium text-danger">
+        <p id={errorId} className="text-label-sm font-medium text-danger">
           {error}
         </p>
       )}

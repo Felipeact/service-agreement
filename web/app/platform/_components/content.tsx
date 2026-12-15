@@ -81,7 +81,7 @@ function Capability({ item, index }: { item: PlatformCapability; index: number }
     <Band id={item.id} tone={isEven ? "surface" : "ground"} label={item.name}>
       <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <div className={`flex flex-col gap-6 ${isEven ? "" : "lg:order-2"}`}>
-          <p className="text-[14px] font-semibold text-action">{item.name}</p>
+          <p className="text-body-md font-semibold text-action">{item.name}</p>
           <Heading title={item.title} text={item.text} />
           <Points points={item.points} />
           {item.id === "field-reports" && (

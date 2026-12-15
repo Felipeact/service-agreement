@@ -32,7 +32,7 @@ export function SavedPreview({ pdfPath, agreements, agreementId, editHref, frame
           <select
             value={agreementId ?? ""}
             onChange={(event) => start(() => router.replace(event.target.value ? `?agreement=${encodeURIComponent(event.target.value)}` : "?", { scroll: false }))}
-            className="min-h-11 w-full rounded-control border border-hairline bg-surface px-2 text-[14px] lg:min-h-9"
+            className="min-h-11 w-full rounded-control border border-hairline bg-surface px-2 text-body-md lg:min-h-9"
           >
             <option value="">Sample data</option>
             {agreements.map((agreement) => (
@@ -58,7 +58,7 @@ export function SavedPreview({ pdfPath, agreements, agreementId, editHref, frame
           )}
         </div>
       </div>
-      <p className="text-[12px] text-ink-2">{note}</p>
+      <p className="text-label-sm text-ink-2">{note}</p>
       <iframe key={src} title={frameTitle} src={`${src}#toolbar=0&view=FitH`} className="h-[78dvh] min-h-[28rem] w-full rounded-panel border border-hairline bg-ground shadow-card" />
     </section>
   );

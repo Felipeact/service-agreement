@@ -33,7 +33,7 @@ function Invoices({ invoices }: { invoices: BillingOverview["invoices"] }) {
   if (rows.length === 0) return <p className="px-5 py-6 text-[13px] text-ink-2">No invoices yet</p>;
   return (
     <>
-      <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1.5fr)_1fr_1fr_5rem] gap-4 border-b border-hairline bg-ground/70 px-5 py-2.5 text-[12px] font-semibold text-ink-2 md:grid">
+      <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1.5fr)_1fr_1fr_5rem] gap-4 border-b border-hairline bg-ground/70 px-5 py-2.5 text-label-sm font-semibold text-ink-2 md:grid">
         <span>Invoice</span>
         <span>Amount</span>
         <span>Status</span>
@@ -41,14 +41,14 @@ function Invoices({ invoices }: { invoices: BillingOverview["invoices"] }) {
       </div>
       <ul className="divide-y divide-hairline">
         {rows.map((row) => (
-          <li key={row.id} className="grid grid-cols-2 items-center gap-x-4 gap-y-1 px-5 py-3 text-[14px] md:grid-cols-[minmax(0,1.5fr)_1fr_1fr_5rem]">
+          <li key={row.id} className="grid grid-cols-2 items-center gap-x-4 gap-y-1 px-5 py-3 text-body-md md:grid-cols-[minmax(0,1.5fr)_1fr_1fr_5rem]">
             <span className="min-w-0">
               <span className="block font-medium text-ink">{row.number}</span>
-              <span className="block text-[12px] text-ink-2">{row.day}</span>
+              <span className="block text-label-sm text-ink-2">{row.day}</span>
             </span>
             <span className="font-semibold md:font-normal">{row.amount}</span>
             <span>
-              <span className="inline-flex h-[22px] items-center rounded-full bg-pill-completed px-2.5 text-[11px] font-semibold text-pill-completed-ink capitalize">{row.status}</span>
+              <span className="inline-flex h-[22px] items-center rounded-full bg-pill-completed px-2.5 text-label-sm font-semibold text-pill-completed-ink capitalize">{row.status}</span>
             </span>
             {row.url ? (
               <a href={row.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 min-w-11 items-center justify-center rounded-control text-[13px] font-semibold text-action hover:bg-board lg:h-9">
@@ -73,7 +73,7 @@ function UsageRow({ label, figure }: { label: string; figure: UsageFigure }) {
         <dd className="flex items-center gap-2 font-semibold">
           {figure.limit === null ? `${figure.used}` : `${figure.used} of ${figure.limit}`}
           {remaining(figure) !== null && !isFull(figure) && <span className="font-normal text-ink-2">{`${remaining(figure)} left`}</span>}
-          {isFull(figure) && <span className="rounded-control bg-board px-2 py-0.5 text-[12px] font-semibold text-danger">Full</span>}
+          {isFull(figure) && <span className="rounded-control bg-board px-2 py-0.5 text-label-sm font-semibold text-danger">Full</span>}
         </dd>
       </div>
       {figure.limit !== null && (
@@ -103,7 +103,7 @@ function Usage({ usage }: { usage: OrgUsage | null }) {
               </div>
             )}
           </dl>
-          <p className="text-[12px] text-ink-2">{`The AI import count resets on ${formatResetDate(usage.resetsOn)}.`}</p>
+          <p className="text-label-sm text-ink-2">{`The AI import count resets on ${formatResetDate(usage.resetsOn)}.`}</p>
         </div>
       )}
     </SectionPanel>
@@ -145,7 +145,7 @@ function Ready({ plan, overview, usage, publishableKey, actions }: { plan: strin
         {usage !== undefined && <Usage usage={usage} />}
         <SectionPanel id="billing-card" title="Payment method" className="h-full">
           <div className="flex flex-col gap-3">
-            <p className="text-[14px] font-semibold">{cardLine(overview.card)}</p>
+            <p className="text-body-md font-semibold">{cardLine(overview.card)}</p>
             {mayChange && <CardUpdate publishableKey={publishableKey} actions={actions} />}
           </div>
         </SectionPanel>

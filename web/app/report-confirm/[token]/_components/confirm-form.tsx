@@ -10,7 +10,7 @@ type Props = { action: (state: ConfirmState, formData: FormData) => Promise<Conf
 /** The one thing the client does: type their name and confirm. */
 export function ConfirmForm({ action }: Props) {
   const [state, formAction, isPending] = useActionState(action, { status: "idle" } as ConfirmState);
-  if (state.status === "done") return <p role="status" className="rounded-card border border-hairline bg-action-tint px-4 py-3 text-[14px] font-medium">Thank you. The report is confirmed.</p>;
+  if (state.status === "done") return <p role="status" className="rounded-card border border-hairline bg-action-tint px-4 py-3 text-body-md font-medium">Thank you. The report is confirmed.</p>;
   return (
     <form action={formAction} className="flex flex-col gap-3 rounded-panel border border-hairline bg-surface p-4 shadow-card sm:p-5">
       <h2 className="text-[15px] font-semibold">Confirm this report</h2>

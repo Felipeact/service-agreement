@@ -33,13 +33,13 @@ function Avatar({ className = "size-8" }: { className?: string }) {
 
 function Bubble({ entry, onNavigate }: { entry: ChatEntry; onNavigate: () => void }) {
   if (entry.role === "user") {
-    return <li className="max-w-[85%] self-end rounded-card rounded-br-sm bg-action px-3.5 py-2 text-[14px] text-white">{entry.text}</li>;
+    return <li className="max-w-[85%] self-end rounded-card rounded-br-sm bg-action px-3.5 py-2 text-body-md text-white">{entry.text}</li>;
   }
   return (
     <li className="flex max-w-[92%] items-start gap-2 self-start">
       <Avatar className="mt-0.5 size-7" />
       <div className="flex flex-col items-start gap-2">
-        <p className={`rounded-card rounded-tl-sm px-3.5 py-2 text-[14px] whitespace-pre-wrap ${entry.isError ? "bg-danger-tint text-danger" : "bg-board text-ink"}`}>{entry.text}</p>
+        <p className={`rounded-card rounded-tl-sm px-3.5 py-2 text-body-md whitespace-pre-wrap ${entry.isError ? "bg-danger-tint text-danger" : "bg-board text-ink"}`}>{entry.text}</p>
         {entry.link && (
           <Link href={entry.link.path} onClick={onNavigate} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-action/30 bg-action-tint px-4 text-[13px] font-semibold text-action-press transition-colors hover:bg-action hover:text-white lg:min-h-9">
             {entry.link.label}
@@ -111,7 +111,7 @@ export default function SiteAgentPanel({ onClose }: { onClose: () => void }) {
                 <XIcon aria-hidden="true" className="size-5" />
               </button>
             </div>
-            <h2 className="mt-8 text-[28px] leading-9 font-bold tracking-tight">
+            <h2 className="mt-8 text-headline-lg leading-9 font-bold tracking-tight">
               Hi there.
               <br />
               How can we help?
@@ -120,13 +120,13 @@ export default function SiteAgentPanel({ onClose }: { onClose: () => void }) {
           <div className="-mt-9 flex flex-col gap-3 px-4 pb-4">
             <button type="button" onClick={() => setTab("chat")} className="flex min-h-14 items-center justify-between gap-3 rounded-card border border-hairline bg-surface px-4 py-3 text-left shadow-lift transition-colors hover:bg-ground">
               <span className="flex flex-col">
-                <span className="text-[14px] font-semibold text-ink">Ask a question</span>
-                <span className="text-[12px] text-ink-2">Our AI answers from what is on this site</span>
+                <span className="text-body-md font-semibold text-ink">Ask a question</span>
+                <span className="text-label-sm text-ink-2">Our AI answers from what is on this site</span>
               </span>
               <ArrowRightIcon aria-hidden="true" className="size-5 shrink-0 text-action" />
             </button>
             <div className="flex flex-col gap-2 rounded-card border border-hairline bg-surface p-3">
-              <p className="text-[11px] font-semibold tracking-[0.05em] text-ink-2 uppercase">Try asking</p>
+              <p className="text-label-sm font-semibold tracking-[0.05em] text-ink-2 uppercase">Try asking</p>
               {STARTERS.map((starter) => (
                 <button key={starter} type="button" onClick={() => handleAsk(starter)} className="flex min-h-11 items-center justify-between gap-2 rounded-control px-2 text-left text-[13px] font-medium text-ink hover:bg-board">
                   {starter}
@@ -167,7 +167,7 @@ export default function SiteAgentPanel({ onClose }: { onClose: () => void }) {
               <ol ref={listRef} aria-live="polite" className="flex flex-1 flex-col gap-3 overflow-y-auto bg-ground px-4 py-4">
                 <li className="flex max-w-[92%] items-start gap-2 self-start">
                   <Avatar className="mt-0.5 size-7" />
-                  <p className="rounded-card rounded-tl-sm bg-board px-3.5 py-2 text-[14px] text-ink">Hi! Ask me about plans, trades, how an agreement goes from import to signature, or anything on this site. I can&apos;t see anyone&apos;s account.</p>
+                  <p className="rounded-card rounded-tl-sm bg-board px-3.5 py-2 text-body-md text-ink">Hi! Ask me about plans, trades, how an agreement goes from import to signature, or anything on this site. I can&apos;t see anyone&apos;s account.</p>
                 </li>
                 {chat.entries.map((entry, index) => (
                   <Bubble key={index} entry={entry} onNavigate={onClose} />
@@ -191,7 +191,7 @@ export default function SiteAgentPanel({ onClose }: { onClose: () => void }) {
                   autoComplete="off"
                   disabled={chat.isAtLimit}
                   placeholder={chat.isAtLimit ? "Chat limit reached" : "Ask a question…"}
-                  className="min-h-11 min-w-0 flex-1 rounded-full border border-field bg-surface px-4 text-[14px] text-ink placeholder:text-ink-2 focus:border-action focus:ring-3 focus:ring-action/15 focus:outline-none disabled:bg-board"
+                  className="min-h-11 min-w-0 flex-1 rounded-full border border-field bg-surface px-4 text-body-md text-ink placeholder:text-ink-2 focus:border-action focus:ring-3 focus:ring-action/15 focus:outline-none disabled:bg-board"
                 />
                 {chat.isPending ? (
                   <button type="button" onClick={chat.stop} aria-label="Stop answering" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-white hover:bg-ink-nav">
@@ -203,7 +203,7 @@ export default function SiteAgentPanel({ onClose }: { onClose: () => void }) {
                   </button>
                 )}
               </form>
-              <p className="bg-surface px-4 pb-1 text-center text-[11px] text-ink-2">
+              <p className="bg-surface px-4 pb-1 text-center text-label-sm text-ink-2">
                 AI answers can be wrong; check the details with us. {questionsLeft > 0 && questionsLeft <= 4 ? `${questionsLeft} left in this chat. ` : ""}
                 <Link href="/privacy" onClick={onClose} className="inline-flex min-h-11 items-center px-1 underline">
                   Privacy
@@ -218,7 +218,7 @@ export default function SiteAgentPanel({ onClose }: { onClose: () => void }) {
 
       <nav aria-label="Chat sections" className="grid shrink-0 grid-cols-3 border-t border-hairline bg-surface">
         {TABS.map(({ key, label, icon: Icon }) => (
-          <button key={key} type="button" onClick={() => setTab(key)} aria-current={tab === key ? "page" : undefined} className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-semibold transition-colors ${tab === key ? "text-action" : "text-ink-2 hover:text-ink"}`}>
+          <button key={key} type="button" onClick={() => setTab(key)} aria-current={tab === key ? "page" : undefined} className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-label-sm font-semibold transition-colors ${tab === key ? "text-action" : "text-ink-2 hover:text-ink"}`}>
             <Icon aria-hidden="true" className="size-5" />
             {label}
           </button>

@@ -7,7 +7,7 @@
 const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"] as const;
 
 export function SampleLabel({ className = "" }: { className?: string }) {
-  return <span className={`rounded-full bg-board px-2 py-0.5 text-[11px] font-semibold text-ink-2 ${className}`}>Sample data</span>;
+  return <span className={`rounded-full bg-board px-2 py-0.5 text-label-sm font-semibold text-ink-2 ${className}`}>Sample data</span>;
 }
 
 type Card = { site: string; customer: string; amount: string; age: string; attention?: string };
@@ -61,24 +61,24 @@ export function BoardMock({ className = "" }: { className?: string }) {
             <div className="flex flex-col gap-0.5">
               <div className="flex items-center gap-2">
                 <span aria-hidden="true" className={`size-2 rounded-full ${col.dot}`} />
-                <span className="font-display text-[14px] font-semibold">{col.label}</span>
-                <span className="text-[12px] text-ink-2">{col.cards.length}</span>
+                <span className="font-display text-body-md font-semibold">{col.label}</span>
+                <span className="text-label-sm text-ink-2">{col.cards.length}</span>
               </div>
-              <span className="text-[12px] text-ink-2">{col.total}</span>
+              <span className="text-label-sm text-ink-2">{col.total}</span>
             </div>
             {col.cards.map((card, k) => (
               <div key={card.site} style={{ animationDelay: `${650 + (i + k) * 90}ms` }} className="settle flex flex-col gap-1 rounded-control bg-surface px-3 py-2.5 shadow-card">
                 <p className="text-[13.5px] leading-snug font-semibold">{card.site}</p>
-                <p className="text-[12px] text-ink-2">{card.customer}</p>
-                <p className="text-[12px] text-ink-2">{card.age}</p>
-                {card.attention && <p className="w-fit rounded-full bg-attention-bg px-2 py-0.5 text-[11px] font-semibold text-attention-fg">{card.attention}</p>}
+                <p className="text-label-sm text-ink-2">{card.customer}</p>
+                <p className="text-label-sm text-ink-2">{card.age}</p>
+                {card.attention && <p className="w-fit rounded-full bg-attention-bg px-2 py-0.5 text-label-sm font-semibold text-attention-fg">{card.attention}</p>}
                 <p className="mt-1 border-t border-hairline pt-1.5 text-[13px] font-semibold">{card.amount}</p>
               </div>
             ))}
           </div>
         ))}
       </div>
-      <figcaption className="flex items-center gap-2 text-[12px] text-ink-2">
+      <figcaption className="flex items-center gap-2 text-label-sm text-ink-2">
         <SampleLabel /> A fictitious contractor&apos;s pipeline.<span className="lg:hidden"> Two of four stages shown.</span>
       </figcaption>
     </figure>
@@ -93,13 +93,13 @@ export function AgreementMock({ className = "", signed = true }: { className?: s
         <div className="flex items-start justify-between gap-4 border-b border-hairline pb-3">
           <div>
             <p className="font-display text-[18px] font-semibold tracking-tight">Service Pacts</p>
-            <p className="text-[12px] text-ink-2">Harbour Point Tower · Jan 1 – Dec 31, 2027 · 12 months</p>
+            <p className="text-label-sm text-ink-2">Harbour Point Tower · Jan 1 – Dec 31, 2027 · 12 months</p>
           </div>
-          <span className="rounded-full bg-pill-accepted px-2 py-0.5 text-[11px] font-semibold text-pill-accepted-ink">Accepted</span>
+          <span className="rounded-full bg-pill-accepted px-2 py-0.5 text-label-sm font-semibold text-pill-accepted-ink">Accepted</span>
         </div>
         <table className="w-full text-[12.5px]">
           <thead>
-            <tr className="text-left text-[11px] text-ink-2">
+            <tr className="text-left text-label-sm text-ink-2">
               <th className="pb-1 font-semibold">Service line</th>
               <th className="pb-1 font-semibold">Visits</th>
               <th className="pb-1 text-right font-semibold">Per year</th>
@@ -121,7 +121,7 @@ export function AgreementMock({ className = "", signed = true }: { className?: s
               <td colSpan={2} className="pt-2 font-semibold">
                 Annual total
               </td>
-              <td className="pt-2 text-right text-[14px] font-semibold">$14,280/yr</td>
+              <td className="pt-2 text-right text-body-md font-semibold">$14,280/yr</td>
             </tr>
           </tbody>
         </table>
@@ -138,12 +138,12 @@ export function AgreementMock({ className = "", signed = true }: { className?: s
                   />
                 )}
               </svg>
-              <div className="border-t border-field pt-1 text-[11px] text-ink-2">{who} signature</div>
+              <div className="border-t border-field pt-1 text-label-sm text-ink-2">{who} signature</div>
             </div>
           ))}
         </div>
       </div>
-      <figcaption className="flex items-center gap-2 text-[12px]">
+      <figcaption className="flex items-center gap-2 text-label-sm">
         <SampleLabel /> <span className="opacity-80">An invented agreement.</span>
       </figcaption>
     </figure>
@@ -166,7 +166,7 @@ export function ScheduleMock({ className = "", onDark = false }: { className?: s
         <div className="grid grid-cols-[minmax(7rem,1.4fr)_repeat(12,minmax(0,1fr))] items-center gap-x-1 gap-y-2">
           <span aria-hidden="true" />
           {MONTHS.map((m, i) => (
-            <span key={i} className="text-center text-[11px] font-semibold text-ink-2">
+            <span key={i} className="text-center text-label-sm font-semibold text-ink-2">
               {m}
             </span>
           ))}
@@ -174,9 +174,9 @@ export function ScheduleMock({ className = "", onDark = false }: { className?: s
             <Row key={line.name} name={line.name} months={line.months} />
           ))}
         </div>
-        <p className="border-t border-hairline pt-2 text-[12px] text-ink-2">Each line holds its own months. The number lit is its visits per year.</p>
+        <p className="border-t border-hairline pt-2 text-label-sm text-ink-2">Each line holds its own months. The number lit is its visits per year.</p>
       </div>
-      <figcaption className="flex items-center gap-2 text-[12px]">
+      <figcaption className="flex items-center gap-2 text-label-sm">
         <SampleLabel /> <span className="opacity-80">An invented visit schedule.</span>
       </figcaption>
     </figure>
@@ -210,7 +210,7 @@ export function ScopeMock({ className = "" }: { className?: string }) {
   return (
     <figure className={`flex flex-col gap-2 ${className}`}>
       <div className="flex flex-col gap-4 rounded-panel bg-surface p-5 text-ink shadow-panel">
-        <p className="font-display text-[16px] font-semibold tracking-tight">Service included</p>
+        <p className="font-display text-body-lg font-semibold tracking-tight">Service included</p>
         {SCOPE.map((group) => (
           <div key={group.type} className="flex flex-col gap-1.5">
             <p className="text-[13px] font-semibold">{group.type}</p>
@@ -227,7 +227,7 @@ export function ScopeMock({ className = "" }: { className?: string }) {
           </div>
         ))}
       </div>
-      <figcaption className="flex items-center gap-2 text-[12px]">
+      <figcaption className="flex items-center gap-2 text-label-sm">
         <SampleLabel /> Written from the types on site.
       </figcaption>
     </figure>
@@ -250,13 +250,13 @@ export function YearBand({ className = "" }: { className?: string }) {
         <div className="grid min-w-[640px] grid-cols-[minmax(9rem,1.3fr)_repeat(12,minmax(0,1fr))] items-center gap-x-1 gap-y-2.5">
           <span aria-hidden="true" />
           {SEASONS.map((season, i) => (
-            <span key={i} style={{ gridColumn: `span ${season.span}` }} className="truncate rounded-[4px] bg-board px-2 py-1 text-center text-[12px] font-semibold text-ink-2">
+            <span key={i} style={{ gridColumn: `span ${season.span}` }} className="truncate rounded-[4px] bg-board px-2 py-1 text-center text-label-sm font-semibold text-ink-2">
               {season.label}
             </span>
           ))}
           <span aria-hidden="true" />
           {MONTHS.map((m, i) => (
-            <span key={i} className="text-center text-[11px] font-semibold text-ink-2">
+            <span key={i} className="text-center text-label-sm font-semibold text-ink-2">
               {m}
             </span>
           ))}
@@ -265,7 +265,7 @@ export function YearBand({ className = "" }: { className?: string }) {
           ))}
         </div>
       </div>
-      <figcaption className="flex items-center gap-2 text-[12px] text-night-ink">
+      <figcaption className="flex items-center gap-2 text-label-sm text-night-ink">
         <SampleLabel /> One contractor&apos;s invented service year. The customer signs once.
       </figcaption>
     </figure>
@@ -296,7 +296,7 @@ export function PortalMock({ className = "" }: { className?: string }) {
           </span>
           <div>
             <p className="font-display text-[15px] font-semibold">Blue Heron Mechanical</p>
-            <p className="text-[12px] text-ink-2">Service agreement for Harbour Point Tower</p>
+            <p className="text-label-sm text-ink-2">Service agreement for Harbour Point Tower</p>
           </div>
         </div>
         <p className="text-[24px] leading-none font-semibold tracking-tight">
@@ -308,7 +308,7 @@ export function PortalMock({ className = "" }: { className?: string }) {
           <span className="flex h-11 items-center justify-center rounded-control border border-hairline text-[13px] font-semibold">Refuse</span>
         </div>
       </div>
-      <figcaption className="flex items-center gap-2 text-[12px] text-ink-2">
+      <figcaption className="flex items-center gap-2 text-label-sm text-ink-2">
         <SampleLabel /> A fictitious contractor&apos;s brand. Yours replaces it.
       </figcaption>
     </figure>
@@ -328,8 +328,8 @@ export function ImportMock() {
     <figure className="flex flex-col gap-2">
       <div className="flex flex-col gap-3 rounded-panel bg-surface p-4 text-ink shadow-panel sm:p-5">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[14px] font-semibold">equipment-list.xlsx</p>
-          <span className="rounded-full bg-pill-sent px-2 py-0.5 text-[11px] font-semibold text-pill-sent-ink">1 to check</span>
+          <p className="text-body-md font-semibold">equipment-list.xlsx</p>
+          <span className="rounded-full bg-pill-sent px-2 py-0.5 text-label-sm font-semibold text-pill-sent-ink">1 to check</span>
         </div>
         <ul className="flex flex-col divide-y divide-hairline rounded-card border border-hairline">
           {ROWS.map((row) => (
@@ -340,7 +340,7 @@ export function ImportMock() {
           ))}
         </ul>
       </div>
-      <figcaption className="flex items-center gap-2 text-[12px] text-ink-2">
+      <figcaption className="flex items-center gap-2 text-label-sm text-ink-2">
         <SampleLabel /> Rows as a customer might write them.
       </figcaption>
     </figure>
@@ -355,8 +355,8 @@ export function ReportMock() {
     <figure className="flex flex-col gap-2">
       <div className="mx-auto flex w-full max-w-[18rem] flex-col gap-3 rounded-[28px] border-[6px] border-night bg-surface p-4 text-ink shadow-panel">
         <div>
-          <p className="text-[14px] font-semibold">RTU-2, spring visit</p>
-          <p className="text-[12px] text-ink-2">Harbour Point Tower</p>
+          <p className="text-body-md font-semibold">RTU-2, spring visit</p>
+          <p className="text-label-sm text-ink-2">Harbour Point Tower</p>
         </div>
         <ul className="flex flex-col gap-2">
           {CHECKS.map((check) => (
@@ -370,7 +370,7 @@ export function ReportMock() {
         </ul>
         <span className="flex h-11 items-center justify-center rounded-control bg-action text-[13px] font-semibold text-surface">Ask the site contact to sign</span>
       </div>
-      <figcaption className="flex items-center justify-center gap-2 text-[12px] text-ink-2">
+      <figcaption className="flex items-center justify-center gap-2 text-label-sm text-ink-2">
         <SampleLabel /> An invented visit.
       </figcaption>
     </figure>
@@ -395,7 +395,7 @@ export function EmailMock() {
         <p className="text-[13px] leading-relaxed text-ink-nav">Here is the maintenance agreement we discussed. You can read it, download the PDF and give us your answer on this page.</p>
         <span className="flex h-11 w-fit items-center rounded-control bg-night px-5 text-[13px] font-semibold text-surface">Review the agreement</span>
       </div>
-      <figcaption className="flex items-center gap-2 text-[12px] text-ink-2">
+      <figcaption className="flex items-center gap-2 text-label-sm text-ink-2">
         <SampleLabel /> A fictitious contractor&apos;s email.
       </figcaption>
     </figure>
@@ -419,8 +419,8 @@ export function AssistantMock() {
             <span className="size-9 rounded-full bg-[radial-gradient(circle_at_35%_30%,#8fb0ff,#2563eb_60%,#1e40af)]" />
           </span>
           <div>
-            <p className="text-[14px] font-semibold">Pacts is listening</p>
-            <p className="text-[12px] text-night-ink">RTU-2, spring visit</p>
+            <p className="text-body-md font-semibold">Pacts is listening</p>
+            <p className="text-label-sm text-night-ink">RTU-2, spring visit</p>
           </div>
         </div>
         <ul className="flex flex-col gap-2">
@@ -433,7 +433,7 @@ export function AssistantMock() {
             </li>
           ))}
         </ul>
-        <div className="flex flex-col gap-1.5 rounded-card bg-night-raised p-3 text-[12px]">
+        <div className="flex flex-col gap-1.5 rounded-card bg-night-raised p-3 text-label-sm">
           <p className="flex items-center justify-between">
             <span>Filters replaced</span>
             <span className="font-semibold text-stage-completed">Done</span>
@@ -444,7 +444,7 @@ export function AssistantMock() {
           </p>
         </div>
       </div>
-      <figcaption className="flex items-center justify-center gap-2 text-[12px] text-ink-2">
+      <figcaption className="flex items-center justify-center gap-2 text-label-sm text-ink-2">
         <SampleLabel /> An invented visit.
       </figcaption>
     </figure>

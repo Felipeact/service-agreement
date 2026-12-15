@@ -57,7 +57,7 @@ export function MonthGrid({ name, legend: label, checked, onToggle, onPreset, pr
         })}
       </div>
       {error && (
-        <p id={errorId} className="text-[12px] font-medium text-danger">
+        <p id={errorId} className="text-label-sm font-medium text-danger">
           {error}
         </p>
       )}

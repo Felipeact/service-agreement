@@ -73,7 +73,7 @@ export function DevelopersSections() {
                   <h3 className="font-display text-[20px] font-semibold">{plan.name}</h3>
                   <span className="text-[13px] text-ink-nav">{formatPlanPrice(plan.monthlyCents)} a month</span>
                 </div>
-                <dl className="flex flex-col gap-2 text-[14px]">
+                <dl className="flex flex-col gap-2 text-body-md">
                   <div className="flex justify-between gap-3">
                     <dt className="text-ink-nav">API</dt>
                     <dd className="text-right font-medium text-ink">{LEVEL_TEXT[PLAN_ACCESS[plan.key].api]}</dd>
@@ -90,7 +90,7 @@ export function DevelopersSections() {
               </li>
             ))}
           </ul>
-          <p className="max-w-[70ch] text-[14px] text-ink-2">Every plan keeps the in-app Ask AI assistant. Prices are in Canadian dollars. A company on a plan without access gets a clear refusal that names the plan to choose.</p>
+          <p className="max-w-[70ch] text-body-md text-ink-2">Every plan keeps the in-app Ask AI assistant. Prices are in Canadian dollars. A company on a plan without access gets a clear refusal that names the plan to choose.</p>
         </Section>
 
         <Section id="api" title="The REST API" tone="ground">
@@ -103,24 +103,24 @@ export function DevelopersSections() {
             {API_ROUTES.map((route) => (
               <li key={`${route.method} ${route.path}`} className="flex flex-col gap-1 p-4 md:flex-row md:items-center md:gap-4">
                 <div className="flex min-w-0 items-center gap-3 md:w-[26rem]">
-                  <span className={`inline-flex min-w-14 justify-center rounded-control px-2 py-0.5 font-mono text-[12px] font-semibold ${route.method === "GET" ? "bg-action-tint text-action" : "bg-attention-bg text-attention-fg"}`}>{route.method}</span>
+                  <span className={`inline-flex min-w-14 justify-center rounded-control px-2 py-0.5 font-mono text-label-sm font-semibold ${route.method === "GET" ? "bg-action-tint text-action" : "bg-attention-bg text-attention-fg"}`}>{route.method}</span>
                   <code className="min-w-0 font-mono text-[13px] break-words text-ink">{route.path}</code>
                 </div>
-                <p className="text-[14px] text-ink-2">{route.summary}</p>
+                <p className="text-body-md text-ink-2">{route.summary}</p>
               </li>
             ))}
           </ul>
           <div className="grid gap-4 lg:grid-cols-2">
             <div className="flex min-w-0 flex-col gap-2">
-              <h3 className="text-[14px] font-semibold text-ink">Request</h3>
+              <h3 className="text-body-md font-semibold text-ink">Request</h3>
               <Code label="Example request">{CURL}</Code>
             </div>
             <div className="flex min-w-0 flex-col gap-2">
-              <h3 className="text-[14px] font-semibold text-ink">Answer</h3>
+              <h3 className="text-body-md font-semibold text-ink">Answer</h3>
               <Code label="Example answer">{ANSWER}</Code>
             </div>
           </div>
-          <ul className="grid gap-2 text-[14px] text-ink-2 md:grid-cols-2">
+          <ul className="grid gap-2 text-body-md text-ink-2 md:grid-cols-2">
             <li>
               <strong className="text-ink">400</strong> an argument is wrong or one the call does not take. An <code className="font-mono text-[13px]">org_id</code>, <code className="font-mono text-[13px]">user_id</code> or role is always refused.
             </li>
@@ -137,7 +137,7 @@ export function DevelopersSections() {
               <strong className="text-ink">429</strong> over the plan&apos;s calls a minute; wait for <code className="font-mono text-[13px]">Retry-After</code> seconds.
             </li>
           </ul>
-          <p className="max-w-[70ch] text-[14px] text-ink-2">The write calls add customers, sites and the units on them (making a new unit type when none fits) and start a draft agreement with its service lines. Nothing is sent to a customer, signed, cancelled or repriced through the API.</p>
+          <p className="max-w-[70ch] text-body-md text-ink-2">The write calls add customers, sites and the units on them (making a new unit type when none fits) and start a draft agreement with its service lines. Nothing is sent to a customer, signed, cancelled or repriced through the API.</p>
         </Section>
 
         <Section id="ai" title="Connect an AI client (MCP)">
@@ -150,9 +150,9 @@ export function DevelopersSections() {
               <li key={tool.name} className="flex flex-col gap-1 rounded-card border border-hairline bg-ground p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <code className="font-mono text-[13px] font-semibold text-ink">{tool.name}</code>
-                  <span className="text-[12px] text-ink-nav">{tool.access === "write" ? "Business plan" : "Team plan"}</span>
+                  <span className="text-label-sm text-ink-nav">{tool.access === "write" ? "Business plan" : "Team plan"}</span>
                 </div>
-                <p className="text-[14px] text-ink-2">{tool.title}</p>
+                <p className="text-body-md text-ink-2">{tool.title}</p>
               </li>
             ))}
           </ul>

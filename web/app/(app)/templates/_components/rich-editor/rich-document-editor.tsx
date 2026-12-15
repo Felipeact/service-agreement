@@ -175,7 +175,7 @@ export function RichDocumentEditor<V extends RichValues>(props: Props<V>) {
             <div className="min-w-0 flex-1 basis-48">{heading}</div>
             <span
               data-save-state={dirty ? "unsaved" : "saved"}
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium ${dirty ? "bg-attention-bg text-attention-fg" : "bg-board text-ink-2"}`}
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-label-sm font-medium ${dirty ? "bg-attention-bg text-attention-fg" : "bg-board text-ink-2"}`}
             >
               <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
               {dirty ? "Unsaved changes" : "Saved"}
@@ -224,7 +224,7 @@ export function RichDocumentEditor<V extends RichValues>(props: Props<V>) {
                     </button>
                   ))}
                 </div>
-                <p role="status" className={`mb-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold ${part === "header" && hasHeader ? "bg-action text-surface" : "bg-board text-ink-2"}`}>
+                <p role="status" className={`mb-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-label-sm font-semibold ${part === "header" && hasHeader ? "bg-action text-surface" : "bg-board text-ink-2"}`}>
                   <PanelTop className="size-3.5" aria-hidden="true" />
                   {part === "header" && hasHeader ? "Editing the header" : "Editing the page"}
                 </p>
@@ -246,7 +246,7 @@ export function RichDocumentEditor<V extends RichValues>(props: Props<V>) {
         {notices}
         {(messages.length > 0 || warnings.length > 0) && (
           <section aria-label="Before you save" className="flex flex-col gap-1 rounded-panel border border-hairline bg-surface px-4 py-3 shadow-card">
-            <h2 className="text-[14px] font-semibold">Before you save</h2>
+            <h2 className="text-body-md font-semibold">Before you save</h2>
             <ul className="flex flex-col gap-1 text-[13px]">
               {messages.map((message) => (
                 <li key={message} role="alert" className="font-medium text-danger">
@@ -281,7 +281,7 @@ export function RichDocumentEditor<V extends RichValues>(props: Props<V>) {
                 className={`group relative -mx-[6pt] rounded-[3px] px-[6pt] py-[3pt] outline-1 -outline-offset-1 transition-colors ${part === "header" ? "bg-action-tint/20 outline-action/60" : "outline-transparent hover:outline-hairline"}`}
               >
                 {/* In the flow on phones and tablets (no hover there); floating over the corner on large screens. */}
-                <span className={`mb-1 flex items-center justify-end gap-1 text-[10px] font-semibold lg:absolute lg:-top-2 lg:right-1 lg:mb-0 ${part === "header" ? "opacity-100" : "lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"}`}>
+                <span className={`mb-1 flex items-center justify-end gap-1 text-label-sm font-semibold lg:absolute lg:-top-2 lg:right-1 lg:mb-0 ${part === "header" ? "opacity-100" : "lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"}`}>
                   <span className="rounded-full bg-action px-1.5 py-0.5 text-surface">Header, {every ? "every page" : "first page"}</span>
                   <button
                     type="button"
@@ -302,7 +302,7 @@ export function RichDocumentEditor<V extends RichValues>(props: Props<V>) {
                 <button
                   type="button"
                   onClick={() => showHeader(true)}
-                  className="group -mx-[6pt] flex min-h-11 items-center gap-2 rounded-[3px] px-[6pt] text-[12px] font-medium text-ink-2 hover:text-action lg:min-h-8"
+                  className="group -mx-[6pt] flex min-h-11 items-center gap-2 rounded-[3px] px-[6pt] text-label-sm font-medium text-ink-2 hover:text-action lg:min-h-8"
                 >
                   <Plus className="size-3.5" aria-hidden="true" />
                   Add a header
@@ -339,7 +339,7 @@ export function RichDocumentEditor<V extends RichValues>(props: Props<V>) {
         </div>
 
         {mode === "edit" && (
-          <footer className="sticky bottom-0 z-20 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-panel border border-hairline bg-surface px-4 py-2 text-[12px] text-ink-2 shadow-card">
+          <footer className="sticky bottom-0 z-20 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-panel border border-hairline bg-surface px-4 py-2 text-label-sm text-ink-2 shadow-card">
             <span>{words} words</span>
             <span>{(counted.match(/"type":"variable"/g) ?? []).length} fields</span>
             <span>{(JSON.stringify(values.content).match(/"type":"section"/g) ?? []).length} live sections</span>

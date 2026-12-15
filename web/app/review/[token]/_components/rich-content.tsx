@@ -8,7 +8,7 @@ import type { CellContent, InlineNode, ListNode, RichBlock, RichMark, TableNode 
 /** `bare`: drawn without its panel, as the page header is. */
 export function RichContent({ nodes, accent, imageUrls, logoUrl, tenantName, bare = false }: { nodes: readonly RichBlock[]; accent: string; imageUrls: Record<string, string>; logoUrl: string | null; tenantName: string; bare?: boolean }) {
   return (
-    <div data-rich-page className={`flex min-w-0 flex-col gap-2 text-[14px] leading-relaxed text-ink ${bare ? "[&>:first-child]:mt-0" : "rounded-panel border border-hairline bg-surface px-4 py-4 shadow-card sm:px-6"}`}>
+    <div data-rich-page className={`flex min-w-0 flex-col gap-2 text-body-md leading-relaxed text-ink ${bare ? "[&>:first-child]:mt-0" : "rounded-panel border border-hairline bg-surface px-4 py-4 shadow-card sm:px-6"}`}>
       {nodes.map((node, index) => (
         <Block key={index} node={node} context={{ accent, imageUrls, logoUrl, tenantName }} />
       ))}

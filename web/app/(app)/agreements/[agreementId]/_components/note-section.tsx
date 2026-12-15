@@ -37,9 +37,9 @@ export function NoteSection({ note, action }: NoteSectionProps) {
             aria-describedby={error ? "version-note-error" : undefined}
             className={`w-full rounded-control border bg-surface px-3 py-2 text-[13px] text-ink ${error ? "border-danger" : "border-field"}`}
           />
-          <p className="text-[12px] text-ink-2">Up to {MAX_NOTE_LENGTH} characters</p>
+          <p className="text-label-sm text-ink-2">Up to {MAX_NOTE_LENGTH} characters</p>
           {error && (
-            <p id="version-note-error" className="text-[12px] font-medium text-danger">
+            <p id="version-note-error" className="text-label-sm font-medium text-danger">
               {error}
             </p>
           )}

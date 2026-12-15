@@ -149,7 +149,7 @@ export function ReviewBanner() {
         <div className="flex min-w-0 flex-col gap-1">
           <h2 className="text-[15px] font-semibold text-violet-900">AI review of this agreement</h2>
           <p className="text-[13px] text-violet-900">{ready.summary}</p>
-          {ready.source === "standard" && <p className="text-[12px] font-medium text-attention-fg">Standard plan shown: the AI review could not run.</p>}
+          {ready.source === "standard" && <p className="text-label-sm font-medium text-attention-fg">Standard plan shown: the AI review could not run.</p>}
         </div>
       </div>
       <dl className="grid grid-cols-1 gap-2 text-[13px] sm:grid-cols-3">
@@ -180,7 +180,7 @@ export function ReviewBanner() {
         <Button onClick={review.handleDiscard} disabled={isApplying}>
           Discard
         </Button>
-        {hasChanges(ready.diff) && <p className="self-center text-[12px] text-violet-800">The suggested lines are highlighted under Service lines.</p>}
+        {hasChanges(ready.diff) && <p className="self-center text-label-sm text-violet-800">The suggested lines are highlighted under Service lines.</p>}
       </div>
     </section>
   );
@@ -206,14 +206,14 @@ function SuggestedRow({ row }: { row: ProposalRow }) {
   return (
     <li className={`flex flex-col gap-1 border-l-4 px-4 py-3 ${row.kind === "unchanged" ? "border-transparent" : "border-violet-500 bg-violet-50"} ${columns}`}>
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="flex flex-wrap items-center gap-2 text-[14px] font-medium">
-          <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${BADGE[row.kind].tone}`}>{BADGE[row.kind].label}</span>
+        <p className="flex flex-wrap items-center gap-2 text-body-md font-medium">
+          <span className={`rounded-full px-2 py-0.5 text-label-sm font-semibold ${BADGE[row.kind].tone}`}>{BADGE[row.kind].label}</span>
           <span className="min-w-0 break-words">
             <Was isChanged={changed("description")} before={before?.description ?? ""} after={line.description} />
           </span>
         </p>
-        <p className="text-[12px] text-ink-2">{line.equipment.join(", ")}</p>
-        {line.reason && <p className="text-[12px] text-violet-800">{line.reason}</p>}
+        <p className="text-label-sm text-ink-2">{line.equipment.join(", ")}</p>
+        {line.reason && <p className="text-label-sm text-violet-800">{line.reason}</p>}
       </div>
       <p className="text-[13px]">
         <Was isChanged={changed("visitMonths")} before={before ? visits(before.visitMonths) : ""} after={visits(line.visitMonths)} />
@@ -273,10 +273,10 @@ export function ReviewableLines({ children, footer, bare = false }: { children: 
             </details>
           )}
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-hairline px-4 py-3">
-            <p className="text-[14px] font-semibold">
+            <p className="text-body-md font-semibold">
               Total per year <Was isChanged={delta !== 0} before={formatCadExact(ready.diff.totalFromCents)} after={formatCadExact(ready.diff.totalToCents)} />
             </p>
-            <p className="text-[12px] text-ink-2">Before tax</p>
+            <p className="text-label-sm text-ink-2">Before tax</p>
           </div>
         </>
       ) : (

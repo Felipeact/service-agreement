@@ -57,7 +57,7 @@ export function AgreementThinking({ phase, progress, leaving }: Props) {
       <GlowBackdrop />
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-ground via-ground/85 to-transparent" />
       <div role="status" aria-live="polite" className="relative flex flex-col gap-3 px-6 pb-8 sm:px-8">
-        <p className="text-[12px] font-semibold tracking-[0.05em] text-action uppercase">Setting up your agreement</p>
+        <p className="text-label-sm font-semibold tracking-[0.05em] text-action uppercase">Setting up your agreement</p>
         <ul className="flex flex-col gap-2.5">
           <AnimatePresence initial={false} mode="popLayout">
             {shown.map((step, index) => (
@@ -76,7 +76,7 @@ export function AgreementThinking({ phase, progress, leaving }: Props) {
                     <span className="relative inline-flex size-2.5 rounded-full bg-action" />
                   </span>
                 ) : (
-                  <span aria-hidden="true" className="flex size-2.5 shrink-0 items-center justify-center text-[11px] leading-none text-action">
+                  <span aria-hidden="true" className="flex size-2.5 shrink-0 items-center justify-center text-label-sm leading-none text-action">
                     ✓
                   </span>
                 )}

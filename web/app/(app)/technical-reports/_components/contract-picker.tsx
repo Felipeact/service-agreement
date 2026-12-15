@@ -64,8 +64,8 @@ export function ContractPicker({ actions, getWorkDate, linkedTo, onPick }: Props
               return (
                 <li key={option.agreementId}>
                   <button type="button" onClick={() => handlePick(option.agreementId, label)} disabled={isWorking} className="flex min-h-11 w-full flex-col items-start gap-0.5 px-3 py-2 text-left hover:bg-ground focus-visible:outline-2 focus-visible:outline-action">
-                    <span className="text-[14px] font-semibold">{option.customerName}</span>
-                    <span className="text-[12px] text-ink-2">{[option.siteName, option.siteAddress, option.number].filter(Boolean).join(" · ")}</span>
+                    <span className="text-body-md font-semibold">{option.customerName}</span>
+                    <span className="text-label-sm text-ink-2">{[option.siteName, option.siteAddress, option.number].filter(Boolean).join(" · ")}</span>
                   </button>
                 </li>
               );

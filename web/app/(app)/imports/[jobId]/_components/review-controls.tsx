@@ -189,7 +189,7 @@ export function MapPrompt({ spelling, types, state, pending, index, action, sugg
           </option>
         ))}
       </Select>
-      {suggested && suggestion && <p data-suggestion="" className="text-[12px] text-ink-2">{`Suggested: ${suggested.name} (${CONFIDENCE_WORDS[suggestion.confidence]})`}</p>}
+      {suggested && suggestion && <p data-suggestion="" className="text-label-sm text-ink-2">{`Suggested: ${suggested.name} (${CONFIDENCE_WORDS[suggestion.confidence]})`}</p>}
       </div>
       <div>
         <Button type="submit" disabled={pending}>
@@ -292,7 +292,7 @@ export function MappingSection({ spellings, types, map, suggest }: MappingSectio
               {applyingAll ? "Applying…" : `Apply all ${suggested.length} ${suggested.length === 1 ? "suggestion" : "suggestions"}`}
             </Button>
           )}
-          <span className="text-[12px] text-ink-2">Suggestions are a starting point: check the ones marked low confidence.</span>
+          <span className="text-label-sm text-ink-2">Suggestions are a starting point: check the ones marked low confidence.</span>
         </div>
       )}
       {note && <p role="alert" className="text-[13px] font-medium text-danger">{note}</p>}

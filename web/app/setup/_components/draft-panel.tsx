@@ -64,7 +64,7 @@ function DraftReview({ trade, initial, acceptAction, initialAccept }: { trade: s
                       type="button"
                       aria-pressed={on}
                       onClick={() => change(type.key, (t) => ({ ...t, months: on ? t.months.filter((m) => m !== month) : [...t.months, month].sort((a, b) => a - b) }))}
-                      className={`h-11 min-w-11 rounded-control border text-[12px] font-semibold lg:h-[34px] ${on ? "border-action bg-action text-surface" : "border-hairline bg-surface text-ink-2"}`}
+                      className={`h-11 min-w-11 rounded-control border text-label-sm font-semibold lg:h-[34px] ${on ? "border-action bg-action text-surface" : "border-hairline bg-surface text-ink-2"}`}
                     >
                       {label}
                     </button>

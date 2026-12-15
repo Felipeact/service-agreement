@@ -29,7 +29,7 @@ function MenuEntry({ item }: { item: PlatformItem }) {
         <Link href={item.href} className="flex min-h-11 items-start gap-3 rounded-card p-2.5 hover:bg-night-raised focus:bg-night-raised">
           <Icon aria-hidden="true" className="mt-0.5 size-[18px] shrink-0 text-action-glow" strokeWidth={1.8} />
           <span className="flex flex-col gap-0.5">
-            <span className="text-[14px] font-semibold text-surface">{item.name}</span>
+            <span className="text-body-md font-semibold text-surface">{item.name}</span>
             <span className="text-[13px] leading-snug text-night-ink">{item.summary}</span>
           </span>
         </Link>
@@ -68,7 +68,7 @@ export function SiteHeader() {
             <NavigationMenuList>
               <NavigationMenuItem className="static">
                 <NavigationMenuTrigger
-                  className={`h-11 rounded-control bg-transparent px-3 text-[14px] font-semibold hover:bg-transparent focus:bg-transparent data-open:bg-transparent data-open:hover:bg-transparent data-open:focus:bg-transparent ${isPlatform ? "text-surface" : "text-night-ink hover:text-surface"}`}
+                  className={`h-11 rounded-control bg-transparent px-3 text-body-md font-semibold hover:bg-transparent focus:bg-transparent data-open:bg-transparent data-open:hover:bg-transparent data-open:focus:bg-transparent ${isPlatform ? "text-surface" : "text-night-ink hover:text-surface"}`}
                 >
                   Platform
                 </NavigationMenuTrigger>
@@ -95,7 +95,7 @@ export function SiteHeader() {
                       </ul>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-x-6 border-t border-night-line px-7 py-3 text-[14px] font-semibold">
+                  <div className="flex flex-wrap gap-x-6 border-t border-night-line px-7 py-3 text-body-md font-semibold">
                     <NavigationMenuLink asChild>
                       <Link href={"/platform"} className="inline-flex min-h-11 items-center text-action-glow hover:text-surface">
                         Platform overview
@@ -117,7 +117,7 @@ export function SiteHeader() {
               href={link.href}
               aria-current={isCurrent(link.href) ? "page" : undefined}
               onPointerEnter={() => setHovered(link.href)}
-              className={`relative inline-flex min-h-11 items-center px-3 text-[14px] font-semibold transition-colors ${linkTone(link.href)}`}
+              className={`relative inline-flex min-h-11 items-center px-3 text-body-md font-semibold transition-colors ${linkTone(link.href)}`}
             >
               {link.label}
               {marked === link.href && <motion.span layoutId="nav-mark" aria-hidden="true" className="absolute inset-x-3 bottom-1.5 h-0.5 bg-action-glow" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
@@ -126,10 +126,10 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-2">
-          <Link href="/login" className="inline-flex min-h-11 items-center px-3 text-[14px] font-semibold text-night-ink hover:text-surface">
+          <Link href="/login" className="inline-flex min-h-11 items-center px-3 text-body-md font-semibold text-night-ink hover:text-surface">
             Sign in
           </Link>
-          <Link href="/register" className="hidden min-h-11 items-center rounded-control bg-action px-4 text-[14px] font-semibold text-surface hover:bg-action-hover sm:inline-flex">
+          <Link href="/register" className="hidden min-h-11 items-center rounded-control bg-action px-4 text-body-md font-semibold text-surface hover:bg-action-hover sm:inline-flex">
             Get started
           </Link>
           <details className="group relative lg:hidden">

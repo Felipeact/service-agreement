@@ -48,7 +48,7 @@ export function VersionsSection({ agreementId, versions, shownNo, sentVersion, a
                 <Link href={`/agreements/${agreementId}?version=${version.versionNo}`} className={`${link} font-semibold`}>
                   {`Version ${version.versionNo}`}
                 </Link>
-                {viewing && <span className="text-[12px] font-medium text-ink-2">On screen</span>}
+                {viewing && <span className="text-label-sm font-medium text-ink-2">On screen</span>}
                 {version.versionNo === latest && <StatusPill tone="neutral" label="Current" />}
                 {version.versionNo === sentVersion && <StatusPill tone="neutral" label="Sent" />}
                 {version.versionNo === acceptedVersion && <StatusPill tone="attention" label="Accepted" />}

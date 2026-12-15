@@ -68,7 +68,7 @@ export function TemplateEditor({ templateId, initial, types, save, env, converte
             aria-invalid={errors.name ? true : undefined}
             className={`min-h-11 w-full rounded-control border bg-transparent px-2 text-[15px] font-semibold tracking-tight text-ink placeholder:text-ink-2 hover:border-hairline focus:bg-surface lg:min-h-9 ${errors.name ? "border-danger" : "border-transparent"}`}
           />
-          {errors.name && <p className="px-2 text-[12px] font-medium text-danger">{errors.name}</p>}
+          {errors.name && <p className="px-2 text-label-sm font-medium text-danger">{errors.name}</p>}
         </div>
       }
       details={<DetailsFields description={values.description} termMonths={values.termMonths} errors={errors} onChange={(change) => setValues({ ...values, ...change })} />}

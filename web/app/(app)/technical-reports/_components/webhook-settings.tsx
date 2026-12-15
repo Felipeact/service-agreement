@@ -68,7 +68,7 @@ export function WebhookSettings({ url, save, remove }: Props) {
         <div className="flex flex-col gap-2 rounded-card border border-hairline bg-surface p-4">
           <p className="text-[13px] font-semibold">Signing secret</p>
           <code className="break-all rounded-control bg-board px-3 py-2 text-[13px]" data-testid="webhook-secret">{secret}</code>
-          <p className="text-[12px] text-ink-2">Your receiver uses it to check each message came from Service Pacts. We can&apos;t show it again. If you lose it, make a new one.</p>
+          <p className="text-label-sm text-ink-2">Your receiver uses it to check each message came from Service Pacts. We can&apos;t show it again. If you lose it, make a new one.</p>
           <Button type="button" onClick={() => void handleCopy()} className="self-start">{isCopied ? "Copied" : "Copy secret"}</Button>
         </div>
       )}

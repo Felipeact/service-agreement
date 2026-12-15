@@ -63,7 +63,7 @@ export function ContractImportControl({ importAction, dirty, onImported }: Props
           {IMPORT_MESSAGES[failure]}
         </p>
       )}
-      <p className="text-[12px] text-ink-2">{IMPORT_NOTICE}</p>
+      <p className="text-label-sm text-ink-2">{IMPORT_NOTICE}</p>
     </div>
   );
 }

@@ -58,8 +58,8 @@ function MonthCards({ reports, today }: { reports: ReportSummary[]; today: strin
         <li key={label}>
           <Link href={href} className="flex h-full items-start justify-between gap-2 rounded-card border border-hairline bg-surface p-4 shadow-card transition-colors hover:border-line-strong">
             <span className="flex flex-col">
-              <span className="text-[12px] font-medium text-ink-2">{label}</span>
-              <span className="text-[28px] leading-9 font-extrabold tabular-nums">{value}</span>
+              <span className="text-label-sm font-medium text-ink-2">{label}</span>
+              <span className="text-headline-lg leading-9 font-extrabold tabular-nums">{value}</span>
             </span>
             <span aria-hidden="true" className={`grid size-10 shrink-0 place-items-center rounded-control ${tone}`}><Icon className="size-5" /></span>
           </Link>
@@ -133,7 +133,7 @@ export function ReportListView({ reports, filter, canCreate, canManage = false, 
         {REPORT_TABS.map((tab) => (
           <Link key={tab} href={listHref(filter, { tab })} aria-current={filter.tab === tab ? "page" : undefined} className={`inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-[13px] font-semibold ${filter.tab === tab ? "border-action text-action" : "border-transparent text-ink-nav hover:text-ink"}`}>
             {TAB_LABELS[tab]}
-            <span className="rounded-full bg-board px-2 text-[12px] text-ink-2">{counts[tab]}</span>
+            <span className="rounded-full bg-board px-2 text-label-sm text-ink-2">{counts[tab]}</span>
           </Link>
         ))}
       </nav>
@@ -152,7 +152,7 @@ export function ReportListView({ reports, filter, canCreate, canManage = false, 
         <ReportTable reports={current.rows} canExport={canManage} />
       )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <p className="text-[12px] text-ink-2 sm:mr-auto">
+        <p className="text-label-sm text-ink-2 sm:mr-auto">
           {shown.length === 0 ? `0 of ${reports.length}` : `${(current.page - 1) * REPORTS_PER_PAGE + 1}–${(current.page - 1) * REPORTS_PER_PAGE + current.rows.length} of ${shown.length}`} {shown.length === 1 ? "report" : "reports"}
           {shown.length !== reports.length ? ` (${reports.length} in all)` : ""}. {canManage ? "You see every report in the company." : "You see only your own reports."}
         </p>

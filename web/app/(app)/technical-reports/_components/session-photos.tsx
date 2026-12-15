@@ -57,7 +57,7 @@ export function SessionPhotos({ reportId, unitIds, existing, actions }: Props) {
 
   return (
     <div className="flex flex-col gap-2 rounded-card border border-action-glow bg-action-tint p-3" role="region" aria-label="Photos from your assistant session">
-      <p className="text-[14px] font-semibold">{waiting.length} photo{waiting.length === 1 ? "" : "s"} from your assistant session</p>
+      <p className="text-body-md font-semibold">{waiting.length} photo{waiting.length === 1 ? "" : "s"} from your assistant session</p>
       {!isSaved && <p className="text-[13px] text-ink-2">Save the draft first. Then you can add them to their units.</p>}
       {isSaved && plan.length < waiting.length && <p className="text-[13px] text-ink-2">Some photos belong to a unit that isn&apos;t in this report or is full, so they wait.</p>}
       {message && <p role="status" className="text-[13px] text-ink-2">{message}</p>}

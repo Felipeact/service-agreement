@@ -30,7 +30,7 @@ export function SiteAgent() {
           onClick={() => setIsOpen(true)}
           aria-label="Chat with us"
           data-slot="site-agent-launcher"
-          className="fixed right-4 bottom-4 z-50 flex min-h-14 items-center gap-2 rounded-full bg-action px-5 text-[14px] font-semibold text-white shadow-panel transition-colors hover:bg-action-hover active:bg-action-press sm:right-5 sm:bottom-5"
+          className="fixed right-4 bottom-4 z-50 flex min-h-14 items-center gap-2 rounded-full bg-action px-5 text-body-md font-semibold text-white shadow-panel transition-colors hover:bg-action-hover active:bg-action-press sm:right-5 sm:bottom-5"
         >
           <MessageCircleIcon aria-hidden="true" className="size-5" />
           <span className="max-sm:sr-only">Ask us anything</span>

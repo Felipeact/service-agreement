@@ -34,9 +34,9 @@ import { THEME_ACCENTS } from "@/domain/agreement/layout";
 
 /** Every tool is a 44px touch target below desktop and a compact 32px one on it. */
 export const TOOL =
-  "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-control px-2 text-[12px] font-semibold text-ink hover:bg-board focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action disabled:pointer-events-none disabled:opacity-35 aria-pressed:bg-action-tint aria-pressed:text-action data-[state=open]:bg-board lg:min-h-8 lg:min-w-8";
+  "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-control px-2 text-label-sm font-semibold text-ink hover:bg-board focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action disabled:pointer-events-none disabled:opacity-35 aria-pressed:bg-action-tint aria-pressed:text-action data-[state=open]:bg-board lg:min-h-8 lg:min-w-8";
 const SELECT =
-  "min-h-11 shrink-0 rounded-control border border-hairline bg-surface px-2 text-[12px] font-medium text-ink focus-visible:outline-2 focus-visible:outline-action lg:min-h-8";
+  "min-h-11 shrink-0 rounded-control border border-hairline bg-surface px-2 text-label-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-action lg:min-h-8";
 const PANEL = "z-50 rounded-panel border border-hairline bg-surface p-3 shadow-card";
 
 /** The colours offered for text, highlight and cells: the theme colours, ink and greys, then soft fills. */
@@ -87,7 +87,7 @@ export function ColourPicker({ label, icon, colours, current, onPick }: { label:
               if (typedHex) onPick(typedHex);
             }}
           >
-            <label className="flex flex-1 flex-col gap-1 text-[12px] font-medium">
+            <label className="flex flex-1 flex-col gap-1 text-label-sm font-medium">
               Hex colour
               <input value={typed} onChange={(event) => setTyped(event.target.value)} placeholder="#1d4ed8" className="min-h-11 rounded-control border border-hairline px-2 text-[13px] lg:min-h-9" />
             </label>
@@ -135,7 +135,7 @@ export function TablePicker({ onInsert, disabled }: { onInsert: (rows: number, c
               )),
             )}
           </div>
-          <p className="mt-2 text-[12px] text-ink-2">The first row is a header. Add more rows and columns from the table menu.</p>
+          <p className="mt-2 text-label-sm text-ink-2">The first row is a header. Add more rows and columns from the table menu.</p>
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -172,7 +172,7 @@ export function TableMenu({ editor }: { editor: Editor }) {
               </Popover.Close>
             ))}
           </div>
-          <p className="mt-2 mb-1 text-[12px] font-semibold">Cell colour</p>
+          <p className="mt-2 mb-1 text-label-sm font-semibold">Cell colour</p>
           <div className="grid grid-cols-6 gap-1.5">
             {[null, ...FILL_COLOURS].map((colour) => (
               <Popover.Close key={colour ?? "none"} asChild>
@@ -180,7 +180,7 @@ export function TableMenu({ editor }: { editor: Editor }) {
                   type="button"
                   aria-label={colour ?? "No colour"}
                   onClick={() => run((chain) => chain.setCellAttribute("background", colour))}
-                  className="flex size-9 items-center justify-center rounded-control border border-hairline text-[10px] text-ink-2"
+                  className="flex size-9 items-center justify-center rounded-control border border-hairline text-label-sm text-ink-2"
                   style={colour ? { backgroundColor: colour } : undefined}
                 >
                   {colour ? "" : "None"}
@@ -216,7 +216,7 @@ export function LinkTool({ editor, active }: { editor: Editor; active: boolean }
               if (valid) editor.chain().focus().extendMarkRange("link").setLink({ href: href.trim() }).run();
             }}
           >
-            <label className="flex flex-col gap-1 text-[12px] font-medium">
+            <label className="flex flex-col gap-1 text-label-sm font-medium">
               Web address (https only)
               <input value={href} onChange={(event) => setHref(event.target.value)} className="min-h-11 rounded-control border border-hairline px-2 text-[13px] lg:min-h-9" />
             </label>

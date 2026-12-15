@@ -56,7 +56,7 @@ export function CustomersView({ customers, initialQuery = "", role, showInactive
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Customers"
-        badge={customers.length > 0 ? <span className="inline-flex h-[22px] items-center rounded-full bg-action-tint px-2.5 text-[11px] font-semibold text-action-press">{customers.filter((customer) => customer.active).length} active</span> : undefined}
+        badge={customers.length > 0 ? <span className="inline-flex h-[22px] items-center rounded-full bg-action-tint px-2.5 text-label-sm font-semibold text-action-press">{customers.filter((customer) => customer.active).length} active</span> : undefined}
         subtitle="The companies you service, with their sites and agreements."
         action={newCustomer || undefined}
       />
@@ -72,7 +72,7 @@ export function CustomersView({ customers, initialQuery = "", role, showInactive
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search customers or contacts"
-              className="h-11 w-full rounded-control border border-field bg-surface pr-3 pl-9 text-[14px] text-ink outline-none transition placeholder:text-ink-2 focus:border-action focus:ring-4 focus:ring-action/15 lg:h-10"
+              className="h-11 w-full rounded-control border border-field bg-surface pr-3 pl-9 text-body-md text-ink outline-none transition placeholder:text-ink-2 focus:border-action focus:ring-4 focus:ring-action/15 lg:h-10"
             />
           </label>
           <div role="tablist" aria-label="Status" className="-mx-1 flex gap-1 overflow-x-auto px-1">
@@ -112,7 +112,7 @@ export function CustomersView({ customers, initialQuery = "", role, showInactive
                     <span aria-hidden="true" className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-action-tint text-[15px] font-bold text-action-press">
                       {initialsOf(customer.name)}
                     </span>
-                    <span className="min-w-0 flex-1 text-[16px] leading-snug font-semibold tracking-tight break-words text-ink">
+                    <span className="min-w-0 flex-1 text-body-lg leading-snug font-semibold tracking-tight break-words text-ink">
                       <Link href={`/customers/${customer.id}`} className="relative z-10 inline-flex min-h-11 items-center hover:text-action lg:min-h-0">
                         {customer.name}
                       </Link>
@@ -126,12 +126,12 @@ export function CustomersView({ customers, initialQuery = "", role, showInactive
                       ["Per year", formatCad(customer.annualCents ?? 0)],
                     ].map(([label, count]) => (
                       <span key={label} className="flex flex-col">
-                        <span className="text-[16px] font-bold tabular-nums">{count}</span>
-                        <span className="text-[11px] text-ink-2">{label}</span>
+                        <span className="text-body-lg font-bold tabular-nums">{count}</span>
+                        <span className="text-label-sm text-ink-2">{label}</span>
                       </span>
                     ))}
                   </span>
-                  <span className="mt-auto flex items-center justify-between gap-3 px-5 py-3 text-[12px] text-ink-2">
+                  <span className="mt-auto flex items-center justify-between gap-3 px-5 py-3 text-label-sm text-ink-2">
                     <ContactTrigger customer={customer} />
                     <DetailsTrigger />
                   </span>

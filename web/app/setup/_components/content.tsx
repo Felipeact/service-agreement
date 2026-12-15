@@ -70,7 +70,7 @@ export function CatalogReview({ groups, words }: { groups: SetupCatalogGroup[]; 
           </p>
           <ul className="flex flex-wrap gap-1.5">
             {group.names.map((name) => (
-              <li key={name} className="rounded-control bg-board px-2.5 py-1 text-[12px] text-ink-2">
+              <li key={name} className="rounded-control bg-board px-2.5 py-1 text-label-sm text-ink-2">
                 {name}
               </li>
             ))}
@@ -92,7 +92,7 @@ export function SetupView({ settings, groups, words, action, initialState = IDLE
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
       <header className="flex flex-col gap-2">
         <h1 className="font-display text-[26px] font-semibold tracking-tight">Set up your workspace</h1>
-        <p className="text-[14px] text-ink-2">
+        <p className="text-body-md text-ink-2">
           Confirm how customers see your company. You can change any of this later in{" "}
           <Link href="/settings" className="inline-block py-3.5 -my-3.5 font-semibold text-action hover:underline lg:py-0 lg:my-0">
             Settings

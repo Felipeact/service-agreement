@@ -43,10 +43,10 @@ export function TemplateCard({ template, canWrite, canUse, now, actions, onUse }
       <div>
         <div className="flex items-center gap-2">
           <h3 className="mr-auto text-[15px] leading-snug font-semibold">{body.name}</h3>
-          <span className="inline-flex h-[22px] items-center rounded-full bg-action-tint px-2.5 text-[11px] font-semibold whitespace-nowrap text-action-press">Agreement</span>
+          <span className="inline-flex h-[22px] items-center rounded-full bg-action-tint px-2.5 text-label-sm font-semibold whitespace-nowrap text-action-press">Agreement</span>
         </div>
         {description && <p className="mt-0.5 line-clamp-2 text-[13px] text-ink-2">{description}</p>}
-        <p className="text-[12px] text-ink-2">
+        <p className="text-label-sm text-ink-2">
           {frequency ?? "No preset lines"} · {updatedAgo(updatedAt, now)}
         </p>
       </div>

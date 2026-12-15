@@ -190,7 +190,7 @@ export function AgreementView({
             <div className="flex flex-col gap-1">
               <div className="flex flex-wrap items-center gap-3">
                 <h1 className="text-[30px] leading-none font-extrabold tracking-tight sm:text-[34px]">{agreement.number}</h1>
-                <span className={`rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${agreement.stage ? PILL[agreement.stage] : "border-hairline bg-board text-ink-2"}`}>{label}</span>
+                <span className={`rounded-full border px-2.5 py-0.5 text-label-sm font-semibold ${agreement.stage ? PILL[agreement.stage] : "border-hairline bg-board text-ink-2"}`}>{label}</span>
               </div>
               <p className="text-[15px] text-ink-nav">
                 <Link href={`/customers/${agreement.customer.id}`} className={link}>
@@ -300,7 +300,7 @@ export function AgreementView({
               <GuidedSection id="site" label={`${words.Plural} on site`} title={words.Plural} state={`${plural(scopeTypes.length, "kind", "kinds")}, ${plural(coveredUnits, "unit", "units")} covered`}>
                 <ul className="divide-y divide-hairline">
                   {scopeTypes.map((type) => (
-                    <li key={type.code} className="flex items-center justify-between gap-3 px-5 py-2 text-[14px]">
+                    <li key={type.code} className="flex items-center justify-between gap-3 px-5 py-2 text-body-md">
                       <span className="font-medium">{type.name}</span>
                       <span className="tabular-nums text-ink-2">{units(type.assets.length)}</span>
                     </li>
@@ -316,7 +316,7 @@ export function AgreementView({
             </GuidedSection>
 
             <GuidedSection id="company" title="Your company on the agreement" state={company?.ready ? "Confirmed" : company ? "Needs checking" : undefined} isDone={doneFor("company")}>
-              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-[14px]">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-body-md">
                 <p className="min-w-0">
                   <span className="font-semibold">{company?.name ?? "No company name yet"}</span>
                   <span className="block break-words text-ink-2">{[company?.address, company?.phone].filter(Boolean).join(", ") || "Add the address and phone in Settings"}</span>

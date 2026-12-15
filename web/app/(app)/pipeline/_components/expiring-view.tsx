@@ -12,7 +12,7 @@ import { formatCad } from "@/lib/money";
 const DAY_MS = 86_400_000;
 const daysLeft = (termEnd: string, today: string) => Math.max(0, Math.round((Date.parse(termEnd) - Date.parse(today)) / DAY_MS));
 
-const TH = "h-10 px-4 text-left text-[12px] font-semibold text-ink-2";
+const TH = "h-10 px-4 text-left text-label-sm font-semibold text-ink-2";
 const TD = "px-4 py-3 align-top";
 
 /** "Expiring soon": accepted agreements ending in the next 90 days and what renewal does with each (renewal S6). */
@@ -35,12 +35,12 @@ export function ExpiringView({ rows, today }: { rows: ExpiringAgreement[]; today
 
       {rows.length === 0 ? (
         <div className="flex flex-col items-center gap-1 rounded-panel border border-hairline bg-surface px-4 py-12 text-center shadow-card">
-          <p className="text-[14px] font-semibold">No agreements end in the next {EXPIRING_WINDOW_DAYS} days.</p>
+          <p className="text-body-md font-semibold">No agreements end in the next {EXPIRING_WINDOW_DAYS} days.</p>
         </div>
       ) : (
         <SectionPanel id="expiring-list" title="Ending soon" note="Soonest first" flush>
           <div className="relative hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[640px] text-left text-[14px]">
+            <table className="w-full min-w-[640px] text-left text-body-md">
               <thead className="border-b border-hairline bg-ground/70">
                 <tr>
                   {["Agreement", "Customer", "Ends", "Per year", "Renewal"].map((heading) => (
@@ -57,7 +57,7 @@ export function ExpiringView({ rows, today }: { rows: ExpiringAgreement[]; today
                       <Link href={`/agreements/${row.id}`} className="font-semibold text-ink hover:text-action">
                         {row.site}
                       </Link>
-                      <p className="text-[12px] text-ink-2">{row.number}</p>
+                      <p className="text-label-sm text-ink-2">{row.number}</p>
                     </td>
                     <td className={TD}>{row.customer}</td>
                     <td className={TD}>
@@ -76,14 +76,14 @@ export function ExpiringView({ rows, today }: { rows: ExpiringAgreement[]; today
           <ul className="flex flex-col divide-y divide-hairline md:hidden">
             {rows.map((row) => (
               <li key={row.id} data-card-expiring className="flex flex-col gap-1 px-4 py-3">
-                <Link href={`/agreements/${row.id}`} className="inline-flex min-h-11 items-center text-[14px] font-semibold text-ink hover:text-action">
+                <Link href={`/agreements/${row.id}`} className="inline-flex min-h-11 items-center text-body-md font-semibold text-ink hover:text-action">
                   {row.site}
                 </Link>
-                <p className="text-[12px] text-ink-2">
+                <p className="text-label-sm text-ink-2">
                   {row.customer} · {row.number}
                 </p>
-                <p className="text-[12px] break-words text-ink-2">{expiringLabel(row, today)}</p>
-                <p className="flex flex-wrap items-center gap-x-3 text-[12px] text-ink-2">
+                <p className="text-label-sm break-words text-ink-2">{expiringLabel(row, today)}</p>
+                <p className="flex flex-wrap items-center gap-x-3 text-label-sm text-ink-2">
                   <span>Ends {formatTermDate(row.termEnd)}</span>
                   <span className="font-semibold text-ink">{formatCad(row.annualCents)}/yr</span>
                 </p>

@@ -28,7 +28,7 @@ export function Select({ id, label, error, className = "", children, ...props }:
         {children}
       </select>
       {error && (
-        <p id={errorId} className="text-[12px] font-medium text-danger">
+        <p id={errorId} className="text-label-sm font-medium text-danger">
           {error}
         </p>
       )}

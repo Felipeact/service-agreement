@@ -36,7 +36,7 @@ export function GuidedSection({
             {isDone ? <CheckIcon className="size-4 text-emerald-600" aria-label="Done" /> : <CircleIcon className="size-4 text-amber-500" aria-label="To do" />}
           </span>
         )}
-        <h2 className="text-[16px] font-bold tracking-tight">{title}</h2>
+        <h2 className="text-body-lg font-bold tracking-tight">{title}</h2>
         {state && <p className={`text-[13px] ${isOpen ? "font-semibold text-amber-700" : "text-ink-2"}`}>{state}</p>}
         {action && <div className="ml-auto">{action}</div>}
       </div>
@@ -55,7 +55,7 @@ export function FactsStrip({ facts }: { facts: Fact[] }) {
         <div key={fact.label} className="flex flex-col gap-0.5 px-5 py-4">
           <dt className="text-[13px] text-ink-2">{fact.label}</dt>
           <dd className={`text-[22px] leading-tight font-extrabold tabular-nums tracking-tight ${fact.isOpen ? "text-amber-700" : ""}`}>{fact.value}</dd>
-          <dd className={`text-[12px] ${fact.isOpen ? "font-medium text-amber-700" : "text-ink-2"}`}>{fact.note}</dd>
+          <dd className={`text-label-sm ${fact.isOpen ? "font-medium text-amber-700" : "text-ink-2"}`}>{fact.note}</dd>
         </div>
       ))}
     </dl>

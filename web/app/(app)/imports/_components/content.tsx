@@ -107,7 +107,7 @@ export function ImportHistoryView({ rows, sites, filter, banner, words = DEFAULT
                     <Link href={link.href} aria-label={`${link.label}: ${job.originalName}`} className="flex min-h-11 max-w-full items-center truncate text-[15px] font-semibold text-ink hover:text-action lg:min-h-0">
                       {job.originalName}
                     </Link>
-                    <p className="flex min-w-0 items-center gap-x-1 overflow-hidden text-[12px] whitespace-nowrap text-ink-2">
+                    <p className="flex min-w-0 items-center gap-x-1 overflow-hidden text-label-sm whitespace-nowrap text-ink-2">
                       <Link href={`/sites/${job.site.id}`} className={LINK}>
                         {job.site.name}
                       </Link>
@@ -123,7 +123,7 @@ export function ImportHistoryView({ rows, sites, filter, banner, words = DEFAULT
                 </div>
                 {found ? (
                   <div>
-                    <div className="flex justify-between text-[12px] text-ink-nav">
+                    <div className="flex justify-between text-label-sm text-ink-nav">
                       <span>Recognition</span>
                       <span className="font-semibold">{`${recognized} of ${found.rows} rows`}</span>
                     </div>

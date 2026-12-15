@@ -59,7 +59,7 @@ export function ImportJobList({ jobs, discard, read, extract, words = DEFAULT_IT
         return (
           <li key={job.id} className="flex flex-col gap-2 px-4 py-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[14px] font-semibold break-all">{job.originalName}</p>
+              <p className="text-body-md font-semibold break-all">{job.originalName}</p>
               <StatusPill tone={ATTENTION.has(job.status) ? "attention" : "neutral"} label={STATUS_LABELS[job.status]} />
             </div>
             <p className="text-[13px] text-ink-2">
