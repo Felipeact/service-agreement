@@ -33,7 +33,7 @@ function RolePill({ role }: { role: MemberRole }) {
   return (
     <span
       data-role={role}
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] leading-4 font-semibold ${role === "owner" ? "bg-action-tint text-action" : "bg-board text-ink-2"}`}
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] leading-4 font-semibold ${role === "owner" ? "bg-action-tint text-action" : "bg-board text-ink-2"}`}
     >
       {ROLE_LABELS[role]}
     </span>

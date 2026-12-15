@@ -36,19 +36,23 @@ export function KanbanCard({ card, index = 0 }: { card: PipelineCard; index?: nu
       </div>
       <h3 className={`mt-2.5 text-[15px] leading-snug tracking-tight ${closed ? "font-medium" : "font-semibold"}`}>{card.site}</h3>
       {showCustomer && <p className="text-[12px] text-ink-2">{card.customer}</p>}
-      {(card.attention || followUp || card.isRenewal || card.status === "expired") && (
+      {(card.attention || followUp) && (
+        <ul className="mt-2 flex flex-col gap-0.5 text-[13px] font-semibold text-attention-fg">
+          {card.attention && <li>{card.attention}</li>}
+          {followUp && <li>{followUp}</li>}
+        </ul>
+      )}
+      {(card.isRenewal || card.status === "expired") && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {card.isRenewal && <StatusPill tone="neutral" label="Renewal" />}
           {card.status === "expired" && <StatusPill tone="neutral" label="Expired" />}
-          {card.attention && <StatusPill tone="attention" label={card.attention} />}
-          {followUp && <StatusPill tone="attention" label={followUp} />}
         </div>
       )}
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-hairline pt-3">
         {card.annualCents !== undefined ? (
-          <span className={`inline-flex flex-col rounded-control px-2 py-1 leading-snug ${closed ? "bg-board text-ink-2" : "bg-pill-completed text-pill-completed-ink"}`}>
-            <span className="text-[14px] font-semibold tabular-nums">{formatCad(card.annualCents)}/yr</span>
-            <span className="text-[12px] font-medium">{card.visitsPerYear} visits/yr</span>
+          <span className="inline-flex items-baseline gap-2 leading-snug">
+            <span className={`text-[15px] font-semibold tabular-nums ${closed ? "text-ink-2" : "text-ink"}`}>{formatCad(card.annualCents)}/yr</span>
+            <span className="text-[12px] text-ink-2">{card.visitsPerYear} visits/yr</span>
           </span>
         ) : (
           <span className="text-[12px] text-ink-2">No service lines yet</span>

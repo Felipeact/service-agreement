@@ -75,7 +75,7 @@ export function Tile({ icon, title, text }: { icon: ReactNode; title: string; te
 export const TILE_ICONS = { listen: <Mic className="size-5" />, look: <Eye className="size-5" />, decide: <Check className="size-5" /> };
 
 export function Note({ tone, children }: { tone: "info" | "warn"; children: ReactNode }) {
-  const look = tone === "info" ? "border-pill-in-progress-border bg-pill-in-progress text-[#1e3a8a]" : "border-pill-sent-border bg-pill-sent text-[#78350f]";
+  const look = tone === "info" ? "border-pill-in-progress-border bg-pill-in-progress text-pill-in-progress-ink" : "border-pill-sent-border bg-pill-sent text-pill-sent-ink";
   return <div className={`flex gap-2.5 rounded-[10px] border p-3 text-[13px] leading-[18px] ${look}`}><Info className="mt-px size-[18px] shrink-0" /><span>{children}</span></div>;
 }
 

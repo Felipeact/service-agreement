@@ -7,7 +7,7 @@
 const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"] as const;
 
 export function SampleLabel({ className = "" }: { className?: string }) {
-  return <span className={`rounded-full bg-board px-2 py-0.5 text-[11px] font-semibold text-ink-2 ${className}`}>Sample data</span>;
+  return <span className={`rounded-full bg-board px-2 py-0.5 text-[12px] font-semibold text-ink-2 ${className}`}>Sample data</span>;
 }
 
 type Card = { site: string; customer: string; amount: string; age: string; attention?: string };
@@ -71,7 +71,7 @@ export function BoardMock({ className = "" }: { className?: string }) {
                 <p className="text-[13.5px] leading-snug font-semibold">{card.site}</p>
                 <p className="text-[12px] text-ink-2">{card.customer}</p>
                 <p className="text-[12px] text-ink-2">{card.age}</p>
-                {card.attention && <p className="w-fit rounded-full bg-attention-bg px-2 py-0.5 text-[11px] font-semibold text-attention-fg">{card.attention}</p>}
+                {card.attention && <p className="w-fit rounded-full bg-attention-bg px-2 py-0.5 text-[12px] font-semibold text-attention-fg">{card.attention}</p>}
                 <p className="mt-1 border-t border-hairline pt-1.5 text-[13px] font-semibold">{card.amount}</p>
               </div>
             ))}
@@ -95,11 +95,11 @@ export function AgreementMock({ className = "", signed = true }: { className?: s
             <p className="font-display text-[18px] font-semibold tracking-tight">Service Pacts</p>
             <p className="text-[12px] text-ink-2">Harbour Point Tower · Jan 1 – Dec 31, 2027 · 12 months</p>
           </div>
-          <span className="rounded-full bg-pill-accepted px-2 py-0.5 text-[11px] font-semibold text-pill-accepted-ink">Accepted</span>
+          <span className="rounded-full bg-pill-accepted px-2 py-0.5 text-[12px] font-semibold text-pill-accepted-ink">Accepted</span>
         </div>
         <table className="w-full text-[12.5px]">
           <thead>
-            <tr className="text-left text-[11px] text-ink-2">
+            <tr className="text-left text-[12px] text-ink-2">
               <th className="pb-1 font-semibold">Service line</th>
               <th className="pb-1 font-semibold">Visits</th>
               <th className="pb-1 text-right font-semibold">Per year</th>
@@ -138,7 +138,7 @@ export function AgreementMock({ className = "", signed = true }: { className?: s
                   />
                 )}
               </svg>
-              <div className="border-t border-field pt-1 text-[11px] text-ink-2">{who} signature</div>
+              <div className="border-t border-field pt-1 text-[12px] text-ink-2">{who} signature</div>
             </div>
           ))}
         </div>
@@ -166,7 +166,7 @@ export function ScheduleMock({ className = "", onDark = false }: { className?: s
         <div className="grid grid-cols-[minmax(7rem,1.4fr)_repeat(12,minmax(0,1fr))] items-center gap-x-1 gap-y-2">
           <span aria-hidden="true" />
           {MONTHS.map((m, i) => (
-            <span key={i} className="text-center text-[11px] font-semibold text-ink-2">
+            <span key={i} className="text-center text-[12px] font-semibold text-ink-2">
               {m}
             </span>
           ))}
@@ -256,7 +256,7 @@ export function YearBand({ className = "" }: { className?: string }) {
           ))}
           <span aria-hidden="true" />
           {MONTHS.map((m, i) => (
-            <span key={i} className="text-center text-[11px] font-semibold text-ink-2">
+            <span key={i} className="text-center text-[12px] font-semibold text-ink-2">
               {m}
             </span>
           ))}
@@ -329,7 +329,7 @@ export function ImportMock() {
       <div className="flex flex-col gap-3 rounded-panel bg-surface p-4 text-ink shadow-panel sm:p-5">
         <div className="flex items-center justify-between gap-3">
           <p className="text-[14px] font-semibold">equipment-list.xlsx</p>
-          <span className="rounded-full bg-pill-sent px-2 py-0.5 text-[11px] font-semibold text-pill-sent-ink">1 to check</span>
+          <span className="rounded-full bg-pill-sent px-2 py-0.5 text-[12px] font-semibold text-pill-sent-ink">1 to check</span>
         </div>
         <ul className="flex flex-col divide-y divide-hairline rounded-card border border-hairline">
           {ROWS.map((row) => (

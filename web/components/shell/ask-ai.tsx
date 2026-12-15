@@ -323,7 +323,7 @@ export function AskAi({ actions }: { actions: AskAiActions }) {
                 )}
               </div>
             </form>
-            <p className="bg-surface px-4 pb-2.5 text-[11px] text-ink-2">
+            <p className="bg-surface px-4 pb-2.5 text-[12px] text-ink-2">
               {itemText("Your question, an attached list and the records it needs go to Claude. When you ask, I create customers, sites, equipment and draft agreements; I never send or sign anything. The chat stays in this tab.", words)}
               {left !== null && ` ${left} ${left === 1 ? "question" : "questions"} left for now.`}{" "}
               <Link href="/security" className="inline-flex min-h-11 items-center underline lg:min-h-0">

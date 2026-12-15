@@ -60,7 +60,7 @@ export function DraftingCursor() {
       <motion.div className="absolute inset-x-0 top-0 h-px bg-action-glow/30" style={{ y: springY }} />
       <motion.div className="absolute top-0 left-0" style={{ x: springX, y: springY }}>
         <span className="absolute -top-1 -left-1 size-2 rounded-full border border-action-glow" />
-        <span className="absolute top-2 left-3 rounded-sm bg-night-raised/90 px-1.5 py-0.5 text-[11px] font-semibold text-action-glow tabular-nums">{label}</span>
+        <span className="absolute top-2 left-3 rounded-sm bg-night-raised/90 px-1.5 py-0.5 text-[12px] font-semibold text-action-glow tabular-nums">{label}</span>
       </motion.div>
     </div>
   );

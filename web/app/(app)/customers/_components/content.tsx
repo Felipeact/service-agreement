@@ -56,7 +56,7 @@ export function CustomersView({ customers, initialQuery = "", role, showInactive
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Customers"
-        badge={customers.length > 0 ? <span className="inline-flex h-[22px] items-center rounded-full bg-action-tint px-2.5 text-[11px] font-semibold text-action-press">{customers.filter((customer) => customer.active).length} active</span> : undefined}
+        badge={customers.length > 0 ? <span className="inline-flex h-[22px] items-center rounded-full bg-action-tint px-2.5 text-[12px] font-semibold text-action-press">{customers.filter((customer) => customer.active).length} active</span> : undefined}
         subtitle="The companies you service, with their sites and agreements."
         action={newCustomer || undefined}
       />
@@ -127,7 +127,7 @@ export function CustomersView({ customers, initialQuery = "", role, showInactive
                     ].map(([label, count]) => (
                       <span key={label} className="flex flex-col">
                         <span className="text-[16px] font-bold tabular-nums">{count}</span>
-                        <span className="text-[11px] text-ink-2">{label}</span>
+                        <span className="text-[12px] text-ink-2">{label}</span>
                       </span>
                     ))}
                   </span>

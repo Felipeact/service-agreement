@@ -28,7 +28,7 @@ export function UserMenu({ email, role, orgName, canManageBilling, signOut }: { 
           </span>
           <span className="flex flex-col leading-tight">
             <span className="max-w-[180px] truncate text-[12px] font-semibold text-ink group-hover:text-action">{name}</span>
-            <span className="text-[11px] text-ink-2">{roleLabel(role) ?? "Workspace"}</span>
+            <span className="text-[12px] text-ink-2">{roleLabel(role) ?? "Workspace"}</span>
           </span>
           <ChevronDownIcon aria-hidden="true" className="size-4 text-ink-2" />
         </button>

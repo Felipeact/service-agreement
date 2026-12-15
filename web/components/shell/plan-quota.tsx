@@ -35,7 +35,7 @@ export function PlanQuota({ planName, used, limit, canManage }: PlanQuotaFigure)
         className="mt-2 h-1.5 bg-surface/25"
         indicatorClassName={barColour}
       />
-      <p className="mt-1.5 text-[11px] leading-snug text-blue-100">Made in total, signed or not.</p>
+      <p className="mt-1.5 text-[12px] leading-snug text-blue-100">Made in total, signed or not.</p>
       <div className="mt-2 flex items-center justify-between text-[12px] text-blue-100">
         <span>{planName} plan</span>
         {canManage && (

@@ -207,7 +207,7 @@ function SuggestedRow({ row }: { row: ProposalRow }) {
     <li className={`flex flex-col gap-1 border-l-4 px-4 py-3 ${row.kind === "unchanged" ? "border-transparent" : "border-violet-500 bg-violet-50"} ${columns}`}>
       <div className="flex min-w-0 flex-col gap-1">
         <p className="flex flex-wrap items-center gap-2 text-[14px] font-medium">
-          <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${BADGE[row.kind].tone}`}>{BADGE[row.kind].label}</span>
+          <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${BADGE[row.kind].tone}`}>{BADGE[row.kind].label}</span>
           <span className="min-w-0 break-words">
             <Was isChanged={changed("description")} before={before?.description ?? ""} after={line.description} />
           </span>

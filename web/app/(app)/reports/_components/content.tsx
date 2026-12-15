@@ -178,7 +178,7 @@ function AgingSection({ part, range }: { part: Part<Aging>; range: ReportRange }
                 <Row key={s.agreementId}>
                   <AgreementLink id={s.agreementId} number={s.number} />
                   <span>{s.customer}, {s.site}</span>
-                  <span className="ml-auto inline-flex h-[22px] items-center rounded-full bg-attention-bg px-2.5 text-[11px] font-semibold whitespace-nowrap text-attention-fg">{s.status.replaceAll("_", " ")} for {s.ageDays} {s.ageDays === 1 ? "day" : "days"}</span>
+                  <span className="ml-auto inline-flex h-[22px] items-center rounded-full bg-attention-bg px-2.5 text-[12px] font-semibold whitespace-nowrap text-attention-fg">{s.status.replaceAll("_", " ")} for {s.ageDays} {s.ageDays === 1 ? "day" : "days"}</span>
                 </Row>
               ))}
             </Rows>

@@ -76,7 +76,7 @@ export function AgreementThinking({ phase, progress, leaving }: Props) {
                     <span className="relative inline-flex size-2.5 rounded-full bg-action" />
                   </span>
                 ) : (
-                  <span aria-hidden="true" className="flex size-2.5 shrink-0 items-center justify-center text-[11px] leading-none text-action">
+                  <span aria-hidden="true" className="flex size-2.5 shrink-0 items-center justify-center text-[12px] leading-none text-action">
                     ✓
                   </span>
                 )}

@@ -23,7 +23,7 @@ export function SidebarAccount({ email, role, signOut, full = false }: { email: 
           <p className="truncate text-[13px] leading-tight font-semibold text-ink" title={email}>
             {email.split("@")[0]}
           </p>
-          {label && <p className="truncate text-[11px] text-ink-2">{label}</p>}
+          {label && <p className="truncate text-[12px] text-ink-2">{label}</p>}
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-0.5">

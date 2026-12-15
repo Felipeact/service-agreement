@@ -22,7 +22,7 @@ export function Group({ name, children }: { name: string; children: ReactNode })
   return (
     <div role="group" aria-label={name} className="flex shrink-0 flex-col items-stretch gap-1 border-r border-hairline px-2 last:border-r-0">
       <div className="flex min-h-11 items-center gap-0.5">{children}</div>
-      <span className="text-center text-[11px] text-ink-2">{name}</span>
+      <span className="text-center text-[12px] text-ink-2">{name}</span>
     </div>
   );
 }
@@ -39,7 +39,7 @@ export function Tile({ icon: Icon, label, onClick, disabled, note }: { icon: Luc
     >
       <Icon className="size-5" aria-hidden="true" />
       <span className="leading-tight">{label}</span>
-      {note && <span className="text-[10px] leading-none text-ink-2">{note}</span>}
+      {note && <span className="text-[12px] leading-none text-ink-2">{note}</span>}
     </button>
   );
 }

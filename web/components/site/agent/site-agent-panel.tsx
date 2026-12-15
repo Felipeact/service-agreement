@@ -126,7 +126,7 @@ export default function SiteAgentPanel({ onClose }: { onClose: () => void }) {
               <ArrowRightIcon aria-hidden="true" className="size-5 shrink-0 text-action" />
             </button>
             <div className="flex flex-col gap-2 rounded-card border border-hairline bg-surface p-3">
-              <p className="text-[11px] font-semibold tracking-[0.05em] text-ink-2 uppercase">Try asking</p>
+              <p className="text-[12px] font-semibold tracking-[0.05em] text-ink-2 uppercase">Try asking</p>
               {STARTERS.map((starter) => (
                 <button key={starter} type="button" onClick={() => handleAsk(starter)} className="flex min-h-11 items-center justify-between gap-2 rounded-control px-2 text-left text-[13px] font-medium text-ink hover:bg-board">
                   {starter}
@@ -203,7 +203,7 @@ export default function SiteAgentPanel({ onClose }: { onClose: () => void }) {
                   </button>
                 )}
               </form>
-              <p className="bg-surface px-4 pb-1 text-center text-[11px] text-ink-2">
+              <p className="bg-surface px-4 pb-1 text-center text-[12px] text-ink-2">
                 AI answers can be wrong; check the details with us. {questionsLeft > 0 && questionsLeft <= 4 ? `${questionsLeft} left in this chat. ` : ""}
                 <Link href="/privacy" onClick={onClose} className="inline-flex min-h-11 items-center px-1 underline">
                   Privacy

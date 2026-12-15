@@ -64,7 +64,7 @@ describe("screen states", () => {
   test("C103: the error boundary says so and Try again calls reset once", () => {
     const reset = vi.fn();
     const tree = AppError({ error: new Error("boom"), reset }) as ReactElement<{ children: ReactElement<{ onClick: () => void }> }>;
-    expect(renderToStaticMarkup(tree)).toContain("Something went wrong");
+    expect(renderToStaticMarkup(tree)).toContain("This page did not load");
     expect(renderToStaticMarkup(tree)).toMatch(/<button[^>]*>Try again</);
 
     const button = tree.props.children;

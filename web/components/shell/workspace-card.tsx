@@ -37,7 +37,7 @@ function CardFace({ module, orgName, planName, markClass, isMenu }: { module: Ap
       <div className="min-w-0 flex-1 text-left">
         <div className="flex items-center gap-1.5">
           <span className="truncate text-[13px] leading-tight font-bold text-ink">{module.name}</span>
-          {badge && <span className="shrink-0 rounded-full border border-blue-100 bg-action-tint px-2 text-[10px] leading-4 font-semibold text-action-press">{badge}</span>}
+          {badge && <span className="shrink-0 rounded-full border border-blue-100 bg-action-tint px-2 text-[12px] leading-4 font-semibold text-action-press">{badge}</span>}
         </div>
         <div className="truncate pt-0.5 text-[12px] leading-snug text-ink-2" title={orgName}>{orgName}</div>
       </div>
@@ -67,7 +67,7 @@ export function WorkspaceCard({ orgName, planName, markClass = "size-9", modules
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="rounded-xl p-1.5">
-        <DropdownMenuLabel className="px-2 py-1.5 text-[11px] font-semibold text-ink-2">Your modules</DropdownMenuLabel>
+        <DropdownMenuLabel className="px-2 py-1.5 text-[12px] font-semibold text-ink-2">Your modules</DropdownMenuLabel>
         {modules.map((module) => (
           <DropdownMenuItem key={module.id} asChild className="min-h-14 cursor-pointer gap-2.5 rounded-lg px-2 py-2">
             <Link href={module.href} aria-current={module.id === current.id ? "true" : undefined}>

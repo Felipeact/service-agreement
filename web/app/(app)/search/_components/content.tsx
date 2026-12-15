@@ -17,7 +17,7 @@ function Group<T extends { id: string }>({ title, group, row }: { title: string;
   if (group.hits.length === 0) return null;
   const id = `search-${title.toLowerCase()}`;
   return (
-    <SectionPanel id={id} title={title} flush action={<span className="inline-flex h-[22px] items-center rounded-full bg-board px-2.5 text-[11px] font-semibold text-ink-2">{group.hits.length}</span>}>
+    <SectionPanel id={id} title={title} flush action={<span className="inline-flex h-[22px] items-center rounded-full bg-board px-2.5 text-[12px] font-semibold text-ink-2">{group.hits.length}</span>}>
       <ul className="divide-y divide-hairline">
         {group.hits.map((hit) => (
           <li key={hit.id}>{row(hit)}</li>

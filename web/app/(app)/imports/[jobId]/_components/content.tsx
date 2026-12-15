@@ -60,7 +60,7 @@ const COLUMNS = ["#", "Equipment type", "In file", "Unit #", "Type/model", "Loca
 function Cell({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={`min-w-0 break-words ${className}`}>
-      <span className="block text-[11px] font-medium text-ink-2 md:sr-only">{label}</span>
+      <span className="block text-[12px] font-medium text-ink-2 md:sr-only">{label}</span>
       {children}
     </div>
   );

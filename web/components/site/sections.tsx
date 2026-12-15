@@ -68,7 +68,7 @@ export function StepsGrid({ detailed = false, onDark = false }: { detailed?: boo
         >
           <div className="flex items-center justify-between">
             <span className={`flex size-8 items-center justify-center rounded-full text-[14px] font-semibold ${onDark ? "bg-action text-surface" : `text-ink ${STEP_TINT[step.n - 1] ?? "bg-board"}`}`}>{step.n}</span>
-            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${onDark ? "bg-night-line text-night-ink" : "bg-board text-ink-2"}`}>{step.who}</span>
+            <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${onDark ? "bg-night-line text-night-ink" : "bg-board text-ink-2"}`}>{step.who}</span>
           </div>
           <h3 className="text-[18px] font-semibold tracking-tight">{step.title}</h3>
           <p className="text-[15px] font-medium text-pretty">{step.summary}</p>
@@ -85,7 +85,7 @@ export function TradeCards() {
       {TRADE_PAGES.map((trade, i) => (
         <Reveal as="li" key={trade.code} index={i % 4}>
           <Link href="/trades" className="flex h-full min-h-11 flex-col gap-2 rounded-panel border border-hairline bg-surface p-5 shadow-card transition-shadow duration-200 hover:shadow-lift">
-            <span className="w-fit rounded-full bg-board px-2 py-0.5 text-[11px] font-semibold text-ink-2">{trade.status}</span>
+            <span className="w-fit rounded-full bg-board px-2 py-0.5 text-[12px] font-semibold text-ink-2">{trade.status}</span>
             <h3 className="font-display text-[18px] font-semibold tracking-tight">{trade.name}</h3>
             <p className="text-[15px] text-pretty text-ink-2">{trade.items.slice(0, 3).join(", ")}…</p>
           </Link>

@@ -111,7 +111,7 @@ export function PageTab({ doc, onDoc, hasHeader, onHeader, onResetHeader, compan
                 className="relative flex size-11 items-center justify-center rounded-full ring-offset-2 ring-offset-board aria-checked:ring-2 aria-checked:ring-ink lg:size-8"
                 style={{ backgroundColor: colour }}
               >
-                {!key && <span className="text-[10px] font-bold text-surface">Co</span>}
+                {!key && <span className="text-[12px] font-bold text-surface">Co</span>}
               </button>
             );
           })}

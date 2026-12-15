@@ -48,7 +48,7 @@ function Invoices({ invoices }: { invoices: BillingOverview["invoices"] }) {
             </span>
             <span className="font-semibold md:font-normal">{row.amount}</span>
             <span>
-              <span className="inline-flex h-[22px] items-center rounded-full bg-pill-completed px-2.5 text-[11px] font-semibold text-pill-completed-ink capitalize">{row.status}</span>
+              <span className="inline-flex h-[22px] items-center rounded-full bg-pill-completed px-2.5 text-[12px] font-semibold text-pill-completed-ink capitalize">{row.status}</span>
             </span>
             {row.url ? (
               <a href={row.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 min-w-11 items-center justify-center rounded-control text-[13px] font-semibold text-action hover:bg-board lg:h-9">

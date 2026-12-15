@@ -46,7 +46,7 @@ export function ReportTable({ reports, canExport }: { reports: ReportSummary[]; 
               {canExport && (
                 <th scope="col" className="w-12 pl-2">
                   <label className="grid size-11 cursor-pointer place-items-center lg:size-9">
-                    <input type="checkbox" checked={isAll} disabled={pickable.length === 0} onChange={toggleAll} aria-label="Select every sent report on this page" className="size-4 accent-[#2563eb]" />
+                    <input type="checkbox" checked={isAll} disabled={pickable.length === 0} onChange={toggleAll} aria-label="Select every sent report on this page" className="size-4 accent-action" />
                   </label>
                 </th>
               )}
@@ -64,7 +64,7 @@ export function ReportTable({ reports, canExport }: { reports: ReportSummary[]; 
                     <td className="pl-2 max-md:absolute max-md:top-2 max-md:right-2">
                       {!isDraft && (
                         <label className="grid size-11 cursor-pointer place-items-center lg:size-9">
-                          <input type="checkbox" checked={picked.includes(report.id)} disabled={isFull && !picked.includes(report.id)} onChange={() => toggle(report.id)} aria-label={`Select ${number}`} className="size-4 accent-[#2563eb]" />
+                          <input type="checkbox" checked={picked.includes(report.id)} disabled={isFull && !picked.includes(report.id)} onChange={() => toggle(report.id)} aria-label={`Select ${number}`} className="size-4 accent-action" />
                         </label>
                       )}
                     </td>
@@ -78,7 +78,7 @@ export function ReportTable({ reports, canExport }: { reports: ReportSummary[]; 
                   <td className={CELL}>
                     <span className={LABEL}>Technician</span>
                     <span className="flex items-center gap-2">
-                      <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-action-tint text-[11px] font-bold text-action-press">{initials(report.authorName)}</span>
+                      <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-action-tint text-[12px] font-bold text-action-press">{initials(report.authorName)}</span>
                       {report.authorName}
                     </span>
                   </td>

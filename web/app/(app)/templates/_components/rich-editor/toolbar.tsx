@@ -180,7 +180,7 @@ export function TableMenu({ editor }: { editor: Editor }) {
                   type="button"
                   aria-label={colour ?? "No colour"}
                   onClick={() => run((chain) => chain.setCellAttribute("background", colour))}
-                  className="flex size-9 items-center justify-center rounded-control border border-hairline text-[10px] text-ink-2"
+                  className="flex size-9 items-center justify-center rounded-control border border-hairline text-[12px] text-ink-2"
                   style={colour ? { backgroundColor: colour } : undefined}
                 >
                   {colour ? "" : "None"}

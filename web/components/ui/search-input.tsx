@@ -33,7 +33,7 @@ export function SearchInput({ label, shortcut, className = "", ...props }: Searc
       {shortcut && (
         <kbd
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded-[4px] border border-hairline bg-ground px-1.5 text-[11px] leading-4 font-medium text-ink-2 lg:block"
+          className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded-[4px] border border-hairline bg-ground px-1.5 text-[12px] leading-4 font-medium text-ink-2 lg:block"
         >
           {shortcut}
         </kbd>

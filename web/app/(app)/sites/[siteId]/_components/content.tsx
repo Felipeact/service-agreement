@@ -77,7 +77,7 @@ export function SiteRegisterView({ site, initialQuery = "", role, newAgreement, 
             <span className="flex flex-wrap items-center gap-2">
               {!site.active && <StatusPill tone="neutral" label="Inactive" />}
               {site.liveAgreement && (
-                <Link href={`/agreements/${site.liveAgreement.id}`} className="relative inline-flex h-[22px] items-center rounded-full bg-pill-completed px-2.5 text-[11px] font-semibold text-pill-completed-ink after:absolute after:-inset-y-3 after:inset-x-0 hover:underline">
+                <Link href={`/agreements/${site.liveAgreement.id}`} className="relative inline-flex h-[22px] items-center rounded-full bg-pill-completed px-2.5 text-[12px] font-semibold text-pill-completed-ink after:absolute after:-inset-y-3 after:inset-x-0 hover:underline">
                   {`${site.liveAgreement.number} · ${statusLabel(site.liveAgreement.status)}`}
                 </Link>
               )}

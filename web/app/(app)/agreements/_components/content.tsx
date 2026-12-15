@@ -112,7 +112,7 @@ export function AgreementsListView({ rows, filter, role, newAgreement: newAgreem
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Agreements" badge={<span className="inline-flex h-[22px] items-center rounded-full bg-action-tint px-2.5 text-[11px] font-semibold whitespace-nowrap text-action-press">{rows.length} total</span>} subtitle="Every agreement, whatever its status." action={
+      <PageHeader title="Agreements" badge={<span className="inline-flex h-[22px] items-center rounded-full bg-action-tint px-2.5 text-[12px] font-semibold whitespace-nowrap text-action-press">{rows.length} total</span>} subtitle="Every agreement, whatever its status." action={
           <>
             {rows.length > 0 && (
               <LinkButton href={agreementsHref(filter, filter.status, filter.expiring).replace("/agreements", "/agreements/export")} prefetch={false} variant="secondary" download>
@@ -145,7 +145,7 @@ export function AgreementsListView({ rows, filter, role, newAgreement: newAgreem
                 }`}
               >
                 {segment.label}
-                {counts?.[segment.key] !== undefined && <span className={`ml-2 rounded-full px-1.5 text-[11px] ${segment.active ? "bg-blue-100 text-action-press" : "bg-board text-ink-2"}`}>{counts[segment.key]}</span>}
+                {counts?.[segment.key] !== undefined && <span className={`ml-2 rounded-full px-1.5 text-[12px] ${segment.active ? "bg-blue-100 text-action-press" : "bg-board text-ink-2"}`}>{counts[segment.key]}</span>}
               </Link>
             ))}
           </div>
