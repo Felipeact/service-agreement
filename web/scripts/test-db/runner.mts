@@ -84,6 +84,7 @@ export const RECIPES: Recipe[] = [
   { name: "import_duplicates", parts: ["fixture.sql", "import_duplicates.sql"] },
   plain("rich_templates"),
   { name: "rich_template_header", parts: ["fixture.sql", "../migrations/20261124100000_rich_template_header.sql", "rich_template_header.sql"] },
+  { name: "whoami", parts: ["fixture.sql", "../migrations/20261215100000_whoami.sql", "whoami.sql"] },
 ];
 
 const COMMIT = /^\s*commit(\s+work)?\s*;/im;
