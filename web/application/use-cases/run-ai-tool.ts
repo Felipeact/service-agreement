@@ -1,6 +1,6 @@
-import type { TechnicalReportReader, TechnicalReportLifecycle } from "@/application/ports";
+import type { TechnicalReportReader, TechnicalReportLifecycle, TechnicalReportSearch } from "@/application/ports";
 import { TECHNICAL_REPORTS_MODULE, buildReportExport, canReport, formatReportNumber, hasModule, type ReportRole } from "@/domain/technical-reports";
-import type { AgreementLister, AgreementReader, AgreementStore, AssetStore, ContactStore, CustomerDirectory, CustomerStore, RecordSearch, ReportReader, SiteRegister, SiteStore, ToolAudit } from "@/application/ports";
+import type { AgreementReader, AgreementSearch, AgreementStore, AssetStore, ContactStore, CustomerDirectory, CustomerSearch, CustomerStore, RecordSearch, ReportReader, SiteRegister, SiteStore, ToolAudit } from "@/application/ports";
 import { normalized } from "@/domain/imports";
 import { validateAsset, validateContact, validateCustomer, validateSite } from "@/domain/records";
 import type { ResolveEquipmentTypes } from "./resolve-equipment-types";
@@ -15,7 +15,10 @@ export type ToolCaller = { userId: string; orgId: string; email: string; orgName
 export type ToolResult = { ok: true; data: unknown } | { ok: false; error: string };
 
 type Deps = {
-  agreements: AgreementLister;
+  /** The searches run in the database: filtered, ordered and paged there, never by loading every row (search_* tools). */
+  agreements: AgreementSearch;
+  customerSearch: CustomerSearch;
+  technicalReportSearch: TechnicalReportSearch;
   agreementReader: AgreementReader;
   agreementStore: AgreementStore;
   /** The writers the customer, site and equipment tools use: the same stores the forms use, so the same rules and RLS apply. */
@@ -42,10 +45,8 @@ type Deps = {
 };
 
 const dollars = (cents: number | null | undefined): number | null => (typeof cents === "number" ? Math.round(cents) / 100 : null);
-const matches = (query: string, ...fields: (string | null | undefined)[]) => {
-  const needle = query.toLowerCase();
-  return needle === "" || fields.some((field) => field?.toLowerCase().includes(needle));
-};
+/** The paging part of a search answer: whether more follows, and the offset that reads it. */
+const paging = (offset: number, shown: number, hasMore: boolean) => ({ hasMore, nextOffset: hasMore ? offset + shown : null });
 const UNAVAILABLE = { ok: false, error: "That could not be read right now. Try again in a moment." } as const;
 
 /**
@@ -79,9 +80,8 @@ export function makeRunAiTool(deps: Deps) {
       case "who_am_i":
         return { ok: true, data: { email: caller.email, company: caller.orgName, role: caller.role, canCreateDrafts: caller.canWrite && deps.writesEnabled && planOpen(caller, "write") } };
       case "search_customers": {
-        const rows = await customers.list();
-        const found = rows.filter((row) => row.active && matches(call.query, row.name, row.primaryContact, ...row.agreementNumbers)).slice(0, call.limit);
-        return { ok: true, data: { count: found.length, customers: found.map((row) => ({ id: row.id, name: row.name, primaryContact: row.primaryContact, email: row.primaryEmail, phone: row.primaryPhone, sites: row.siteCount, agreements: row.agreementCount, yearlyValueCad: dollars(row.annualCents) })) } };
+        const { rows: found, hasMore } = await deps.customerSearch.search(call.query, { limit: call.limit, offset: call.offset });
+        return { ok: true, data: { count: found.length, ...paging(call.offset, found.length, hasMore), customers: found.map((row) => ({ id: row.id, name: row.name, primaryContact: row.primaryContact, email: row.primaryEmail, phone: row.primaryPhone, sites: row.siteCount, agreements: row.agreementCount, yearlyValueCad: dollars(row.annualCents) })) } };
       }
       case "get_customer": {
         const detail = await customers.detail(call.customerId);
@@ -111,9 +111,8 @@ export function makeRunAiTool(deps: Deps) {
         };
       }
       case "search_agreements": {
-        const rows = await agreements.list({ status: call.status, siteId: call.siteId, expiring: call.expiringSoon || undefined }, day);
-        const found = rows.filter((row) => matches(call.query, row.number, row.customer, row.site)).slice(0, call.limit);
-        return { ok: true, data: { count: found.length, agreements: found.map((row) => ({ id: row.id, number: row.number, status: row.status, stage: row.stage, customer: row.customer, site: row.site, version: row.versionNo, yearlyValueCad: dollars(row.annualCents), termEnd: row.termEnd, updatedAt: row.updatedAt })) } };
+        const { rows: found, hasMore } = await agreements.search({ status: call.status, siteId: call.siteId, expiring: call.expiringSoon || undefined, query: call.query }, day, { limit: call.limit, offset: call.offset });
+        return { ok: true, data: { count: found.length, ...paging(call.offset, found.length, hasMore), agreements: found.map((row) => ({ id: row.id, number: row.number, status: row.status, stage: row.stage, customer: row.customer, site: row.site, version: row.versionNo, yearlyValueCad: dollars(row.annualCents), termEnd: row.termEnd, updatedAt: row.updatedAt })) } };
       }
       case "get_agreement": {
         const detail = await agreementReader.get(call.agreementId);
@@ -152,11 +151,8 @@ export function makeRunAiTool(deps: Deps) {
       case "search_technical_reports": {
         const gate = await technicalReportsGate(caller);
         if (gate) return gate;
-        const needle = call.query.toLowerCase();
-        const rows = (await deps.technicalReports.list()).filter(
-          (row) => (!call.status || row.status === call.status) && (needle === "" || [formatReportNumber(row.number), row.clientName, row.siteAddress].some((field) => field?.toLowerCase().includes(needle))),
-        );
-        return { ok: true, data: { count: Math.min(rows.length, call.limit), reports: rows.slice(0, call.limit).map((row) => ({ id: row.id, number: formatReportNumber(row.number), version: row.version, status: row.status, type: row.kind, client: row.clientName, site: row.siteAddress, workDate: row.workDate, technician: row.authorName, units: row.unitCount })) } };
+        const { rows, hasMore } = await deps.technicalReportSearch.search({ query: call.query, status: call.status }, { limit: call.limit, offset: call.offset });
+        return { ok: true, data: { count: rows.length, ...paging(call.offset, rows.length, hasMore), reports: rows.map((row) => ({ id: row.id, number: formatReportNumber(row.number), version: row.version, status: row.status, type: row.kind, client: row.clientName, site: row.siteAddress, workDate: row.workDate, technician: row.authorName, units: row.unitCount })) } };
       }
       case "get_technical_report": {
         const gate = await technicalReportsGate(caller);
@@ -170,7 +166,8 @@ export function makeRunAiTool(deps: Deps) {
       case "create_customer": {
         const checked = validateCustomer({ name: call.name });
         if (!checked.ok) return { ok: false, error: checked.errors.name ?? "The customer could not be created." };
-        const same = (await customers.list()).find((row) => row.active && row.name.trim().toLowerCase() === call.name.toLowerCase());
+        // One indexed lookup over every active customer, not a scan of the first rows of the list.
+        const same = await deps.customerSearch.findActiveByName(checked.value.name);
         if (same) return { ok: true, data: { customerId: same.id, name: same.name, created: false, note: "A customer with this name already exists, so it was used. Do not create it again." } };
         const made = await deps.customerStore.create(caller.orgId, checked.value);
         if (!made.ok) return { ok: false, error: made.code === "forbidden" ? "Your role may not add customers." : UNAVAILABLE.error };

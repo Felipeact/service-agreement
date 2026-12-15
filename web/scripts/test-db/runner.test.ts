@@ -29,6 +29,7 @@ const ALL = [
   "contact_roles",
   "members",
   "search",
+  "search_in_database",
   "type_editor",
   "item_vocabulary",
   "synonyms_as_data",
