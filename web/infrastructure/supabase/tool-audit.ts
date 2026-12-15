@@ -11,3 +11,19 @@ export function supabaseToolAudit(client: SupabaseClient<Database>, orgId: strin
     },
   };
 }
+
+/**
+ * Keeps the audit write off the response: `record` hands the write to `schedule` (Next's `after` in a route handler) and returns at
+ * once. A failed write is logged with its code only, as the awaited write was swallowed before.
+ */
+export function deferredToolAudit(inner: ToolAudit, schedule: (task: () => Promise<void>) => void): ToolAudit {
+  return {
+    async record(entry) {
+      schedule(() =>
+        inner.record(entry).catch((cause: unknown) => {
+          console.error(cause instanceof Error ? cause.message : "Recording a tool call failed");
+        }),
+      );
+    },
+  };
+}

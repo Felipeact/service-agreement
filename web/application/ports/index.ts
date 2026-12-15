@@ -88,6 +88,8 @@ export type CurrentMember =
       billingRole?: MemberRole;
       /** The company's subscription has ended: read-only until it renews. */
       frozen?: boolean;
+      /** The company's plan key, or `null` with no billing row, when the same read answered it; absent when it was not read. */
+      plan?: string | null;
     };
 
 export interface MemberDirectory {
