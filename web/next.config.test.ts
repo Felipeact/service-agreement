@@ -16,13 +16,21 @@ describe("next.config headers", () => {
   test("C938: no other path gets these headers (the first rule is the site-wide security set, C7011)", async () => {
     const rules = (await nextConfig.headers?.()) ?? [];
     // `/sign/:path*` joined with signature-provider (C1701); `/sw.js` with the Field Reports app, for freshness only (below).
-    expect(rules.map((entry) => entry.source)).toEqual(["/:path*", "/review/:path*", "/sign/:path*", "/sw.js"]);
+    expect(rules.map((entry) => entry.source)).toEqual(["/:path*", "/review/:path*", "/sign/:path*", "/:dir(brand|demo)/:path*", "/sw.js"]);
   });
 
   test("the service worker is never served from a cache, so a fixed version reaches every phone on its next visit", async () => {
     const rules = (await nextConfig.headers?.()) ?? [];
     const headers = Object.fromEntries((rules.find((entry) => entry.source === "/sw.js")?.headers ?? []).map(({ key, value }) => [key, value]));
     expect(headers["Cache-Control"]).toBe("no-cache, no-store, must-revalidate");
+  });
+});
+
+describe("next.config static asset caching", () => {
+  test("the brand marks and the demo video are cacheable for a day, with a week of stale-while-revalidate", async () => {
+    const rules = (await nextConfig.headers?.()) ?? [];
+    const rule = rules.find((entry) => entry.source === "/:dir(brand|demo)/:path*");
+    expect(rule?.headers).toEqual([{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }]);
   });
 });
 

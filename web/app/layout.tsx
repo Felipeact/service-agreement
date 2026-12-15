@@ -28,6 +28,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={inter.variable}>
       <head>
+        {/* The icon stylesheet and its font file come from Google: open both connections before the stylesheet is parsed. */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* The mockup pages' icon font, subset to the icons they use (lib/material-icons.ts). */}
         <link rel="stylesheet" href={MATERIAL_SYMBOLS_HREF} />
       </head>
