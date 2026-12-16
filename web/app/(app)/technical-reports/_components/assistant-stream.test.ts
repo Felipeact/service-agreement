@@ -40,6 +40,21 @@ describe("floatToPcm16", () => {
     expect(out).toHaveLength(2);
     expect(out[0]).toBe(Math.floor(0.5 * 0x7fff));
   });
+
+  test("passes 16 kHz Bluetooth call audio through sample for sample", () => {
+    const input = new Float32Array(1600).map((_, index) => Math.sin(index / 10) * 0.5);
+    const out = floatToPcm16(input, 16_000);
+    expect(out).toHaveLength(1600);
+    expect(out[10]).toBe(Math.trunc(Math.sin(1) * 0.5 * 0x7fff));
+  });
+
+  test("stretches 8 kHz call audio up to 16 kHz instead of sending it at double speed", () => {
+    const out = floatToPcm16(new Float32Array([0, 0.5, 1, 0.5]), 8_000);
+    expect(out).toHaveLength(8);
+    expect([...out.slice(0, 5)]).toEqual([0, Math.trunc(0.25 * 0x7fff), Math.trunc(0.5 * 0x7fff), Math.trunc(0.75 * 0x7fff), 32767]);
+    // 100 ms at 8 kHz becomes 100 ms at 16 kHz.
+    expect(floatToPcm16(new Float32Array(800), 8_000)).toHaveLength(1600);
+  });
 });
 
 describe("makeChunker", () => {

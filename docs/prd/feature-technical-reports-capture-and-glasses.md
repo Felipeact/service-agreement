@@ -281,7 +281,7 @@ Objective: the same session from a supported headset.
 - **Phase:** 3
 - **Objective (what):** Use supported glasses for the camera and microphone of a capture session.
 - **Intent (why):** The technician does not have to hold or mount a phone.
-- **Context:** Needs a native phone app, because glasses kits deliver camera and microphone to a phone app. Meta's kit is preview-only; RealWear is a standard Android headset. Not built.
+- **Context (updated 2026-12-16):** Two ways in. **Step 1, built (web, SP-5):** any Bluetooth glasses (Ray-Ban Meta, Oakley Meta, Android XR audio glasses) pair with the phone as a headset, so the Field Reports app uses them for the assistant's microphone and voice with the phone in a pocket, and photos taken with the glasses' button reach the report from the phone's library (the Meta AI app saves them there). No native app. **Step 2, on hold (SP-6):** a native companion app reading the glasses' camera and microphone directly through Meta's Wearables Device Access Toolkit (DAT); only if technicians use step 1. **Changes on 2026-12-10:** Meta opened app review for DAT and web apps, so an app built on it can now ship to customers (before, preview only); Android XR audio glasses launched, sold in the US and South Korea only. RealWear stays a standard Android headset.
 - **Actors:** The author.
 - **Behavior description:** A supported pair of glasses is paired once with the phone app. Starting a capture uses the glasses' camera and microphone, and the rest of the session, review and rules are identical to the phone version. A device is offered only when its manufacturer allows customer use.
 - **Inputs and outputs:** In: frames and audio from the glasses. Out: the same kept photos and transcript as Spec 01.
@@ -291,11 +291,11 @@ Objective: the same session from a supported headset.
 - **Validations:** The device kind is on the supported list; the technician granted the manufacturer's permission.
 - **User flow (step by step):** 1. Pair once. 2. Start capture. 3. Review as usual.
 - **Edge cases and errors:** Disconnect mid-session: Flow 3; unsupported device: not offered; the manufacturer changes its rules: the option is switched off by the owner without a release.
-- **Impact on existing functionality:** A native companion app.
+- **Impact on existing functionality:** Step 1: a microphone picker, the screen kept on, and a "From your glasses" photo import in the web app, behind a provider-neutral `CaptureSource` port ([capture-source.ts](../../web/domain/technical-reports/capture-source.ts)). Step 2: a native companion app that plugs into the same port.
 - **Acceptance criteria (Given/When/Then):**
   - Given a preview-only platform, When the app lists devices, Then it is not offered to customers.
   - Given paired glasses, When a session runs, Then kept photos come from the glasses.
-- **Definition of done:** A field test with a real device of each supported kind; owner decision on the native app first.
+- **Definition of done:** A field test with a real device of each supported kind; owner decision on the native app first. Step 1 also needs a try on a real phone with Bluetooth glasses (sound quality at 16 kHz, interrupting Pacts while it speaks, the screen staying on).
 - **Dependencies:** Specs 01 to 06; owner decision on the native companion and on which devices to support.
 - **Out of scope for this specification:** Showing anything on the glasses display.
 

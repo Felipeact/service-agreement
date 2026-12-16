@@ -13,7 +13,7 @@ const blank = blankValues("tech@example.test");
 let container: HTMLDivElement;
 let root: Root;
 const start = vi.fn(async () => ({ success: false as const, message: "The assistant is not available right now. You can write the report by hand." }));
-const getUserMedia = vi.fn(async () => ({ getTracks: () => [{ stop: vi.fn() }] }));
+const getUserMedia = vi.fn(async () => ({ getTracks: () => [{ stop: vi.fn() }], getAudioTracks: () => [{ label: "Bottom microphone", addEventListener: vi.fn() }] }));
 
 const mount = () => act(() => root.render(createElement(AssistantSession, { blank, start, turn: vi.fn(), speak: vi.fn(), readPlate: vi.fn(), end: vi.fn() })));
 const settle = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
@@ -101,6 +101,41 @@ describe("AssistantSession", () => {
     await settle();
     const link = [...container.querySelectorAll("a")].find((item) => item.textContent === "Type the report instead");
     expect(link?.getAttribute("href")).toBe("/technical-reports/new?by=typing");
+  });
+
+  test("with only the phone's microphone it offers to find paired glasses", async () => {
+    mount();
+    await settle();
+    expect(button("Find my glasses")).toBeDefined();
+    expect(container.querySelector("select")).toBeNull();
+  });
+
+  test("lists paired glasses, remembers the choice on this phone and listens through them", async () => {
+    const enumerateDevices = vi.fn(async () => [
+      { kind: "audioinput", deviceId: "phone-mic", label: "Bottom microphone" },
+      { kind: "audioinput", deviceId: "rb", label: "Ray-Ban Meta" },
+    ]);
+    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia, enumerateDevices } });
+    window.localStorage.setItem("sp-assistant-notice", "yes");
+    mount();
+    await settle();
+    const select = container.querySelector("select") as HTMLSelectElement;
+    expect([...select.options].map((option) => option.textContent)).toEqual(["This phone (default)", "Glasses · Ray-Ban Meta", "Bottom microphone"]);
+    await act(async () => {
+      select.value = "rb";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(window.localStorage.getItem("sp-assistant-mic")).toBe("rb");
+    await click("Start talking");
+    await settle();
+    expect(getUserMedia).toHaveBeenCalledWith({ audio: expect.objectContaining({ deviceId: { exact: "rb" } }) });
+  });
+
+  test("tells the technician what to know before using glasses", () => {
+    mount();
+    const help = [...container.querySelectorAll("details")].find((item) => item.textContent?.includes("Using smart glasses"));
+    expect(help?.textContent).toContain("Hey Meta");
+    expect(help?.textContent).toContain("Keep this app open");
   });
 
   test("spokenNotes keeps only what the technician said, one line each, so their words survive a failed assistant", () => {
