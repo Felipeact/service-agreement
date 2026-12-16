@@ -14,7 +14,7 @@ import { keepSessionPhoto, listSessionPhotos } from "@/lib/session-photos";
 import { browserMicrophone, keepScreenOn, listMicrophones, loadMicrophoneChoice, saveMicrophoneChoice, sourceOfTrack } from "@/lib/capture-sources";
 import { sourceName, type CaptureSource } from "@/domain/technical-reports/capture-source";
 import type { AssistantSpeechState, AssistantStartState, AssistantTurnState, NameplateState } from "../_actions/assistant";
-import { STREAM_SAMPLE_RATE, floatToPcm16, makeChunker, parseStreamMessage, streamUrl } from "./assistant-stream";
+import { STREAM_SAMPLE_RATE, makeChunker, makeResampler, parseStreamMessage, streamUrl } from "./assistant-stream";
 import type { EditorValues } from "./report-editor";
 import { GlassesHelp } from "./glasses-help";
 import { MicrophonePicker } from "./microphone-picker";
@@ -334,10 +334,11 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
       const send = makeChunker(CHUNK_SAMPLES, (chunk) => {
         if (ws.readyState === WebSocket.OPEN) ws.send(chunk.buffer as ArrayBuffer);
       });
+      const resample = makeResampler(ctx.sampleRate);
       const tap = new AudioWorkletNode(ctx, "mic-tap");
       micTap.current = tap;
       tap.port.onmessage = (event: MessageEvent<Float32Array>) => {
-        send(floatToPcm16(event.data, ctx.sampleRate));
+        send(resample(event.data));
         voiceLevel.current = phaseRef.current === "listening" && !isStandbyRef.current ? Math.min(1, rms(event.data) * 6) : null;
       };
       const silent = ctx.createGain();

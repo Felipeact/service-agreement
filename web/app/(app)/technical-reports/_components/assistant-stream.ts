@@ -42,40 +42,51 @@ export function parseStreamMessage(raw: unknown): StreamEvent | null {
 }
 
 /**
- * Turns the microphone's samples into 16-bit audio at the rate the speech service wants. A phone usually records faster (44.1 or
- * 48 kHz), so blocks are averaged down. A Bluetooth headset or a pair of glasses on a call-quality link can make the audio run at
- * 16 kHz (passed through) or 8 kHz (stretched up by drawing straight lines between samples), so the service never hears audio at
- * the wrong speed.
+ * Turns the microphone's blocks into 16-bit audio at the rate the speech service wants, one block at a time. It keeps its place
+ * between blocks (the audio tap hands over 128 samples at a time), so no audio is lost to rounding at the block edges: before this,
+ * a 48 kHz phone mic lost about 1.6% of every block. A phone usually records faster (44.1 or 48 kHz), so samples are averaged down.
+ * A Bluetooth headset or a pair of glasses on a call-quality link can make the audio run at 16 kHz (passed through) or 8 kHz
+ * (stretched up by drawing straight lines between samples), so the service never hears audio at the wrong speed.
+ * One resampler per audio context: its rate does not change when the microphone does.
  */
-export function floatToPcm16(input: Float32Array, inRate: number, outRate: number = STREAM_SAMPLE_RATE): Int16Array {
-  const toPcm = (value: number) => {
-    const sample = Math.max(-1, Math.min(1, value));
-    return sample < 0 ? sample * 0x8000 : sample * 0x7fff;
-  };
-  if (inRate > 0 && inRate < outRate) {
-    const step = inRate / outRate;
-    const length = Math.floor(input.length / step);
-    const out = new Int16Array(length);
-    for (let index = 0; index < length; index += 1) {
-      const at = index * step;
-      const before = Math.floor(at);
-      const after = Math.min(input.length - 1, before + 1);
-      const weight = at - before;
-      out[index] = toPcm((input[before] ?? 0) * (1 - weight) + (input[after] ?? 0) * weight);
+export function makeResampler(inRate: number, outRate: number = STREAM_SAMPLE_RATE): (block: Float32Array) => Int16Array {
+  // How many input samples make one output sample.
+  const step = inRate > 0 ? inRate / outRate : 1;
+  // Input not used up yet, and where the next output sample starts within it.
+  let pending = new Float32Array(0);
+  let position = 0;
+  return (block) => {
+    const input = new Float32Array(pending.length + block.length);
+    input.set(pending);
+    input.set(block, pending.length);
+    const out: number[] = [];
+    if (step >= 1) {
+      while (position + step <= input.length) {
+        const start = Math.floor(position);
+        const end = Math.floor(position + step);
+        let sum = 0;
+        for (let at = start; at < end; at += 1) sum += input[at] ?? 0;
+        out.push(end > start ? sum / (end - start) : (input[start] ?? 0));
+        position += step;
+      }
+    } else {
+      while (Math.floor(position) + 1 < input.length) {
+        const before = Math.floor(position);
+        const weight = position - before;
+        out.push((input[before] ?? 0) * (1 - weight) + (input[before + 1] ?? 0) * weight);
+        position += step;
+      }
     }
-    return out;
-  }
-  const ratio = Math.max(1, inRate / outRate);
-  const length = Math.floor(input.length / ratio);
-  const out = new Int16Array(length);
-  for (let index = 0; index < length; index += 1) {
-    const start = Math.floor(index * ratio);
-    const end = Math.min(input.length, Math.floor((index + 1) * ratio));
-    let sum = 0;
-    for (let at = start; at < end; at += 1) sum += input[at] ?? 0;
-    out[index] = toPcm(end > start ? sum / (end - start) : 0);
-  }
-  return out;
+    const used = Math.floor(position);
+    pending = input.slice(used);
+    position -= used;
+    const pcm = new Int16Array(out.length);
+    for (let index = 0; index < out.length; index += 1) {
+      const sample = Math.max(-1, Math.min(1, out[index] ?? 0));
+      pcm[index] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+    }
+    return pcm;
+  };
 }
 
 /** Joins small blocks into chunks of about 100 ms, the size the speech service likes. */
