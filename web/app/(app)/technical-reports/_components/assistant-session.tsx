@@ -11,9 +11,13 @@ import { LIMITS } from "@/domain/technical-reports";
 import { fingerprint, writeDraft } from "@/lib/offline-draft";
 import { clearSession, isWorthResuming, loadSession, saveSession, type SavedSession } from "@/lib/assistant-session-store";
 import { keepSessionPhoto, listSessionPhotos } from "@/lib/session-photos";
+import { browserMicrophone, keepScreenOn, listMicrophones, loadMicrophoneChoice, saveMicrophoneChoice, sourceOfTrack } from "@/lib/capture-sources";
+import { sourceName, type CaptureSource } from "@/domain/technical-reports/capture-source";
 import type { AssistantSpeechState, AssistantStartState, AssistantTurnState, NameplateState } from "../_actions/assistant";
-import { STREAM_SAMPLE_RATE, floatToPcm16, makeChunker, parseStreamMessage, streamUrl } from "./assistant-stream";
+import { STREAM_SAMPLE_RATE, makeChunker, makeResampler, parseStreamMessage, streamUrl } from "./assistant-stream";
 import type { EditorValues } from "./report-editor";
+import { GlassesHelp } from "./glasses-help";
+import { MicrophonePicker } from "./microphone-picker";
 
 const NOTICE_KEY = "sp-assistant-notice";
 /** About 100 ms of audio at the rate the speech service wants. */
@@ -100,6 +104,11 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
   const [resumable, setResumable] = useState<SavedSession | null>(null);
   const [remainingMinutes, setRemainingMinutes] = useState<number | null>(null);
   const [keptUnits, setKeptUnits] = useState<number[]>([]);
+  const [microphones, setMicrophones] = useState<CaptureSource[]>([]);
+  const [micChoice, setMicChoice] = useState<string | null>(null);
+  const [micInUse, setMicInUse] = useState<CaptureSource | null>(null);
+  const [isFindingMic, setIsFindingMic] = useState(false);
+  const [canKeepScreenOn, setCanKeepScreenOn] = useState(true);
 
   const draftRef = useRef(draft);
   const turnsRef = useRef<AssistantTurn[]>([]);
@@ -122,6 +131,9 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
   const keepPhotoRef = useRef<() => Promise<string>>(async () => "");
   // How loud the technician is right now, 0 to 1, for the halo; null when not listening, so it plays its own rhythm.
   const voiceLevel = useRef<number | null>(null);
+  const micSource = useRef<MediaStreamAudioSourceNode | null>(null);
+  const micTap = useRef<AudioWorkletNode | null>(null);
+  const releaseScreen = useRef<(() => void) | null>(null);
 
   const goTo = (next: Phase) => {
     phaseRef.current = next;
@@ -156,6 +168,8 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
       void end(unused).catch(() => undefined);
     }
     stopCamera();
+    releaseScreen.current?.();
+    releaseScreen.current = null;
     if (timer.current) window.clearTimeout(timer.current);
     handleStopSpeaking();
     const open = socket.current;
@@ -164,6 +178,9 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     socket.current = null;
     mic.current?.getTracks().forEach((track) => track.stop());
     mic.current = null;
+    micSource.current = null;
+    micTap.current = null;
+    setMicInUse(null);
     void context.current?.close().catch(() => undefined);
     context.current = null;
   };
@@ -253,6 +270,28 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     await sayAloud(outcome.reply);
   };
 
+  /**
+   * The glasses or headset went away mid-session (taken off, out of range, flat battery): carry on with the phone's own microphone so
+   * the conversation is not lost, and say so.
+   */
+  const handleMicLost = async () => {
+    if (isOver.current || !context.current || !micTap.current) return;
+    try {
+      const stream = await browserMicrophone(navigator.mediaDevices, null).open(() => void handleMicLost());
+      if (isOver.current || !context.current || !micTap.current) return stream.getTracks().forEach((track) => track.stop());
+      micSource.current?.disconnect();
+      mic.current?.getTracks().forEach((track) => track.stop());
+      mic.current = stream;
+      const source = context.current.createMediaStreamSource(stream);
+      source.connect(micTap.current);
+      micSource.current = source;
+      setMicInUse(sourceOfTrack(stream.getAudioTracks()[0], null));
+      setNotice("Your glasses or headset disconnected. Listening through the phone now.");
+    } catch {
+      setNotice("The microphone disconnected. End the session and start again; what was said so far is kept.");
+    }
+  };
+
   const handleBegin = async () => {
     setNotice(null);
     if (!navigator.mediaDevices?.getUserMedia || typeof AudioWorkletNode === "undefined") {
@@ -262,7 +301,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     goTo("connecting");
     let stream: MediaStream;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+      stream = await browserMicrophone(navigator.mediaDevices, micChoice).open(() => void handleMicLost());
     } catch {
       goTo("idle");
       setNotice("Allow the microphone in your browser settings to talk to the assistant, or write the report by hand.");
@@ -281,6 +320,11 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     setRemainingMinutes(Math.floor(started.remainingSeconds / 60));
     setStandby(false);
     mic.current = stream;
+    setMicInUse(sourceOfTrack(stream.getAudioTracks()[0], micChoice));
+    void listMicrophones(navigator.mediaDevices).then(setMicrophones);
+    const screen = keepScreenOn(navigator as unknown as Parameters<typeof keepScreenOn>[0], document);
+    releaseScreen.current = screen.release;
+    setCanKeepScreenOn(screen.isSupported);
     try {
       const ctx = new AudioContext();
       context.current = ctx;
@@ -290,14 +334,18 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
       const send = makeChunker(CHUNK_SAMPLES, (chunk) => {
         if (ws.readyState === WebSocket.OPEN) ws.send(chunk.buffer as ArrayBuffer);
       });
+      const resample = makeResampler(ctx.sampleRate);
       const tap = new AudioWorkletNode(ctx, "mic-tap");
+      micTap.current = tap;
       tap.port.onmessage = (event: MessageEvent<Float32Array>) => {
-        send(floatToPcm16(event.data, ctx.sampleRate));
+        send(resample(event.data));
         voiceLevel.current = phaseRef.current === "listening" && !isStandbyRef.current ? Math.min(1, rms(event.data) * 6) : null;
       };
       const silent = ctx.createGain();
       silent.gain.value = 0;
-      ctx.createMediaStreamSource(stream).connect(tap).connect(silent).connect(ctx.destination);
+      const source = ctx.createMediaStreamSource(stream);
+      micSource.current = source;
+      source.connect(tap).connect(silent).connect(ctx.destination);
       ws.onmessage = (message) => {
         const event = parseStreamMessage(message.data);
         if (!event) return;
@@ -331,6 +379,40 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
       teardown();
       goTo("idle");
       setNotice("The assistant could not start on this phone. You can write the report by hand.");
+    }
+  };
+
+  // The microphone picked last time on this phone, and the ones the browser can name now.
+  useEffect(() => {
+    // Browser storage and devices can only be read after hydration, so they arrive in an effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMicChoice(loadMicrophoneChoice(window.localStorage));
+    setCanKeepScreenOn("wakeLock" in navigator);
+    void listMicrophones(navigator.mediaDevices).then(setMicrophones);
+    const handleDeviceChange = () => void listMicrophones(navigator.mediaDevices).then(setMicrophones);
+    navigator.mediaDevices?.addEventListener?.("devicechange", handleDeviceChange);
+    return () => navigator.mediaDevices?.removeEventListener?.("devicechange", handleDeviceChange);
+  }, []);
+
+  const handleMicChoice = (id: string | null) => {
+    setMicChoice(id);
+    saveMicrophoneChoice(window.localStorage, id);
+  };
+
+  /** Asks for the microphone once so the browser names paired glasses and headsets, then lets it go straight away. */
+  const handleFindMicrophones = async () => {
+    if (!navigator.mediaDevices?.getUserMedia) return setNotice("This browser can't list microphones. The phone's own microphone is used.");
+    setIsFindingMic(true);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((track) => track.stop());
+      const found = await listMicrophones(navigator.mediaDevices);
+      setMicrophones(found);
+      setNotice(found.length > 1 ? null : "Only the phone's microphone was found. Pair the glasses in the phone's Bluetooth settings, then try again.");
+    } catch {
+      setNotice("Allow the microphone in your browser settings to find your glasses.");
+    } finally {
+      setIsFindingMic(false);
     }
   };
 
@@ -496,6 +578,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
   const statusText = isStandby ? `Standing by. Say Hey ${ASSISTANT_NAME}.` : PHASE_TEXT[phase];
   const answered = draft.units.flatMap((item) => item.items);
   const counts = { done: answered.filter((item) => item.result === "done").length, needsWork: answered.filter((item) => item.result === "needs_work").length, open: answered.filter((item) => !item.result).length };
+  const micPill = micInUse ? <Pill tone={micInUse.kind === "phone" ? "grey" : "blue"}>{sourceName(micInUse)}</Pill> : null;
   const standbyButton = <DockIcon label={isStandby ? "Wake up" : "Stand by"} onClick={() => setStandby(!isStandby)}>{DockIcons.mute}</DockIcon>;
   const sheet = plate ? <PlateSheet plate={plate} onUse={handleUsePlate} onRetake={() => { setPlate(null); void handleReadPlate(); }} onDismiss={() => setPlate(null)} /> : undefined;
   const alert = isStruggling ? fallback : notice ? <p role="alert" className="text-[13px] font-medium text-danger">{notice}</p> : null;
@@ -509,6 +592,8 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2.5 overflow-y-auto px-5 text-center">
           <Orb state={orbState} size="lg" level={voiceLevel} />
           <p role="status" aria-live="polite" className="text-[13px] text-ink-2">{statusText}{remainingMinutes !== null ? ` · ${remainingMinutes} min left after this` : ""}</p>
+          {micPill}
+          <p className="text-[12px] text-ink-2">{canKeepScreenOn ? "Keep this app open. The screen stays on, so the phone can go in your pocket." : "Keep this app open and the screen on, or I stop listening."}</p>
           {heard !== "" ? <p className="text-[14px] italic text-ink-2">{heard}</p> : null}
           {lastAssistantLine && <p className="text-[22px] font-semibold leading-[30px] tracking-tight">{lastAssistantLine}</p>}
           {alert}
@@ -538,6 +623,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
             <Orb state={orbState} size="xs" level={voiceLevel} />
             <div className="min-w-0 flex-1">
               <p role="status" aria-live="polite" className="text-[12px] text-ink-2">{ASSISTANT_NAME} · {statusText}</p>
+              {micPill && <div className="mt-1">{micPill}</div>}
               {heard !== "" ? <p className="italic text-ink-2">{heard}</p> : <p>{lastAssistantLine || "Connecting…"}</p>}
             </div>
           </div>
@@ -636,6 +722,8 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
           <Tile icon={TILE_ICONS.look} title="I look when you ask" text="I read nameplates and keep photos on request. The camera stays off until you turn it on." />
           <Tile icon={TILE_ICONS.decide} title="You decide" text="I never save or send. You check the draft." />
         </div>
+        <MicrophonePicker sources={microphones} value={micChoice} onChange={handleMicChoice} onFind={() => void handleFindMicrophones()} isFinding={isFindingMic} />
+        <GlassesHelp canKeepScreenOn={canKeepScreenOn} />
         <Note tone="info">If people are nearby, tell them the microphone and camera can be on, and get their agreement first. Your voice is turned into text and sent to the assistant; the sound itself is not kept. Say &quot;Stand by&quot; to pause me and &quot;Hey {ASSISTANT_NAME}&quot; to wake me. While standing by I still listen, and the time still counts.</Note>
         {alert}
         {phase === "notice" && (
