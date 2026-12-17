@@ -1,4 +1,5 @@
 import "server-only";
+import { supabaseTechnicalReportShelf } from "@/infrastructure/supabase/technical-report-shelf";
 import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ReportRecord, ToolAudit } from "@/application/ports";
@@ -354,6 +355,10 @@ export async function getContainer() {
     reportContractOptions: supabaseTechnicalReportContracts(supabase).options,
     reportContractPrefill: supabaseTechnicalReportContracts(supabase).prefill,
     sendReport: supabaseTechnicalReportLifecycle(supabase).send,
+    deleteDraftReport: supabaseTechnicalReportShelf(supabase).deleteDraft,
+    archiveReport: supabaseTechnicalReportShelf(supabase).archive,
+    restoreReport: supabaseTechnicalReportShelf(supabase).restore,
+    isReportArchived: supabaseTechnicalReportShelf(supabase).isArchived,
     createReportVersion: supabaseTechnicalReportLifecycle(supabase).createVersion,
     logReportExport: supabaseTechnicalReportLifecycle(supabase).logExport,
     createReportLink: supabaseTechnicalReportLifecycle(supabase).createLink,

@@ -1573,6 +1573,8 @@ export type ReportSummary = {
   workDate: string;
   authorName: string;
   unitCount: number;
+  /** Put away by the office or its technician (SP-19). Missing (the API search, or before the archive migration) reads as false. */
+  archived?: boolean;
 };
 
 /** A report as the editor and the detail page read it. */
@@ -1607,6 +1609,18 @@ export interface TechnicalReportReader {
 /** Writes a whole draft in one atomic call. `id` null creates. */
 export interface TechnicalReportWriter {
   save(id: string | null, draft: import("@/domain/technical-reports").ReportDraft & { authorName: string; customerId?: string | null; siteId?: string | null; agreementId?: string | null }): Promise<SaveReportResult>;
+}
+
+/**
+ * Deletes a draft for good, or archives and restores a finished report (SP-19). `not_set_up` means the archive table is not in the
+ * database yet (migration 20261217100000 not applied).
+ */
+export type ShelfResult = { ok: true } | { ok: false; reason: ReportFailure | "not_set_up" };
+export interface TechnicalReportShelf {
+  deleteDraft(id: string): Promise<ShelfResult>;
+  archive(id: string): Promise<ShelfResult>;
+  restore(id: string): Promise<ShelfResult>;
+  isArchived(id: string): Promise<boolean>;
 }
 
 /** Why a send or a correction was refused. `not_ready` carries the database's hint so the screen can say what is missing. */

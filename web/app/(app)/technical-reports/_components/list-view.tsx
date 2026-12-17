@@ -3,11 +3,12 @@ import type { ReportSummary } from "@/application/ports";
 import { PageHeader } from "@/components/shell/page-header";
 import { EmptyPanel } from "@/components/ui/empty-panel";
 import { LinkButton } from "@/components/ui/link-button";
-import { BadgeCheck, ClipboardList, Clock, Download, FilePen } from "lucide-react";
+import { BadgeCheck, ClipboardList, Download, FilePen } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { KIND_LABELS } from "@/domain/technical-reports";
 import { DESKTOP_TABS, PHONE_TABS, PHONE_TAB_LABELS, REPORTS_PER_PAGE, TAB_LABELS, authorsOf, filterQuery, filterReports, groupByDay, monthTotals, pageOf, tabCounts, type ReportFilter } from "@/domain/technical-reports/list";
 import { ReportCards } from "./report-cards";
+import { archiveReportAction, deleteDraftAction, restoreReportAction } from "../_actions/shelf";
 import { ReportTable } from "./report-table";
 import { ReportFilters, type ActiveFilter } from "./report-filters";
 import { InstallAppBanner } from "@/components/shell/install-app";
@@ -50,12 +51,11 @@ function MonthCards({ reports, today }: { reports: ReportSummary[]; today: strin
   const month = { from: `${today.slice(0, 7)}-01`, to: today, q: "", kind: null, author: null, page: 1 };
   const cards = [
     { label: "Reports this month", value: totals.month, href: listHref({ ...month, tab: "all" }, {}), icon: ClipboardList, tone: "bg-board text-ink-nav" },
-    { label: "Signed or confirmed", value: totals.signed, href: listHref({ ...month, tab: "signed" }, {}), icon: BadgeCheck, tone: "bg-pill-in-progress text-action" },
-    { label: "Awaiting confirmation", value: totals.awaiting, href: listHref({ ...month, tab: "awaiting" }, {}), icon: Clock, tone: "bg-pill-sent text-pill-sent-ink" },
+    { label: "Finished", value: totals.finished, href: listHref({ ...month, tab: "finished" }, {}), icon: BadgeCheck, tone: "bg-pill-in-progress text-action" },
     { label: "Drafts", value: totals.drafts, href: listHref({ ...month, tab: "draft" }, {}), icon: FilePen, tone: "bg-board text-ink-nav" },
   ];
   return (
-    <ul aria-label="This month" className="grid grid-cols-4 gap-3 max-lg:hidden">
+    <ul aria-label="This month" className="grid grid-cols-3 gap-3 max-lg:hidden">
       {cards.map(({ label, value, href, icon: Icon, tone }) => (
         <li key={label}>
           <Link href={href} className="flex h-full items-start justify-between gap-2 rounded-card border border-hairline bg-surface p-4 shadow-card transition-colors hover:border-line-strong">
@@ -77,8 +77,7 @@ function MonthChips({ reports, today }: { reports: ReportSummary[]; today: strin
   const month = { from: `${today.slice(0, 7)}-01`, to: today, q: "", kind: null, author: null, page: 1 };
   const chips = [
     { label: "this month", value: totals.month, tab: "all" as const, tone: "border-hairline bg-surface text-ink" },
-    { label: "signed", value: totals.signed, tab: "signed" as const, tone: "border-pill-completed-border bg-pill-completed text-pill-completed-ink" },
-    { label: "awaiting", value: totals.awaiting, tab: "awaiting" as const, tone: "border-pill-sent-border bg-pill-sent text-pill-sent-ink" },
+    { label: "finished", value: totals.finished, tab: "finished" as const, tone: "border-pill-completed-border bg-pill-completed text-pill-completed-ink" },
     { label: totals.drafts === 1 ? "draft" : "drafts", value: totals.drafts, tab: "draft" as const, tone: "border-hairline bg-surface text-ink" },
   ];
   return (
@@ -94,12 +93,12 @@ function MonthChips({ reports, today }: { reports: ReportSummary[]; today: strin
   );
 }
 
-/** The status control on a phone (SP-10 mockup): four segments that fit the width, All, Drafts, Awaiting and Done. */
+/** The status control on a phone: three segments that fit the width, All, Drafts and Finished. */
 function PhoneTabs({ filter }: { filter: ReportFilter }) {
   return (
-    <nav aria-label="Report status" className="grid grid-cols-4 gap-0.5 rounded-control bg-board p-[3px] lg:hidden">
+    <nav aria-label="Report status" className="grid grid-cols-3 gap-0.5 rounded-control bg-board p-[3px] lg:hidden">
       {PHONE_TABS.map((tab) => {
-        const isOn = filter.tab === tab || (tab === "done" && (filter.tab === "signed" || filter.tab === "sent"));
+        const isOn = filter.tab === tab;
         return (
           <Link key={tab} href={listHref(filter, { tab })} replace scroll={false} aria-current={isOn ? "page" : undefined} className={`inline-flex min-h-11 items-center justify-center rounded-[9px] text-body-md font-semibold ${isOn ? "bg-surface text-ink shadow-card" : "text-ink-2"}`}>
             {PHONE_TAB_LABELS[tab]}
@@ -155,7 +154,7 @@ export function ReportListView({ reports, filter, canCreate, canManage = false, 
       <div className="max-lg:hidden">
         <PageHeader
           title="Field Reports"
-          subtitle={canManage ? "Review field reports, track client sign-offs and download PDFs." : "What was done on site, ready to send."}
+          subtitle={canManage ? "Review field reports, email them to clients and download PDFs." : "What was done on site, ready to finish."}
           action={
             canManage && reports.length > 0 ? (
               <a href={`/technical-reports/export.csv${query ? `?${query}` : ""}`} download className={buttonClass("secondary")}>
@@ -193,11 +192,19 @@ export function ReportListView({ reports, filter, canCreate, canManage = false, 
       ) : (
         <>
           {/* Phones and tablets get day-grouped cards; from 1024px the table, with selection and downloads for owners and admins. */}
-          <ReportCards groups={groupByDay(current.rows, today)} />
+          <ReportCards groups={groupByDay(current.rows, today)} shelf={{ deleteDraft: deleteDraftAction, archive: archiveReportAction, restore: restoreReportAction }} />
           <div className="max-lg:hidden">
             <ReportTable reports={current.rows} canExport={canManage} />
           </div>
         </>
+      )}
+      {/* On a phone, Archived sits under the list so the three status segments still fit the width (SP-19). */}
+      {(counts.archived > 0 || filter.tab === "archived") && (
+        <div className="flex justify-center lg:hidden">
+          <Link href={listHref(filter, { tab: filter.tab === "archived" ? "all" : "archived" })} replace scroll={false} className="inline-flex min-h-11 items-center px-3 text-body-md font-semibold text-action">
+            {filter.tab === "archived" ? "Back to all reports" : `Archived (${counts.archived})`}
+          </Link>
+        </div>
       )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <p className="text-label-sm text-ink-2 max-lg:sr-only sm:mr-auto">

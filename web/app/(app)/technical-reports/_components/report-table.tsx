@@ -46,7 +46,7 @@ export function ReportTable({ reports, canExport }: { reports: ReportSummary[]; 
               {canExport && (
                 <th scope="col" className="w-12 pl-2">
                   <label className="grid size-11 cursor-pointer place-items-center lg:size-9">
-                    <input type="checkbox" checked={isAll} disabled={pickable.length === 0} onChange={toggleAll} aria-label="Select every sent report on this page" className="size-4 accent-action" />
+                    <input type="checkbox" checked={isAll} disabled={pickable.length === 0} onChange={toggleAll} aria-label="Select every finished report on this page" className="size-4 accent-action" />
                   </label>
                 </th>
               )}

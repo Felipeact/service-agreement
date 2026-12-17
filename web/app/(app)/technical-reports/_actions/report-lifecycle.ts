@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getContainer } from "@/composition";
-import { deliverConfirmLink, type DeliverResult } from "./deliver-link";
 import { LIMITS, MAX_REPORT_RECIPIENTS, TECHNICAL_REPORTS_MODULE, canReport, formatReportNumber, hasModule, parseRecipients, readyToSend } from "@/domain/technical-reports";
 import { reportEmail } from "./report-email";
 
@@ -19,15 +18,8 @@ const NOT_READY: Record<string, string> = {
   bad_mode: "Choose how the client confirms.",
 };
 
-const DELIVERY_MESSAGES: Record<DeliverResult, string> = {
-  sent: "Report sent. The client has an email with the link to confirm it.",
-  no_email: "Report sent, but the client has no email address.",
-  link_failed: "Report sent, but the confirmation link could not be made. Send the link again from the report.",
-  email_failed: "Report sent, but the email could not be delivered. Send the link again from the report.",
-};
-
 const idSchema = z.string().uuid();
-const sendSchema = z.object({ recipients: z.string().max(254 * MAX_REPORT_RECIPIENTS + 50) });
+const sendSchema = z.object({ recipients: z.string().max(254 * MAX_REPORT_RECIPIENTS + 50).default("") });
 
 async function moduleMember() {
   const container = await getContainer();
@@ -37,12 +29,12 @@ async function moduleMember() {
   return hasModule(modules, TECHNICAL_REPORTS_MODULE) ? { container, member } : null;
 }
 
-/** Why an emailed report did not reach the client, after the report itself was sent. */
+/** Why an emailed report did not reach the client, after the report itself was finished. */
 const EMAIL_MESSAGES = {
-  sent: "Report sent. The client has it by email, with the PDF attached.",
-  pdf_failed: "Report sent, but the PDF could not be made, so no email went out. Open the report and try sending the email again.",
-  too_large: "Report sent, but the PDF is too large to email (too many photos). Download it from the report and share it.",
-  email_failed: "Report sent, but the email could not be delivered. Open the report and try sending the email again.",
+  sent: "Report finished and emailed to the client, with the PDF attached.",
+  pdf_failed: "Report finished, but the PDF could not be made, so no email went out. Open the report and try the email again.",
+  too_large: "Report finished, but the PDF is too large to email (too many photos). Download it from the report and share it.",
+  email_failed: "Report finished, but the email could not be delivered. Open the report and try the email again.",
 } as const;
 
 /** The largest PDF the email provider takes, with room for the encoding. */
@@ -75,48 +67,52 @@ async function emailReport(container: Awaited<ReturnType<typeof getContainer>>, 
 }
 
 /**
- * Sends a saved draft and emails it to the addresses the technician typed (SP-13). No confirmation link and no step for the client:
- * the report is sent (status Sent) and the client gets the PDF. The database checks readiness again and is the only way out of draft.
+ * Finishes a saved draft: it is locked and the office sees it as finished (Felipe, 2026-12-17). A technician only finishes; owners and
+ * admins may also type the client's addresses to email the PDF in the same step (SP-13, SP-16). No confirmation link, no signature.
+ * The database checks readiness again and is the only way out of draft.
  */
 export async function sendReportAction(id: string, input: unknown): Promise<LifecycleState> {
   const context = await moduleMember();
-  if (!context || !idSchema.safeParse(id).success) return { success: false, message: "You can't send this report." };
-  if (!canReport(context.member.role, "send", true)) return { success: false, message: "You can't send this report." };
-  const parsed = sendSchema.safeParse(input);
-  if (!parsed.success) return { success: false, message: "Type the client's email address." };
-  const recipients = parseRecipients(parsed.data.recipients);
-  if (!recipients.ok) return { success: false, message: recipients.reason };
+  if (!context || !idSchema.safeParse(id).success) return { success: false, message: "You can't finish this report." };
+  if (!canReport(context.member.role, "send", true)) return { success: false, message: "You can't finish this report." };
+  const parsed = sendSchema.safeParse(input ?? { recipients: "" });
+  if (!parsed.success) return { success: false, message: "Those email addresses could not be read." };
+  const typed = parsed.data.recipients.trim();
+  if (typed !== "" && !canReport(context.member.role, "email_client", true)) return { success: false, message: "Only the office emails reports to clients. Finish the report and they will send it." };
+  const recipients = typed === "" ? null : parseRecipients(typed);
+  if (recipients && !recipients.ok) return { success: false, message: recipients.reason };
 
   const draft = await context.container.getReport(id);
-  if (!draft) return { success: false, message: "You can't send this report." };
+  if (!draft) return { success: false, message: "You can't finish this report." };
   const ready = readyToSend(draft, "none");
   if (!ready.ok) return { success: false, message: ready.reasons.join(" ") };
 
   const sent = await context.container.sendReport(id, "none", null, null);
   if (!sent.ok) {
-    if (sent.reason === "not_ready") return { success: false, message: NOT_READY[sent.hint ?? ""] ?? "The report is not ready to send." };
-    if (sent.reason === "locked") return { success: false, message: "This report was already sent." };
-    if (sent.reason === "not_found" || sent.reason === "forbidden") return { success: false, message: "You can't send this report." };
-    return { success: false, message: "The report could not be sent. Try again in a moment." };
+    if (sent.reason === "not_ready") return { success: false, message: NOT_READY[sent.hint ?? ""] ?? "The report is not ready to finish." };
+    if (sent.reason === "locked") return { success: false, message: "This report is already finished." };
+    if (sent.reason === "not_found" || sent.reason === "forbidden") return { success: false, message: "You can't finish this report." };
+    return { success: false, message: "The report could not be finished. Try again in a moment." };
   }
   revalidatePath("/technical-reports");
   revalidatePath(`/technical-reports/${id}`);
+  if (!recipients) return { success: true, id, message: "Report finished. The office can now email it to the client." };
   const delivered = await emailReport(context.container, id, recipients.emails, context.member.orgName, context.member.email);
   return { success: true, id, message: EMAIL_MESSAGES[delivered] };
 }
 
-/** Emails a sent report again, to the addresses typed now: for a failed email, or someone else who needs it. */
+/** Emails a finished report to the addresses typed now. Office roles only (SP-16): technicians never send to clients. */
 export async function emailReportAction(id: string, input: unknown): Promise<LifecycleState> {
   const context = await moduleMember();
   if (!context || !idSchema.safeParse(id).success) return { success: false, message: "You can't email this report." };
-  if (!canReport(context.member.role, "send", true)) return { success: false, message: "You can't email this report." };
+  if (!canReport(context.member.role, "email_client", true)) return { success: false, message: "Only the office emails reports to clients." };
   const parsed = sendSchema.safeParse(input);
   const recipients = parseRecipients(parsed.success ? parsed.data.recipients : "");
   if (!recipients.ok) return { success: false, message: recipients.reason };
   const report = await context.container.getReport(id);
-  if (!report || report.status === "draft") return { success: false, message: "Send the report first." };
+  if (!report || report.status === "draft") return { success: false, message: "Finish the report first." };
   const delivered = await emailReport(context.container, id, recipients.emails, context.member.orgName, context.member.email);
-  return delivered === "sent" ? { success: true, id, message: "Emailed, with the PDF attached." } : { success: false, message: EMAIL_MESSAGES[delivered].replace(/^Report sent, but /, "").replace(/^./, (first) => first.toUpperCase()) };
+  return delivered === "sent" ? { success: true, id, message: "Emailed, with the PDF attached." } : { success: false, message: EMAIL_MESSAGES[delivered].replace(/^Report finished, but /, "").replace(/^./, (first) => first.toUpperCase()) };
 }
 
 /** Copies a sent report into a new draft that corrects it. The sent report stays as it was. */
@@ -133,16 +129,4 @@ export async function createVersionAction(id: string, authorName: string): Promi
   }
   revalidatePath("/technical-reports");
   return { success: true, id: made.id, message: "Correction started." };
-}
-
-/** Makes a new link and emails it again, for a report still awaiting the client's confirmation. The old link stops working. */
-export async function resendConfirmLinkAction(id: string): Promise<LifecycleState> {
-  const context = await moduleMember();
-  if (!context || !idSchema.safeParse(id).success) return { success: false, message: "You can't send this link." };
-  if (!canReport(context.member.role, "send", true)) return { success: false, message: "You can't send this link." };
-  const report = await context.container.getReport(id);
-  if (!report || report.status !== "awaiting_confirmation") return { success: false, message: "This report is not waiting for the client's confirmation." };
-  const delivered = await deliverConfirmLink(context.container, id, context.member.orgName, context.member.email);
-  revalidatePath(`/technical-reports/${id}`);
-  return delivered === "sent" ? { success: true, id, message: DELIVERY_MESSAGES.sent } : { success: false, message: DELIVERY_MESSAGES[delivered] };
 }

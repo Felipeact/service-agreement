@@ -11,7 +11,7 @@ type Props = {
   email: (id: string, input: { recipients: string }) => Promise<LifecycleState>;
 };
 
-/** Emails a sent report's PDF again, to whoever is typed: after a failed email, or for someone else at the client. Folded away by default. */
+/** Emails a finished report's PDF to the client, for owners and admins only (SP-16). Open by default, since the office sends every report. */
 export function EmailAgain({ reportId, clientEmail, email }: Props) {
   const [recipients, setRecipients] = useState(clientEmail ?? "");
   const [result, setResult] = useState<LifecycleState | null>(null);
@@ -23,8 +23,8 @@ export function EmailAgain({ reportId, clientEmail, email }: Props) {
   };
 
   return (
-    <details className="rounded-panel border border-hairline bg-surface p-4">
-      <summary className="min-h-11 cursor-pointer content-center font-semibold">Email the report</summary>
+    <details open className="rounded-panel border border-hairline bg-surface p-4">
+      <summary className="min-h-11 cursor-pointer content-center font-semibold">Email to client</summary>
       <div className="mt-3 flex flex-col gap-3">
         <TextInput id="email-again-to" label="Send to" type="text" inputMode="email" autoCapitalize="none" spellCheck={false} value={recipients} onChange={(event) => setRecipients(event.target.value)} />
         {result && <p role={result.success ? "status" : "alert"} className={`text-body-md font-medium ${result.success ? "text-ink" : "text-danger"}`}>{result.message}</p>}

@@ -1,26 +1,24 @@
 import Link from "next/link";
-import { ClipboardCheck, FilePen, Send } from "lucide-react";
+import { ClipboardCheck, FilePen } from "lucide-react";
 import type { ReportSummary } from "@/application/ports";
 import { KIND_LABELS, STATUS_LABELS, formatReportNumber, type ReportStatus } from "@/domain/technical-reports";
 import type { DayGroup } from "@/domain/technical-reports/list";
+import type { ShelfState } from "../_actions/shelf";
+import { SwipeCard } from "./swipe-card";
 
-/** The tint and mark of a report's status: a draft to finish, one out with the client, or one that is done. */
-const STATUS_LOOK: Record<ReportStatus, { icon: typeof FilePen; tone: string }> = {
-  draft: { icon: FilePen, tone: "bg-action-tint text-action" },
-  sent: { icon: Send, tone: "bg-pill-sent text-pill-sent-ink" },
-  awaiting_confirmation: { icon: Send, tone: "bg-pill-sent text-pill-sent-ink" },
-  signed_on_site: { icon: ClipboardCheck, tone: "bg-pill-completed text-pill-completed-ink" },
-  confirmed: { icon: ClipboardCheck, tone: "bg-pill-completed text-pill-completed-ink" },
-};
-
-/** The pill's word on a card, short enough to sit beside the client's name (the full status is in the card's label). */
-const SHORT_STATUS: Record<ReportStatus, string> = { draft: "Draft", sent: "Sent", awaiting_confirmation: "Awaiting", signed_on_site: "Signed", confirmed: "Confirmed" };
+/** The tint and mark of a report's status: a draft to finish, or a finished one. Reports are not signed, so older statuses read as finished. */
+const DRAFT_LOOK = { icon: FilePen, tone: "bg-action-tint text-action" };
+const FINISHED_LOOK = { icon: ClipboardCheck, tone: "bg-pill-completed text-pill-completed-ink" };
+const lookOf = (status: ReportStatus) => (status === "draft" ? DRAFT_LOOK : FINISHED_LOOK);
 
 /**
  * The reports on a phone (SP-10): cards grouped by work day, newest first, each one tap to open. Presentational; the list view groups
- * them and the table takes over from 1024px. Opening a report slides it in from the right.
+ * them and the table takes over from 1024px. Opening a report slides it in from the right; sliding a card left shows Delete, Archive
+ * or Restore.
  */
-export function ReportCards({ groups }: { groups: DayGroup<ReportSummary>[] }) {
+type ShelfActions = { deleteDraft: (id: string) => Promise<ShelfState>; archive: (id: string) => Promise<ShelfState>; restore: (id: string) => Promise<ShelfState> };
+
+export function ReportCards({ groups, shelf }: { groups: DayGroup<ReportSummary>[]; /** Swipe left to delete a draft or archive a finished report (SP-19). */ shelf: ShelfActions }) {
   return (
     <div className="flex flex-col gap-4 lg:hidden">
       {groups.map((group) => (
@@ -28,11 +26,17 @@ export function ReportCards({ groups }: { groups: DayGroup<ReportSummary>[] }) {
           <h2 className="px-1 text-label-sm font-bold tracking-wide text-ink-2 uppercase">{group.label}</h2>
           <ul className="flex flex-col gap-2 md:grid md:grid-cols-2">
             {group.rows.map((report) => {
-              const look = STATUS_LOOK[report.status];
+              const look = lookOf(report.status);
               const Mark = look.icon;
               const number = `${formatReportNumber(report.number)}${report.version > 1 ? ` v${report.version}` : ""}`;
               return (
                 <li key={report.id}>
+                  <SwipeCard
+                    reportId={report.id}
+                    name={`${number}, ${report.clientName}`}
+                    action={report.archived ? "restore" : report.status === "draft" ? "delete" : "archive"}
+                    run={report.archived ? shelf.restore : report.status === "draft" ? shelf.deleteDraft : shelf.archive}
+                  >
                   <Link
                     href={`/technical-reports/${report.id}`}
                     transitionTypes={["nav-forward"]}
@@ -44,8 +48,9 @@ export function ReportCards({ groups }: { groups: DayGroup<ReportSummary>[] }) {
                       <span className="truncate text-[15px] font-bold text-ink">{report.clientName}</span>
                       <span className="truncate text-body-md text-ink-2">{[number, `${report.unitCount} ${report.unitCount === 1 ? "unit" : "units"}`, KIND_LABELS[report.kind]].join(" · ")}</span>
                     </span>
-                    <span className={`shrink-0 rounded-full px-2 py-1 text-label-sm leading-4 font-semibold ${look.tone}`}>{SHORT_STATUS[report.status]}</span>
+                    <span className={`shrink-0 rounded-full px-2 py-1 text-label-sm leading-4 font-semibold ${look.tone}`}>{STATUS_LABELS[report.status]}</span>
                   </Link>
+                  </SwipeCard>
                 </li>
               );
             })}

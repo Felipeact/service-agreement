@@ -6,7 +6,7 @@ import { KIND_LABELS, checklistProgress, formatReportNumber } from "@/domain/tec
 const workDay = new Intl.DateTimeFormat("en-CA", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 /**
- * A draft on a phone, as in the approved mockup (SP-10): what it holds at a glance, with Edit and Send report pinned at the bottom.
+ * A draft on a phone, as in the approved mockup (SP-10): what it holds at a glance, with Edit and Finish report pinned at the bottom.
  * The editor and the send panel each open on their own screen (`?view=edit`, `?view=send`). Presentational; desktop keeps the editor.
  */
 export function DraftSummary({ report, photos }: { report: ReportRecord; photos: ReportPhoto[] }) {
@@ -70,7 +70,7 @@ export function DraftSummary({ report, photos }: { report: ReportRecord; photos:
       )}
       <div className="fixed inset-x-0 bottom-0 z-20 flex gap-2.5 border-t border-hairline bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md">
         <Link href={`/technical-reports/${report.id}?view=edit`} transitionTypes={["nav-forward"]} className="inline-flex h-[52px] flex-1 items-center justify-center rounded-[14px] border border-hairline bg-surface text-[16px] font-semibold text-ink active:bg-board">Edit</Link>
-        <Link href={`/technical-reports/${report.id}?view=send`} transitionTypes={["nav-forward"]} className="inline-flex h-[52px] flex-[1.4] items-center justify-center rounded-[14px] bg-action text-[16px] font-bold text-surface active:bg-action-press">Send report</Link>
+        <Link href={`/technical-reports/${report.id}?view=send`} transitionTypes={["nav-forward"]} className="inline-flex h-[52px] flex-[1.4] items-center justify-center rounded-[14px] bg-action text-[16px] font-bold text-surface active:bg-action-press">Finish report</Link>
       </div>
     </div>
   );

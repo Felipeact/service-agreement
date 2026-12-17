@@ -26,7 +26,7 @@ function unexpected(error: Pick<PostgrestError, "code" | "message">): Error {
 }
 
 /** The refusals the report functions raise on purpose; the rest are logged and read as `unavailable`. */
-function failure(error: Pick<PostgrestError, "code" | "message" | "hint">): ReportFailure {
+export function reportFailure(error: Pick<PostgrestError, "code" | "message" | "hint">): ReportFailure {
   const hint = error.hint ?? "";
   if (error.code === "55000" && (hint === "report_locked" || hint === "use_send_report")) return "locked";
   if (error.code === "42501") return "forbidden";
@@ -53,6 +53,22 @@ function toRecord(row: ReportRow): ReportRecord {
   };
 }
 
+/** True when the archive table is not in the database yet (migration 20261217100000 not applied). */
+export const isMissingTable = (error: Pick<PostgrestError, "code">): boolean => error.code === "42P01" || error.code === "PGRST205";
+
+/**
+ * The ids of the archived reports the caller can read (SP-19). Before the archive migration is applied, or if the read fails, nothing
+ * is archived and the list still shows: archiving only hides reports, so failing open never exposes anything.
+ */
+async function archivedIds(client: Client): Promise<Set<string>> {
+  const { data, error } = await client.from("technical_report_archives").select("report_id").limit(5000);
+  if (error) {
+    if (!isMissingTable(error)) console.error(`Reading archived reports failed: ${error.code} ${error.message}`);
+    return new Set();
+  }
+  return new Set(((data ?? []) as { report_id: string }[]).map((row) => row.report_id));
+}
+
 export function supabaseTechnicalReportReader(client: Client): TechnicalReportReader {
   return {
     async modules() {
@@ -62,17 +78,22 @@ export function supabaseTechnicalReportReader(client: Client): TechnicalReportRe
     },
 
     async list() {
-      const { data, error } = await client
-        .from("technical_reports")
-        .select("id, number, version, status, kind, client_name, site_address, work_date, author_name, technical_report_units(count)")
-        .order("work_date", { ascending: false })
-        .order("number", { ascending: false })
-        .limit(LIST_CAP);
+      const [reports, archived] = await Promise.all([
+        client
+          .from("technical_reports")
+          .select("id, number, version, status, kind, client_name, site_address, work_date, author_name, technical_report_units(count)")
+          .order("work_date", { ascending: false })
+          .order("number", { ascending: false })
+          .limit(LIST_CAP),
+        archivedIds(client),
+      ]);
+      const { data, error } = reports;
       if (error) throw unexpected(error);
       return (data as unknown as (Omit<ReportRow, "technical_report_units"> & { technical_report_units: { count: number }[] })[]).map(
         (row): ReportSummary => ({
           id: row.id, number: row.number, version: row.version, status: row.status, kind: row.kind, clientName: row.client_name,
           siteAddress: row.site_address, workDate: row.work_date, authorName: row.author_name, unitCount: row.technical_report_units[0]?.count ?? 0,
+          archived: archived.has(row.id),
         }),
       );
     },
@@ -103,7 +124,7 @@ export function supabaseTechnicalReportWriter(client: Client): TechnicalReportWr
         })),
       };
       const { data, error } = await client.rpc("save_technical_report", { p_report: id, p_payload: payload });
-      if (error) return { ok: false, reason: failure(error) };
+      if (error) return { ok: false, reason: reportFailure(error) };
       return { ok: true, id: data as string };
     },
   };
@@ -118,7 +139,7 @@ export function supabaseTechnicalReportLifecycle(client: Client): TechnicalRepor
       if (error) {
         const hint = error.hint ?? null;
         if (hint && NOT_READY_HINTS.includes(hint)) return { ok: false, reason: "not_ready", hint };
-        return { ok: false, reason: failure(error), hint };
+        return { ok: false, reason: reportFailure(error), hint };
       }
       return { ok: true, status: data as ReportStatus };
     },
@@ -127,7 +148,7 @@ export function supabaseTechnicalReportLifecycle(client: Client): TechnicalRepor
       const { data, error } = await client.rpc("create_report_version", { p_report: id, p_author_name: authorName });
       if (error) {
         if (error.hint === "already_draft" || error.hint === "not_latest") return { ok: false, reason: error.hint };
-        return { ok: false, reason: failure(error) };
+        return { ok: false, reason: reportFailure(error) };
       }
       return { ok: true, id: data as string };
     },

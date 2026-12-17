@@ -10,7 +10,7 @@ import { ASSISTANT_AWAKE_REPLY, ASSISTANT_GREETING, isBargeIn, ASSISTANT_MAX_TUR
 import { LIMITS } from "@/domain/technical-reports";
 import { fingerprint, writeDraft } from "@/lib/offline-draft";
 import { frameQuality } from "@/lib/frame-quality";
-import { ASK_TO_GIVE_UP, ASK_TO_POINT, CAMERA_REFUSED, LOOK_EVERY_MS, afterLook, canRead, freshLook, isConfirmation, isRejection, newNeedsWork, readBack, unitNeedingPlate, type LookOutcome } from "@/domain/technical-reports/camera-coach";
+import { ASK_TO_GIVE_UP, ASK_TO_POINT, CAMERA_REFUSED, LOOK_EVERY_MS, afterLook, canRead, freshLook, askForOverview, isConfirmation, isRejection, newNeedsWork, newUnits, readBack, unitNeedingPlate, type LookOutcome } from "@/domain/technical-reports/camera-coach";
 import { clearSession, isWorthResuming, loadSession, saveSession, type SavedSession } from "@/lib/assistant-session-store";
 import { keepSessionPhoto, listSessionPhotos } from "@/lib/session-photos";
 import { browserMicrophone, keepScreenOn, listMicrophones, loadMicrophoneChoice, saveMicrophoneChoice, sourceOfTrack } from "@/lib/capture-sources";
@@ -322,8 +322,8 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     addLine({ role: "technician", text: text.slice(0, ASSISTANT_MAX_TURN_CHARS) });
     // A nameplate read is waiting: a spoken yes keeps it, a no drops it and Pacts looks again (SP-15).
     if (plateRef.current && isConfirmation(text)) {
-      applyReadPlate();
-      const said = "Saved.";
+      const kept = await applyReadPlate();
+      const said = kept ? "Saved, with a photo of the nameplate." : "Saved.";
       addLine({ role: "assistant", text: said });
       await sayAloud(said);
       return;
@@ -368,6 +368,19 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     setDraft(outcome.draft);
     addLine({ role: "assistant", text: outcome.reply });
     await sayAloud(outcome.reply);
+    // A unit just started gets an overview photo, the way a technician shoots a unit before working on it (SP-18).
+    const started = camera.current ? newUnits(before, outcome.draft).slice(-1) : [];
+    for (const entry of started) {
+      if (isOver.current || !camera.current) return;
+      const ask = askForOverview(entry.name);
+      addLine({ role: "assistant", text: ask });
+      await sayAloud(ask);
+      await new Promise((resolve) => window.setTimeout(resolve, 2500));
+      if (isOver.current) return;
+      const said = await keepPhotoRef.current(entry.unit);
+      addLine({ role: "assistant", text: said === "Photo kept." ? `Photo of ${entry.name} kept.` : said });
+      if (said !== "Photo kept.") await sayAloud(said);
+    }
     // A problem just found gets a photo, taken by Pacts once the technician has had a moment to point the camera at it (SP-15).
     const found = camera.current ? newNeedsWork(before, outcome.draft).slice(0, 2) : [];
     for (const entry of found) {
@@ -538,7 +551,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     }
   };
 
-  /** Turns the phone camera on. It stays off until the technician asks, and nothing is recorded: only a single picture is ever taken. */
+  /** Turns the phone camera on. In Talk and show it turns on by itself at the start (SP-18). Nothing is recorded: only single pictures are ever taken. */
   const handleCameraOn = async () => {
     if (camera.current) return true;
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -626,16 +639,22 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     if (plate === null && !said.startsWith("Here's")) setNotice(said);
   };
 
-  /** Lays the waiting read over the unit being worked on. */
-  const applyReadPlate = () => {
+  /**
+   * Lays the waiting read over the unit being worked on, and keeps a photo of the nameplate for that unit while the camera is still on
+   * it (SP-18), as a technician would. True when the photo was kept.
+   */
+  const applyReadPlate = async (): Promise<boolean> => {
     const read = plateRef.current;
-    if (!read) return;
+    if (!read) return false;
+    const unit = Math.max(0, draftRef.current.units.length - 1);
     const next = applyNameplate(draftRef.current, read);
     draftRef.current = next;
     setDraft(next);
     setPlate(null);
+    if (!camera.current) return false;
+    return (await keepPhotoRef.current(unit)) === "Photo kept.";
   };
-  const handleUsePlate = () => applyReadPlate();
+  const handleUsePlate = () => void applyReadPlate();
 
   /**
    * One look by itself (SP-15): a small grey copy of the frame is checked on the phone first, so a dark or blurry frame is never sent.
@@ -696,11 +715,12 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     return () => window.clearInterval(timer);
   }, [isCameraOn, isStandby, plate]);
 
-  // Talk and show: when a unit still needs its nameplate, Pacts turns the camera on itself. Refused, it says so once per unit.
-  const wantedKey = unitNeedingPlate(draft)?.key ?? null;
+  // Talk and show: Pacts turns the camera on itself as the conversation starts (SP-18), and again for each unit that still needs its
+  // nameplate if it was off. Refused, it says so once at the start and once per unit after that.
+  const wantedKey = unitNeedingPlate(draft)?.key ?? "start";
   const isSessionLive = phase === "listening" || phase === "thinking" || phase === "speaking";
   useEffect(() => {
-    if (isHandsFree || !wantedKey || !isSessionLive || camera.current || askedCameraFor.current === wantedKey) return;
+    if (isHandsFree || !isSessionLive || camera.current || askedCameraFor.current === wantedKey) return;
     askedCameraFor.current = wantedKey;
     void handleCameraOnRef.current().then((isOn) => {
       if (isOn || isOver.current) return;
@@ -973,7 +993,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
               <p className="text-body-md text-ink-2">{ASSISTANT_NAME} couldn&apos;t turn them into a draft. Type the report and what you said goes into the description, ready to tidy.</p>
             </div>
           ) : <p className="text-body-md text-ink-2">Nothing was written down this time.</p>}
-          <ProposedBlock>Everything here is a proposal. Check each answer in the editor. Nothing is final until you save, and a sent report is locked.</ProposedBlock>
+          <ProposedBlock>Everything here is a proposal. Check each answer in the editor. Nothing is final until you save, and a finished report is locked.</ProposedBlock>
           {hasDraft && hasSerialGap && <Note tone="warn">A serial number is empty. Add it in the editor, or keep talking and read the nameplate.</Note>}
           {alert}
           {lines.length > 0 && (
@@ -1008,8 +1028,8 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
         <div className="flex flex-col items-center gap-3 px-2 pt-4 pb-2 text-center">
           <Orb state="idle" size="md" />
           <h2 className="text-[22px] font-extrabold tracking-tight">Talk me through the job</h2>
-          <p className="max-w-72 text-body-md text-ink-2">{isHandsFree ? `${ASSISTANT_NAME} asks one question at a time and fills the draft. Phone in your pocket works.` : `${ASSISTANT_NAME} asks one question at a time and fills the draft. Turn the camera on to read a nameplate or keep a photo.`}</p>
-          <p className="max-w-72 text-label-sm text-ink-2">Saved as a draft once {ASSISTANT_NAME} has the client&apos;s name. Never sent without you.</p>
+          <p className="max-w-72 text-body-md text-ink-2">{isHandsFree ? `${ASSISTANT_NAME} asks one question at a time and fills the draft. Phone in your pocket works.` : `${ASSISTANT_NAME} asks one question at a time and fills the draft. The camera turns on so ${ASSISTANT_NAME} can read nameplates and keep photos by itself.`}</p>
+          <p className="max-w-72 text-label-sm text-ink-2">Saved as a draft once {ASSISTANT_NAME} has the client&apos;s name. Never finished without you.</p>
         </div>
         <p role="status" aria-live="polite" className="sr-only">{PHASE_TEXT[phase]}</p>
         {resumable && phase === "idle" && (

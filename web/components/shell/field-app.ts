@@ -43,7 +43,7 @@ export function fieldScreen(pathname: string, by: string | null = null, view: st
   if (REPORT_ID.test(path)) {
     const toReport = { href: path, label: "Report" };
     if (view === "edit") return { title: "Edit report", back: toReport, tab: null, showTabs: false };
-    if (view === "send") return { title: "Send report", back: toReport, tab: null, showTabs: false };
+    if (view === "send") return { title: "Finish report", back: toReport, tab: null, showTabs: false };
     return { title: "Report", back: toList, tab: null, showTabs: false };
   }
   return { title: "Field Reports", back: toList, tab: null, showTabs: true };

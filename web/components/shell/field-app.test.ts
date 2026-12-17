@@ -25,9 +25,9 @@ describe("fieldScreen (SP-10)", () => {
     expect(fieldScreen("/technical-reports/me/help")).toMatchObject({ title: "Help", showTabs: true, back: { href: "/technical-reports/me" } });
   });
 
-  it("a draft's Edit and Send report open on their own screen and go back to the draft", () => {
+  it("a draft's Edit and Finish report open on their own screen and go back to the draft", () => {
     expect(fieldScreen(`/technical-reports/${ID}`, null, "edit")).toMatchObject({ title: "Edit report", showTabs: false, back: { href: `/technical-reports/${ID}`, label: "Report" } });
-    expect(fieldScreen(`/technical-reports/${ID}`, null, "send")).toMatchObject({ title: "Send report", back: { href: `/technical-reports/${ID}` } });
+    expect(fieldScreen(`/technical-reports/${ID}`, null, "send")).toMatchObject({ title: "Finish report", back: { href: `/technical-reports/${ID}` } });
     expect(fieldScreen(`/technical-reports/${ID}`, null, "other").back?.href).toBe("/technical-reports");
   });
 
