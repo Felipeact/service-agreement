@@ -69,6 +69,23 @@ type Props = {
   photos?: { items: ReportPhoto[]; actions: PhotoActions };
 };
 
+/**
+ * The note under a check. On a check marked Needs work it becomes "Work needed": the client reads it to know what is to be done,
+ * and the report cannot be sent while it is empty (`readyToSend`).
+ */
+function ItemNote({ control, register, unitIndex, itemIndex }: { control: Control<EditorValues>; register: UseFormRegister<EditorValues>; unitIndex: number; itemIndex: number }) {
+  const result = useWatch({ control, name: `units.${unitIndex}.items.${itemIndex}.result` });
+  const needsWork = result === "needs_work";
+  return (
+    <TextInput
+      id={`u${unitIndex}-i${itemIndex}-n`}
+      label={needsWork ? "Work needed" : "Note (optional)"}
+      placeholder={needsWork ? "What has to be done, e.g. replace the cracked belt" : undefined}
+      {...register(`units.${unitIndex}.items.${itemIndex}.note`)}
+    />
+  );
+}
+
 /** One unit's checklist; its own component because each unit owns a nested field array. */
 function ChecklistFields({ control, register, unitIndex }: { control: Control<EditorValues>; register: UseFormRegister<EditorValues>; unitIndex: number }) {
   const { fields, append, remove } = useFieldArray({ control, name: `units.${unitIndex}.items` });
@@ -91,7 +108,7 @@ function ChecklistFields({ control, register, unitIndex }: { control: Control<Ed
               </div>
             )}
           />
-          <TextInput id={`u${unitIndex}-i${itemIndex}-n`} label="Note (optional)" {...register(`units.${unitIndex}.items.${itemIndex}.note`)} />
+          <ItemNote control={control} register={register} unitIndex={unitIndex} itemIndex={itemIndex} />
           <Button type="button" variant="ghost" onClick={() => remove(itemIndex)} className="self-start">Remove check</Button>
         </div>
       ))}

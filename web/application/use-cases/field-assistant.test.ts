@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { ASSISTANT_DID_NOT_CATCH, blankAssistantDraft } from "@/domain/technical-reports/assistant";
-import { makeAssistantTurn, makeEndAssistant, makeReadNameplate, makeSpeakAssistant, makeStartAssistant } from "./field-assistant";
+import { makeAssistantTurn, makeEndAssistant, makeReadNameplate, makeSpeakAssistant, makeStartAssistant, makeWriteUpConversation } from "./field-assistant";
+import { applyPatch } from "@/domain/technical-reports/assistant";
 
 const brainSaying = (answer: unknown) => ({ respond: vi.fn(async () => ({ ok: true as const, answer })) });
 const said = (text: string) => ({ role: "technician" as const, text });
@@ -105,5 +106,34 @@ describe("makeReadNameplate", () => {
     expect(await read({ ok: true, answer: { make: null, model: null, serial: null } })).toEqual({ ok: false, reason: "unreadable" });
     expect(await read({ ok: false, code: "unavailable" })).toEqual({ ok: false, reason: "unavailable" });
     expect(await makeReadNameplate({ reader: { read: async () => ({ ok: true, answer: {} }) } })({ ...photo, base64: "" })).toEqual({ ok: false, reason: "unreadable" });
+  });
+});
+
+describe("makeWriteUpConversation (SP-11)", () => {
+  const turns = [
+    { role: "assistant" as const, text: "What job are you on?" },
+    { role: "technician" as const, text: "Maple Dental, RTU-3. Replaced filters. Belt is cracked, needs replacing. Delta T 16." },
+  ];
+  const draft = applyPatch(blankAssistantDraft(), { clientName: "Maple Dental", units: [{ tag: "RTU-3", items: [{ description: "Belt", result: "needs_work" }] }] });
+
+  test("writes the summary, description, recommended work and work needed from the whole conversation, dropping invented numbers", async () => {
+    const writeUp = vi.fn(async () => ({ ok: true as const, answer: { summary: "PM on RTU-3, Delta T 16.", description: "The technician replaced the filters and added 5 pounds.", recommended: ["Replace the supply fan belt"], workNeeded: [{ unit: "RTU-3", item: "Belt", note: "Replace the cracked belt" }] } }));
+    const result = await makeWriteUpConversation({ writer: { writeUp } })(draft, turns);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.draft.summary).toBe("PM on RTU-3, Delta T 16.");
+    expect(result.draft.description).toBe("");
+    expect(result.draft.recommended).toBe("Replace the supply fan belt");
+    expect(result.draft.units[0]!.items[0]!.note).toBe("Replace the cracked belt");
+    expect(result.changed).toBe(true);
+    expect(writeUp).toHaveBeenCalledWith({ draft, turns });
+  });
+
+  test("does not call the AI with nothing the technician said, and fails plainly when the AI does", async () => {
+    const writeUp = vi.fn(async () => ({ ok: false as const, code: "unavailable" as const }));
+    const run = makeWriteUpConversation({ writer: { writeUp } });
+    expect(await run(draft, [{ role: "assistant", text: "Hi" }])).toEqual({ ok: false });
+    expect(writeUp).not.toHaveBeenCalled();
+    expect(await run(draft, turns)).toEqual({ ok: false });
   });
 });

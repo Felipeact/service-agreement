@@ -97,7 +97,10 @@ export function ChecklistRow({ item }: { item: AssistantItem }) {
         {item.result === "done" && <Check className="size-3" strokeWidth={3} />}
         {item.result === "needs_work" && <TriangleAlert className="size-3" strokeWidth={3} />}
       </span>
-      <span className="min-w-0 flex-1 truncate">{item.description}</span>
+      <span className="flex min-w-0 flex-1 flex-col py-2">
+        <span className="truncate">{item.description}</span>
+        {item.result === "needs_work" && <span className="text-label-sm text-ink-2">{item.note.trim() !== "" ? item.note : "Work needed: not said yet"}</span>}
+      </span>
       <Pill tone={result.tone}>{result.label}</Pill>
     </li>
   );

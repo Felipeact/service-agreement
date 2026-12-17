@@ -1,7 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { ToolAudit } from "@/application/ports";
+import type { ReportRecord, ToolAudit } from "@/application/ports";
 import { authCookieOptions } from "@/infrastructure/supabase/cookie-domain";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
@@ -63,7 +63,7 @@ import { claudeContractSplitter } from "@/infrastructure/claude/contract-splitte
 import { claudeDescriptionTidier } from "@/infrastructure/claude/description-tidier";
 import { supabaseTechnicalReportPdfs, sha256Hex } from "@/infrastructure/supabase/technical-report-pdfs";
 import { reactPdfTechnicalReportRenderer } from "@/infrastructure/documents/technical-report-pdf";
-import { makeReportPdf } from "@/application/use-cases/report-pdf";
+import { makeReportPdf, makeReportPreview } from "@/application/use-cases/report-pdf";
 import { NEUTRAL_ACCENT } from "@/domain/agreement/document";
 import { formatReportNumber } from "@/domain/technical-reports";
 import { supabaseReportWebhookCallbacks, supabaseReportWebhookStore } from "@/infrastructure/supabase/report-webhooks";
@@ -77,9 +77,10 @@ import { assemblyAiTranscriber } from "@/infrastructure/assemblyai/transcriber";
 import { assemblyAiTokenIssuer } from "@/infrastructure/assemblyai/streaming-token";
 import { assemblyAiSpeech } from "@/infrastructure/assemblyai/speech";
 import { claudeFieldAssistant } from "@/infrastructure/claude/field-assistant";
+import { claudeConversationWriter } from "@/infrastructure/claude/conversation-writer";
 import { claudeNameplateReader } from "@/infrastructure/claude/nameplate-reader";
 import { supabaseAssistantAllowance } from "@/infrastructure/supabase/assistant-allowance";
-import { makeAssistantTurn, makeEndAssistant, makeReadNameplate, makeSpeakAssistant, makeStartAssistant } from "@/application/use-cases/field-assistant";
+import { makeAssistantTurn, makeEndAssistant, makeReadNameplate, makeSpeakAssistant, makeStartAssistant, makeWriteUpConversation } from "@/application/use-cases/field-assistant";
 import { claudeTypeSuggester } from "@/infrastructure/claude/type-suggester";
 import { supabaseEquipmentTypeCreator } from "@/infrastructure/supabase/equipment-types";
 import { makeResolveEquipmentTypes } from "@/application/use-cases/resolve-equipment-types";
@@ -319,7 +320,10 @@ export async function getContainer() {
     takeTidyUse: supabaseTidyAllowance(supabase).take,
     giveBackTidyUse: supabaseTidyAllowance(supabase).giveBack,
     tidyReportDescription: claudeDescriptionTidier({ apiKey: process.env.ANTHROPIC_API_KEY }).tidy,
-    reportPdf: makeReportPdf({
+    ...((pdfDeps) => {
+      const reportPdf = makeReportPdf(pdfDeps);
+      return { reportPdf, reportPreview: makeReportPreview({ ...pdfDeps, reportPdf }) };
+    })({
       getReport: supabaseTechnicalReportReader(supabase).get,
       photos: supabaseTechnicalReportPhotos(supabase),
       store: supabaseTechnicalReportPdfs(supabase),
@@ -331,7 +335,7 @@ export async function getContainer() {
         return { name: value?.legalName || member.orgName, address: value?.address ?? null, phone: value?.phone ?? null, accent: value?.accentColor ?? NEUTRAL_ACCENT, ...(logoFile ? { logo: logoFile } : {}) };
       },
       sha256: sha256Hex,
-      nameOf: (report) => formatReportNumber(report.number),
+      nameOf: (report: ReportRecord) => formatReportNumber(report.number),
     }),
     reportsDue: supabaseTechnicalReportRetention(supabase).due,
     redactReport: supabaseTechnicalReportRetention(supabase).redact,
@@ -343,6 +347,7 @@ export async function getContainer() {
     startAssistant: makeStartAssistant({ tokens: assemblyAiTokenIssuer({ apiKey: process.env.ASSEMBLYAI_API_KEY }), allowance: supabaseAssistantAllowance(supabase) }),
     endAssistant: makeEndAssistant({ allowance: supabaseAssistantAllowance(supabase) }),
     assistantTurn: makeAssistantTurn({ brain: claudeFieldAssistant({ apiKey: process.env.ANTHROPIC_API_KEY }) }),
+    writeUpConversation: makeWriteUpConversation({ writer: claudeConversationWriter({ apiKey: process.env.ANTHROPIC_API_KEY }) }),
     readNameplate: makeReadNameplate({ reader: claudeNameplateReader({ apiKey: process.env.ANTHROPIC_API_KEY }) }),
     speakAssistant: makeSpeakAssistant({ voice: assemblyAiSpeech({ apiKey: process.env.ASSEMBLYAI_API_KEY, voice: process.env.ASSEMBLYAI_VOICE }) }),
     transcribeDictation: assemblyAiTranscriber({ apiKey: process.env.ASSEMBLYAI_API_KEY, speechModel: process.env.ASSEMBLYAI_SPEECH_MODEL }).transcribe,

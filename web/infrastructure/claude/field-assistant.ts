@@ -61,6 +61,7 @@ export const ASSISTANT_PROMPT = [
   "Never state a number the technician did not say. Keep tags, models and serials exactly as said.",
   "A correction replaces the earlier statement. Use null for any patch field you are not changing, and an empty units list when no unit changes.",
   "Name each checked item briefly (for example 'Filters', 'Belt'). Use result 'done' for work done, 'needs_work' for a problem found, 'not_done' for skipped, 'na' for not applicable, null when no result was stated.",
+  "For every item with result 'needs_work', put in its note what work is needed, in the technician's words made into a short instruction (for example 'Replace the cracked supply fan belt'). If they did not say what is needed, ask.",
   "Use addRecommended for one follow-up job the technician says is needed. Never mention prices or costs.",
 ].join("\n");
 

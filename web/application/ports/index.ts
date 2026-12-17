@@ -1804,6 +1804,12 @@ export interface AssistantBrain {
   respond(input: AssistantBrainInput): Promise<AssistantBrainResult>;
 }
 
+/** Turns a whole conversation with the assistant into the report's own words: summary, description, recommended work, work needed. */
+export type ConversationWriterInput = { draft: import("@/domain/technical-reports/assistant").AssistantDraft; turns: import("@/domain/technical-reports/assistant").AssistantTurn[] };
+export interface ConversationWriter {
+  writeUp(input: ConversationWriterInput): Promise<AssistantBrainResult>;
+}
+
 export type NameplatePhoto = { mime: "image/jpeg" | "image/png" | "image/webp"; base64: string };
 export type NameplateReadResult = { ok: true; answer: unknown } | { ok: false; code: "unavailable" };
 /** Reads a make, model and serial off one photo of a nameplate. It proposes; the technician confirms. */

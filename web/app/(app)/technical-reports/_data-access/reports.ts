@@ -29,7 +29,7 @@ export async function loadReport(id: string) {
   if (!report) return { enabled: true as const, report: null };
   const isAuthor = report.authorId === member.userId;
   const photos = await container.listReportPhotos(id).catch(() => []);
-  return { enabled: true as const, report, photos, canEdit: report.status === "draft" && canReport(member.role, "edit_draft", isAuthor), canExport: report.status !== "draft" && canReport(member.role, "export", isAuthor), canResend: report.status === "awaiting_confirmation" && canReport(member.role, "send", isAuthor), canCorrect: report.status !== "draft" && canReport(member.role, "create_version", isAuthor), memberName: nameFromEmail(member.email) };
+  return { enabled: true as const, report, photos, canEdit: report.status === "draft" && canReport(member.role, "edit_draft", isAuthor), canExport: report.status !== "draft" && canReport(member.role, "export", isAuthor), canResend: report.status === "awaiting_confirmation" && canReport(member.role, "send", isAuthor), canCorrect: report.status !== "draft" && canReport(member.role, "create_version", isAuthor), canEmail: report.status !== "draft" && canReport(member.role, "send", isAuthor), memberName: nameFromEmail(member.email) };
 }
 
 /** The reports past their retention period, for an owner or admin. Anyone else, or a company without the module, gets `null`. */

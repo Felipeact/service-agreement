@@ -1,4 +1,4 @@
-import type { AssistantAllowance, AssistantBrain, AssistantTokenIssuer, NameplatePhoto, NameplateReader, SpeechSynthesizer } from "@/application/ports";
+import type { AssistantAllowance, AssistantBrain, ConversationWriter, AssistantTokenIssuer, NameplatePhoto, NameplateReader, SpeechSynthesizer } from "@/application/ports";
 import {
   ASSISTANT_DID_NOT_CATCH,
   ASSISTANT_MAX_TURNS,
@@ -16,6 +16,10 @@ import {
   replyIsFaithful,
   type AssistantDraft,
   type AssistantTurn,
+  WRITE_UP_MAX_TURNS,
+  applyWriteUp,
+  keepFaithfulWriteUp,
+  readWriteUp,
 } from "@/domain/technical-reports/assistant";
 
 export type StartAssistant = () => Promise<
@@ -88,5 +92,25 @@ export function makeReadNameplate({ reader }: { reader: NameplateReader }) {
     const plate = readNameplate(result.answer);
     if (!plate || nameplateIsEmpty(plate)) return { ok: false, reason: "unreadable" };
     return { ok: true, plate };
+  };
+}
+
+export type WriteUpResult = { ok: true; draft: AssistantDraft; changed: boolean } | { ok: false };
+
+/**
+ * The write-up (SP-11): the whole conversation goes to the AI once, which writes the Summary, the Description of work, the
+ * Recommended work and what work is needed on each needs-work check. Only what the technician said survives (no invented numbers);
+ * the technician still reviews the draft before it is sent.
+ */
+export function makeWriteUpConversation({ writer }: { writer: ConversationWriter }) {
+  return async (draft: AssistantDraft, rawTurns: AssistantTurn[]): Promise<WriteUpResult> => {
+    const turns = rawTurns.slice(-WRITE_UP_MAX_TURNS).map((turn) => ({ role: turn.role, text: turn.text.slice(0, ASSISTANT_MAX_TURN_CHARS) }));
+    if (!turns.some((turn) => turn.role === "technician" && turn.text.trim() !== "")) return { ok: false };
+    const result = await writer.writeUp({ draft, turns });
+    if (!result.ok) return { ok: false };
+    const writeUp = readWriteUp(result.answer);
+    if (!writeUp) return { ok: false };
+    const next = applyWriteUp(draft, keepFaithfulWriteUp(writeUp, turns, draft));
+    return { ok: true, draft: next, changed: JSON.stringify(next) !== JSON.stringify(draft) };
   };
 }
