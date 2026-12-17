@@ -37,6 +37,7 @@ import {
   makeRecordPortalView,
   makeReissueLink,
   makeRequestSignInLink,
+  makeVerifySignInCode,
   makeSendAgreement,
   makeSendForSignature,
   makeStartTrial,
@@ -249,6 +250,7 @@ export async function getContainer() {
   return {
     requestSignInLink: makeRequestSignInLink(auth),
     verifyEmailLink: auth.verifyEmailLink,
+    verifySignInCode: makeVerifySignInCode(auth),
     signOut: auth.signOut,
     currentMember: members.currentMember,
     // Consent for an AI client that asks to use the MCP endpoint as this member (Supabase Auth's OAuth server).

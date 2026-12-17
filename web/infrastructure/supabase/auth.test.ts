@@ -95,6 +95,32 @@ describe("supabaseAuthGateway", () => {
     expect(await supabaseAuthGateway(typed).verifyEmailLink("abc")).toEqual({ ok: false, code: "invalid_link" });
   });
 
+  test("SP-9: a code from the email is checked for that address, as an email OTP", async () => {
+    const verifyOtp = otpReply(null);
+    const { typed } = stubAuth({ verifyOtp });
+
+    expect(await supabaseAuthGateway(typed).verifyEmailCode("tech@example.com", "123456")).toEqual({ ok: true });
+    expect(verifyOtp).toHaveBeenCalledWith({ email: "tech@example.com", token: "123456", type: "email" });
+  });
+
+  test("SP-9: a wrong, used or expired code (403 otp_expired) is invalid_code", async () => {
+    const { typed } = stubAuth({ verifyOtp: otpReply({ status: 403, code: "otp_expired", message: "Token has expired or is invalid" }) });
+    expect(await supabaseAuthGateway(typed).verifyEmailCode("tech@example.com", "123456")).toEqual({ ok: false, code: "invalid_code" });
+  });
+
+  test("SP-9: too many tries (429) is rate_limited", async () => {
+    const { typed } = stubAuth({ verifyOtp: otpReply({ status: 429, code: "over_request_rate_limit", message: "slow down" }) });
+    expect(await supabaseAuthGateway(typed).verifyEmailCode("tech@example.com", "123456")).toEqual({ ok: false, code: "rate_limited" });
+  });
+
+  test("SP-9: a server failure or a thrown error is unavailable", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const failed = stubAuth({ verifyOtp: otpReply({ status: 500, code: "unexpected_failure", message: "boom" }) });
+    expect(await supabaseAuthGateway(failed.typed).verifyEmailCode("tech@example.com", "123456")).toEqual({ ok: false, code: "unavailable" });
+    const thrown = stubAuth({ verifyOtp: vi.fn(async () => { throw new Error("network"); }) });
+    expect(await supabaseAuthGateway(thrown.typed).verifyEmailCode("tech@example.com", "123456")).toEqual({ ok: false, code: "unavailable" });
+  });
+
   test("C21: signs out this browser only", async () => {
     const signOut = vi.fn(async () => ({ error: null }));
     const { typed } = stubAuth({ signOut });

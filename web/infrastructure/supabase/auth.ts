@@ -35,6 +35,20 @@ export function supabaseAuthGateway(client: Client): AuthGateway {
       }
     },
 
+    async verifyEmailCode(email, code) {
+      try {
+        const { error } = await client.auth.verifyOtp({ email, token: code, type: "email" });
+        if (!error) return { ok: true };
+        if (error.status === 429) return { ok: false, code: "rate_limited" };
+        // 403 otp_expired covers a wrong, used and expired code alike.
+        if (error.status && error.status < 500) return { ok: false, code: "invalid_code" };
+        console.error(`Sign-in code failed: ${error.code ?? error.status} ${error.message}`);
+      } catch (cause) {
+        console.error(`Sign-in code failed: ${describeCause(cause)}`);
+      }
+      return { ok: false, code: "unavailable" };
+    },
+
     async signOut() {
       await client.auth.signOut({ scope: "local" });
     },

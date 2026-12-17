@@ -18,7 +18,7 @@ describe("login fields (the owner's sign-in mockup, with the live states)", () =
   test("C2: a sent link shows the confirmation, keeps the form and offers to resend", () => {
     const html = render({ status: "sent", email: "owner@example.com" });
 
-    expect(text(html)).toContain("Sign-in link sent! Check your inbox to finish signing in.");
+    expect(text(html)).toContain("Sign-in email sent! Open the link on this device, or type the code from the email below.");
     expect(html).toContain('type="email"');
     expect(html).toContain('value="owner@example.com"');
     expect(text(submitButton(html))).toContain("Resend link");
@@ -57,7 +57,7 @@ describe("login fields (the owner's sign-in mockup, with the live states)", () =
   test("a plain first visit shows no alert and no confirmation", () => {
     const html = render({ status: "idle" });
     expect(html).not.toContain('role="alert"');
-    expect(text(html)).not.toContain("Sign-in link sent!");
+    expect(text(html)).not.toContain("Sign-in email sent!");
   });
 });
 
