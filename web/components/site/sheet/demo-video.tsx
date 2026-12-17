@@ -55,7 +55,7 @@ export function DemoVideo({ src, poster, length }: { src: string; poster: string
           )}
         </AnimatePresence>
       </div>
-      <figcaption className="text-[14px] text-night-ink">A real workspace with sample data: the pipeline, a new agreement from an equipment list, its price and the check before it is sent.</figcaption>
+      <figcaption className="text-body-md text-night-ink">A real workspace with sample data: the pipeline, a new agreement from an equipment list, its price and the check before it is sent.</figcaption>
     </figure>
   );
 }

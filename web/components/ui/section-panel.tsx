@@ -27,7 +27,7 @@ export function SectionPanel({ id, title, note, action, children, flush = false,
           <h2 id={id} className="text-[15px] font-semibold tracking-tight">
             {title}
           </h2>
-          {note && <p className="text-[12px] text-ink-2">{note}</p>}
+          {note && <p className="text-label-sm text-ink-2">{note}</p>}
         </div>
         {action}
       </div>

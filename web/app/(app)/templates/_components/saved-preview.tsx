@@ -27,12 +27,12 @@ export function SavedPreview({ pdfPath, agreements, agreementId, editHref, frame
   return (
     <section aria-label="Preview" className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-end justify-between gap-3 rounded-panel border border-hairline bg-surface px-4 py-3 shadow-card">
-        <label className="flex min-w-0 flex-1 basis-64 flex-col gap-1 text-[13px] font-medium text-ink">
+        <label className="flex min-w-0 flex-1 basis-64 flex-col gap-1 text-body-md font-medium text-ink">
           Show it with
           <select
             value={agreementId ?? ""}
             onChange={(event) => start(() => router.replace(event.target.value ? `?agreement=${encodeURIComponent(event.target.value)}` : "?", { scroll: false }))}
-            className="min-h-11 w-full rounded-control border border-hairline bg-surface px-2 text-[14px] lg:min-h-9"
+            className="min-h-11 w-full rounded-control border border-hairline bg-surface px-2 text-body-md lg:min-h-9"
           >
             <option value="">Sample data</option>
             {agreements.map((agreement) => (
@@ -44,7 +44,7 @@ export function SavedPreview({ pdfPath, agreements, agreementId, editHref, frame
         </label>
         <div className="flex flex-wrap items-center gap-2">
           {pending && (
-            <p role="status" className="text-[13px] text-ink-2">
+            <p role="status" className="text-body-md text-ink-2">
               Drawing the PDF…
             </p>
           )}
@@ -58,7 +58,7 @@ export function SavedPreview({ pdfPath, agreements, agreementId, editHref, frame
           )}
         </div>
       </div>
-      <p className="text-[12px] text-ink-2">{note}</p>
+      <p className="text-label-sm text-ink-2">{note}</p>
       <iframe key={src} title={frameTitle} src={`${src}#toolbar=0&view=FitH`} className="h-[78dvh] min-h-[28rem] w-full rounded-panel border border-hairline bg-ground shadow-card" />
     </section>
   );

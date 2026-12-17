@@ -57,7 +57,7 @@ export function FileDropzone({ id, label, accept, hint, file, error, disabled = 
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-medium text-ink">
+      <label htmlFor={id} className="text-body-md font-medium text-ink">
         {label}
       </label>
       <div
@@ -87,12 +87,12 @@ export function FileDropzone({ id, label, accept, hint, file, error, disabled = 
         {file ? (
           <>
             <p className="text-[13.5px] font-semibold break-all text-ink">{file.name}</p>
-            <p className="text-[12px] text-ink-2">{sizeLabel ? `${sizeLabel} · ` : ""}Drop or choose another file to replace it</p>
+            <p className="text-label-sm text-ink-2">{sizeLabel ? `${sizeLabel} · ` : ""}Drop or choose another file to replace it</p>
             <button
               type="button"
               onClick={remove}
               disabled={disabled}
-              className="relative z-10 inline-flex min-h-11 items-center rounded-control px-3 text-[13px] font-medium text-action hover:bg-surface lg:min-h-[34px]"
+              className="relative z-10 inline-flex min-h-11 items-center rounded-control px-3 text-body-md font-medium text-action hover:bg-surface lg:min-h-[34px]"
             >
               Remove file
             </button>
@@ -102,7 +102,7 @@ export function FileDropzone({ id, label, accept, hint, file, error, disabled = 
             <p className="text-[13.5px] font-semibold text-ink">
               {itemText("Drag an equipment list here", words)} <span className="font-normal text-ink-2">or</span> <span className="text-action">choose a file</span>
             </p>
-            <p id={hintId} className="text-[12px] text-ink-2">
+            <p id={hintId} className="text-label-sm text-ink-2">
               {hint}
             </p>
           </>
@@ -114,7 +114,7 @@ export function FileDropzone({ id, label, accept, hint, file, error, disabled = 
         )}
       </div>
       {error && (
-        <p id={errorId} role="alert" className="text-[12px] font-medium text-danger">
+        <p id={errorId} role="alert" className="text-label-sm font-medium text-danger">
           {error}
         </p>
       )}

@@ -25,15 +25,15 @@ type StatCardProps = {
 export function StatCard({ label, value, unit, note, indicator, className }: StatCardProps) {
   return (
     <div data-slot="stat-card" className={cn("flex flex-col gap-1 rounded-panel border border-hairline bg-surface p-4 shadow-card", className)}>
-      <p className="text-[13px] font-medium text-ink-2">{label}</p>
+      <p className="text-body-md font-medium text-ink-2">{label}</p>
       <div className="flex items-end justify-between gap-2">
         <p className="text-[26px] leading-9 font-bold tracking-tight text-ink">
           {value}
-          {unit && <span className="ml-1.5 text-[12px] font-medium text-ink-2">{unit}</span>}
+          {unit && <span className="ml-1.5 text-label-sm font-medium text-ink-2">{unit}</span>}
         </p>
         {indicator}
       </div>
-      {note && <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 border-t border-hairline pt-2 text-[12px] leading-[18px] text-ink-2">{note}</p>}
+      {note && <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 border-t border-hairline pt-2 text-label-sm leading-[18px] text-ink-2">{note}</p>}
     </div>
   );
 }

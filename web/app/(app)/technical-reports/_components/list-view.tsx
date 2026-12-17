@@ -58,8 +58,8 @@ function MonthCards({ reports, today }: { reports: ReportSummary[]; today: strin
         <li key={label}>
           <Link href={href} className="flex h-full items-start justify-between gap-2 rounded-card border border-hairline bg-surface p-4 shadow-card transition-colors hover:border-line-strong">
             <span className="flex flex-col">
-              <span className="text-[12px] font-medium text-ink-2">{label}</span>
-              <span className="text-[28px] leading-9 font-extrabold tabular-nums">{value}</span>
+              <span className="text-label-sm font-medium text-ink-2">{label}</span>
+              <span className="text-headline-lg leading-9 font-extrabold tabular-nums">{value}</span>
             </span>
             <span aria-hidden="true" className={`grid size-10 shrink-0 place-items-center rounded-control ${tone}`}><Icon className="size-5" /></span>
           </Link>
@@ -73,7 +73,7 @@ function MonthCards({ reports, today }: { reports: ReportSummary[]; today: strin
 function Pager({ filter, page, pages }: { filter: ReportFilter; page: number; pages: number }) {
   if (pages <= 1) return null;
   const numbers = Array.from({ length: pages }, (_, index) => index + 1).filter((number) => number === 1 || number === pages || Math.abs(number - page) <= 1);
-  const cell = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-control border px-3 text-[13px] font-semibold lg:min-h-9 lg:min-w-9";
+  const cell = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-control border px-3 text-body-md font-semibold lg:min-h-9 lg:min-w-9";
   return (
     <nav aria-label="Pages" className="flex flex-wrap items-center gap-1.5">
       {page > 1 ? <Link href={listHref(filter, { page: page - 1 })} className={`${cell} border-field bg-surface`}>Previous</Link> : <span aria-disabled="true" className={`${cell} border-hairline text-ink-2`}>Previous</span>}
@@ -131,9 +131,9 @@ export function ReportListView({ reports, filter, canCreate, canManage = false, 
       {reports.length > 0 && <MonthCards reports={reports} today={today} />}
       <nav aria-label="Report status" className="-mb-px flex gap-1 overflow-x-auto border-b border-hairline">
         {REPORT_TABS.map((tab) => (
-          <Link key={tab} href={listHref(filter, { tab })} aria-current={filter.tab === tab ? "page" : undefined} className={`inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-[13px] font-semibold ${filter.tab === tab ? "border-action text-action" : "border-transparent text-ink-nav hover:text-ink"}`}>
+          <Link key={tab} href={listHref(filter, { tab })} aria-current={filter.tab === tab ? "page" : undefined} className={`inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-body-md font-semibold ${filter.tab === tab ? "border-action text-action" : "border-transparent text-ink-nav hover:text-ink"}`}>
             {TAB_LABELS[tab]}
-            <span className="rounded-full bg-board px-2 text-[12px] text-ink-2">{counts[tab]}</span>
+            <span className="rounded-full bg-board px-2 text-label-sm text-ink-2">{counts[tab]}</span>
           </Link>
         ))}
       </nav>
@@ -152,7 +152,7 @@ export function ReportListView({ reports, filter, canCreate, canManage = false, 
         <ReportTable reports={current.rows} canExport={canManage} />
       )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <p className="text-[12px] text-ink-2 sm:mr-auto">
+        <p className="text-label-sm text-ink-2 sm:mr-auto">
           {shown.length === 0 ? `0 of ${reports.length}` : `${(current.page - 1) * REPORTS_PER_PAGE + 1}–${(current.page - 1) * REPORTS_PER_PAGE + current.rows.length} of ${shown.length}`} {shown.length === 1 ? "report" : "reports"}
           {shown.length !== reports.length ? ` (${reports.length} in all)` : ""}. {canManage ? "You see every report in the company." : "You see only your own reports."}
         </p>

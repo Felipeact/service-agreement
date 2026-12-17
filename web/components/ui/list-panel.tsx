@@ -12,14 +12,14 @@ export function ListPanel({ columns, headings, children, footer, joined = false 
     <div className={`overflow-hidden rounded-panel border border-hairline bg-surface shadow-card ${joined ? "rounded-t-none border-t-0" : ""}`}>
       <div
         aria-hidden="true"
-        className={`hidden h-10 items-center border-b border-hairline bg-ground/70 px-5 text-[12px] font-semibold text-ink-2 md:grid md:gap-x-4 ${columns}`}
+        className={`hidden h-10 items-center border-b border-hairline bg-ground/70 px-5 text-label-sm font-semibold text-ink-2 md:grid md:gap-x-4 ${columns}`}
       >
         {headings.map((heading, index) => (
           <span key={index}>{heading}</span>
         ))}
       </div>
       <ul className="stagger divide-y divide-hairline">{children}</ul>
-      {footer && <div className="border-t border-hairline bg-ground/70 px-5 py-3 text-[13px] text-ink-2">{footer}</div>}
+      {footer && <div className="border-t border-hairline bg-ground/70 px-5 py-3 text-body-md text-ink-2">{footer}</div>}
     </div>
   );
 }
@@ -32,7 +32,7 @@ export function Initials({ name, large = false }: { name: string; large?: boolea
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center rounded-control bg-action-tint font-display font-semibold text-action ${large ? "size-11 text-[15px]" : "size-9 text-[13px]"}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-control bg-action-tint font-display font-semibold text-action ${large ? "size-11 text-[15px]" : "size-9 text-body-md"}`}
     >
       {initialsOf(name)}
     </span>
@@ -53,7 +53,7 @@ export function FilterChips({ label, chips }: { label: string; chips: Chip[] }) 
           key={chip.label}
           href={chip.href}
           aria-current={chip.active ? "true" : undefined}
-          className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-control px-3 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 lg:h-9 ${
+          className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-control px-3 text-body-md font-semibold whitespace-nowrap transition-colors duration-150 lg:h-9 ${
             chip.active ? "bg-action-tint text-action-press" : "text-ink-nav hover:bg-board hover:text-ink"
           }`}
         >

@@ -51,7 +51,7 @@ const SECTIONS = [
 
 /** One tab: the section shown is tinted; the others are plain. 44px tall on a phone. */
 function menuClass(active: boolean): string {
-  return `flex h-11 items-center gap-1.5 rounded-control px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 lg:h-9 ${active ? "bg-action-tint font-semibold text-action" : "text-ink-nav hover:bg-board hover:text-ink"}`;
+  return `flex h-11 items-center gap-1.5 rounded-control px-3 text-body-md font-medium whitespace-nowrap transition-colors duration-150 lg:h-9 ${active ? "bg-action-tint font-semibold text-action" : "text-ink-nav hover:bg-board hover:text-ink"}`;
 }
 
 /** The fields each section holds, so a tab can say it has something to fix. */
@@ -142,16 +142,16 @@ export function SettingsFields({ values, state, pending, readOnly, action, onSub
             {text("phone", "Phone", { inputMode: "tel" })}
             <div className="flex flex-col gap-1.5 sm:col-span-2">
               {text("replyToEmail", "Reply-to email", { inputMode: "email" })}
-              <p className="text-[12px] text-ink-2">Where customers&apos; replies to your agreement emails go, such as service@yourcompany.com. Left empty, replies go to the person who sent the agreement.</p>
+              <p className="text-label-sm text-ink-2">Where customers&apos; replies to your agreement emails go, such as service@yourcompany.com. Left empty, replies go to the person who sent the agreement.</p>
             </div>
             <div className="sm:col-span-2">{text("address", "Address")}</div>
             <div className="flex flex-col gap-1.5">
               {text("itemSingular", "Item, singular")}
-              <p className="text-[12px] text-ink-2">What you call one thing you service, as customers read it: &ldquo;station&rdquo;, or &ldquo;equipment&rdquo; for both.</p>
+              <p className="text-label-sm text-ink-2">What you call one thing you service, as customers read it: &ldquo;station&rdquo;, or &ldquo;equipment&rdquo; for both.</p>
             </div>
             {text("itemPlural", "Item, plural")}
             <fieldset className="flex flex-col gap-2 sm:col-span-2">
-              <legend className="mb-2 text-[13px] font-medium">Accent colour</legend>
+              <legend className="mb-2 text-body-md font-medium">Accent colour</legend>
               <div className="flex flex-wrap gap-2">
                 {ACCENT_CHOICES.map((color) => {
                   const picked = brand.accent.trim().toLowerCase() === color;
@@ -177,8 +177,8 @@ export function SettingsFields({ values, state, pending, readOnly, action, onSub
                 )}
               </div>
               <div className="sr-only">{text("accentColor", "Accent colour")}</div>
-              {errors.accentColor && <p className="text-[12px] font-medium text-danger">{errors.accentColor}</p>}
-              <p className="text-[12px] text-ink-2">Customers see this colour on the review page, signing page and PDF.</p>
+              {errors.accentColor && <p className="text-label-sm font-medium text-danger">{errors.accentColor}</p>}
+              <p className="text-label-sm text-ink-2">Customers see this colour on the review page, signing page and PDF.</p>
             </fieldset>
           </div>
         </Card>
@@ -216,7 +216,7 @@ export function SettingsFields({ values, state, pending, readOnly, action, onSub
             {text("cpiRenegotiationThresholdPct", "CPI renegotiation threshold (%)", { inputMode: "decimal" })}
           </div>
           {readOnly ? (
-            <dl className="grid gap-4 text-[13px] sm:grid-cols-2">
+            <dl className="grid gap-4 text-body-md sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <dt className="font-medium text-ink">CPI for renewals</dt>
                 <dd className="text-ink-2">{values.renewalCpiPct === "" ? "Not set" : `${values.renewalCpiPct}%`}</dd>
@@ -243,16 +243,16 @@ export function SettingsFields({ values, state, pending, readOnly, action, onSub
 
       </div>
         {readOnly ? (
-          <p className="border-t border-hairline bg-ground/60 px-5 py-4 text-[13px] text-ink-2 sm:px-6">Only owners and admins can edit company settings.</p>
+          <p className="border-t border-hairline bg-ground/60 px-5 py-4 text-body-md text-ink-2 sm:px-6">Only owners and admins can edit company settings.</p>
         ) : (
           <div className="flex flex-wrap items-center justify-end gap-3 border-t border-hairline bg-ground/60 px-5 py-4 sm:px-6">
             {state.status === "saved" && (
-              <p role="status" className="mr-auto text-[13px] font-medium text-ink">
+              <p role="status" className="mr-auto text-body-md font-medium text-ink">
                 Settings saved
               </p>
             )}
             {(state.status === "forbidden" || state.status === "unavailable") && (
-              <p role="alert" className="mr-auto text-[13px] font-medium text-danger">
+              <p role="alert" className="mr-auto text-body-md font-medium text-danger">
                 {MESSAGES[state.status]}
               </p>
             )}

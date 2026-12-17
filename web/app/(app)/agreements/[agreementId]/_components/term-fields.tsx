@@ -31,11 +31,11 @@ export function TermFields({ term, action }: { term: { start: string | null; mon
     ? `Runs ${term.months} ${term.months === 1 ? "month" : "months"} from ${formatTermDate(term.start)}.`
     : "The customer page and the PDF print the start date, so it is needed before sending.";
 
-  if (!action) return <p className="px-5 py-4 text-[13px] text-ink-2">{term.start ? sentence : `${term.months} months, start date not set.`}</p>;
+  if (!action) return <p className="px-5 py-4 text-body-md text-ink-2">{term.start ? sentence : `${term.months} months, start date not set.`}</p>;
   return (
     <div className="flex flex-col gap-2 px-5 py-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-        <label className="flex flex-col gap-1 text-[13px] font-medium">
+        <label className="flex flex-col gap-1 text-body-md font-medium">
           Starts
           <input
             type="date"
@@ -50,7 +50,7 @@ export function TermFields({ term, action }: { term: { start: string | null; mon
             className={field}
           />
         </label>
-        <label className="flex flex-col gap-1 text-[13px] font-medium">
+        <label className="flex flex-col gap-1 text-body-md font-medium">
           Months
           <input
             name="termMonths"
@@ -61,13 +61,13 @@ export function TermFields({ term, action }: { term: { start: string | null; mon
             className={`w-24 tabular-nums ${field}`}
           />
         </label>
-        <p className="text-[13px] text-ink-2 sm:pb-2" aria-live="polite">
+        <p className="text-body-md text-ink-2 sm:pb-2" aria-live="polite">
           {isPending ? "Saving…" : sentence}
         </p>
       </div>
       <StaleStartNotice start={start} />
       {message && (
-        <p role="alert" className="text-[13px] font-medium text-danger">
+        <p role="alert" className="text-body-md font-medium text-danger">
           {message}
         </p>
       )}

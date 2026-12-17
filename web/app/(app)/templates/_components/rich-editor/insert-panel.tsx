@@ -12,14 +12,14 @@ import { VARIABLES, VARIABLE_LABELS, type EditorDocument } from "@/domain/templa
 import { OptionsCard, PartOptions } from "../block-options";
 import { sectionName } from "./section-sample";
 
-const SEGMENT = "inline-flex min-h-11 flex-1 items-center justify-center rounded-control border border-hairline px-2 text-[12px] font-semibold aria-pressed:border-action aria-pressed:bg-action-tint aria-pressed:text-action lg:min-h-8";
+const SEGMENT = "inline-flex min-h-11 flex-1 items-center justify-center rounded-control border border-hairline px-2 text-label-sm font-semibold aria-pressed:border-action aria-pressed:bg-action-tint aria-pressed:text-action lg:min-h-8";
 
 type Selected = { type: "section" | "image" | "companyLogo"; attrs: Record<string, unknown>; pos: number } | null;
 
 function Segments<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: readonly { value: T; label: string }[]; onChange: (value: T) => void }) {
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1 text-[13px] font-medium">{label}</legend>
+      <legend className="mb-1 text-body-md font-medium">{label}</legend>
       <div className="flex gap-1.5">
         {options.map((option) => (
           <button key={String(option.value)} type="button" className={SEGMENT} aria-pressed={value === option.value} onClick={() => onChange(option.value)}>
@@ -52,7 +52,7 @@ function SectionOptions({ editor, selected, document, extra }: { editor: Editor;
       <PartOptions row={row} id={`rich-${key}`} at={() => undefined} onChange={(patch) => write({ ...row, ...patch })} />
       {extra?.(key)}
       {locked ? (
-        <p className="text-[12px] text-ink-2">A contract always has its signatures: the signing service places its fields there.</p>
+        <p className="text-label-sm text-ink-2">A contract always has its signatures: the signing service places its fields there.</p>
       ) : (
         <Button variant="danger" onClick={() => editor.chain().focus().setNodeSelection(selected.pos).deleteSelection().run()}>
           Remove from the page
@@ -146,7 +146,7 @@ export function FieldChips({ editor, onInserted }: Pick<PanelProps, "editor" | "
             editor.chain().focus().insertField(name).run();
             onInserted?.();
           }}
-          className="inline-flex min-h-11 items-center rounded-full border border-action/30 bg-action-tint px-3 text-[12px] font-medium text-action hover:border-action lg:min-h-8"
+          className="inline-flex min-h-11 items-center rounded-full border border-action/30 bg-action-tint px-3 text-label-sm font-medium text-action hover:border-action lg:min-h-8"
         >
           {VARIABLE_LABELS[name]}
         </button>

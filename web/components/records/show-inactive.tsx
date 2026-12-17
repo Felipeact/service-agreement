@@ -5,7 +5,7 @@ export function ShowInactiveToggle({ href, showing }: { href: string; showing: b
   return (
     <Link
       href={showing ? href : `${href}?show=inactive`}
-      className="inline-flex min-h-11 items-center text-[13px] font-medium text-action lg:min-h-0"
+      className="inline-flex min-h-11 items-center text-body-md font-medium text-action lg:min-h-0"
     >
       {showing ? "Hide inactive" : "Show inactive"}
     </Link>

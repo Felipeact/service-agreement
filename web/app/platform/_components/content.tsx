@@ -59,11 +59,11 @@ function SheetIndex() {
           return (
             <StaggerItem key={item.id} className="border-b border-night-line last:border-b-0">
               <a href={`#${item.id}`} className="flex min-h-14 items-center gap-4 rounded-control px-3 hover:bg-night-raised">
-                <span aria-hidden="true" className="w-6 text-[13px] font-semibold tabular-nums text-night-ink">{String(index + 1).padStart(2, "0")}</span>
+                <span aria-hidden="true" className="w-6 text-body-md font-semibold tabular-nums text-night-ink">{String(index + 1).padStart(2, "0")}</span>
                 <Icon aria-hidden="true" className="size-5 shrink-0 text-action-glow" strokeWidth={1.8} />
                 <span className="flex min-w-0 flex-col">
                   <span className="text-[15px] font-semibold text-surface">{item.name}</span>
-                  <span className="truncate text-[13px] text-night-ink">{item.summary}</span>
+                  <span className="truncate text-body-md text-night-ink">{item.summary}</span>
                 </span>
               </a>
             </StaggerItem>
@@ -81,7 +81,7 @@ function Capability({ item, index }: { item: PlatformCapability; index: number }
     <Band id={item.id} tone={isEven ? "surface" : "ground"} label={item.name}>
       <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <div className={`flex flex-col gap-6 ${isEven ? "" : "lg:order-2"}`}>
-          <p className="text-[14px] font-semibold text-action">{item.name}</p>
+          <p className="text-body-md font-semibold text-action">{item.name}</p>
           <Heading title={item.title} text={item.text} />
           <Points points={item.points} />
           {item.id === "field-reports" && (

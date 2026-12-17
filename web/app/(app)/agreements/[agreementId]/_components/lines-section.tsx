@@ -59,7 +59,7 @@ function problemOf(state: LineState): string | null {
 function MonthToggles({ months, onChange }: { months: number[]; onChange: (months: number[]) => void }) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1.5 text-[13px] font-semibold">Visit months</legend>
+      <legend className="mb-1.5 text-body-md font-semibold">Visit months</legend>
       <div className="grid grid-cols-6 gap-1.5 xl:grid-cols-12">
         {MONTHS.map((name, index) => {
           const month = index + 1;
@@ -73,14 +73,14 @@ function MonthToggles({ months, onChange }: { months: number[]; onChange: (month
                 const next = isOn ? months.filter((candidate) => candidate !== month) : [...months, month].sort((a, b) => a - b);
                 if (next.length > 0) onChange(next);
               }}
-              className={`min-h-11 rounded-control text-[13px] font-semibold lg:min-h-9 ${isOn ? "bg-action text-surface" : "border border-hairline bg-surface text-ink-2 hover:bg-board"}`}
+              className={`min-h-11 rounded-control text-body-md font-semibold lg:min-h-9 ${isOn ? "bg-action text-surface" : "border border-hairline bg-surface text-ink-2 hover:bg-board"}`}
             >
               {name}
             </button>
           );
         })}
       </div>
-      <div className="flex flex-wrap gap-2 text-[13px]">
+      <div className="flex flex-wrap gap-2 text-body-md">
         {(["monthly", "quarterly", "semi_annual", "annual"] as const).map((frequency) => (
           <button key={frequency} type="button" onClick={() => onChange([...FREQUENCY_MONTHS[frequency]])} className="min-h-11 rounded-full border border-hairline px-3 font-medium hover:bg-board lg:min-h-8">
             {frequencyLabel(FREQUENCY_MONTHS[frequency])}
@@ -122,19 +122,19 @@ function LineEditor({
       }}
       className="flex flex-col gap-5 bg-ground px-5 py-4"
     >
-      <label className="flex flex-col gap-1 text-[13px] font-semibold">
+      <label className="flex flex-col gap-1 text-body-md font-semibold">
         Description
         <input value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} maxLength={200} className={field} />
       </label>
       <MonthToggles months={draft.months} onChange={(months) => setDraft({ ...draft, months })} />
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-[13px] font-semibold">{itemText("Equipment covered", words)}</legend>
+        <legend className="mb-1.5 text-body-md font-semibold">{itemText("Equipment covered", words)}</legend>
         <div className="grid gap-x-4 sm:grid-cols-2">
           {choices.map((type) => {
             const other = lines.find((line) => line.id !== draft.id && line.equipment.some((covered) => covered.id === type.id));
             const isOn = draft.typeIds.includes(type.id);
             return (
-              <label key={type.id} className="flex min-h-11 items-center gap-2.5 text-[14px] lg:min-h-9">
+              <label key={type.id} className="flex min-h-11 items-center gap-2.5 text-body-md lg:min-h-9">
                 <input
                   type="checkbox"
                   checked={isOn}
@@ -143,7 +143,7 @@ function LineEditor({
                 />
                 <span>
                   {type.name} <span className="tabular-nums text-ink-2">{type.units ?? 0}</span>
-                  {other && !isOn && <span className="text-[12px] text-ink-2"> (on {frequencyLabel(other.visitMonths).toLowerCase()} line, moves here)</span>}
+                  {other && !isOn && <span className="text-label-sm text-ink-2"> (on {frequencyLabel(other.visitMonths).toLowerCase()} line, moves here)</span>}
                 </span>
               </label>
             );
@@ -151,23 +151,23 @@ function LineEditor({
         </div>
       </fieldset>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <label className="flex flex-col gap-1 text-[13px] font-semibold">
+        <label className="flex flex-col gap-1 text-body-md font-semibold">
           Price a visit
           <span className={`flex w-40 items-center ${field}`}>
             <span className="text-ink-2">$</span>
             <input inputMode="decimal" value={draft.price} onChange={(event) => setDraft({ ...draft, price: event.target.value })} className="h-10 w-full min-w-0 bg-transparent px-1 font-semibold tabular-nums focus:outline-none" />
           </span>
         </label>
-        <p className="text-[13px] text-ink-2 sm:text-right">
+        <p className="text-body-md text-ink-2 sm:text-right">
           Suggested {money(suggested.cents)}: {hours(suggested.minutes)} h on site at {money(DEFAULT_RATES.hourlyRateCents)} an hour.{" "}
           <button type="button" onClick={() => setDraft({ ...draft, price: (suggested.cents / 100).toFixed(2) })} className="min-h-11 font-semibold text-action hover:underline lg:min-h-0">
             Use it
           </button>
         </p>
       </div>
-      {!isValid && <p className="text-[13px] font-medium text-danger">{itemText("A line needs a description, at least one month and at least one piece of equipment.", words)}</p>}
+      {!isValid && <p className="text-body-md font-medium text-danger">{itemText("A line needs a description, at least one month and at least one piece of equipment.", words)}</p>}
       {problem && (
-        <p role="alert" className="text-[13px] font-medium text-danger">
+        <p role="alert" className="text-body-md font-medium text-danger">
           {itemText(problem, words)}
         </p>
       )}
@@ -283,7 +283,7 @@ export function LinesSection({
             const months = choice ? recipeFor(choice).months : [];
             const line = lines.find((candidate) => sameMonths(candidate.visitMonths, months));
             return (
-              <li key={type.code} className="flex flex-wrap items-center justify-between gap-2 text-[14px]">
+              <li key={type.code} className="flex flex-wrap items-center justify-between gap-2 text-body-md">
                 <span>
                   <span className="font-semibold">{type.name}</span>, {units(type.assetCount)}, is not on any line.
                 </span>
@@ -298,7 +298,7 @@ export function LinesSection({
         </ul>
       )}
       {problem && (
-        <p role="alert" className="border-b border-hairline px-5 py-2 text-[13px] font-medium text-danger">
+        <p role="alert" className="border-b border-hairline px-5 py-2 text-body-md font-medium text-danger">
           {itemText(problem, words)}
         </p>
       )}
@@ -306,22 +306,22 @@ export function LinesSection({
         bare
         footer={
           <div className="flex items-baseline justify-between border-t border-hairline px-5 py-3">
-            <p className="text-[14px] font-semibold">Total a year</p>
+            <p className="text-body-md font-semibold">Total a year</p>
             <p className="text-right">
               <span className="text-[17px] font-extrabold tabular-nums">{money(totalCents)}</span>
-              <span className="block text-[12px] text-ink-2">Before tax</span>
+              <span className="block text-label-sm text-ink-2">Before tax</span>
             </p>
           </div>
         }
       >
-        <div className="hidden grid-cols-[minmax(0,1fr)_9rem_6.5rem_6.5rem_5.5rem] gap-x-3 border-b border-hairline px-5 py-2 text-[12px] font-medium text-ink-2 md:grid">
+        <div className="hidden grid-cols-[minmax(0,1fr)_9rem_6.5rem_6.5rem_5.5rem] gap-x-3 border-b border-hairline px-5 py-2 text-label-sm font-medium text-ink-2 md:grid">
           <span>Service line</span>
           <span>Visits</span>
           <span className="text-right">A visit</span>
           <span className="text-right">A year</span>
           <span className="sr-only">Actions</span>
         </div>
-        {lines.length === 0 && editing !== "new" && <p className="px-5 py-6 text-center text-[13px] text-ink-2">No service lines yet.</p>}
+        {lines.length === 0 && editing !== "new" && <p className="px-5 py-6 text-center text-body-md text-ink-2">No service lines yet.</p>}
         <ul className="divide-y divide-hairline">
           {lines.map((line) =>
             editing === line.id ? (
@@ -329,14 +329,14 @@ export function LinesSection({
                 <LineEditor initial={draftOf(line)} lines={lines} choices={choices} words={words} onSave={handleSave} onCancel={() => setEditing(null)} />
               </li>
             ) : (
-              <li key={line.id} className="grid grid-cols-2 items-center gap-x-3 gap-y-1 px-5 py-3 text-[14px] md:grid-cols-[minmax(0,1fr)_9rem_6.5rem_6.5rem_5.5rem]">
+              <li key={line.id} className="grid grid-cols-2 items-center gap-x-3 gap-y-1 px-5 py-3 text-body-md md:grid-cols-[minmax(0,1fr)_9rem_6.5rem_6.5rem_5.5rem]">
                 <span className="col-span-2 flex min-w-0 flex-col md:col-span-1">
                   <span className="font-semibold break-words">{line.description}</span>
-                  <span className="text-[12px] text-ink-2">{line.equipment.map((type) => type.name).join(", ")}</span>
+                  <span className="text-label-sm text-ink-2">{line.equipment.map((type) => type.name).join(", ")}</span>
                 </span>
                 <span className="col-span-2 text-ink-nav md:col-span-1">
                   {monthsText(line.visitMonths)}
-                  <span className="block text-[12px] text-ink-2">
+                  <span className="block text-label-sm text-ink-2">
                     {line.visitsPerYear} a year, {units(unitsOf(line))}
                   </span>
                 </span>
@@ -356,11 +356,11 @@ export function LinesSection({
                           type="button"
                           onClick={() => handleRemove(line.id)}
                           disabled={isPending}
-                          className="inline-flex min-h-11 items-center rounded-control px-2 text-[13px] font-semibold text-danger hover:bg-danger-tint lg:min-h-8"
+                          className="inline-flex min-h-11 items-center rounded-control px-2 text-body-md font-semibold text-danger hover:bg-danger-tint lg:min-h-8"
                         >
                           Remove
                         </button>
-                        <button type="button" onClick={() => setRemoving(null)} className="inline-flex min-h-11 items-center rounded-control px-2 text-[13px] font-semibold hover:bg-board lg:min-h-8">
+                        <button type="button" onClick={() => setRemoving(null)} className="inline-flex min-h-11 items-center rounded-control px-2 text-body-md font-semibold hover:bg-board lg:min-h-8">
                           Keep
                         </button>
                       </>
@@ -369,11 +369,11 @@ export function LinesSection({
                         <button
                           type="button"
                           onClick={() => setEditing(line.id)}
-                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control px-2 text-[13px] font-semibold text-action hover:bg-board lg:min-h-8 lg:min-w-0"
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control px-2 text-body-md font-semibold text-action hover:bg-board lg:min-h-8 lg:min-w-0"
                         >
                           Edit
                         </button>
-                        <button type="button" onClick={() => setRemoving(line.id)} className="inline-flex min-h-11 items-center rounded-control px-2 text-[13px] font-semibold text-ink-2 hover:bg-board lg:min-h-8">
+                        <button type="button" onClick={() => setRemoving(line.id)} className="inline-flex min-h-11 items-center rounded-control px-2 text-body-md font-semibold text-ink-2 hover:bg-board lg:min-h-8">
                           Remove
                         </button>
                       </>

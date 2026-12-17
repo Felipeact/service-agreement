@@ -112,7 +112,7 @@ export function AgreementsListView({ rows, filter, role, newAgreement: newAgreem
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Agreements" badge={<span className="inline-flex h-[22px] items-center rounded-full bg-action-tint px-2.5 text-[11px] font-semibold whitespace-nowrap text-action-press">{rows.length} total</span>} subtitle="Every agreement, whatever its status." action={
+      <PageHeader title="Agreements" badge={<span className="inline-flex h-[22px] items-center rounded-full bg-action-tint px-2.5 text-label-sm font-semibold whitespace-nowrap text-action-press">{rows.length} total</span>} subtitle="Every agreement, whatever its status." action={
           <>
             {rows.length > 0 && (
               <LinkButton href={agreementsHref(filter, filter.status, filter.expiring).replace("/agreements", "/agreements/export")} prefetch={false} variant="secondary" download>
@@ -140,12 +140,12 @@ export function AgreementsListView({ rows, filter, role, newAgreement: newAgreem
                 key={segment.label}
                 href={segment.href}
                 aria-current={segment.active ? "true" : undefined}
-                className={`inline-flex h-11 shrink-0 items-center rounded-control px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 lg:h-9 ${
+                className={`inline-flex h-11 shrink-0 items-center rounded-control px-3.5 text-body-md font-medium whitespace-nowrap transition-colors duration-150 lg:h-9 ${
                   segment.active ? "bg-action-tint font-semibold text-action-press" : "text-ink-nav hover:bg-board hover:text-ink"
                 }`}
               >
                 {segment.label}
-                {counts?.[segment.key] !== undefined && <span className={`ml-2 rounded-full px-1.5 text-[11px] ${segment.active ? "bg-blue-100 text-action-press" : "bg-board text-ink-2"}`}>{counts[segment.key]}</span>}
+                {counts?.[segment.key] !== undefined && <span className={`ml-2 rounded-full px-1.5 text-label-sm ${segment.active ? "bg-blue-100 text-action-press" : "bg-board text-ink-2"}`}>{counts[segment.key]}</span>}
               </Link>
             ))}
           </div>
@@ -154,7 +154,7 @@ export function AgreementsListView({ rows, filter, role, newAgreement: newAgreem
           <Link
             href={agreementsHref(filter, filter.status, !filter.expiring)}
             aria-current={filter.expiring ? "true" : undefined}
-            className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-control border px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 lg:h-[34px] ${
+            className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-control border px-3.5 text-body-md font-medium whitespace-nowrap transition-colors duration-150 lg:h-[34px] ${
               filter.expiring ? "border-action bg-action-tint text-action" : "border-hairline bg-surface text-ink hover:bg-ground"
             }`}
           >
@@ -166,7 +166,7 @@ export function AgreementsListView({ rows, filter, role, newAgreement: newAgreem
       </div>
 
       {filter.siteId && (
-        <p className="flex flex-wrap items-center gap-2 text-[13px] text-ink-2">
+        <p className="flex flex-wrap items-center gap-2 text-body-md text-ink-2">
           Showing one site.
           <Link href={agreementsHref({ ...filter, siteId: undefined }, filter.status, filter.expiring)} className="inline-flex min-h-11 items-center font-medium text-action lg:min-h-0">
             Show every site
@@ -225,16 +225,16 @@ export function AgreementsListView({ rows, filter, role, newAgreement: newAgreem
                       <FileTextIcon className="size-4" />
                     </span>
                     <span className="flex min-w-0 flex-col">
-                      <span className="text-[14px] font-semibold tracking-tight text-ink">{row.site}</span>
-                      <span className="text-[12px] text-ink-2">{`${row.number ?? "Draft"} · v${row.versionNo}`}</span>
+                      <span className="text-body-md font-semibold tracking-tight text-ink">{row.site}</span>
+                      <span className="text-label-sm text-ink-2">{`${row.number ?? "Draft"} · v${row.versionNo}`}</span>
                     </span>
                   </span>
-                  <span className="col-span-2 min-w-0 text-[13px] text-ink-2 md:col-span-1">{row.customer}</span>
+                  <span className="col-span-2 min-w-0 text-body-md text-ink-2 md:col-span-1">{row.customer}</span>
                   <span className="col-span-2 flex flex-wrap items-center gap-x-2 gap-y-1 md:col-span-1">
                     {stage ? <StatusPill stage={stage} label={statusLabel(row.status)} filled /> : <StatusPill tone="neutral" label={statusLabel(row.status)} />}
                   </span>
                   <span className="font-semibold tabular-nums text-ink md:text-right">{row.annualCents === null ? <span className="font-normal text-ink-2">Unpriced</span> : `${formatCad(row.annualCents)}/yr`}</span>
-                  <span title={`Updated ${days} ${days === 1 ? "day" : "days"} ago`} className="flex flex-col text-[12px]">
+                  <span title={`Updated ${days} ${days === 1 ? "day" : "days"} ago`} className="flex flex-col text-label-sm">
                     <span className="text-ink">{row.termEnd ? `Ends ${row.termEnd}` : <span className="italic text-ink-2">Unspecified</span>}</span>
                     <span className={`inline-flex items-center gap-1 ${stale ? "font-semibold text-danger" : "text-ink-2"}`}>
                       <Icon name="clock" className="size-3.5" />

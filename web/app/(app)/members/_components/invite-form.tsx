@@ -41,7 +41,7 @@ export function InviteFields({
         </span>
         <div className="flex flex-col">
           <h2 className="text-[15px] font-semibold tracking-tight">Invite someone</h2>
-          <p className="text-[13px] text-ink-2">They get an email with a link to join. No password needed.</p>
+          <p className="text-body-md text-ink-2">They get an email with a link to join. No password needed.</p>
         </div>
       </div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -58,7 +58,7 @@ export function InviteFields({
         </Button>
       </div>
       {state.status !== "idle" && (
-        <p role={failed ? "alert" : "status"} className={`text-[13px] font-medium ${failed ? "text-danger" : "text-ink"}`}>
+        <p role={failed ? "alert" : "status"} className={`text-body-md font-medium ${failed ? "text-danger" : "text-ink"}`}>
           {INVITE_MESSAGES[state.status](state.email)}
         </p>
       )}

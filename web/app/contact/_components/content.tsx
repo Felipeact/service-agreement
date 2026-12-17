@@ -33,7 +33,7 @@ export function Content() {
         </div>
       </Band>
       <section aria-label="Where your data is kept" className="border-t border-hairline bg-surface">
-        <Wrap className="py-8 text-[14px] text-ink-2">{HOSTING_DATABASE}</Wrap>
+        <Wrap className="py-8 text-body-md text-ink-2">{HOSTING_DATABASE}</Wrap>
       </section>
     </SitePage>
   );

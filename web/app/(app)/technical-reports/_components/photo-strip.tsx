@@ -77,7 +77,7 @@ export function PhotoStrip({ reportId, unitId, unitIndex, photos, actions }: Pro
 
   return (
     <div className="flex flex-col gap-3" aria-label={`Photos of unit ${unitIndex + 1}`}>
-      <p className="text-[13px] font-semibold">Photos · {photos.length} of {LIMITS.photosPerUnit}</p>
+      <p className="text-body-md font-semibold">Photos · {photos.length} of {LIMITS.photosPerUnit}</p>
       {photos.length > 0 && (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {photos.map((photo) => (
@@ -87,9 +87,9 @@ export function PhotoStrip({ reportId, unitId, unitIndex, photos, actions }: Pro
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={photo.url} alt={photo.caption || `Photo ${photo.position + 1}`} className="aspect-[4/3] w-full rounded-control object-cover" loading="lazy" />
               ) : (
-                <div className="flex aspect-[4/3] w-full items-center justify-center rounded-control bg-board text-[12px] text-ink-2">Photo not available</div>
+                <div className="flex aspect-[4/3] w-full items-center justify-center rounded-control bg-board text-label-sm text-ink-2">Photo not available</div>
               )}
-              {photo.caption && <p className="text-[12px] text-ink-2">{photo.caption}</p>}
+              {photo.caption && <p className="text-label-sm text-ink-2">{photo.caption}</p>}
               <Button type="button" variant="ghost" onClick={() => handleRemove(photo.id)} disabled={isWorking}>Remove photo</Button>
             </li>
           ))}
@@ -107,11 +107,11 @@ export function PhotoStrip({ reportId, unitId, unitIndex, photos, actions }: Pro
         </Button>
       </div>
       {isGlassesHintOpen && (
-        <p id={`u${unitIndex}-glasses-hint`} className="text-[12px] text-ink-2">
+        <p id={`u${unitIndex}-glasses-hint`} className="text-label-sm text-ink-2">
           Photos taken with the glasses&apos; button are saved to this phone&apos;s photo library by the Meta AI app (if they are not there yet, import them in the Meta AI app first). Pick one or several; each is copied without its location before it is added.
         </p>
       )}
-      {message && <p role="alert" className="text-[13px] font-medium text-danger">{message}</p>}
+      {message && <p role="alert" className="text-body-md font-medium text-danger">{message}</p>}
     </div>
   );
 }

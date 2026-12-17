@@ -96,7 +96,7 @@ function ChecklistFields({ control, register, unitIndex }: { control: Control<Ed
   const { fields, append, remove } = useFieldArray({ control, name: `units.${unitIndex}.items` });
   return (
     <div className="flex flex-col gap-3">
-      {fields.length === 0 && <p className="text-[13px] text-ink-2">No checklist items yet.</p>}
+      {fields.length === 0 && <p className="text-body-md text-ink-2">No checklist items yet.</p>}
       {fields.map((field, itemIndex) => (
         <div key={field.id} className="flex flex-col gap-2 rounded-card border border-hairline p-3">
           <TextInput id={`u${unitIndex}-i${itemIndex}-d`} label="Check" {...register(`units.${unitIndex}.items.${itemIndex}.description`)} />
@@ -231,7 +231,7 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate
       <StepHeader current={step} onGo={(index) => { if (index <= step) goTo(index); else void handleNext(); }} />
       {found && (
         <div role="status" className="flex flex-col gap-3 rounded-card border border-hairline bg-surface p-4">
-          <p className="text-[13px] font-medium">
+          <p className="text-body-md font-medium">
             {found.kind === "conflict"
               ? "This report was changed since you started editing it on this phone. Choose which version to keep."
               : "You have changes on this phone that were not uploaded yet."}
@@ -242,9 +242,9 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate
           </div>
         </div>
       )}
-      {isPending && <p role="status" className="rounded-card border border-hairline px-4 py-3 text-[13px] text-ink-2">Waiting for a connection. Nothing is lost: it uploads on its own when you&apos;re back online.</p>}
-      {storageFailed && <p role="alert" className="rounded-card border border-danger/30 bg-danger/5 px-4 py-3 text-[13px] font-medium text-danger">This phone could not keep a copy of your edits. Save before you lose signal.</p>}
-      {banner && <p role="alert" className="rounded-card border border-danger/30 bg-danger/5 px-4 py-3 text-[13px] font-medium text-danger">{banner}</p>}
+      {isPending && <p role="status" className="rounded-card border border-hairline px-4 py-3 text-body-md text-ink-2">Waiting for a connection. Nothing is lost: it uploads on its own when you&apos;re back online.</p>}
+      {storageFailed && <p role="alert" className="rounded-card border border-danger/30 bg-danger/5 px-4 py-3 text-body-md font-medium text-danger">This phone could not keep a copy of your edits. Save before you lose signal.</p>}
+      {banner && <p role="alert" className="rounded-card border border-danger/30 bg-danger/5 px-4 py-3 text-body-md font-medium text-danger">{banner}</p>}
 
       {step === 0 && contracts && (
         <ContractPicker
@@ -282,10 +282,10 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate
       {step === 1 && (
         <SectionPanel id="report-units" title="Units" note="Add each unit you worked on. You answer its checklist on the next step.">
           <div className="flex flex-col gap-4">
-            {units.fields.length === 0 && <p className="text-[13px] text-ink-2">No units yet. You can write a report without one, or add the units you worked on.</p>}
+            {units.fields.length === 0 && <p className="text-body-md text-ink-2">No units yet. You can write a report without one, or add the units you worked on.</p>}
             {units.fields.map((field, index) => (
               <fieldset key={field.id} className="flex flex-col gap-3 rounded-card border border-hairline p-3 sm:p-4">
-                <legend className="px-1 text-[13px] font-semibold">Unit {index + 1}</legend>
+                <legend className="px-1 text-body-md font-semibold">Unit {index + 1}</legend>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <TextInput id={`u${index}-tag`} label="Tag (e.g. RTU-3)" {...register(`units.${index}.tag`)} />
                   <TextInput id={`u${index}-type`} label="Type of unit" error={errors.units?.[index]?.type?.message} {...register(`units.${index}.type`)} />
@@ -304,18 +304,18 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate
         <SectionPanel id="report-checks" title="Checklists and photos" note="Answer each unit's checklist and add its photos.">
           {photos && reportId && <SessionPhotos reportId={reportId} unitIds={(watched ?? []).map((unit) => unit.id ?? null)} existing={photos.items} actions={photos.actions} />}
           <div className="flex flex-col gap-4">
-            {units.fields.length === 0 && <p className="text-[13px] text-ink-2">No units to check. Go back to add one, or continue.</p>}
+            {units.fields.length === 0 && <p className="text-body-md text-ink-2">No units to check. Go back to add one, or continue.</p>}
             {units.fields.map((field, index) => {
               const progress = checklistProgress((watched?.[index]?.items ?? []).map((item) => ({ description: item.description, result: item.result, note: null })));
               const label = watched?.[index]?.tag || watched?.[index]?.type || `Unit ${index + 1}`;
               return (
                 <fieldset key={field.id} className="flex flex-col gap-3 rounded-card border border-hairline p-3 sm:p-4">
-                  <legend className="px-1 text-[13px] font-semibold">{label} · {progress.answered} of {progress.total} answered</legend>
+                  <legend className="px-1 text-body-md font-semibold">{label} · {progress.answered} of {progress.total} answered</legend>
                   <ChecklistFields control={control} register={register} unitIndex={index} />
                   {photos && reportId && watched?.[index]?.id ? (
                     <PhotoStrip reportId={reportId} unitId={watched[index]!.id as string} unitIndex={index} photos={photos.items.filter((photo) => photo.unitId === watched[index]!.id)} actions={photos.actions} />
                   ) : (
-                    <p className="text-[13px] text-ink-2">Save the draft to add photos to this unit.</p>
+                    <p className="text-body-md text-ink-2">Save the draft to add photos to this unit.</p>
                   )}
                 </fieldset>
               );
@@ -343,7 +343,7 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate
 
       {step === LAST_STEP && (
         <SectionPanel id="report-review" title="Check before saving" note="Saving keeps this as a draft. You send it from the report page.">
-          <dl className="grid gap-x-6 gap-y-3 text-[13px] sm:grid-cols-2">
+          <dl className="grid gap-x-6 gap-y-3 text-body-md sm:grid-cols-2">
             <div><dt className="text-ink-2">Client</dt><dd className="font-medium">{all.clientName || "Not entered"}</dd></div>
             <div><dt className="text-ink-2">Work date</dt><dd className="font-medium">{all.workDate || "Not entered"}</dd></div>
             <div><dt className="text-ink-2">Type of report</dt><dd className="font-medium">{all.kind ? KIND_LABELS[all.kind] : "Not entered"}</dd></div>

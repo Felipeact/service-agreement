@@ -64,22 +64,22 @@ export default async function WebhookPage() {
 
       <section aria-label="Webhook status" className="grid gap-3 sm:grid-cols-3">
         <div className="flex flex-col gap-1 rounded-card border border-hairline bg-surface p-4">
-          <span className="text-[12px] text-ink-2">Status</span>
+          <span className="text-label-sm text-ink-2">Status</span>
           <span className="flex items-center gap-2 text-[15px] font-semibold">
             <span aria-hidden="true" className={`size-2 rounded-full ${url ? "bg-pill-completed-ink" : "bg-line-strong"}`} />
             {url ? "On" : "Not set up"}
           </span>
-          <span className="truncate text-[12px] text-ink-2" title={url ?? undefined}>{url ?? "Add an address below to start."}</span>
+          <span className="truncate text-label-sm text-ink-2" title={url ?? undefined}>{url ?? "Add an address below to start."}</span>
         </div>
         <div className="flex flex-col gap-1 rounded-card border border-hairline bg-surface p-4">
-          <span className="text-[12px] text-ink-2">Last message</span>
+          <span className="text-label-sm text-ink-2">Last message</span>
           <span className="text-[15px] font-semibold">{latest ? OUTCOME[latest.outcome].label : "None yet"}</span>
-          <span className="text-[12px] text-ink-2">{latest ? stamp.format(new Date(latest.createdAt)) : "Sent when a client confirms a report."}</span>
+          <span className="text-label-sm text-ink-2">{latest ? stamp.format(new Date(latest.createdAt)) : "Sent when a client confirms a report."}</span>
         </div>
         <div className="flex flex-col gap-1 rounded-card border border-hairline bg-surface p-4">
-          <span className="text-[12px] text-ink-2">Latest {deliveries.length} {deliveries.length === 1 ? "message" : "messages"}</span>
+          <span className="text-label-sm text-ink-2">Latest {deliveries.length} {deliveries.length === 1 ? "message" : "messages"}</span>
           <span className="text-[15px] font-semibold tabular-nums">{delivered} delivered{failed > 0 ? `, ${failed} failed` : ""}</span>
-          <span className="text-[12px] text-ink-2">A failed message was tried 6 times.</span>
+          <span className="text-label-sm text-ink-2">A failed message was tried 6 times.</span>
         </div>
       </section>
 
@@ -89,7 +89,7 @@ export default async function WebhookPage() {
 
       <SectionPanel id="webhook-notes" title="What your system receives" note={`One POST for each confirmed report, event ${WEBHOOK_EVENT}. It holds no client name, address or contact.`}>
         <div className="grid gap-5 lg:grid-cols-2">
-          <div className="flex flex-col gap-3 text-[13px] text-ink-nav">
+          <div className="flex flex-col gap-3 text-body-md text-ink-nav">
             <ol className="flex flex-col gap-3">
               <li className="flex gap-3"><Step n={1} /><span><span className="font-semibold text-ink">Check the signature.</span> The <code className="rounded bg-board px-1">Service-Pacts-Signature</code> header is <code className="rounded bg-board px-1">t=&lt;seconds&gt;,v1=&lt;hex&gt;</code>: an HMAC-SHA256 of <code className="rounded bg-board px-1">&lt;seconds&gt;.&lt;the exact body&gt;</code> with your secret. Refuse it when the time is more than 5 minutes old.</span></li>
               <li className="flex gap-3"><Step n={2} /><span><span className="font-semibold text-ink">Answer with a 2xx status</span> quickly. If you don&apos;t, we try again, up to 6 tries in all, then mark it failed below.</span></li>
@@ -112,12 +112,12 @@ export default async function WebhookPage() {
               return (
                 <li key={delivery.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-[14px] font-semibold">{formatReportNumber(delivery.number)}{delivery.version > 1 ? ` v${delivery.version}` : ""}</span>
-                    <span className="text-[12px] text-ink-2">
+                    <span className="text-body-md font-semibold">{formatReportNumber(delivery.number)}{delivery.version > 1 ? ` v${delivery.version}` : ""}</span>
+                    <span className="text-label-sm text-ink-2">
                       {stamp.format(new Date(delivery.createdAt))} · {delivery.attempts} {delivery.attempts === 1 ? "try" : "tries"}
                       {delivery.httpStatus ? ` · answered ${delivery.httpStatus}` : ""}
                     </span>
-                    {delivery.error && delivery.outcome !== "delivered" && <span className="text-[12px] text-ink-2">{delivery.error}</span>}
+                    {delivery.error && delivery.outcome !== "delivered" && <span className="text-label-sm text-ink-2">{delivery.error}</span>}
                   </div>
                   <StatusPill {...outcome} />
                 </li>
@@ -132,5 +132,5 @@ export default async function WebhookPage() {
 
 /** The number of a step, in a small circle: the three things a receiver does, in order. */
 function Step({ n }: { n: number }) {
-  return <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-action-tint text-[12px] font-bold text-action">{n}</span>;
+  return <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-action-tint text-label-sm font-bold text-action">{n}</span>;
 }

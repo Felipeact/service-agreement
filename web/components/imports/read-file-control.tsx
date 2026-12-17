@@ -31,7 +31,7 @@ export function ReadFilePrompt({ pending, state, action }: PromptProps) {
         </Button>
       </div>
       {message && (
-        <p role="alert" className="text-[13px] font-medium text-danger">
+        <p role="alert" className="text-body-md font-medium text-danger">
           {message}
         </p>
       )}

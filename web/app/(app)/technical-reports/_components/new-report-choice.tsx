@@ -61,7 +61,7 @@ export function NewReportChoice() {
       {(unsaved.typed || unsaved.talked) && (
         <div role="region" aria-label="Unsaved work on this phone" className="flex flex-col gap-3 rounded-card border border-action-glow bg-action-tint p-4 sm:flex-row sm:items-center">
           <RotateCcw aria-hidden="true" className="size-5 shrink-0 text-action" />
-          <p className="flex-1 text-[14px]">
+          <p className="flex-1 text-body-md">
             <span className="font-semibold">You have a report you didn&apos;t save.</span> It was kept on this phone.
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -87,31 +87,31 @@ export function NewReportChoice() {
                 <span className="flex flex-col">
                   <span className="text-[17px] font-bold tracking-tight text-ink">{choice.title}</span>
                   {choice.href !== NEW_REPORT_ROUTES.typing && (
-                    <span className="inline-flex items-center gap-1 text-[12px] text-ink-2"><Mic aria-hidden="true" className="size-3" />Voice, with {ASSISTANT_NAME}</span>
+                    <span className="inline-flex items-center gap-1 text-label-sm text-ink-2"><Mic aria-hidden="true" className="size-3" />Voice, with {ASSISTANT_NAME}</span>
                   )}
                 </span>
               </span>
-              <span className="text-[14px] leading-5 text-ink-nav">{choice.text}</span>
-              <ul className="flex flex-col gap-1 text-[13px] text-ink-2">
+              <span className="text-body-md leading-5 text-ink-nav">{choice.text}</span>
+              <ul className="flex flex-col gap-1 text-body-md text-ink-2">
                 {choice.points.map((point) => (
                   <li key={point} className="flex gap-2"><span aria-hidden="true" className="mt-[7px] size-1 shrink-0 rounded-full bg-ink-2" />{point}</li>
                 ))}
               </ul>
-              <span className={`mt-auto inline-flex min-h-11 items-center justify-center rounded-control px-4 text-[14px] font-semibold ${choice.isMain ? "bg-action text-surface group-hover:bg-action-hover" : "border border-field text-ink"}`}>
+              <span className={`mt-auto inline-flex min-h-11 items-center justify-center rounded-control px-4 text-body-md font-semibold ${choice.isMain ? "bg-action text-surface group-hover:bg-action-hover" : "border border-field text-ink"}`}>
                 {choice.href === NEW_REPORT_ROUTES.typing ? "Open the form" : "Start talking"}
               </span>
             </Link>
           </li>
         ))}
       </ul>
-      <p className="text-[13px] text-ink-2">Whichever you pick, nothing is sent until you check the report and send it yourself. The voice options use your 20 minutes of assistant time a day.</p>
+      <p className="text-body-md text-ink-2">Whichever you pick, nothing is sent until you check the report and send it yourself. The voice options use your 20 minutes of assistant time a day.</p>
     </div>
   );
 }
 
 function ChoiceLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="inline-flex min-h-11 items-center justify-center rounded-control border border-field bg-surface px-4 text-[14px] font-semibold text-ink hover:bg-ground">
+    <Link href={href} className="inline-flex min-h-11 items-center justify-center rounded-control border border-field bg-surface px-4 text-body-md font-semibold text-ink hover:bg-ground">
       {children}
     </Link>
   );

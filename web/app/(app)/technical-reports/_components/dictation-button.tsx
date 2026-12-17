@@ -67,8 +67,8 @@ export function DictationButton({ dictate, onText }: Props) {
       <Button type="button" onClick={isRecording ? handleStop : handleStart} disabled={isSending} variant={isRecording ? "primary" : "secondary"} aria-pressed={isRecording} className="self-start">
         {isSending ? "Turning your voice into text…" : isRecording ? "Stop recording" : "Dictate"}
       </Button>
-      {isRecording && <p role="status" className="text-[13px] text-ink-2">Recording. Tap Stop when you are done.</p>}
-      {message && <p role="status" className="text-[13px] text-ink-2">{message}</p>}
+      {isRecording && <p role="status" className="text-body-md text-ink-2">Recording. Tap Stop when you are done.</p>}
+      {message && <p role="status" className="text-body-md text-ink-2">{message}</p>}
     </div>
   );
 }

@@ -148,7 +148,7 @@ describe("the renewal settings", () => {
   test("C1135: an owner gets three labelled inputs holding the stored values", () => {
     const out = view("owner");
     for (const [id, label, value] of RENEWAL) {
-      expect(out).toContain(`<label for="${id}" class="text-[13px] font-medium text-ink">${label}</label>`);
+      expect(out).toContain(`<label for="${id}" class="text-body-md font-medium text-ink">${label}</label>`);
       const tag = control(out, id);
       expect(tag, id).toContain(`value="${value}"`);
       expect(hasAttr(tag, "readOnly"), id).toBe(false);

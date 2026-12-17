@@ -34,11 +34,11 @@ export function ColumnHeader({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-1 pt-0.5 pb-2">
-      <h2 id={id} {...{ [attr]: "" }} className="flex items-center gap-2 text-[14px] font-semibold tracking-tight whitespace-nowrap text-ink max-md:sr-only">
+      <h2 id={id} {...{ [attr]: "" }} className="flex items-center gap-2 text-body-md font-semibold tracking-tight whitespace-nowrap text-ink max-md:sr-only">
         <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${dotClass}`} />
         {title}
       </h2>
-      <span className="flex basis-full flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] font-medium text-ink-2 max-md:order-first">
+      <span className="flex basis-full flex-wrap items-center gap-x-1.5 gap-y-1 text-label-sm font-medium text-ink-2 max-md:order-first">
         <span>
           <span data-column-count>{count}</span> {count === 1 ? "Deal" : "Deals"}
         </span>
@@ -89,7 +89,7 @@ export function KanbanColumn({ stage, cards, className = "" }: KanbanColumnProps
       {cards.length === 0 ? (
         <div className="flex flex-col items-center gap-2 rounded-control border border-dashed border-line-strong px-3 py-8 text-center text-ink-2">
           {meta.emptySpot && <Spot kind={meta.emptySpot} className="size-14 opacity-80" />}
-          <p className="text-[12px]">{meta.emptyText}</p>
+          <p className="text-label-sm">{meta.emptyText}</p>
         </div>
       ) : (
         cards.map((card, index) => <KanbanCard key={card.id} card={card} index={index} />)
