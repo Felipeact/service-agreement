@@ -8,9 +8,10 @@ const assistantTurn = vi.fn();
 const speakAssistant = vi.fn();
 const readNameplate = vi.fn();
 const endAssistant = vi.fn();
-vi.mock("@/composition", () => ({ getContainer: async () => ({ currentMember, reportModules, startAssistant, assistantTurn, speakAssistant, readNameplate, endAssistant }) }));
+const writeUpConversation = vi.fn();
+vi.mock("@/composition", () => ({ getContainer: async () => ({ currentMember, reportModules, startAssistant, assistantTurn, speakAssistant, readNameplate, endAssistant, writeUpConversation }) }));
 
-const { endAssistantAction, readNameplateAction, assistantTurnAction, speakAssistantAction, startAssistantAction } = await import("./assistant");
+const { endAssistantAction, writeUpConversationAction, readNameplateAction, assistantTurnAction, speakAssistantAction, startAssistantAction } = await import("./assistant");
 const member = (role: string) => ({ status: "member", userId: "u1", email: "t@example.test", orgId: "o1", orgName: "Org", role });
 const input = { draft: blankAssistantDraft(), turns: [{ role: "technician", text: "RTU-3 at Maple" }] };
 
@@ -122,5 +123,24 @@ describe("the daily time", () => {
     currentMember.mockResolvedValueOnce(member("estimator"));
     await endAssistantAction(60);
     expect(endAssistant).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("writeUpConversationAction (SP-11)", () => {
+  test("returns the written draft from the whole conversation; nothing is saved here", async () => {
+    const written = { ...blankAssistantDraft(), summary: "PM on RTU-3." };
+    writeUpConversation.mockResolvedValueOnce({ ok: true, draft: written, changed: true });
+    expect(await writeUpConversationAction(input)).toEqual({ success: true, draft: written, changed: true });
+    expect(writeUpConversation).toHaveBeenCalledWith(input.draft, input.turns);
+  });
+
+  test("refuses an estimator and a malformed input before the AI, and says the conversation is kept when the AI fails", async () => {
+    currentMember.mockResolvedValueOnce(member("estimator"));
+    expect((await writeUpConversationAction(input)).success).toBe(false);
+    expect((await writeUpConversationAction({ ...input, turns: [] })).success).toBe(false);
+    expect(writeUpConversation).not.toHaveBeenCalled();
+    writeUpConversation.mockResolvedValueOnce({ ok: false });
+    const failed = await writeUpConversationAction(input);
+    expect(failed.success === false && failed.message).toContain("conversation is kept");
   });
 });

@@ -9,11 +9,13 @@ import { CameraPanel, ChecklistRow, Dock, DockIcon, DockIcons, Note, Orb, PlateS
 import { ASSISTANT_AWAKE_REPLY, ASSISTANT_GREETING, isBargeIn, ASSISTANT_MAX_TURN_CHARS, ASSISTANT_NAME, ASSISTANT_RESUME_GREETING, ASSISTANT_STANDBY_REPLY, applyNameplate, heardWakePhrase, isEcho, isStandbyRequest, isNameplateRequest, isPhotoRequest, type AssistantDraft, type AssistantTurn, type Nameplate } from "@/domain/technical-reports/assistant";
 import { LIMITS } from "@/domain/technical-reports";
 import { fingerprint, writeDraft } from "@/lib/offline-draft";
+import { frameQuality } from "@/lib/frame-quality";
+import { ASK_TO_GIVE_UP, ASK_TO_POINT, CAMERA_REFUSED, LOOK_EVERY_MS, afterLook, canRead, freshLook, isConfirmation, isRejection, newNeedsWork, readBack, unitNeedingPlate, type LookOutcome } from "@/domain/technical-reports/camera-coach";
 import { clearSession, isWorthResuming, loadSession, saveSession, type SavedSession } from "@/lib/assistant-session-store";
 import { keepSessionPhoto, listSessionPhotos } from "@/lib/session-photos";
 import { browserMicrophone, keepScreenOn, listMicrophones, loadMicrophoneChoice, saveMicrophoneChoice, sourceOfTrack } from "@/lib/capture-sources";
 import { sourceName, type CaptureSource } from "@/domain/technical-reports/capture-source";
-import type { AssistantSpeechState, AssistantStartState, AssistantTurnState, NameplateState } from "../_actions/assistant";
+import type { AssistantSpeechState, AssistantStartState, AssistantTurnState, NameplateState, WriteUpState } from "../_actions/assistant";
 import type { SaveReportPayload, SaveReportState } from "../_actions/save-report";
 import { conversationPayload } from "./conversation-draft";
 import { STREAM_SAMPLE_RATE, makeChunker, makeResampler, parseStreamMessage, streamUrl } from "./assistant-stream";
@@ -40,7 +42,12 @@ type Props = {
   readPlate: (input: { mime: "image/jpeg"; base64: string }) => Promise<NameplateState>;
   /** Saves the conversation as a draft report once it knows the client, and keeps it up to date as the talk goes on (SP-10). */
   save: (id: string | null, input: SaveReportPayload) => Promise<SaveReportState>;
+  /** Writes Summary, Description of work, Recommended work and each needs-work check's work needed from the whole conversation (SP-11). */
+  writeUp?: (input: { draft: AssistantDraft; turns: AssistantTurn[] }) => Promise<WriteUpState>;
 };
+
+/** Where the write-up of the ended conversation stands. */
+type WriteUpStatus = "idle" | "writing" | "done" | "failed";
 
 /** How long the draft waits after the last change before it is saved again, so a burst of answers is one save. */
 const SAVE_DELAY_MS = 1200;
@@ -106,7 +113,7 @@ export function toEditorValues(blank: EditorValues, draft: AssistantDraft, needs
  * conversation is saved as a draft report, which shows under Drafts and keeps updating (SP-10). Nothing is ever sent: the technician
  * opens the draft, checks it and sends it themselves.
  */
-export function AssistantSession({ blank, isHandsFree = false, start, turn, speak, readPlate, end, save }: Props) {
+export function AssistantSession({ blank, isHandsFree = false, start, turn, speak, readPlate, end, save, writeUp }: Props) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("idle");
   const [notice, setNotice] = useState<string | null>(null);
@@ -117,7 +124,17 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
   const [failures, setFailures] = useState(0);
   const [isCameraOn, setIsCameraOn] = useState(false);
   const [isReading, setIsReading] = useState(false);
-  const [plate, setPlate] = useState<Nameplate | null>(null);
+  const [plate, setPlateState] = useState<Nameplate | null>(null);
+  // The read waiting for a yes or a no, readable from callbacks queued earlier.
+  const plateRef = useRef<Nameplate | null>(null);
+  const setPlate = (value: Nameplate | null) => {
+    plateRef.current = value;
+    setPlateState(value);
+  };
+  // Looking by itself (SP-15): where the looking for the current unit stands, and whether a look is on its way.
+  const look = useRef(freshLook());
+  const isLooking = useRef(false);
+  const askedCameraFor = useRef<string | null>(null);
   const [isStandby, setIsStandby] = useState(false);
   const [resumable, setResumable] = useState<SavedSession | null>(null);
   const [remainingMinutes, setRemainingMinutes] = useState<number | null>(null);
@@ -128,6 +145,10 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
   const [isFindingMic, setIsFindingMic] = useState(false);
   const [canKeepScreenOn, setCanKeepScreenOn] = useState(true);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("local");
+  const [writeUpStatus, setWriteUpStatus] = useState<WriteUpStatus>("idle");
+  // How many lines the last write-up read, so the same conversation is written up once, and again only after more talk.
+  const writtenUpAt = useRef(0);
+  const writeUpRun = useRef<Promise<void> | null>(null);
   // The draft report this conversation is saved as, and what was last saved there.
   const reportId = useRef<string | null>(null);
   const savedPayload = useRef("");
@@ -152,7 +173,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
   const isStandbyRef = useRef(false);
   const grantedSeconds = useRef(0);
   const startedAt = useRef(0);
-  const keepPhotoRef = useRef<() => Promise<string>>(async () => "");
+  const keepPhotoRef = useRef<(unit?: number) => Promise<string>>(async () => "");
   // How loud the technician is right now, 0 to 1, for the halo; null when not listening, so it plays its own rhythm.
   const voiceLevel = useRef<number | null>(null);
   const micSource = useRef<MediaStreamAudioSourceNode | null>(null);
@@ -299,6 +320,22 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     }
     handleStopSpeaking();
     addLine({ role: "technician", text: text.slice(0, ASSISTANT_MAX_TURN_CHARS) });
+    // A nameplate read is waiting: a spoken yes keeps it, a no drops it and Pacts looks again (SP-15).
+    if (plateRef.current && isConfirmation(text)) {
+      applyReadPlate();
+      const said = "Saved.";
+      addLine({ role: "assistant", text: said });
+      await sayAloud(said);
+      return;
+    }
+    if (plateRef.current && isRejection(text)) {
+      setPlate(null);
+      look.current = freshLook(look.current.unitKey);
+      const said = "OK, I'll look again. Hold the camera steady on the nameplate.";
+      addLine({ role: "assistant", text: said });
+      await sayAloud(said);
+      return;
+    }
     if (isPhotoRequest(text) && !isNameplateRequest(text)) {
       goTo("thinking");
       const said = await keepPhotoRef.current();
@@ -326,10 +363,24 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     }
     setFailures(0);
     setNotice(null);
+    const before = draftRef.current;
     draftRef.current = outcome.draft;
     setDraft(outcome.draft);
     addLine({ role: "assistant", text: outcome.reply });
     await sayAloud(outcome.reply);
+    // A problem just found gets a photo, taken by Pacts once the technician has had a moment to point the camera at it (SP-15).
+    const found = camera.current ? newNeedsWork(before, outcome.draft).slice(0, 2) : [];
+    for (const entry of found) {
+      if (isOver.current || !camera.current) return;
+      const ask = `Show me the ${entry.item.toLowerCase()}, I'll take a photo.`;
+      addLine({ role: "assistant", text: ask });
+      await sayAloud(ask);
+      await new Promise((resolve) => window.setTimeout(resolve, 2500));
+      if (isOver.current) return;
+      const said = await keepPhotoRef.current(entry.unit);
+      addLine({ role: "assistant", text: said === "Photo kept." ? `Photo of the ${entry.item.toLowerCase()} kept.` : said });
+      if (said !== "Photo kept.") await sayAloud(said);
+    }
   };
 
   /**
@@ -505,6 +556,9 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     }
   };
 
+  const handleCameraOnRef = useRef(handleCameraOn);
+  useEffect(() => { handleCameraOnRef.current = handleCameraOn; });
+
   // The picture on screen follows the camera stream once its element exists.
   useEffect(() => {
     if (isCameraOn && video.current && camera.current) {
@@ -540,12 +594,12 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
   }, []);
 
   /** Keeps one picture for the unit being worked on. It stays on this phone until the report is saved and the photo is added to it. */
-  const keepPhoto = async (): Promise<string> => {
+  const keepPhoto = async (forUnit?: number): Promise<string> => {
     if (!(await handleCameraOn())) return "I can't use the camera, so I can't keep a photo.";
     await new Promise((resolve) => setTimeout(resolve, 600));
     const frame = video.current;
     if (!frame || frame.videoWidth === 0) return "The camera isn't ready yet. Try again in a moment.";
-    const unit = Math.max(0, draftRef.current.units.length - 1);
+    const unit = forUnit ?? Math.max(0, draftRef.current.units.length - 1);
     if (keptUnits.filter((kept) => kept === unit).length >= LIMITS.photosPerUnit) return `This unit already has ${LIMITS.photosPerUnit} photos.`;
     const scale = Math.min(1, 2000 / Math.max(frame.videoWidth, frame.videoHeight));
     const canvas = document.createElement("canvas");
@@ -572,13 +626,89 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     if (plate === null && !said.startsWith("Here's")) setNotice(said);
   };
 
-  const handleUsePlate = () => {
-    if (!plate) return;
-    const next = applyNameplate(draftRef.current, plate);
+  /** Lays the waiting read over the unit being worked on. */
+  const applyReadPlate = () => {
+    const read = plateRef.current;
+    if (!read) return;
+    const next = applyNameplate(draftRef.current, read);
     draftRef.current = next;
     setDraft(next);
     setPlate(null);
   };
+  const handleUsePlate = () => applyReadPlate();
+
+  /**
+   * One look by itself (SP-15): a small grey copy of the frame is checked on the phone first, so a dark or blurry frame is never sent.
+   * A sharp one is read; what was read is said back for a yes or a no. A run of misses makes Pacts ask to point the camera.
+   */
+  const lookOnce = async () => {
+    const wanted = unitNeedingPlate(draftRef.current);
+    const frame = video.current;
+    if (!wanted || !camera.current || !frame || frame.videoWidth === 0 || plateRef.current || isLooking.current || isOver.current || isStandbyRef.current) return;
+    if (look.current.unitKey !== wanted.key) look.current = freshLook(wanted.key);
+    if (!canRead(look.current) || phaseRef.current !== "listening") return;
+    isLooking.current = true;
+    try {
+      const small = document.createElement("canvas");
+      small.width = 160;
+      small.height = Math.max(3, Math.round((frame.videoHeight / frame.videoWidth) * 160));
+      const context2d = small.getContext("2d", { willReadFrequently: true });
+      context2d?.drawImage(frame, 0, 0, small.width, small.height);
+      const pixels = context2d?.getImageData(0, 0, small.width, small.height).data;
+      let outcome: LookOutcome = "unusable";
+      let read: Nameplate | null = null;
+      if (pixels && frameQuality(pixels, small.width, small.height).isUsable) {
+        const scale = Math.min(1, 1280 / frame.videoWidth);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(frame.videoWidth * scale);
+        canvas.height = Math.round(frame.videoHeight * scale);
+        canvas.getContext("2d")?.drawImage(frame, 0, 0, canvas.width, canvas.height);
+        const base64 = canvas.toDataURL("image/jpeg", 0.7).split(",")[1] ?? "";
+        const result = await readPlate({ mime: "image/jpeg", base64 }).catch(() => ({ success: false, message: "" }) as NameplateState);
+        if (result.success) read = { make: result.make, model: result.model, serial: result.serial };
+        outcome = result.success ? "read" : "unreadable";
+      }
+      if (isOver.current) return;
+      const next = afterLook(look.current, outcome, Date.now());
+      look.current = next.state;
+      if (read) {
+        setPlate(read);
+        const said = readBack(read);
+        addLine({ role: "assistant", text: said });
+        await sayAloud(said);
+      } else if (next.action !== "none") {
+        const said = next.action === "ask_to_point" ? ASK_TO_POINT : ASK_TO_GIVE_UP;
+        setNotice(said);
+        addLine({ role: "assistant", text: said });
+        await sayAloud(said);
+      }
+    } finally {
+      isLooking.current = false;
+    }
+  };
+  const lookRef = useRef(lookOnce);
+  useEffect(() => { lookRef.current = lookOnce; });
+
+  // While the camera is on and a nameplate is wanted, Pacts looks every few seconds by itself.
+  useEffect(() => {
+    if (!isCameraOn || isStandby || plate) return;
+    const timer = window.setInterval(() => void lookRef.current(), LOOK_EVERY_MS);
+    return () => window.clearInterval(timer);
+  }, [isCameraOn, isStandby, plate]);
+
+  // Talk and show: when a unit still needs its nameplate, Pacts turns the camera on itself. Refused, it says so once per unit.
+  const wantedKey = unitNeedingPlate(draft)?.key ?? null;
+  const isSessionLive = phase === "listening" || phase === "thinking" || phase === "speaking";
+  useEffect(() => {
+    if (isHandsFree || !wantedKey || !isSessionLive || camera.current || askedCameraFor.current === wantedKey) return;
+    askedCameraFor.current = wantedKey;
+    void handleCameraOnRef.current().then((isOn) => {
+      if (isOn || isOver.current) return;
+      addLine({ role: "assistant", text: CAMERA_REFUSED });
+      void sayAloud(CAMERA_REFUSED);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per unit that needs its nameplate
+  }, [wantedKey, isSessionLive, isHandsFree]);
 
   // The conversation and draft are kept on the phone as they grow, so a dropped signal or a reload does not lose the job.
   useEffect(() => {
@@ -635,6 +765,38 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     return () => window.clearTimeout(timer);
   }, [draft, lines]);
 
+  /**
+   * Once the conversation ends, the whole of it is written up into the report's Summary, Description of work, Recommended work and the
+   * work needed on each needs-work check (SP-11). The new draft is saved like any other change. A failure keeps the running draft.
+   */
+  const runWriteUp = () => {
+    const turns = turnsRef.current;
+    if (!writeUp || writtenUpAt.current === turns.length || !turns.some((line) => line.role === "technician")) return writeUpRun.current ?? Promise.resolve();
+    writtenUpAt.current = turns.length;
+    setWriteUpStatus("writing");
+    const run = (async () => {
+      try {
+        const outcome = await writeUp({ draft: draftRef.current, turns });
+        if (outcome.success) {
+          draftRef.current = outcome.draft;
+          setDraft(outcome.draft);
+          setWriteUpStatus("done");
+        } else setWriteUpStatus("failed");
+      } catch {
+        setWriteUpStatus("failed");
+      }
+    })();
+    writeUpRun.current = run;
+    return run;
+  };
+  const runWriteUpRef = useRef(runWriteUp);
+  useEffect(() => {
+    runWriteUpRef.current = runWriteUp;
+  });
+  useEffect(() => {
+    if (phase === "ended") void runWriteUpRef.current();
+  }, [phase]);
+
   const handleResume = () => {
     if (!resumable) return;
     draftRef.current = resumable.draft;
@@ -668,6 +830,8 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
   };
 
   const handleOpenEditor = async (withSpokenNotes = false) => {
+    // The write-up may still be on its way: wait for it, so the editor opens on the full summary and description.
+    await runWriteUp();
     const base = withSpokenNotes && draft.description === "" ? { ...draft, description: spokenNotes(lines) } : draft;
     // Saved as a draft report: save the last words, then open that report. It is the same draft the Reports list shows.
     if (base === draft && (reportId.current || conversationPayload(toEditorValues(blank, draft, false)))) {
@@ -797,6 +961,9 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
                 {counts.open > 0 && <Pill tone="grey">{counts.open} not answered</Pill>}
                 {keptUnits.length > 0 && <Pill tone="blue">{keptUnits.length} photo{keptUnits.length === 1 ? "" : "s"}</Pill>}
               </div>
+              {writeUpStatus === "writing" && <Note tone="info">{ASSISTANT_NAME} is writing the summary, the description of work and the recommended work from your conversation…</Note>}
+              {writeUpStatus === "failed" && <Note tone="warn">The write-up didn&apos;t work this time. Your words are kept; write the summary in the editor.</Note>}
+              {draft.summary && <p className="text-body-md font-semibold">{draft.summary}</p>}
               {draft.description && <p className="whitespace-pre-wrap text-body-md">{draft.description}</p>}
               {draft.recommended && <p className="whitespace-pre-wrap text-body-md"><span className="font-semibold">Recommended: </span>{draft.recommended}</p>}
             </div>
@@ -819,7 +986,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
         <Dock>
           <div className="flex w-full flex-col gap-2">
             {(hasDraft || keptUnits.length > 0)
-              ? <Button type="button" variant="primary" size="lg" onClick={() => void handleOpenEditor()}>{saveStatus === "saved" ? "Open the draft" : "Open the draft in the editor"}</Button>
+              ? <Button type="button" variant="primary" size="lg" disabled={writeUpStatus === "writing"} onClick={() => void handleOpenEditor()}>{writeUpStatus === "writing" ? "Writing the report…" : saveStatus === "saved" ? "Open the draft" : "Open the draft in the editor"}</Button>
               : hasSpoken
                 ? <Button type="button" variant="primary" size="lg" onClick={() => void handleOpenEditor(true)}>Type the report from what I said</Button>
                 : <LinkButton href={TYPING_HREF} variant="primary" className="h-12">Type the report instead</LinkButton>}

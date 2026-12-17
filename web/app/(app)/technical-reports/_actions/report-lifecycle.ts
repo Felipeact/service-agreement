@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getContainer } from "@/composition";
 import { deliverConfirmLink, type DeliverResult } from "./deliver-link";
-import { LIMITS, SIGNOFF_MODES, TECHNICAL_REPORTS_MODULE, canReport, hasModule } from "@/domain/technical-reports";
+import { LIMITS, MAX_REPORT_RECIPIENTS, TECHNICAL_REPORTS_MODULE, canReport, formatReportNumber, hasModule, parseRecipients, readyToSend } from "@/domain/technical-reports";
+import { reportEmail } from "./report-email";
 
 /** What the screens get back: a typed result, never a thrown error. */
 export type LifecycleState = { success: true; id: string; message: string } | { success: false; message: string };
@@ -26,11 +27,7 @@ const DELIVERY_MESSAGES: Record<DeliverResult, string> = {
 };
 
 const idSchema = z.string().uuid();
-const sendSchema = z.object({
-  mode: z.enum(SIGNOFF_MODES),
-  signoffName: z.string().trim().max(LIMITS.name).nullable(),
-  signoffRole: z.string().trim().max(LIMITS.name).nullable(),
-});
+const sendSchema = z.object({ recipients: z.string().max(254 * MAX_REPORT_RECIPIENTS + 50) });
 
 async function moduleMember() {
   const container = await getContainer();
@@ -40,17 +37,62 @@ async function moduleMember() {
   return hasModule(modules, TECHNICAL_REPORTS_MODULE) ? { container, member } : null;
 }
 
-/** Sends a saved draft. The database checks readiness again and is the only way out of draft. */
+/** Why an emailed report did not reach the client, after the report itself was sent. */
+const EMAIL_MESSAGES = {
+  sent: "Report sent. The client has it by email, with the PDF attached.",
+  pdf_failed: "Report sent, but the PDF could not be made, so no email went out. Open the report and try sending the email again.",
+  too_large: "Report sent, but the PDF is too large to email (too many photos). Download it from the report and share it.",
+  email_failed: "Report sent, but the email could not be delivered. Open the report and try sending the email again.",
+} as const;
+
+/** The largest PDF the email provider takes, with room for the encoding. */
+const MAX_EMAIL_PDF_BYTES = 9_500_000;
+
+/**
+ * Emails a sent report's PDF to the typed addresses. The PDF is the stored record (drawn and kept on first use). The key makes a
+ * double tap one email.
+ */
+async function emailReport(container: Awaited<ReturnType<typeof getContainer>>, id: string, to: string[], company: string, replyTo: string | undefined): Promise<keyof typeof EMAIL_MESSAGES> {
+  const report = await container.getReport(id);
+  const pdf = await container.reportPdf(id);
+  if (!report || !pdf.ok) return "pdf_failed";
+  if (pdf.bytes.length > MAX_EMAIL_PDF_BYTES) return "too_large";
+  const sent = await container.sendEmail(
+    reportEmail({
+      company,
+      reportNumber: formatReportNumber(report.number),
+      clientName: report.clientName,
+      technician: report.technicianName,
+      workDate: report.workDate,
+      summary: report.summary,
+      to,
+      replyTo,
+      pdf: { name: pdf.name, bytes: pdf.bytes },
+      idempotencyKey: `report-email-${id}-${to.map((address) => address.toLowerCase()).sort().join(",")}`.slice(0, 250),
+    }),
+  );
+  return sent.ok ? "sent" : "email_failed";
+}
+
+/**
+ * Sends a saved draft and emails it to the addresses the technician typed (SP-13). No confirmation link and no step for the client:
+ * the report is sent (status Sent) and the client gets the PDF. The database checks readiness again and is the only way out of draft.
+ */
 export async function sendReportAction(id: string, input: unknown): Promise<LifecycleState> {
   const context = await moduleMember();
   if (!context || !idSchema.safeParse(id).success) return { success: false, message: "You can't send this report." };
   if (!canReport(context.member.role, "send", true)) return { success: false, message: "You can't send this report." };
   const parsed = sendSchema.safeParse(input);
-  if (!parsed.success) return { success: false, message: "Choose how the client confirms." };
-  const { mode, signoffName, signoffRole } = parsed.data;
-  if (mode === "on_site" && !signoffName) return { success: false, message: NOT_READY.signoff_name_missing };
+  if (!parsed.success) return { success: false, message: "Type the client's email address." };
+  const recipients = parseRecipients(parsed.data.recipients);
+  if (!recipients.ok) return { success: false, message: recipients.reason };
 
-  const sent = await context.container.sendReport(id, mode, mode === "on_site" ? signoffName : null, mode === "on_site" ? (signoffRole || null) : null);
+  const draft = await context.container.getReport(id);
+  if (!draft) return { success: false, message: "You can't send this report." };
+  const ready = readyToSend(draft, "none");
+  if (!ready.ok) return { success: false, message: ready.reasons.join(" ") };
+
+  const sent = await context.container.sendReport(id, "none", null, null);
   if (!sent.ok) {
     if (sent.reason === "not_ready") return { success: false, message: NOT_READY[sent.hint ?? ""] ?? "The report is not ready to send." };
     if (sent.reason === "locked") return { success: false, message: "This report was already sent." };
@@ -59,9 +101,22 @@ export async function sendReportAction(id: string, input: unknown): Promise<Life
   }
   revalidatePath("/technical-reports");
   revalidatePath(`/technical-reports/${id}`);
-  if (mode !== "link") return { success: true, id, message: "Report sent." };
-  const delivered = await deliverConfirmLink(context.container, id, context.member.orgName, context.member.email);
-  return { success: true, id, message: DELIVERY_MESSAGES[delivered] };
+  const delivered = await emailReport(context.container, id, recipients.emails, context.member.orgName, context.member.email);
+  return { success: true, id, message: EMAIL_MESSAGES[delivered] };
+}
+
+/** Emails a sent report again, to the addresses typed now: for a failed email, or someone else who needs it. */
+export async function emailReportAction(id: string, input: unknown): Promise<LifecycleState> {
+  const context = await moduleMember();
+  if (!context || !idSchema.safeParse(id).success) return { success: false, message: "You can't email this report." };
+  if (!canReport(context.member.role, "send", true)) return { success: false, message: "You can't email this report." };
+  const parsed = sendSchema.safeParse(input);
+  const recipients = parseRecipients(parsed.success ? parsed.data.recipients : "");
+  if (!recipients.ok) return { success: false, message: recipients.reason };
+  const report = await context.container.getReport(id);
+  if (!report || report.status === "draft") return { success: false, message: "Send the report first." };
+  const delivered = await emailReport(context.container, id, recipients.emails, context.member.orgName, context.member.email);
+  return delivered === "sent" ? { success: true, id, message: "Emailed, with the PDF attached." } : { success: false, message: EMAIL_MESSAGES[delivered].replace(/^Report sent, but /, "").replace(/^./, (first) => first.toUpperCase()) };
 }
 
 /** Copies a sent report into a new draft that corrects it. The sent report stays as it was. */

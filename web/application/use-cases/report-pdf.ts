@@ -47,3 +47,27 @@ export function makeReportPdf(deps: Deps) {
     }
   };
 }
+
+type PreviewDeps = Pick<Deps, "getReport" | "photos" | "renderer" | "tenant" | "nameOf"> & { reportPdf: (reportId: string) => Promise<ReportPdfResult> };
+
+export type ReportPreviewResult = (ReportPdfResult & { isDraft?: boolean }) | { ok: false; reason: "not_found" | "mismatch" | "unavailable" };
+
+/**
+ * The PDF to look at (SP-12). A draft is drawn on the fly from what was last saved, marked as a preview, and never stored, so the
+ * technician sees the finished layout before sending. A sent report returns its stored record, exactly as `reportPdf` does.
+ */
+export function makeReportPreview(deps: PreviewDeps) {
+  return async function reportPreview(reportId: string): Promise<ReportPreviewResult> {
+    const report = await deps.getReport(reportId).catch(() => null);
+    if (!report) return { ok: false, reason: "not_found" };
+    if (report.status !== "draft") return deps.reportPdf(reportId);
+    try {
+      const [tenant, photos] = await Promise.all([deps.tenant(), deps.photos.load(reportId).catch(() => [])]);
+      const bytes = await deps.renderer.render({ tenant, report, photos });
+      return { ok: true, bytes, name: `${deps.nameOf(report)}-draft.pdf`, isDraft: true };
+    } catch (cause) {
+      console.error(`Drawing the preview of report ${reportId} failed: ${cause instanceof Error ? cause.message : String(cause)}`);
+      return { ok: false, reason: "unavailable" };
+    }
+  };
+}

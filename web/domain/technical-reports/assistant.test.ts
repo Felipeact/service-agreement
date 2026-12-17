@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { applyNameplate, applyPatch, blankAssistantDraft, heardWakePhrase, isBargeIn, isEcho, isStandbyRequest, isNameplateRequest, isPhotoRequest, nameplateIsEmpty, readNameplate, keepWhatWasHeard, missingFromDraft, readAssistantAnswer, replyIsFaithful, type AssistantTurn } from "./assistant";
+import { applyNameplate, applyPatch, applyWriteUp, keepFaithfulWriteUp, readWriteUp, blankAssistantDraft, heardWakePhrase, isBargeIn, isEcho, isStandbyRequest, isNameplateRequest, isPhotoRequest, nameplateIsEmpty, readNameplate, keepWhatWasHeard, missingFromDraft, readAssistantAnswer, replyIsFaithful, type AssistantTurn } from "./assistant";
 
 const said = (text: string): AssistantTurn => ({ role: "technician", text });
 
@@ -96,6 +96,13 @@ describe("missingFromDraft", () => {
     const filled = applyPatch(blankAssistantDraft(), { clientName: "A", description: "Done.", units: [{ tag: "RTU-1" }] });
     expect(missingFromDraft(filled)).toEqual(["what you checked or did on each unit"]);
   });
+
+  test("asks what work is needed for each check found needing work", () => {
+    const found = applyPatch(blankAssistantDraft(), { clientName: "A", description: "Done.", units: [{ tag: "RTU-1", items: [{ description: "Belt", result: "needs_work" }] }] });
+    expect(missingFromDraft(found)).toEqual(["what work is needed for Belt on RTU-1"]);
+    const told = applyPatch(found, { units: [{ tag: "RTU-1", items: [{ description: "Belt", note: "Replace the cracked belt" }] }] });
+    expect(missingFromDraft(told)).toEqual([]);
+  });
 });
 
 describe("isBargeIn", () => {
@@ -159,5 +166,49 @@ describe("wake phrase and standby", () => {
     expect(isStandbyRequest("stand by")).toBe(true);
     expect(isStandbyRequest("Go to sleep")).toBe(true);
     expect(isStandbyRequest("the compressor will pause when the pressure switch trips and then restart after a minute")).toBe(false);
+  });
+});
+
+describe("write-up from the conversation (SP-11)", () => {
+  const turns: AssistantTurn[] = [
+    { role: "technician", text: "I'm at Tidewater, RTU-3. Replaced the filters. The supply fan belt is cracked, it needs a new belt." },
+    { role: "assistant", text: "Got it." },
+    { role: "technician", text: "Delta T was 16 degrees. They should also think about a new thermostat." },
+  ];
+  const draft = applyPatch(blankAssistantDraft(), {
+    clientName: "Tidewater",
+    summary: "Filters replaced.",
+    units: [{ tag: "RTU-3", type: "Rooftop unit", items: [{ description: "Filters", result: "done" }, { description: "Belt", result: "needs_work" }] }],
+  });
+
+  test("readWriteUp keeps only well-formed parts", () => {
+    expect(readWriteUp(null)).toBeNull();
+    const read = readWriteUp({ summary: " PM done. ", description: 7, recommended: ["Replace belt", 3, ""], workNeeded: [{ unit: "RTU-3", item: "Belt", note: "Replace the cracked belt" }, { unit: "RTU-3", item: "Belt" }] });
+    expect(read).toEqual({ summary: "PM done.", description: "", recommended: ["Replace belt"], workNeeded: [{ unit: "RTU-3", item: "Belt", note: "Replace the cracked belt" }] });
+  });
+
+  test("a number nobody said is dropped from every part", () => {
+    const kept = keepFaithfulWriteUp(
+      { summary: "Delta T 16 degrees.", description: "Filters replaced, 4 pounds added.", recommended: ["New thermostat", "Replace 2 belts"], workNeeded: [{ unit: "RTU-3", item: "Belt", note: "Replace the 30 inch belt" }] },
+      turns,
+      draft,
+    );
+    expect(kept).toEqual({ summary: "Delta T 16 degrees.", description: "", recommended: ["New thermostat"], workNeeded: [] });
+  });
+
+  test("applyWriteUp writes summary, description and recommended, and fills an empty work-needed note", () => {
+    const next = applyWriteUp(draft, { summary: "Quarterly PM on RTU-3.", description: "Replaced the filters. Found the supply fan belt cracked.", recommended: ["Replace the supply fan belt", "Consider a new thermostat"], workNeeded: [{ unit: "RTU-3", item: "Belt", note: "Replace the cracked supply fan belt" }] });
+    expect(next.summary).toBe("Quarterly PM on RTU-3.");
+    expect(next.description).toBe("Replaced the filters. Found the supply fan belt cracked.");
+    expect(next.recommended).toBe("Replace the supply fan belt\nConsider a new thermostat");
+    expect(next.units[0]!.items[1]!.note).toBe("Replace the cracked supply fan belt");
+    expect(draft.units[0]!.items[1]!.note).toBe("");
+  });
+
+  test("a blank part keeps the draft's own words, and a written work-needed note is not overwritten", () => {
+    const typed = applyPatch(draft, { units: [{ tag: "RTU-3", items: [{ description: "Belt", note: "Mine" }] }] });
+    const next = applyWriteUp(typed, { summary: "", description: "", recommended: [], workNeeded: [{ unit: "RTU-3", item: "Belt", note: "Theirs" }] });
+    expect(next.summary).toBe("Filters replaced.");
+    expect(next.units[0]!.items[1]!.note).toBe("Mine");
   });
 });

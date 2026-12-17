@@ -207,6 +207,11 @@ export function missingFromDraft(draft: AssistantDraft): string[] {
   if (draft.clientName.trim() === "") missing.push("the client's name");
   if (draft.units.length === 0) missing.push("which unit you worked on");
   if (draft.units.some((unit) => unit.items.length === 0)) missing.push("what you checked or did on each unit");
+  for (const unit of draft.units) {
+    for (const item of unit.items) {
+      if (item.result === "needs_work" && item.note.trim() === "") missing.push(`what work is needed for ${item.description}${unit.tag ? ` on ${unit.tag}` : ""}`);
+    }
+  }
   if (draft.description.trim() === "" && draft.summary.trim() === "") missing.push("a short description of the work");
   return missing;
 }
@@ -296,4 +301,82 @@ export function heardWakePhrase(heard: string): { woke: boolean; rest: string } 
 /** True when the technician asked it to stand by ("stand by", "go to sleep", "pause for a minute"). */
 export function isStandbyRequest(heard: string): boolean {
   return /\b(stand ?by|go to sleep|pause|hold on a (?:minute|sec))/i.test(heard) && heard.trim().split(/\s+/).length <= 8;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Write-up: the whole conversation turned into the report's own words (SP-11)
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** The most turns the write-up reads: a long job's whole conversation, with a ceiling on what one request can cost. */
+export const WRITE_UP_MAX_TURNS = 200;
+
+/** The work needed for one check found needing work, matched by the unit's tag (or type) and the check's wording. */
+export type WorkNeeded = { unit: string; item: string; note: string };
+
+/**
+ * What the write-up proposes from the whole conversation: the Summary the client reads first, the Description of work, the
+ * Recommended work, and what work is needed for each check marked Needs work. Empty text means "nothing was said about it".
+ */
+export type WriteUp = { summary: string; description: string; recommended: string[]; workNeeded: WorkNeeded[] };
+
+const longText = (value: unknown, max: number): string => {
+  if (typeof value !== "string") return "";
+  return value.replace(/\r\n?/g, "\n").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, max);
+};
+
+/** Reads the AI's write-up into something safe: wrong types dropped, text trimmed and cut to the editor's limits. Null with no shape. */
+export function readWriteUp(raw: unknown): WriteUp | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const input = raw as Record<string, unknown>;
+  const recommended = Array.isArray(input.recommended) ? input.recommended.map((line) => text(line, LIMITS.name)).filter((line): line is string => !!line).slice(0, LIMITS.recommended) : [];
+  const workNeeded: WorkNeeded[] = [];
+  if (Array.isArray(input.workNeeded)) {
+    for (const entry of input.workNeeded.slice(0, LIMITS.units * 10)) {
+      if (typeof entry !== "object" || entry === null) continue;
+      const record = entry as Record<string, unknown>;
+      const unit = text(record.unit, LIMITS.name);
+      const item = text(record.item, LIMITS.name);
+      const note = text(record.note, LIMITS.note);
+      if (unit !== undefined && item && note) workNeeded.push({ unit, item, note });
+    }
+  }
+  return { summary: longText(input.summary, LIMITS.summary), description: longText(input.description, LIMITS.description), recommended, workNeeded };
+}
+
+/**
+ * Keeps only what the technician said: a summary, description, recommended line or work-needed note holding a number nobody said is
+ * dropped (left as it was), so the write-up can never invent a reading, a size or a count.
+ */
+export function keepFaithfulWriteUp(writeUp: WriteUp, turns: AssistantTurn[], draft: AssistantDraft): WriteUp {
+  const known = knownNumbers(turns, draft);
+  const heard = (value: string) => isHeard(value, known);
+  return {
+    summary: heard(writeUp.summary) ? writeUp.summary : "",
+    description: heard(writeUp.description) ? writeUp.description : "",
+    recommended: writeUp.recommended.filter(heard),
+    workNeeded: writeUp.workNeeded.filter((entry) => heard(entry.note)),
+  };
+}
+
+/**
+ * Lays the write-up over the draft. A written summary and description replace the running ones (the write-up read the whole
+ * conversation, so it is the fuller account); a blank leaves the draft's own. Recommended lines are added once each. A work-needed
+ * note fills a needs-work check only where the technician has not written one.
+ */
+export function applyWriteUp(draft: AssistantDraft, writeUp: WriteUp): AssistantDraft {
+  const next: AssistantDraft = { ...draft, units: draft.units.map((unit) => ({ ...unit, items: unit.items.map((item) => ({ ...item })) })) };
+  if (writeUp.summary !== "") next.summary = writeUp.summary;
+  if (writeUp.description !== "") next.description = writeUp.description;
+  const lines = next.recommended.split("\n").filter((line) => line.trim() !== "");
+  for (const line of writeUp.recommended) {
+    if (lines.length >= LIMITS.recommended) break;
+    if (!lines.some((existing) => sameText(existing, line))) lines.push(line);
+  }
+  next.recommended = lines.join("\n");
+  for (const entry of writeUp.workNeeded) {
+    const unit = next.units.find((candidate) => sameText(candidate.tag, entry.unit)) ?? next.units.find((candidate) => sameText(candidate.type, entry.unit)) ?? (next.units.length === 1 ? next.units[0] : undefined);
+    const item = unit?.items.find((candidate) => sameText(candidate.description, entry.item));
+    if (item && item.result === "needs_work" && item.note.trim() === "") item.note = entry.note;
+  }
+  return next;
 }

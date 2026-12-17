@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { getContainer } from "@/composition";
 import { TECHNICAL_REPORTS_MODULE, canReport, hasModule } from "@/domain/technical-reports";
-import { ASSISTANT_EXHAUSTED_MESSAGE, ASSISTANT_SESSION_SECONDS, ASSISTANT_MAX_TURN_CHARS, ASSISTANT_MAX_TURNS, NAMEPLATE_MAX_BASE64, type AssistantDraft } from "@/domain/technical-reports/assistant";
+import { ASSISTANT_EXHAUSTED_MESSAGE, ASSISTANT_SESSION_SECONDS, ASSISTANT_MAX_TURN_CHARS, ASSISTANT_MAX_TURNS, NAMEPLATE_MAX_BASE64, WRITE_UP_MAX_TURNS, type AssistantDraft } from "@/domain/technical-reports/assistant";
 import { CHECKLIST_RESULTS, LIMITS, REPORT_KINDS } from "@/domain/technical-reports";
 
 export type AssistantStartState = { success: true; token: string; maxSessionSeconds: number; remainingSeconds: number } | { success: false; message: string };
@@ -69,6 +69,23 @@ export async function assistantTurnAction(input: unknown): Promise<AssistantTurn
   const answer = await container.assistantTurn(parsed.data.draft, parsed.data.turns);
   if (!answer.ok) return { success: false, message: "The assistant could not answer just now." };
   return { success: true, reply: answer.reply, draft: answer.draft };
+}
+
+export type WriteUpState = { success: true; draft: AssistantDraft; changed: boolean } | { success: false; message: string };
+
+/**
+ * Writes the report's Summary, Description of work, Recommended work and each needs-work check's work needed from the whole
+ * conversation (SP-11). Nothing is saved here: the screen saves the draft, and the technician reviews it before sending.
+ */
+export async function writeUpConversationAction(input: unknown): Promise<WriteUpState> {
+  const { container, message } = await allowed();
+  if (message) return { success: false, message };
+  const turns = z.array(z.object({ role: z.enum(["technician", "assistant"]), text: z.string().max(ASSISTANT_MAX_TURN_CHARS) })).min(1).max(WRITE_UP_MAX_TURNS);
+  const parsed = z.object({ draft: draftSchema, turns }).safeParse(input);
+  if (!parsed.success) return { success: false, message: "That could not be understood." };
+  const written = await container.writeUpConversation(parsed.data.draft, parsed.data.turns);
+  if (!written.ok) return { success: false, message: "The write-up isn't available right now. Your conversation is kept; write the summary in the editor." };
+  return { success: true, draft: written.draft, changed: written.changed };
 }
 
 /** The assistant's voice for one reply, as a base64 MP3. Only the words of the reply are sent to the voice service. */

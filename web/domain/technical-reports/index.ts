@@ -290,11 +290,20 @@ export function checklistProgress(items: readonly ChecklistItem[]): { answered: 
   return { answered: items.filter((item) => item.result !== null).length, total: items.length };
 }
 
+/**
+ * Checks marked Needs work that do not say what work is needed. On such a check the note is the "work needed" line the client reads,
+ * so it must be filled before the report goes out.
+ */
+export function workNeededMissing(items: readonly ChecklistItem[]): ChecklistItem[] {
+  return items.filter((item) => item.result === "needs_work" && (item.note ?? "").trim() === "");
+}
+
 export type SendCheck = { ok: true } | { ok: false; reasons: string[] };
 
 /**
  * What a report needs before it can be sent. A diagnostic or "other" report needs a description; a preventive maintenance
- * report needs at least one unit and an answer on every checklist item; a link sign-off needs the client's email.
+ * report needs at least one unit and an answer on every checklist item; every check marked Needs work says what work is needed;
+ * a link sign-off needs the client's email.
  */
 export function readyToSend(draft: ReportDraft, mode: SignoffMode): SendCheck {
   const reasons: string[] = [];
@@ -305,6 +314,10 @@ export function readyToSend(draft: ReportDraft, mode: SignoffMode): SendCheck {
       const { answered, total } = checklistProgress(unit.items);
       if (answered < total) reasons.push(`${unit.tag ?? unit.type}: ${total - answered} checklist item${total - answered === 1 ? "" : "s"} still unanswered.`);
     }
+  }
+  for (const unit of draft.units) {
+    const unexplained = workNeededMissing(unit.items);
+    if (unexplained.length > 0) reasons.push(`${unit.tag ?? unit.type}: say what work is needed for ${unexplained.map((item) => `"${item.description}"`).join(", ")}.`);
   }
   if (mode === "link" && !draft.clientEmail) reasons.push("Add the client's email to send a confirmation link.");
   return reasons.length === 0 ? { ok: true } : { ok: false, reasons };
@@ -461,3 +474,25 @@ export const TIDY_DAILY_LIMIT = 30;
 
 /** What a member is told when the day's allowance is used up. Their own words still save. */
 export const TIDY_EXHAUSTED_MESSAGE = `You've used today's ${TIDY_DAILY_LIMIT} tidy suggestions. Your own words still save fine. The allowance starts again tomorrow.`;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Sending by email (SP-13): the technician types who gets the report; no confirmation link
+
+/** How many addresses one report can be emailed to. */
+export const MAX_REPORT_RECIPIENTS = 5;
+
+export type RecipientsCheck = { ok: true; emails: string[] } | { ok: false; reason: string };
+
+/**
+ * The addresses a report is emailed to, typed by the technician: separated by commas, semicolons, spaces or new lines; repeats dropped
+ * (case ignored); one to five valid addresses.
+ */
+export function parseRecipients(typed: string): RecipientsCheck {
+  const parts = typed.split(/[\s,;]+/).map((part) => part.trim()).filter(Boolean);
+  if (parts.length === 0) return { ok: false, reason: "Type the client's email address." };
+  const bad = parts.find((part) => part.length > 254 || !EMAIL_SHAPE.test(part));
+  if (bad) return { ok: false, reason: `"${bad.slice(0, 60)}" is not an email address.` };
+  const emails = parts.filter((part, index) => parts.findIndex((other) => other.toLowerCase() === part.toLowerCase()) === index);
+  if (emails.length > MAX_REPORT_RECIPIENTS) return { ok: false, reason: `Send to up to ${MAX_REPORT_RECIPIENTS} addresses.` };
+  return { ok: true, emails };
+}

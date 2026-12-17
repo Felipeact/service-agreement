@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/shell/page-header";
 import { LinkButton } from "@/components/ui/link-button";
 import { StatusPill } from "@/components/ui/status-pill";
-import { SIGNOFF_MODES, STATUS_LABELS, formatReportNumber, readyToSend, type SignoffMode } from "@/domain/technical-reports";
-import { createVersionAction, resendConfirmLinkAction, sendReportAction } from "../_actions/report-lifecycle";
+import { STATUS_LABELS, formatReportNumber, readyToSend } from "@/domain/technical-reports";
+import { createVersionAction, emailReportAction, resendConfirmLinkAction, sendReportAction } from "../_actions/report-lifecycle";
+import { EmailAgain } from "../_components/email-again";
 import { redactReportAction } from "../_actions/redact";
 import { RedactForm } from "../_components/redact-form";
 import { removePhotoAction, uploadPhotoAction } from "../_actions/photos";
@@ -35,11 +36,8 @@ export default async function TechnicalReportPage({ params, searchParams }: Page
   const data = await loadReport(id);
   if (!data.enabled) return <ModuleOff />;
   if (!data.report) notFound();
-  const { report, photos, canEdit, canCorrect, canResend, canExport } = data;
-  const reasonsByMode = Object.fromEntries(SIGNOFF_MODES.map((mode) => {
-    const check = readyToSend(report, mode);
-    return [mode, check.ok ? [] : check.reasons];
-  })) as Record<SignoffMode, string[]>;
+  const { report, photos, canEdit, canCorrect, canResend, canExport, canEmail } = data;
+  const check = readyToSend(report, "none");
   return (
     <ScreenTransition>
       <div className="flex flex-col gap-4">
@@ -53,12 +51,15 @@ export default async function TechnicalReportPage({ params, searchParams }: Page
               <ReportEditor reportId={report.id} initial={valuesFromReport(report)} save={saveReportAction} tidy={tidyDescriptionAction} dictate={dictateAction} photos={{ items: photos, actions: { upload: uploadPhotoAction, remove: removePhotoAction } }} />
             </div>
             <div className={view === "send" ? "" : "max-lg:hidden"}>
-              <SendPanel reportId={report.id} reasonsByMode={reasonsByMode} send={sendReportAction} />
+              <SendPanel reportId={report.id} clientEmail={report.clientEmail} reasons={check.ok ? [] : check.reasons} send={sendReportAction} />
             </div>
           </>
         ) : (
           <>
             <ReportDetail report={report} photos={photos} />
+            <div className="flex">
+              <LinkButton href={`/technical-reports/${report.id}/preview`} prefetch={false} target="_blank" rel="noopener" variant="primary">View PDF</LinkButton>
+            </div>
             {canExport && (
               <div className="flex flex-col gap-2 sm:flex-row">
                 <LinkButton href={`/technical-reports/${report.id}/pdf`} prefetch={false}>Download PDF for your invoice</LinkButton>
@@ -66,6 +67,7 @@ export default async function TechnicalReportPage({ params, searchParams }: Page
                 <LinkButton href={`/technical-reports/${report.id}/export?format=csv`} prefetch={false}>Download CSV</LinkButton>
               </div>
             )}
+            {canEmail && <EmailAgain reportId={report.id} clientEmail={report.clientEmail} email={emailReportAction} />}
             {canResend && <ResendLinkButton reportId={report.id} resend={resendConfirmLinkAction} />}
             {canExport && <RedactForm reportId={report.id} redact={redactReportAction} />}
             {canCorrect && <CorrectionButton reportId={report.id} authorName={data.memberName} createVersion={createVersionAction} />}

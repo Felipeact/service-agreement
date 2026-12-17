@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FileText } from "lucide-react";
 import type { ReportPhoto, ReportRecord } from "@/application/ports";
 import { KIND_LABELS, checklistProgress, formatReportNumber } from "@/domain/technical-reports";
 
@@ -17,6 +18,7 @@ export function DraftSummary({ report, photos }: { report: ReportRecord; photos:
     { label: "Checklist", value: progress.total === 0 ? "No checks yet" : `${progress.answered} of ${progress.total} done` },
     { label: "Photos", value: String(photos.length) },
   ];
+  const needsWork = report.units.flatMap((unit) => unit.items.filter((item) => item.result === "needs_work").map((item) => ({ unit: unit.tag || unit.type, description: item.description, note: (item.note ?? "").trim() })));
   const meta = [report.siteAddress, workDay.format(new Date(`${report.workDate}T00:00:00Z`)), KIND_LABELS[report.kind]].filter(Boolean).join(" · ");
   return (
     <div className="flex flex-col gap-3.5 pb-24">
@@ -36,11 +38,34 @@ export function DraftSummary({ report, photos }: { report: ReportRecord; photos:
           </div>
         ))}
       </dl>
+      <a href={`/technical-reports/${report.id}/preview`} target="_blank" rel="noopener" className="inline-flex h-12 items-center justify-center gap-2 rounded-[14px] border border-hairline bg-surface text-[15px] font-semibold text-ink active:bg-board">
+        <FileText className="size-[18px]" aria-hidden="true" />
+        Preview PDF
+      </a>
       {(report.summary || report.description) && (
         <section className="rounded-panel border border-hairline bg-surface p-4 text-[15px] leading-normal">
           <h2 className="mb-1 font-bold">What you found and did</h2>
           {report.summary && <p>{report.summary}</p>}
           {report.description && <p className="mt-1 whitespace-pre-wrap text-ink-2">{report.description}</p>}
+        </section>
+      )}
+      {needsWork.length > 0 && (
+        <section aria-label="Needs work" className="rounded-panel border border-pill-sent-border bg-pill-sent/40 p-4 text-[15px] leading-normal">
+          <h2 className="mb-1.5 font-bold">Needs work</h2>
+          <ul className="flex flex-col gap-1.5">
+            {needsWork.map((entry, index) => (
+              <li key={index}>
+                <span className="font-semibold">{entry.unit}: {entry.description}</span>
+                <span className={`block ${entry.note ? "text-ink-2" : "font-medium text-danger"}`}>{entry.note || "Say what work is needed before sending."}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {report.recommendedWork.length > 0 && (
+        <section aria-label="Recommended work" className="rounded-panel border border-hairline bg-surface p-4 text-[15px] leading-normal">
+          <h2 className="mb-1 font-bold">Recommended work</h2>
+          <ul className="list-disc pl-5 text-ink-2">{report.recommendedWork.map((line, index) => <li key={index}>{line}</li>)}</ul>
         </section>
       )}
       <div className="fixed inset-x-0 bottom-0 z-20 flex gap-2.5 border-t border-hairline bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md">

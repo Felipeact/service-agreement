@@ -19,6 +19,8 @@ import {
   isEditable,
   isLinkExpired,
   readyToSend,
+  workNeededMissing,
+  parseRecipients,
   reportCsv,
   statusAfterSend,
   validateReportDraft,
@@ -186,6 +188,23 @@ describe("readyToSend", () => {
 
   test("a preventive maintenance report with no unit is refused", () => {
     expect(readyToSend(draft({ units: [] }), "none")).toMatchObject({ ok: false });
+  });
+
+  test("a check marked Needs work must say what work is needed, on any type of report", () => {
+    const vague = unit({ items: [{ description: "Belt", result: "needs_work", note: null }, { description: "Filters", result: "needs_work", note: "  " }] });
+    expect(readyToSend(draft({ units: [vague] }), "none")).toEqual({ ok: false, reasons: ['RTU-3: say what work is needed for "Belt", "Filters".'] });
+    expect(readyToSend(draft({ kind: "diagnostic", units: [vague] }), "none")).toMatchObject({ ok: false });
+    const explained = unit({ items: [{ description: "Belt", result: "needs_work", note: "Replace the cracked supply fan belt" }] });
+    expect(readyToSend(draft({ units: [explained] }), "none")).toEqual({ ok: true });
+  });
+
+  test("workNeededMissing lists only needs-work checks with no note", () => {
+    const items = [
+      { description: "A", result: "needs_work" as const, note: null },
+      { description: "B", result: "needs_work" as const, note: "Replace" },
+      { description: "C", result: "done" as const, note: null },
+    ];
+    expect(workNeededMissing(items).map((item) => item.description)).toEqual(["A"]);
   });
 
   test("a link sign-off needs the client's email; the other modes do not", () => {
@@ -359,5 +378,18 @@ describe("tidy allowance", () => {
     expect(TIDY_DAILY_LIMIT).toBe(30);
     expect(TIDY_EXHAUSTED_MESSAGE).toContain("30");
     expect(TIDY_EXHAUSTED_MESSAGE).toContain("Your own words still save fine");
+  });
+});
+
+describe("parseRecipients (SP-13)", () => {
+  test("takes one or more typed addresses, any separator, repeats dropped", () => {
+    expect(parseRecipients(" dana@tidewater.example ")).toEqual({ ok: true, emails: ["dana@tidewater.example"] });
+    expect(parseRecipients("a@x.example, b@x.example;A@x.example\nc@x.example")).toEqual({ ok: true, emails: ["a@x.example", "b@x.example", "c@x.example"] });
+  });
+
+  test("refuses nothing typed, a non-address and more than five", () => {
+    expect(parseRecipients("  ")).toMatchObject({ ok: false });
+    expect(parseRecipients("a@x.example, dana")).toEqual({ ok: false, reason: '"dana" is not an email address.' });
+    expect(parseRecipients(["a", "b", "c", "d", "e", "f"].map((name) => `${name}@x.example`).join(","))).toMatchObject({ ok: false });
   });
 });

@@ -24,7 +24,7 @@ export function ReportDetail({ report, photos = [] }: { report: ReportRecord; ph
               {unit.items.map((item, itemIndex) => (
                 <li key={itemIndex} className="flex flex-col gap-0.5">
                   <span>{item.description} <strong className="font-semibold">· {item.result ? RESULT_TEXT[item.result] : "Not answered"}</strong></span>
-                  {item.note && <span className="text-label-sm text-ink-2">{item.note}</span>}
+                  {item.note && <span className="text-label-sm text-ink-2">{item.result === "needs_work" ? `Work needed: ${item.note}` : item.note}</span>}
                 </li>
               ))}
             </ul>
