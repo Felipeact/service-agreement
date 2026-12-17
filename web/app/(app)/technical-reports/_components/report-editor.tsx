@@ -22,6 +22,7 @@ import { DictationButton } from "./dictation-button";
 import type { DictationState } from "../_actions/dictate";
 import type { TidyState } from "../_actions/tidy-description";
 import { ContractPicker, type ContractActions } from "./contract-picker";
+import { toPayload } from "./state";
 import { checkDraft, clearDraft, fingerprint, isOfflineFailure, readDraft, writeDraft, type LocalDraft } from "@/lib/offline-draft";
 
 const RESULT_LABELS: Record<ChecklistResult, string> = { done: "Done", not_done: "Not done", needs_work: "Needs work", na: "Not applicable" };
@@ -67,29 +68,6 @@ type Props = {
   /** The saved photos of this report and the actions to change them. Photos need a saved unit, so a new report has none. */
   photos?: { items: ReportPhoto[]; actions: PhotoActions };
 };
-
-const orNull = (value: string) => (value.trim() === "" ? null : value.trim());
-
-function toPayload(values: EditorValues): SaveReportPayload {
-  return {
-    kind: values.kind,
-    workDate: values.workDate,
-    clientName: values.clientName,
-    siteAddress: orNull(values.siteAddress),
-    clientEmail: orNull(values.clientEmail),
-    summary: values.summary,
-    description: values.description,
-    recommendedWork: values.recommended.split("\n").map((line) => line.trim()).filter((line) => line !== ""),
-    authorName: values.authorName,
-    customerId: values.customerId || null,
-    siteId: values.siteId || null,
-    agreementId: values.agreementId || null,
-    units: values.units.map((unit) => ({
-      id: unit.id ?? null, tag: orNull(unit.tag), type: unit.type, model: orNull(unit.model), serial: orNull(unit.serial), assetId: unit.assetId,
-      items: unit.items.map((item) => ({ description: item.description, result: item.result, note: orNull(item.note) })),
-    })),
-  };
-}
 
 /** One unit's checklist; its own component because each unit owns a nested field array. */
 function ChecklistFields({ control, register, unitIndex }: { control: Control<EditorValues>; register: UseFormRegister<EditorValues>; unitIndex: number }) {
@@ -355,7 +333,7 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate
       )}
 
       {/* Below 1024px the step's buttons stay on screen at the bottom, clear of the home indicator, like an app's toolbar (SP-10). */}
-      <div className="flex items-center gap-2 border-hairline sm:justify-between max-lg:sticky max-lg:bottom-0 max-lg:z-20 max-lg:-mx-4 max-lg:border-t max-lg:bg-surface/95 max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-lg:backdrop-blur-md md:max-lg:-mx-6 md:max-lg:px-6 [&>button]:max-sm:flex-1">
+      <div className="flex items-center gap-2 border-hairline sm:justify-between max-lg:sticky max-lg:bottom-0 max-lg:z-20 max-lg:-mx-4 max-lg:border-t max-lg:bg-surface/95 max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-lg:backdrop-blur-md md:max-lg:-mx-6 md:max-lg:px-6 [&>button]:max-sm:flex-[2] max-lg:[&_button]:h-[52px] max-lg:[&_button]:rounded-[14px] max-lg:[&_button]:text-[16px]">
         <div className="flex gap-2">
           {step === 0 ? <Button type="button" onClick={() => router.back()} disabled={isSaving}>Cancel</Button> : <Button type="button" onClick={() => goTo(step - 1)} disabled={isSaving}>Back</Button>}
           {step < LAST_STEP && <Button type="submit" variant="ghost" disabled={isSaving}>{isSaving ? "Saving…" : "Save draft"}</Button>}

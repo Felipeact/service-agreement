@@ -6,11 +6,12 @@ import { LinkButton } from "@/components/ui/link-button";
 import { BadgeCheck, ClipboardList, Clock, Download, FilePen } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { KIND_LABELS } from "@/domain/technical-reports";
-import { REPORTS_PER_PAGE, REPORT_TABS, TAB_LABELS, authorsOf, filterQuery, filterReports, groupByDay, monthTotals, pageOf, tabCounts, type ReportFilter } from "@/domain/technical-reports/list";
+import { DESKTOP_TABS, PHONE_TABS, PHONE_TAB_LABELS, REPORTS_PER_PAGE, TAB_LABELS, authorsOf, filterQuery, filterReports, groupByDay, monthTotals, pageOf, tabCounts, type ReportFilter } from "@/domain/technical-reports/list";
 import { ReportCards } from "./report-cards";
 import { ReportTable } from "./report-table";
 import { ReportFilters, type ActiveFilter } from "./report-filters";
 import { InstallAppBanner } from "@/components/shell/install-app";
+import { PhoneLeftovers } from "./phone-leftovers";
 
 /** The module is not on for this company: no data, a plain way to ask for it. */
 export function ModuleOff() {
@@ -54,9 +55,9 @@ function MonthCards({ reports, today }: { reports: ReportSummary[]; today: strin
     { label: "Drafts", value: totals.drafts, href: listHref({ ...month, tab: "draft" }, {}), icon: FilePen, tone: "bg-board text-ink-nav" },
   ];
   return (
-    <ul aria-label="This month" className="grid grid-cols-2 gap-3 max-md:-mx-4 max-md:flex max-md:snap-x max-md:scroll-px-4 max-md:overflow-x-auto max-md:px-4 max-md:pb-1 max-md:[scrollbar-width:none] lg:grid-cols-4">
+    <ul aria-label="This month" className="grid grid-cols-4 gap-3 max-lg:hidden">
       {cards.map(({ label, value, href, icon: Icon, tone }) => (
-        <li key={label} className="max-md:w-[44%] max-md:shrink-0 max-md:snap-start">
+        <li key={label}>
           <Link href={href} className="flex h-full items-start justify-between gap-2 rounded-card border border-hairline bg-surface p-4 shadow-card transition-colors hover:border-line-strong">
             <span className="flex flex-col">
               <span className="text-label-sm font-medium text-ink-2">{label}</span>
@@ -67,6 +68,45 @@ function MonthCards({ reports, today }: { reports: ReportSummary[]; today: strin
         </li>
       ))}
     </ul>
+  );
+}
+
+/** This month on a phone (SP-10 mockup): small chips that scroll sideways, each opening the list narrowed to what it counts. */
+function MonthChips({ reports, today }: { reports: ReportSummary[]; today: string }) {
+  const totals = monthTotals(reports, today);
+  const month = { from: `${today.slice(0, 7)}-01`, to: today, q: "", kind: null, author: null, page: 1 };
+  const chips = [
+    { label: "this month", value: totals.month, tab: "all" as const, tone: "border-hairline bg-surface text-ink" },
+    { label: "signed", value: totals.signed, tab: "signed" as const, tone: "border-pill-completed-border bg-pill-completed text-pill-completed-ink" },
+    { label: "awaiting", value: totals.awaiting, tab: "awaiting" as const, tone: "border-pill-sent-border bg-pill-sent text-pill-sent-ink" },
+    { label: totals.drafts === 1 ? "draft" : "drafts", value: totals.drafts, tab: "draft" as const, tone: "border-hairline bg-surface text-ink" },
+  ];
+  return (
+    <ul aria-label="This month" className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] lg:hidden">
+      {chips.map((chip) => (
+        <li key={chip.label} className="shrink-0">
+          <Link href={listHref({ ...month, tab: chip.tab }, {})} className={`inline-flex min-h-11 items-center gap-1 rounded-full border px-3.5 text-body-md ${chip.tone}`}>
+            <span className="font-bold tabular-nums">{chip.value}</span> {chip.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The status control on a phone (SP-10 mockup): four segments that fit the width, All, Drafts, Awaiting and Done. */
+function PhoneTabs({ filter }: { filter: ReportFilter }) {
+  return (
+    <nav aria-label="Report status" className="grid grid-cols-4 gap-0.5 rounded-control bg-board p-[3px] lg:hidden">
+      {PHONE_TABS.map((tab) => {
+        const isOn = filter.tab === tab || (tab === "done" && (filter.tab === "signed" || filter.tab === "sent"));
+        return (
+          <Link key={tab} href={listHref(filter, { tab })} replace scroll={false} aria-current={isOn ? "page" : undefined} className={`inline-flex min-h-11 items-center justify-center rounded-[9px] text-body-md font-semibold ${isOn ? "bg-surface text-ink shadow-card" : "text-ink-2"}`}>
+            {PHONE_TAB_LABELS[tab]}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 
@@ -112,21 +152,23 @@ export function ReportListView({ reports, filter, canCreate, canManage = false, 
   const query = filterQuery(filter);
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader
-        title="Field Reports"
-        subtitle={canManage ? "Review field reports, track client sign-offs and download PDFs." : "What was done on site, ready to send."}
-        action={
-          canManage && reports.length > 0 ? (
-            <a href={`/technical-reports/export.csv${query ? `?${query}` : ""}`} download className={buttonClass("secondary")}>
-              <Download aria-hidden="true" className="size-4" />Export CSV
-            </a>
-          ) : undefined
-        }
-      />
-      {canCreate && <InstallAppBanner />}
+      <div className="max-lg:hidden">
+        <PageHeader
+          title="Field Reports"
+          subtitle={canManage ? "Review field reports, track client sign-offs and download PDFs." : "What was done on site, ready to send."}
+          action={
+            canManage && reports.length > 0 ? (
+              <a href={`/technical-reports/export.csv${query ? `?${query}` : ""}`} download className={buttonClass("secondary")}>
+                <Download aria-hidden="true" className="size-4" />Export CSV
+              </a>
+            ) : undefined
+          }
+        />
+      </div>
+      {canCreate && <div className="max-lg:hidden"><InstallAppBanner /></div>}
       {reports.length > 0 && <MonthCards reports={reports} today={today} />}
-      <nav aria-label="Report status" className="-mb-px flex gap-1 overflow-x-auto border-b border-hairline">
-        {REPORT_TABS.map((tab) => (
+      <nav aria-label="Report status" className="-mb-px flex gap-1 overflow-x-auto border-b border-hairline max-lg:hidden">
+        {DESKTOP_TABS.map((tab) => (
           <Link key={tab} href={listHref(filter, { tab })} aria-current={filter.tab === tab ? "page" : undefined} className={`inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-body-md font-semibold ${filter.tab === tab ? "border-action text-action" : "border-transparent text-ink-nav hover:text-ink"}`}>
             {TAB_LABELS[tab]}
             <span className="rounded-full bg-board px-2 text-label-sm text-ink-2">{counts[tab]}</span>
@@ -135,6 +177,10 @@ export function ReportListView({ reports, filter, canCreate, canManage = false, 
       </nav>
 
       <ReportFilters filter={filter} authors={authors} canManage={canManage} active={activeFilters(filter)} clearHref={listHref(filter, { q: "", kind: null, author: null, from: null, to: null })} />
+      {/* Phone order, as in the mockup: search, the status segments, this month, then what is left on the phone. */}
+      <PhoneTabs filter={filter} />
+      {reports.length > 0 && <MonthChips reports={reports} today={today} />}
+      {canCreate && <PhoneLeftovers />}
 
       {reports.length === 0 ? (
         <EmptyPanel title="No reports yet" text="Write the first report after your next job. Talk to the assistant, or start one by hand.">
@@ -154,7 +200,7 @@ export function ReportListView({ reports, filter, canCreate, canManage = false, 
         </>
       )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <p className="text-label-sm text-ink-2 sm:mr-auto">
+        <p className="text-label-sm text-ink-2 max-lg:sr-only sm:mr-auto">
           {shown.length === 0 ? `0 of ${reports.length}` : `${(current.page - 1) * REPORTS_PER_PAGE + 1}–${(current.page - 1) * REPORTS_PER_PAGE + current.rows.length} of ${shown.length}`} {shown.length === 1 ? "report" : "reports"}
           {shown.length !== reports.length ? ` (${reports.length} in all)` : ""}. {canManage ? "You see every report in the company." : "You see only your own reports."}
         </p>

@@ -17,6 +17,17 @@ describe("assistant session store", () => {
     expect(isWorthResuming(loaded!)).toBe(true);
   });
 
+  test("remembers which draft report the conversation is saved as, and ignores an id that is not one", () => {
+    const storage = memory();
+    const id = "0d6c3f5e-9a51-4c51-8e6b-6f2f3b1b0a11";
+    saveSession(storage, blankAssistantDraft(), turns, 1000, id);
+    expect(loadSession(storage, 2000)?.reportId).toBe(id);
+    saveSession(storage, blankAssistantDraft(), turns, 1000);
+    expect(loadSession(storage, 2000)?.reportId).toBeUndefined();
+    storage.setItem("sp-assistant-session", JSON.stringify({ savedAt: 1000, draft: blankAssistantDraft(), turns, reportId: "../x" }));
+    expect(loadSession(storage, 2000)?.reportId).toBeUndefined();
+  });
+
   test("forgets a session that is old, from the future, malformed, or cleared", () => {
     const storage = memory();
     saveSession(storage, blankAssistantDraft(), turns, 1000);

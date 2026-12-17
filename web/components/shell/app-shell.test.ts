@@ -66,6 +66,13 @@ describe("Field Reports as an app below 1024px (SP-10)", () => {
     expect(out).toMatch(/sticky top-0 z-30 flex h-16 items-center gap-2 max-lg:hidden/);
   });
 
+  test("Me is its own tab screen with a large title, as in the approved mockup", () => {
+    const me = render("/technical-reports/me");
+    const tabs = me.slice(me.indexOf('<nav aria-label="App"'));
+    expect(tag(tabs, /<a [^>]*aria-current="page"[^>]*>/)).toContain('href="/technical-reports/me"');
+    expect(me).toMatch(/text-\[30px\][^>]*>Me</);
+  });
+
   test("a report and the typed form are full screen: a back arrow, no tab bar", () => {
     const report = render("/technical-reports/0d6c3f5e-9a51-4c51-8e6b-6f2f3b1b0a11");
     expect(report).not.toContain('aria-label="App"');

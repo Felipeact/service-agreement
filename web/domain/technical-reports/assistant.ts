@@ -219,6 +219,15 @@ export function isEcho(heard: string, lastReply: string): boolean {
   return a.length >= 6 && b.includes(a);
 }
 
+/**
+ * True when what the microphone picks up while the assistant speaks is the technician talking over it: at least two words that are
+ * not the assistant's own reply coming back through the speaker. A cough, a compressor starting or the echo does not stop it.
+ */
+export function isBargeIn(heard: string, lastReply: string): boolean {
+  const words = heard.trim().split(/\s+/).filter((word) => /[a-z0-9]/i.test(word));
+  return words.length >= 2 && !isEcho(heard, lastReply);
+}
+
 /** What a nameplate photo gave, as proposed text. An empty string means it could not be read; it is never guessed. */
 export type Nameplate = { make: string; model: string; serial: string };
 

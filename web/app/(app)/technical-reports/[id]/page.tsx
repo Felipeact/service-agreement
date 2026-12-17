@@ -18,13 +18,19 @@ import { SendPanel } from "../_components/send-panel";
 import { ModuleOff } from "../_components/list-view";
 import { ReportDetail } from "../_components/report-detail";
 import { ReportEditor } from "../_components/report-editor";
+import { DraftSummary } from "../_components/draft-summary";
 import { valuesFromReport } from "../_components/state";
 import { loadReport } from "../_data-access/reports";
 
 export const metadata: Metadata = { title: "Field report" };
 
-export default async function TechnicalReportPage({ params }: { params: Promise<{ id: string }> }) {
+/**
+ * One report. A draft opens with the editor and the send panel on a desktop; on a phone it opens as a summary with Edit and Send report
+ * pinned at the bottom, each opening its own screen (`?view=edit`, `?view=send`), as in the approved mockup (SP-10).
+ */
+export default async function TechnicalReportPage({ params, searchParams }: PageProps<"/technical-reports/[id]">) {
   const { id } = await params;
+  const { view } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const data = await loadReport(id);
   if (!data.enabled) return <ModuleOff />;
@@ -37,11 +43,18 @@ export default async function TechnicalReportPage({ params }: { params: Promise<
   return (
     <ScreenTransition>
       <div className="flex flex-col gap-4">
-        <PageHeader title={formatReportNumber(report.number)} badge={<StatusPill label={STATUS_LABELS[report.status]} tone={report.status === "draft" ? "attention" : "neutral"} />} subtitle={report.clientName} />
+        <div className={canEdit && view !== "edit" && view !== "send" ? "max-lg:hidden" : ""}>
+          <PageHeader title={formatReportNumber(report.number)} badge={<StatusPill label={STATUS_LABELS[report.status]} tone={report.status === "draft" ? "attention" : "neutral"} />} subtitle={report.clientName} />
+        </div>
         {canEdit ? (
           <>
-            <ReportEditor reportId={report.id} initial={valuesFromReport(report)} save={saveReportAction} tidy={tidyDescriptionAction} dictate={dictateAction} photos={{ items: photos, actions: { upload: uploadPhotoAction, remove: removePhotoAction } }} />
-            <SendPanel reportId={report.id} reasonsByMode={reasonsByMode} send={sendReportAction} />
+            {view !== "edit" && view !== "send" && <div className="lg:hidden"><DraftSummary report={report} photos={photos} /></div>}
+            <div className={view === "edit" ? "" : "max-lg:hidden"}>
+              <ReportEditor reportId={report.id} initial={valuesFromReport(report)} save={saveReportAction} tidy={tidyDescriptionAction} dictate={dictateAction} photos={{ items: photos, actions: { upload: uploadPhotoAction, remove: removePhotoAction } }} />
+            </div>
+            <div className={view === "send" ? "" : "max-lg:hidden"}>
+              <SendPanel reportId={report.id} reasonsByMode={reasonsByMode} send={sendReportAction} />
+            </div>
           </>
         ) : (
           <>

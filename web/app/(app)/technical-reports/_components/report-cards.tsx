@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { ChevronRight, ClipboardCheck, FilePen, Send } from "lucide-react";
+import { ClipboardCheck, FilePen, Send } from "lucide-react";
 import type { ReportSummary } from "@/application/ports";
-import { StatusPill } from "@/components/ui/status-pill";
 import { KIND_LABELS, STATUS_LABELS, formatReportNumber, type ReportStatus } from "@/domain/technical-reports";
 import type { DayGroup } from "@/domain/technical-reports/list";
 
@@ -13,6 +12,9 @@ const STATUS_LOOK: Record<ReportStatus, { icon: typeof FilePen; tone: string }> 
   signed_on_site: { icon: ClipboardCheck, tone: "bg-pill-completed text-pill-completed-ink" },
   confirmed: { icon: ClipboardCheck, tone: "bg-pill-completed text-pill-completed-ink" },
 };
+
+/** The pill's word on a card, short enough to sit beside the client's name (the full status is in the card's label). */
+const SHORT_STATUS: Record<ReportStatus, string> = { draft: "Draft", sent: "Sent", awaiting_confirmation: "Awaiting", signed_on_site: "Signed", confirmed: "Confirmed" };
 
 /**
  * The reports on a phone (SP-10): cards grouped by work day, newest first, each one tap to open. Presentational; the list view groups
@@ -40,10 +42,9 @@ export function ReportCards({ groups }: { groups: DayGroup<ReportSummary>[] }) {
                     <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-control ${look.tone}`}><Mark className="size-5" /></span>
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="truncate text-[15px] font-bold text-ink">{report.clientName}</span>
-                      <span className="truncate text-body-md text-ink-2">{[number, KIND_LABELS[report.kind], `${report.unitCount} ${report.unitCount === 1 ? "unit" : "units"}`].join(" · ")}</span>
-                      <span className="pt-0.5"><StatusPill label={STATUS_LABELS[report.status]} tone={report.status === "draft" ? "attention" : "neutral"} /></span>
+                      <span className="truncate text-body-md text-ink-2">{[number, `${report.unitCount} ${report.unitCount === 1 ? "unit" : "units"}`, KIND_LABELS[report.kind]].join(" · ")}</span>
                     </span>
-                    <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-ink-2" />
+                    <span className={`shrink-0 rounded-full px-2 py-1 text-label-sm leading-4 font-semibold ${look.tone}`}>{SHORT_STATUS[report.status]}</span>
                   </Link>
                 </li>
               );
