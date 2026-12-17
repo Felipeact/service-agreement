@@ -54,7 +54,7 @@ export function makeTransitionContract(contracts: ContractRepository) {
   };
 }
 
-export { makeRequestSignInLink, type SignInLinkResult } from "./sign-in";
+export { makeRequestSignInLink, makeVerifySignInCode, type SignInLinkResult } from "./sign-in";
 export { makeReadImport, outcomeOf, type ReadImportResult } from "./read-import";
 export { makeGenerateServiceLines, type GenerateServiceLinesResult } from "./generate-service-lines";
 export { makeAskAssistant, type AskAssistantResult } from "./ask-assistant";

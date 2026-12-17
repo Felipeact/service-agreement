@@ -1,12 +1,34 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { getContainer } from "@/composition";
-import type { LoginState } from "./state";
+import { acceptInvitationsAfterSignIn } from "./accept-invitations";
+import type { CodeState, LoginState } from "./state";
+
+const HOME_PATH = "/pipeline";
+
+function field(formData: FormData, name: string): string {
+  const value = formData.get(name);
+  return typeof value === "string" ? value : "";
+}
 
 export async function requestSignInLinkAction(_previous: LoginState, formData: FormData): Promise<LoginState> {
-  const value = formData.get("email");
-  const email = typeof value === "string" ? value : "";
+  const email = field(formData, "email");
   const { requestSignInLink } = await getContainer();
   const result = await requestSignInLink(email);
   return result.ok ? { status: "sent", email: result.email } : { status: result.code, email };
+}
+
+/**
+ * Signs in with the code from the sign-in email, in this browser. A phone often opens the email's link in another browser
+ * (the mail app's own, or Safari instead of the installed Field Reports app), which signs in there and leaves this one on the
+ * email form (SP-9); the code keeps the session where the person asked for it. Home is `/pipeline`, which sends a technician
+ * on to their reports, the same as the link.
+ */
+export async function verifySignInCodeAction(_previous: CodeState, formData: FormData): Promise<CodeState> {
+  const { verifySignInCode, acceptInvitations } = await getContainer();
+  const result = await verifySignInCode(field(formData, "email"), field(formData, "code"));
+  if (!result.ok) return { status: result.code };
+  await acceptInvitationsAfterSignIn(acceptInvitations);
+  redirect(HOME_PATH);
 }

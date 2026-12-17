@@ -62,10 +62,18 @@ export type MagicLinkResult = { ok: true } | { ok: false; code: "rate_limited" |
 
 export type EmailLinkResult = { ok: true } | { ok: false; code: "invalid_link" };
 
+/** A wrong, used or expired code is `invalid_code`; Supabase also limits how many codes can be tried. */
+export type EmailCodeResult = { ok: true } | { ok: false; code: "invalid_code" | "rate_limited" | "unavailable" };
+
 export interface AuthGateway {
   requestMagicLink(email: string): Promise<MagicLinkResult>;
   /** Exchanges the `token_hash` from the sign-in email for a session. */
   verifyEmailLink(tokenHash: string): Promise<EmailLinkResult>;
+  /**
+   * Exchanges the code from the same sign-in email for a session, in the browser that asked for it. The link signs in
+   * whichever browser opens it, which on a phone is often not the one the person started in (SP-9).
+   */
+  verifyEmailCode(email: string, code: string): Promise<EmailCodeResult>;
   /** Ends this browser's session only. */
   signOut(): Promise<void>;
 }

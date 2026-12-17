@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { isEmailAddress } from "@/domain/email";
 import { domainSchema, text } from "@/lib/forms/domain-schema";
 import { requestSignInLinkAction } from "./actions";
+import { CodeForm } from "./code-form";
 import { LoginFields } from "./login-fields";
 import { INITIAL_LOGIN_STATE, type LoginState } from "./state";
 
@@ -28,5 +29,10 @@ export function LoginForm({ linkInvalid }: { linkInvalid: boolean }) {
     (_errors) => setRefused(form.getValues("email")),
   );
   const shown: LoginState = refused !== null ? { status: "invalid_email", email: refused } : state;
-  return <LoginFields state={shown} pending={actionPending || transitionPending} linkInvalid={linkInvalid} onSubmit={onSubmit} register={form.register} />;
+  return (
+    <>
+      <LoginFields state={shown} pending={actionPending || transitionPending} linkInvalid={linkInvalid} onSubmit={onSubmit} register={form.register} />
+      {state.status === "sent" && refused === null && <CodeForm key={state.email} email={state.email} />}
+    </>
+  );
 }
