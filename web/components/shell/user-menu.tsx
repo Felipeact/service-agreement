@@ -5,6 +5,7 @@ import { ChevronDownIcon, CreditCardIcon, LogOutIcon, SettingsIcon, UsersIcon } 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { initialsOf } from "@/lib/initials";
 import { clearAllDrafts } from "@/lib/offline-draft";
+import { clearInterview } from "@/lib/offline-interview-store";
 import { roleLabel } from "./sidebar-account";
 
 const ITEM = "flex min-h-9 cursor-pointer items-center gap-2 rounded-control px-2 text-body-md text-ink outline-none data-[highlighted]:bg-board";
@@ -60,7 +61,7 @@ export function UserMenu({ email, role, orgName, canManageBilling, signOut }: { 
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator className="bg-hairline" />
-        <form action={signOut} onSubmit={() => clearAllDrafts(window.localStorage)}>
+        <form action={signOut} onSubmit={() => { clearAllDrafts(window.localStorage); void clearInterview(); }}>
           <button type="submit" className={`${ITEM} w-full text-left`}>
             <LogOutIcon aria-hidden="true" className="size-4 text-ink-2" />
             Sign out

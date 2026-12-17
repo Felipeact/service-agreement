@@ -24,11 +24,17 @@ describe("Field Reports app manifest", () => {
     expect((manifest.shortcuts ?? []).map((shortcut) => shortcut.url)).toEqual(["/technical-reports/new", "/technical-reports/assistant?mode=hands-free"]);
   });
 
-  test("the service worker only answers page loads that fail, and caches nothing but the offline page and its icon", () => {
+  test("the service worker keeps only public files: the offline page, its icon, the cookie-less offline interview and build files", () => {
     const worker = readFileSync(publicFile("sw.js"), "utf8");
-    expect(worker).toContain('event.request.mode !== "navigate"');
+    expect(worker).toContain('request.mode !== "navigate"');
     expect(worker).toContain('const PRECACHE = [OFFLINE_URL, "/pwa/icon-192.png"]');
-    expect(worker).not.toMatch(/cache\.put|\.put\(/);
+    expect(worker).toContain('const SHELL_URL = "/field-reports-offline"');
+    // The offline interview is always fetched without cookies, so a signed-in phone never stores anything of the member's.
+    expect(worker).toMatch(/fetch\(SHELL_URL, \{ credentials: "omit"/);
+    // Only two things are ever written: the offline interview, and requests under /_next/static/.
+    const writes = worker.match(/cache\.put\([^,]+/g) ?? [];
+    expect(writes.sort()).toEqual(["cache.put(SHELL_URL", "cache.put(file", "cache.put(request"].sort());
+    expect(worker).toMatch(/if \(url\.pathname\.startsWith\(STATIC_PREFIX\)\) \{[\s\S]*?cache\.put\(request/);
     expect(existsSync(publicFile("offline.html"))).toBe(true);
   });
 });

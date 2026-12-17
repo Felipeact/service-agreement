@@ -6,6 +6,8 @@ import { AssistantSession } from "../_components/assistant-session";
 import { reportContext } from "../_data-access/reports";
 import { assistantTurnAction, endAssistantAction, readNameplateAction, speakAssistantAction, startAssistantAction } from "../_actions/assistant";
 import { blankValues } from "../_components/state";
+import { OfflineCatchUp } from "../_components/offline-catch-up";
+import { dictateAction } from "../_actions/dictate";
 
 export const metadata: Metadata = { title: "Field assistant" };
 
@@ -15,7 +17,12 @@ export default async function FieldAssistantPage({ searchParams }: PageProps<"/t
   const { member, enabled } = await reportContext();
   if (!enabled) return <ModuleOff />;
   if (!canReport(member.role, "create", true)) redirect("/technical-reports");
+  const blank = blankValues(member.email);
   return (
-    <AssistantSession blank={blankValues(member.email)} isHandsFree={mode === "hands-free"} start={startAssistantAction} turn={assistantTurnAction} speak={speakAssistantAction} readPlate={readNameplateAction} end={endAssistantAction} />
+    <>
+      {/* Answers recorded with no signal (SP-8) are offered first, so they are never left behind on the phone. */}
+      <OfflineCatchUp blank={blank} dictate={dictateAction} turn={assistantTurnAction} readPlate={readNameplateAction} />
+      <AssistantSession blank={blank} isHandsFree={mode === "hands-free"} start={startAssistantAction} turn={assistantTurnAction} speak={speakAssistantAction} readPlate={readNameplateAction} end={endAssistantAction} />
+    </>
   );
 }

@@ -17,6 +17,7 @@
   p { margin: 0; color: #475569; font-size: 15px; }
   a { display: flex; min-height: 48px; align-items: center; justify-content: center; border-radius: 12px; background: #2563eb; color: #fff;
     font-weight: 600; text-decoration: none; }
+  a.quiet { background: #fff; color: #2563eb; border: 1px solid #cbd5e1; }
   a:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
 </style>
 </head>
@@ -26,7 +27,8 @@
   <h1>No signal right now</h1>
   <p>Field Reports needs a connection to open a page.</p>
   <p>A report you were typing stays on this phone and uploads when you are back online. Nothing is lost.</p>
-  <a href="/technical-reports">Try again</a>
+  <a href="/field-reports-offline">Record a report offline</a>
+  <a href="/technical-reports" class="quiet">Try again</a>
 </main>
 </body>
 </html>

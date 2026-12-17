@@ -6,6 +6,7 @@ import { Camera, Hand, Keyboard, Mic, RotateCcw } from "lucide-react";
 import { ASSISTANT_NAME } from "@/domain/technical-reports/assistant";
 import { readDraft } from "@/lib/offline-draft";
 import { isWorthResuming, loadSession } from "@/lib/assistant-session-store";
+import { listAnswers } from "@/lib/offline-interview-store";
 
 /** Where each way of writing a report starts. The assistant reads `mode`; the editor opens with `by=typing`. */
 export const NEW_REPORT_ROUTES = {
@@ -13,6 +14,9 @@ export const NEW_REPORT_ROUTES = {
   camera: "/technical-reports/assistant",
   typing: "/technical-reports/new?by=typing",
 } as const;
+
+/** Where answers recorded with no signal are turned into a draft (SP-8). */
+const OFFLINE_CATCH_UP_HREF = "/technical-reports/assistant?catch-up=1";
 
 type Choice = { href: string; icon: ReactNode; title: string; text: string; points: string[]; isMain?: boolean };
 
@@ -47,6 +51,7 @@ const CHOICES: Choice[] = [
  */
 export function NewReportChoice() {
   const [unsaved, setUnsaved] = useState<{ typed: boolean; talked: boolean }>({ typed: false, talked: false });
+  const [hasOfflineAnswers, setHasOfflineAnswers] = useState(false);
 
   // Browser storage can only be read after hydration, so what was left on the phone arrives in an effect.
   useEffect(() => {
@@ -54,10 +59,21 @@ export function NewReportChoice() {
     const session = loadSession(window.localStorage, now);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setUnsaved({ typed: readDraft(window.localStorage, null, now) !== null, talked: Boolean(session && isWorthResuming(session)) });
+    void listAnswers(now).then((answers) => setHasOfflineAnswers(answers.length > 0));
   }, []);
 
   return (
     <div className="flex flex-col gap-4">
+      {hasOfflineAnswers && (
+        <div role="region" aria-label="Answers recorded offline" className="flex flex-col gap-3 rounded-card border border-action-glow bg-action-tint p-4 sm:flex-row sm:items-center">
+          <RotateCcw aria-hidden="true" className="size-5 shrink-0 text-action" />
+          <p className="flex-1 text-body-md">
+            <span className="font-semibold">You recorded a report with no signal.</span> {ASSISTANT_NAME} can fill it in now.
+          </p>
+          <ChoiceLink href={OFFLINE_CATCH_UP_HREF}>Fill in the report</ChoiceLink>
+        </div>
+      )}
+
       {(unsaved.typed || unsaved.talked) && (
         <div role="region" aria-label="Unsaved work on this phone" className="flex flex-col gap-3 rounded-card border border-action-glow bg-action-tint p-4 sm:flex-row sm:items-center">
           <RotateCcw aria-hidden="true" className="size-5 shrink-0 text-action" />
