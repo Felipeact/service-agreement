@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ScreenTransition } from "@/components/shell/screen-transition";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/shell/page-header";
 import { LinkButton } from "@/components/ui/link-button";
@@ -23,16 +24,20 @@ export default async function NewTechnicalReportPage({ searchParams }: PageProps
   if (!canReport(member.role, "create", true)) redirect("/technical-reports");
   if (by !== "typing") {
     return (
-      <div className="flex flex-col gap-4">
-        <PageHeader title="New report" subtitle="How do you want to write it?" />
-        <NewReportChoice />
-      </div>
+      <ScreenTransition>
+        <div className="flex flex-col gap-4">
+          <PageHeader title="New report" subtitle="How do you want to write it?" />
+          <NewReportChoice />
+        </div>
+      </ScreenTransition>
     );
   }
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title="New report" subtitle="Type it" action={<LinkButton href="/technical-reports/new">Choose another way</LinkButton>} />
-      <ReportEditor reportId={null} initial={blankValues(member.email)} save={saveReportAction} tidy={tidyDescriptionAction} dictate={dictateAction} contracts={{ search: searchContractsAction, loadPrefill: loadPrefillAction }} />
-    </div>
+    <ScreenTransition>
+      <div className="flex flex-col gap-4">
+        <PageHeader title="New report" subtitle="Type it" action={<LinkButton href="/technical-reports/new">Choose another way</LinkButton>} />
+        <ReportEditor reportId={null} initial={blankValues(member.email)} save={saveReportAction} tidy={tidyDescriptionAction} dictate={dictateAction} contracts={{ search: searchContractsAction, loadPrefill: loadPrefillAction }} />
+      </div>
+    </ScreenTransition>
   );
 }

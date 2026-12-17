@@ -136,3 +136,24 @@ export function parseBulkIds(value: string | null): string[] | null {
   const ids = [...new Set((value ?? "").split(",").map((id) => id.trim().toLowerCase()).filter((id) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)))];
   return ids.length === 0 || ids.length > BULK_PDF_MAX ? null : ids;
 }
+
+/** One day's reports on the phone list: "Today", "Yesterday", or the weekday and date. */
+export type DayGroup<T> = { day: string; label: string; rows: T[] };
+
+/**
+ * The phone list groups reports by work date, in the order they come (newest first), so the technician scans by day like a native
+ * inbox. `today` is YYYY-MM-DD in the company's calendar; a work date may be a day or a full timestamp, only its date counts.
+ */
+export function groupByDay<T extends Pick<ReportRow, "workDate">>(rows: T[], today: string): DayGroup<T>[] {
+  const dayStart = (day: string) => Date.parse(`${day}T00:00:00Z`);
+  const format = (day: string, withYear: boolean) => new Intl.DateTimeFormat("en-CA", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC", ...(withYear ? { year: "numeric" } : {}) }).format(dayStart(day));
+  const label = (day: string) => (day === today ? "Today" : dayStart(day) === dayStart(today) - 86_400_000 ? "Yesterday" : format(day, day.slice(0, 4) !== today.slice(0, 4)));
+  const groups: DayGroup<T>[] = [];
+  for (const row of rows) {
+    const day = row.workDate.slice(0, 10);
+    const last = groups[groups.length - 1];
+    if (last && last.day === day) last.rows.push(row);
+    else groups.push({ day, label: label(day), rows: [row] });
+  }
+  return groups;
+}

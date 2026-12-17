@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Field Reports", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { themeColor: PWA.theme };
+/** `viewport-fit=cover` lets the installed app use the whole screen; the shell pads itself clear of the notch and the home indicator (SP-10). */
+export const viewport: Viewport = { themeColor: PWA.theme, viewportFit: "cover" };
 
 /** The session is read at request time, so the gate streams in behind Suspense (door 6). */
 export default function AppLayout({ children }: LayoutProps<"/">) {

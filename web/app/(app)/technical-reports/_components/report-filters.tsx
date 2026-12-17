@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Form from "next/form";
 import Link from "next/link";
-import { X } from "lucide-react";
+import { SlidersHorizontal, X } from "lucide-react";
 import { SearchInput } from "@/components/ui/search-input";
 import { Select } from "@/components/ui/select";
 import { KIND_LABELS, REPORT_KINDS } from "@/domain/technical-reports";
@@ -49,6 +49,9 @@ export function ReportFilters({ filter, authors, canManage, active, clearHref }:
   }, [filter.q, filter.kind, filter.author, filter.from, filter.to]);
 
   const handleApply = () => form.current?.requestSubmit();
+  // On a phone the type, technician and date fields fold behind one button, so the reports start near the top (SP-10).
+  const moreOn = [filter.kind, filter.author, filter.from || filter.to].filter(Boolean).length;
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
 
   const handleType = () => {
     if (timer.current) window.clearTimeout(timer.current);
@@ -60,9 +63,16 @@ export function ReportFilters({ filter, authors, canManage, active, clearHref }:
       <Form ref={form} action="/technical-reports" replace scroll={false} role="search" aria-label="Filter reports" className="grid gap-3 md:grid-cols-2 xl:flex xl:items-end">
         {filter.tab !== "all" && <input type="hidden" name="status" value={filter.tab} />}
         <div className="flex flex-col gap-1.5 md:col-span-2 xl:flex-1">
-          <label htmlFor="report-search" className="text-body-md font-medium text-ink">Search</label>
-          <SearchInput id="report-search" name="q" label="Search reports" defaultValue={filter.q} placeholder="Client, site, technician or report number" onChange={handleType} className="lg:[&_input]:h-10" />
+          <label htmlFor="report-search" className="text-body-md font-medium text-ink max-md:sr-only">Search</label>
+          <div className="flex gap-2">
+            <SearchInput id="report-search" name="q" label="Search reports" defaultValue={filter.q} placeholder="Client, site, technician or report number" onChange={handleType} className="min-w-0 flex-1 lg:[&_input]:h-10" />
+            <button type="button" onClick={() => setIsMoreOpen((was) => !was)} aria-expanded={isMoreOpen} aria-controls="report-more-filters" className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control border px-3 text-body-md font-semibold md:hidden ${moreOn > 0 ? "border-action bg-action-tint text-action" : "border-field bg-surface text-ink"}`}>
+              <SlidersHorizontal aria-hidden="true" className="size-4" />
+              Filters{moreOn > 0 ? ` (${moreOn})` : ""}
+            </button>
+          </div>
         </div>
+        <div id="report-more-filters" className={isMoreOpen ? "contents" : "contents max-md:hidden"}>
         <Select id="report-kind" name="kind" label="Type" defaultValue={filter.kind ?? ""} onChange={handleApply} className="xl:w-48">
           <option value="">All types</option>
           {REPORT_KINDS.map((kind) => <option key={kind} value={kind}>{KIND_LABELS[kind]}</option>)}
@@ -80,6 +90,7 @@ export function ReportFilters({ filter, authors, canManage, active, clearHref }:
             <input type="date" name="to" aria-label="To" defaultValue={filter.to ?? ""} min={filter.from ?? undefined} onChange={handleApply} className="h-11 rounded-control border border-field bg-surface px-2 text-body-md text-ink lg:h-10" />
           </div>
         </fieldset>
+        </div>
       </Form>
       {active.length > 0 && (
         <div className="flex flex-wrap items-center gap-2" aria-label="Filters on">

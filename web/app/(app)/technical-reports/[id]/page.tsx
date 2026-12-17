@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ScreenTransition } from "@/components/shell/screen-transition";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/shell/page-header";
 import { LinkButton } from "@/components/ui/link-button";
@@ -34,28 +35,30 @@ export default async function TechnicalReportPage({ params }: { params: Promise<
     return [mode, check.ok ? [] : check.reasons];
   })) as Record<SignoffMode, string[]>;
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title={formatReportNumber(report.number)} badge={<StatusPill label={STATUS_LABELS[report.status]} tone={report.status === "draft" ? "attention" : "neutral"} />} subtitle={report.clientName} />
-      {canEdit ? (
-        <>
-          <ReportEditor reportId={report.id} initial={valuesFromReport(report)} save={saveReportAction} tidy={tidyDescriptionAction} dictate={dictateAction} photos={{ items: photos, actions: { upload: uploadPhotoAction, remove: removePhotoAction } }} />
-          <SendPanel reportId={report.id} reasonsByMode={reasonsByMode} send={sendReportAction} />
-        </>
-      ) : (
-        <>
-          <ReportDetail report={report} photos={photos} />
-          {canExport && (
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <LinkButton href={`/technical-reports/${report.id}/pdf`} prefetch={false}>Download PDF for your invoice</LinkButton>
-              <LinkButton href={`/technical-reports/${report.id}/export?format=json`} prefetch={false}>Download JSON</LinkButton>
-              <LinkButton href={`/technical-reports/${report.id}/export?format=csv`} prefetch={false}>Download CSV</LinkButton>
-            </div>
-          )}
-          {canResend && <ResendLinkButton reportId={report.id} resend={resendConfirmLinkAction} />}
-          {canExport && <RedactForm reportId={report.id} redact={redactReportAction} />}
-          {canCorrect && <CorrectionButton reportId={report.id} authorName={data.memberName} createVersion={createVersionAction} />}
-        </>
-      )}
-    </div>
+    <ScreenTransition>
+      <div className="flex flex-col gap-4">
+        <PageHeader title={formatReportNumber(report.number)} badge={<StatusPill label={STATUS_LABELS[report.status]} tone={report.status === "draft" ? "attention" : "neutral"} />} subtitle={report.clientName} />
+        {canEdit ? (
+          <>
+            <ReportEditor reportId={report.id} initial={valuesFromReport(report)} save={saveReportAction} tidy={tidyDescriptionAction} dictate={dictateAction} photos={{ items: photos, actions: { upload: uploadPhotoAction, remove: removePhotoAction } }} />
+            <SendPanel reportId={report.id} reasonsByMode={reasonsByMode} send={sendReportAction} />
+          </>
+        ) : (
+          <>
+            <ReportDetail report={report} photos={photos} />
+            {canExport && (
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <LinkButton href={`/technical-reports/${report.id}/pdf`} prefetch={false}>Download PDF for your invoice</LinkButton>
+                <LinkButton href={`/technical-reports/${report.id}/export?format=json`} prefetch={false}>Download JSON</LinkButton>
+                <LinkButton href={`/technical-reports/${report.id}/export?format=csv`} prefetch={false}>Download CSV</LinkButton>
+              </div>
+            )}
+            {canResend && <ResendLinkButton reportId={report.id} resend={resendConfirmLinkAction} />}
+            {canExport && <RedactForm reportId={report.id} redact={redactReportAction} />}
+            {canCorrect && <CorrectionButton reportId={report.id} authorName={data.memberName} createVersion={createVersionAction} />}
+          </>
+        )}
+      </div>
+    </ScreenTransition>
   );
 }

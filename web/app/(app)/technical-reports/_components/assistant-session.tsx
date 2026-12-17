@@ -61,7 +61,9 @@ function rms(samples: Float32Array): number {
 
 /** After this many answers in a row fail, the screen says so plainly and points to typing instead. */
 const FAILURES_BEFORE_FALLBACK = 2;
-const TYPING_HREF = "/technical-reports/new?by=typing";
+export const TYPING_HREF = "/technical-reports/new?by=typing";
+/** The interview Pacts runs with no signal; the service worker keeps a copy of it on the phone. */
+export const OFFLINE_INTERVIEW_HREF = "/field-reports-offline";
 
 /** What the technician said, one line each, for when the assistant could not turn it into a draft: their words are never lost. */
 export function spokenNotes(turns: AssistantTurn[]): string {
@@ -69,7 +71,7 @@ export function spokenNotes(turns: AssistantTurn[]): string {
 }
 
 /** The assistant's draft laid over the empty report, in the shape the editor takes. */
-function toEditorValues(blank: EditorValues, draft: AssistantDraft, needsUnit: boolean): EditorValues {
+export function toEditorValues(blank: EditorValues, draft: AssistantDraft, needsUnit: boolean): EditorValues {
   const units = draft.units.length === 0 && needsUnit ? [{ tag: "", type: "", model: "", serial: "", items: [] }] : draft.units;
   return {
     ...blank,
@@ -294,6 +296,13 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
 
   const handleBegin = async () => {
     setNotice(null);
+    // With no signal the live assistant cannot hear or answer, so the offline interview takes over (SP-8).
+    if (!navigator.onLine) {
+      // A full page load on purpose: offline, only the service worker's saved copy of the page can answer, not a client navigation.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign(OFFLINE_INTERVIEW_HREF);
+      return;
+    }
     if (!navigator.mediaDevices?.getUserMedia || typeof AudioWorkletNode === "undefined") {
       setNotice("This browser can't run the assistant. You can write the report by hand instead.");
       return;

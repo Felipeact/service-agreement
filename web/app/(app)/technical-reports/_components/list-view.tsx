@@ -6,7 +6,8 @@ import { LinkButton } from "@/components/ui/link-button";
 import { BadgeCheck, ClipboardList, Clock, Download, FilePen } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { KIND_LABELS } from "@/domain/technical-reports";
-import { REPORTS_PER_PAGE, REPORT_TABS, TAB_LABELS, authorsOf, filterQuery, filterReports, monthTotals, pageOf, tabCounts, type ReportFilter } from "@/domain/technical-reports/list";
+import { REPORTS_PER_PAGE, REPORT_TABS, TAB_LABELS, authorsOf, filterQuery, filterReports, groupByDay, monthTotals, pageOf, tabCounts, type ReportFilter } from "@/domain/technical-reports/list";
+import { ReportCards } from "./report-cards";
 import { ReportTable } from "./report-table";
 import { ReportFilters, type ActiveFilter } from "./report-filters";
 import { InstallAppBanner } from "@/components/shell/install-app";
@@ -53,9 +54,9 @@ function MonthCards({ reports, today }: { reports: ReportSummary[]; today: strin
     { label: "Drafts", value: totals.drafts, href: listHref({ ...month, tab: "draft" }, {}), icon: FilePen, tone: "bg-board text-ink-nav" },
   ];
   return (
-    <ul aria-label="This month" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <ul aria-label="This month" className="grid grid-cols-2 gap-3 max-md:-mx-4 max-md:flex max-md:snap-x max-md:scroll-px-4 max-md:overflow-x-auto max-md:px-4 max-md:pb-1 max-md:[scrollbar-width:none] lg:grid-cols-4">
       {cards.map(({ label, value, href, icon: Icon, tone }) => (
-        <li key={label}>
+        <li key={label} className="max-md:w-[44%] max-md:shrink-0 max-md:snap-start">
           <Link href={href} className="flex h-full items-start justify-between gap-2 rounded-card border border-hairline bg-surface p-4 shadow-card transition-colors hover:border-line-strong">
             <span className="flex flex-col">
               <span className="text-label-sm font-medium text-ink-2">{label}</span>
@@ -115,15 +116,10 @@ export function ReportListView({ reports, filter, canCreate, canManage = false, 
         title="Field Reports"
         subtitle={canManage ? "Review field reports, track client sign-offs and download PDFs." : "What was done on site, ready to send."}
         action={
-          canManage || canCreate ? (
-            <div className="flex flex-col gap-2 sm:flex-row">
-              {canManage && reports.length > 0 && (
-                <a href={`/technical-reports/export.csv${query ? `?${query}` : ""}`} download className={buttonClass("secondary")}>
-                  <Download aria-hidden="true" className="size-4" />Export CSV
-                </a>
-              )}
-              {canCreate && <LinkButton href="/technical-reports/new" variant="primary" className="sm:hidden">New report</LinkButton>}
-            </div>
+          canManage && reports.length > 0 ? (
+            <a href={`/technical-reports/export.csv${query ? `?${query}` : ""}`} download className={buttonClass("secondary")}>
+              <Download aria-hidden="true" className="size-4" />Export CSV
+            </a>
           ) : undefined
         }
       />
@@ -149,7 +145,13 @@ export function ReportListView({ reports, filter, canCreate, canManage = false, 
           <LinkButton href="/technical-reports">Show all reports</LinkButton>
         </EmptyPanel>
       ) : (
-        <ReportTable reports={current.rows} canExport={canManage} />
+        <>
+          {/* Phones and tablets get day-grouped cards; from 1024px the table, with selection and downloads for owners and admins. */}
+          <ReportCards groups={groupByDay(current.rows, today)} />
+          <div className="max-lg:hidden">
+            <ReportTable reports={current.rows} canExport={canManage} />
+          </div>
+        </>
       )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <p className="text-label-sm text-ink-2 sm:mr-auto">
