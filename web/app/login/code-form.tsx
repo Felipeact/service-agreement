@@ -12,7 +12,7 @@ import { INITIAL_CODE_STATE, type CodeState } from "./state";
 const codeSchema = domainSchema({ code: text() }, (input) => (isSignInCode(input.code) ? { ok: true } : { ok: false, errors: { code: "invalid" } }));
 
 /** The code form shown once a sign-in email is sent: a text that cannot be a code is refused in the browser, any other is checked. */
-export function CodeForm({ email }: { email: string }) {
+export function CodeForm({ email, chooseAnotherEmail }: { email: string; chooseAnotherEmail?: () => Promise<void> }) {
   const [state, action, actionPending] = useActionState(verifySignInCodeAction, INITIAL_CODE_STATE);
   const [transitionPending, startTransition] = useTransition();
   const [refused, setRefused] = useState(false);
@@ -28,5 +28,5 @@ export function CodeForm({ email }: { email: string }) {
     () => setRefused(true),
   );
   const shown: CodeState = refused ? { status: "invalid_code" } : state;
-  return <CodeFields email={email} state={shown} pending={actionPending || transitionPending} onSubmit={handleSubmit} register={form.register} />;
+  return <CodeFields email={email} state={shown} pending={actionPending || transitionPending} onSubmit={handleSubmit} register={form.register} chooseAnotherEmail={chooseAnotherEmail} />;
 }

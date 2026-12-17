@@ -5,6 +5,8 @@ import { LoginFields } from "./login-fields";
 import type { LoginState } from "./state";
 
 vi.mock("@/composition", () => ({ getContainer: vi.fn() }));
+const readPendingEmail = vi.fn<() => Promise<string | null>>(async () => null);
+vi.mock("./pending-email", () => ({ readPendingEmail: () => readPendingEmail() }));
 
 const render = (state: LoginState, pending = false, linkInvalid = false) =>
   renderToStaticMarkup(createElement(LoginFields, { state, pending, linkInvalid }));
@@ -62,11 +64,12 @@ describe("login fields (the owner's sign-in mockup, with the live states)", () =
 });
 
 describe("login page", () => {
-  async function renderPage(searchParams: Record<string, string>) {
+  async function renderHtml(searchParams: Record<string, string>) {
     const { LoginFormForRequest } = await import("./page");
     const element = await LoginFormForRequest({ searchParams: Promise.resolve(searchParams) });
-    return text(renderToStaticMarkup(element));
+    return renderToStaticMarkup(element);
   }
+  const renderPage = async (searchParams: Record<string, string>) => text(await renderHtml(searchParams));
 
   test("C10: a failed link explains itself, in the mockup's words", async () => {
     const shown = await renderPage({ error: "link_invalid" });
@@ -76,5 +79,29 @@ describe("login page", () => {
 
   test("C10: a plain visit does not", async () => {
     expect(await renderPage({})).not.toContain("Sign-in link expired or consumed.");
+  });
+
+  test("SP-9: a remembered address shows the code box at once, so a reload keeps it", async () => {
+    readPendingEmail.mockResolvedValueOnce("tech@example.com");
+    const html = await renderHtml({});
+    expect(html).toContain('data-purpose="sign-in-code-form"');
+    expect(html).toMatch(/<input[^>]*type="hidden"[^>]*name="email"[^>]*value="tech@example.com"/);
+    expect(text(html)).toContain("Not tech@example.com? Use a different email");
+  });
+
+  test("SP-9: with no remembered address there is no code box", async () => {
+    expect(await renderHtml({})).not.toContain('data-purpose="sign-in-code-form"');
+  });
+
+  test("SP-9: the email's link shows only a Sign in button that posts the token to /auth/confirm", async () => {
+    const html = await renderHtml({ confirm: "abc" });
+    const form = html.match(/<form[^>]*>/)?.[0] ?? "";
+    expect(form).toContain('method="post"');
+    expect(form).toContain('action="/auth/confirm"');
+    expect(html).toMatch(/<input[^>]*name="token_hash"[^>]*value="abc"/);
+    expect(html).toMatch(/<input[^>]*name="type"[^>]*value="email"/);
+    expect(text(html)).toContain("Sign in");
+    expect(html).not.toContain('data-purpose="sign-in-form"');
+    expect(readPendingEmail).not.toHaveBeenCalled();
   });
 });
