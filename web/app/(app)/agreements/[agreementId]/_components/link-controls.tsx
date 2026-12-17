@@ -18,7 +18,7 @@ const PROBLEM_WORDS: Record<CompanyProblem, string> = {
 function Alert({ state }: { state: LinkState }) {
   if (state.status === "company_unconfirmed") {
     return (
-      <p role="alert" className="text-[13px] font-medium text-danger">
+      <p role="alert" className="text-body-md font-medium text-danger">
         {`Your company ${state.problems.map((problem) => PROBLEM_WORDS[problem]).join(", ")} ${state.problems.length === 1 && state.problems[0] !== "unconfirmed" ? "is missing or still a sample" : "need attention"}. Your customer sees these on every agreement. `}
         <Link href="/settings" className="inline-flex min-h-11 items-center underline underline-offset-2 lg:min-h-0">
           Fix it in Settings
@@ -28,7 +28,7 @@ function Alert({ state }: { state: LinkState }) {
   }
   const message = linkMessageFor(state.status);
   return message ? (
-    <p role="alert" className="text-[13px] font-medium text-danger">
+    <p role="alert" className="text-body-md font-medium text-danger">
       {message}
     </p>
   ) : null;
@@ -63,7 +63,7 @@ export function SendPrompt({ number, recipient = null, confirming, pending, stat
       >
         <form action={action} className="flex flex-col gap-4">
           {state.status === "needs_confirmation" && (
-            <div role="alert" className="flex flex-col gap-1 rounded-control border border-hairline bg-ground px-3 py-2 text-[13px]">
+            <div role="alert" className="flex flex-col gap-1 rounded-control border border-hairline bg-ground px-3 py-2 text-body-md">
               <p className="font-medium">{itemText(`Not in this agreement: ${state.uncovered.length} equipment ${state.uncovered.length === 1 ? "type has" : "types have"} no service line.`, words)}</p>
               <p className="text-ink-2">{state.uncovered.map((type) => `${type.name} (${type.assetCount})`).join(", ")}</p>
               <p className="text-ink-2">Send anyway, or cancel and add them to a line first.</p>
@@ -71,7 +71,7 @@ export function SendPrompt({ number, recipient = null, confirming, pending, stat
             </div>
           )}
           {state.status === "needs_start_confirmation" && (
-            <div role="alert" className="flex flex-col gap-1 rounded-control border border-hairline bg-ground px-3 py-2 text-[13px]">
+            <div role="alert" className="flex flex-col gap-1 rounded-control border border-hairline bg-ground px-3 py-2 text-body-md">
               <p className="font-medium">{`The start date is ${formatTermDate(state.start)}, which is in the past.`}</p>
               <p className="text-ink-2">It prints on the agreement. Send anyway, or cancel and change the start date first.</p>
               <input type="hidden" name="confirmStart" value="yes" />
@@ -79,7 +79,7 @@ export function SendPrompt({ number, recipient = null, confirming, pending, stat
             </div>
           )}
           {!recipient && (
-            <label className="flex flex-col gap-1 text-[13px] font-medium">
+            <label className="flex flex-col gap-1 text-body-md font-medium">
               Customer email
               <input
                 type="email"
@@ -87,7 +87,7 @@ export function SendPrompt({ number, recipient = null, confirming, pending, stat
                 required
                 autoComplete="off"
                 placeholder="name@company.com"
-                className="min-h-11 rounded-control border border-field bg-ground px-3 text-[13px] lg:min-h-[34px]"
+                className="min-h-11 rounded-control border border-field bg-ground px-3 text-body-md lg:min-h-[34px]"
               />
             </label>
           )}

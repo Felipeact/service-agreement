@@ -37,7 +37,7 @@ export function ImportUploadFields({ state, fileName, onChoose, onSubmit, formRe
         onFile={(file) => onChoose?.(file)}
       />
       {message && (
-        <p role="alert" className="text-[13px] font-medium text-danger">
+        <p role="alert" className="text-body-md font-medium text-danger">
           {message}
         </p>
       )}

@@ -20,10 +20,10 @@ export function PageHeader({ title, badge, subtitle, controls, action, large = f
     <header className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end md:gap-2.5">
       <div className="flex flex-col gap-0.5 md:mr-auto">
         <div className="flex items-center gap-2.5">
-          <h1 className={`tracking-[-0.02em] ${large ? "text-[28px] leading-9 font-extrabold lg:text-[34px] lg:leading-10" : "text-[28px] leading-9 font-extrabold lg:text-[34px] lg:leading-10"}`}>{title}</h1>
+          <h1 className={`tracking-[-0.02em] ${large ? "text-headline-lg leading-9 font-extrabold lg:text-[34px] lg:leading-10" : "text-headline-lg leading-9 font-extrabold lg:text-[34px] lg:leading-10"}`}>{title}</h1>
           {badge}
         </div>
-        {subtitle && <p className="text-[14px] text-ink-nav">{subtitle}</p>}
+        {subtitle && <p className="text-body-md text-ink-nav">{subtitle}</p>}
       </div>
       {(controls || action) && (
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">

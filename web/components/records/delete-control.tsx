@@ -25,7 +25,7 @@ export function DeletePrompt({ label, name, confirming, pending, state, onStart,
     <section className="flex max-w-xl flex-col gap-3 border-t border-hairline pt-5">
       {confirming ? (
         <form action={action} className="flex flex-col gap-3">
-          <p className="text-[13px] font-medium text-ink">{`Delete ${name}? This can't be undone.`}</p>
+          <p className="text-body-md font-medium text-ink">{`Delete ${name}? This can't be undone.`}</p>
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" variant="danger" disabled={pending}>
               {pending ? "Deleting…" : "Delete"}

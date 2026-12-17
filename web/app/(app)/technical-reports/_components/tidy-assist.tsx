@@ -31,11 +31,11 @@ export function TidyAssist({ getNotes, onAccept, tidy }: Props) {
   return (
     <div className="flex flex-col gap-3">
       <Button type="button" onClick={handleAsk} disabled={isWorking} className="self-start">{isWorking ? "Tidying…" : "Tidy my words"}</Button>
-      {message && <p role="status" className="text-[13px] text-ink-2">{message}</p>}
+      {message && <p role="status" className="text-body-md text-ink-2">{message}</p>}
       {proposal && (
         <div className="flex flex-col gap-3 rounded-card border border-hairline bg-action-tint p-3 sm:p-4" aria-label="Suggested wording">
-          <p className="text-[12px] font-semibold text-ink-2">Suggested wording. Check it before you use it.</p>
-          <p className="whitespace-pre-wrap text-[14px]">{proposal}</p>
+          <p className="text-label-sm font-semibold text-ink-2">Suggested wording. Check it before you use it.</p>
+          <p className="whitespace-pre-wrap text-body-md">{proposal}</p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button type="button" variant="primary" onClick={() => { onAccept(proposal); setProposal(null); }}>Use this</Button>
             <Button type="button" onClick={() => setProposal(null)}>Keep mine</Button>

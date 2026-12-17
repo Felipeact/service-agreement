@@ -20,7 +20,7 @@ export function RecentImports({ jobs }: { jobs: ImportHistoryRow[] }) {
   const shown = jobs.slice(0, RECENT_IMPORTS);
   return (
     <SectionPanel id="recent-imports-title" title="Recent imports" action={<LinkButton href="/imports">All imports</LinkButton>}>
-      <ul className="flex flex-col divide-y divide-hairline text-[14px]">
+      <ul className="flex flex-col divide-y divide-hairline text-body-md">
         {shown.map((job) => {
           const found = job.extraction?.status === "extracted" ? job.extraction : null;
           const line = found ? `${Math.max(0, found.rows - found.unmatched)} of ${found.rows} rows recognized` : outcomeLine(job);
@@ -32,7 +32,7 @@ export function RecentImports({ jobs }: { jobs: ImportHistoryRow[] }) {
                 {job.originalName}
               </Link>
               <span className="text-ink-2">{`${job.site.name} · ${job.customer.name}`}</span>
-              {shownLine && <span className="ml-auto text-[12px] text-ink-2">{shownLine}</span>}
+              {shownLine && <span className="ml-auto text-label-sm text-ink-2">{shownLine}</span>}
               <StatusPill tone={ATTENTION.has(job.status) ? "attention" : "neutral"} label={STATUS_LABELS[job.status]} />
             </li>
           );

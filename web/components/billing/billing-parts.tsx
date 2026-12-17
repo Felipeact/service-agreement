@@ -26,7 +26,7 @@ export function CardFormShell({ pending, error, onCancel, onSubmit, children }: 
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       {children}
       {error && (
-        <p role="alert" className="text-[13px] font-medium text-danger">
+        <p role="alert" className="text-body-md font-medium text-danger">
           {error}
         </p>
       )}

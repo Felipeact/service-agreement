@@ -27,7 +27,7 @@ export function RemovePrompt({ description, confirming, pending, state, onStart,
     <div className="flex flex-col gap-2">
       {confirming ? (
         <form action={action} className="flex flex-col gap-2">
-          <p className="text-[13px] font-medium text-ink">{`Remove ${description}?`}</p>
+          <p className="text-body-md font-medium text-ink">{`Remove ${description}?`}</p>
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" variant="danger" disabled={pending}>
               Remove
@@ -41,7 +41,7 @@ export function RemovePrompt({ description, confirming, pending, state, onStart,
         </div>
       )}
       {message && (
-        <p role="alert" className="text-[13px] font-medium text-danger">
+        <p role="alert" className="text-body-md font-medium text-danger">
           {message}
         </p>
       )}
@@ -106,7 +106,7 @@ export function LineRow({ line, choices = [], actions, words = DEFAULT_ITEM_WORD
   }
 
   return (
-    <li data-line={line.position} className="flex flex-col gap-2 px-4 py-3 text-[13px]">
+    <li data-line={line.position} className="flex flex-col gap-2 px-4 py-3 text-body-md">
       <div className="grid grid-cols-2 gap-x-3 gap-y-1 md:grid-cols-[minmax(0,3fr)_6rem_8rem_8rem] md:items-center">
         <span className="col-span-2 flex min-w-0 flex-col gap-0.5 md:col-span-1">
           <span className="font-semibold break-words">{line.description}</span>

@@ -32,7 +32,7 @@ export function CorrectionButton({ reportId, authorName, createVersion }: Props)
   return (
     <div className="flex flex-col gap-2">
       <Button type="button" onClick={handleClick} disabled={isWorking} className="self-start">{isWorking ? "Starting…" : "Create a correction"}</Button>
-      {message && <p role="alert" className="text-[13px] font-medium text-danger">{message}</p>}
+      {message && <p role="alert" className="text-body-md font-medium text-danger">{message}</p>}
     </div>
   );
 }

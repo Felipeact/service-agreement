@@ -43,7 +43,7 @@ const summary = (line: DiffLine) =>
 function Entry({ entry, words }: { entry: LineDiff; words: ItemWords }) {
   if (entry.kind === "changed") {
     return (
-      <li data-diff="changed" className="flex flex-col gap-1 px-4 py-3 text-[13px]">
+      <li data-diff="changed" className="flex flex-col gap-1 px-4 py-3 text-body-md">
         <p className="font-medium">{entry.after.description}</p>
         <ul className="flex flex-col gap-0.5 text-ink-2">
           {entry.changes.map((change) => (
@@ -56,7 +56,7 @@ function Entry({ entry, words }: { entry: LineDiff; words: ItemWords }) {
     );
   }
   return (
-    <li data-diff={entry.kind} className="flex flex-col gap-1 px-4 py-3 text-[13px]">
+    <li data-diff={entry.kind} className="flex flex-col gap-1 px-4 py-3 text-body-md">
       <p className="font-medium">
         {entry.kind === "added" ? "Added" : "Removed"} · {entry.line.description}
       </p>
@@ -78,7 +78,7 @@ export function VersionCompare({ fromNo, toNo, from, to, words = DEFAULT_ITEM_WO
     <section aria-label="Comparison" className="overflow-hidden rounded-panel border border-hairline bg-surface shadow-card">
       <h2 className="border-b border-hairline px-4 py-3 text-[15px] font-semibold tracking-tight">{`Changes from version ${fromNo} to version ${toNo}`}</h2>
       {diff.lines.length === 0 ? (
-        <p className="px-4 py-6 text-center text-[13px] text-ink-2">No differences</p>
+        <p className="px-4 py-6 text-center text-body-md text-ink-2">No differences</p>
       ) : (
         <ul className="divide-y divide-hairline">
           {diff.lines.map((entry) => (
@@ -86,7 +86,7 @@ export function VersionCompare({ fromNo, toNo, from, to, words = DEFAULT_ITEM_WO
           ))}
         </ul>
       )}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-hairline px-4 py-3 text-[13px]">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-hairline px-4 py-3 text-body-md">
         <p>
           Version {fromNo} <span className="font-semibold">{formatCadExact(diff.totalFromCents)}</span> per year
         </p>

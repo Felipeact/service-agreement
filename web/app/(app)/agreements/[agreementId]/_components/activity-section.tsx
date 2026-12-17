@@ -22,13 +22,13 @@ const DOT: Record<TimelineType, string> = {
 
 function Entry({ entry, last }: { entry: TimelineEntry; last: boolean }) {
   return (
-    <li data-activity={entry.type} className="relative flex gap-3 pb-4 text-[13px] last:pb-0">
+    <li data-activity={entry.type} className="relative flex gap-3 pb-4 text-body-md last:pb-0">
       {!last && <span aria-hidden="true" className="absolute top-4 bottom-0 left-[4.5px] w-px bg-hairline" />}
       <span aria-hidden="true" className={`mt-1.5 size-[10px] shrink-0 rounded-full ring-4 ring-ground ${DOT[entry.type]}`} />
       <div className="flex min-w-0 flex-col gap-0.5">
         <div className="flex flex-wrap items-baseline gap-x-2">
           <span className="font-semibold text-ink">{entry.label}</span>
-          {entry.versionNo !== null && <span className="rounded-full bg-board px-2 text-[11px] leading-5 font-medium text-ink-2">Version {entry.versionNo}</span>}
+          {entry.versionNo !== null && <span className="rounded-full bg-board px-2 text-label-sm leading-5 font-medium text-ink-2">Version {entry.versionNo}</span>}
         </div>
         <p className="text-ink-2">
           {dateTime.format(entry.at)}
@@ -63,7 +63,7 @@ export function ActivitySection({ timeline }: { timeline: TimelineEntry[] }) {
       </ol>
       {earlier.length > 0 && (
         <details className="group">
-          <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 text-[13px] font-semibold text-action marker:hidden lg:min-h-9 [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 text-body-md font-semibold text-action marker:hidden lg:min-h-9 [&::-webkit-details-marker]:hidden">
             <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 transition-transform duration-150 group-open:rotate-90" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M7 4l6 6-6 6" />
             </svg>

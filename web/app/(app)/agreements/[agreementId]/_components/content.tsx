@@ -183,14 +183,14 @@ export function AgreementView({
     <ReviewProvider actions={lineActions ? review : undefined}>
       <div className="flex flex-col gap-6">
         <header className="flex flex-col gap-4">
-          <Link href="/agreements" className="inline-flex min-h-11 w-fit items-center text-[13px] font-semibold text-action hover:underline lg:min-h-8">
+          <Link href="/agreements" className="inline-flex min-h-11 w-fit items-center text-body-md font-semibold text-action hover:underline lg:min-h-8">
             Agreements
           </Link>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-col gap-1">
               <div className="flex flex-wrap items-center gap-3">
                 <h1 className="text-[30px] leading-none font-extrabold tracking-tight sm:text-[34px]">{agreement.number}</h1>
-                <span className={`rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${agreement.stage ? PILL[agreement.stage] : "border-hairline bg-board text-ink-2"}`}>{label}</span>
+                <span className={`rounded-full border px-2.5 py-0.5 text-label-sm font-semibold ${agreement.stage ? PILL[agreement.stage] : "border-hairline bg-board text-ink-2"}`}>{label}</span>
               </div>
               <p className="text-[15px] text-ink-nav">
                 <Link href={`/customers/${agreement.customer.id}`} className={link}>
@@ -229,7 +229,7 @@ export function AgreementView({
             </div>
           </div>
           {!isDraftView && (
-            <div className="flex flex-col gap-1 text-[13px] text-ink-2">
+            <div className="flex flex-col gap-1 text-body-md text-ink-2">
               <p>{shown.current ? `Version ${shown.versionNo}. ${label}, read-only` : `Version ${shown.versionNo} of ${latest}, read-only`}</p>
               {agreement.status === "sent" && shown.current && (
                 <>
@@ -282,7 +282,7 @@ export function AgreementView({
             {agreement.compare && <VersionCompare fromNo={agreement.compare.versionNo} toNo={shown.versionNo} from={agreement.compare.lines} to={shown.lines} words={words} />}
 
             {skippedCodes.length > 0 && (
-              <p role="status" className="rounded-control bg-attention-bg px-3 py-2 text-[13px] font-medium text-attention-fg">
+              <p role="status" className="rounded-control bg-attention-bg px-3 py-2 text-body-md font-medium text-attention-fg">
                 {itemText("These equipment types are not in your catalog and were left off: ", words) + skippedCodes.join(", ")}
               </p>
             )}
@@ -300,7 +300,7 @@ export function AgreementView({
               <GuidedSection id="site" label={`${words.Plural} on site`} title={words.Plural} state={`${plural(scopeTypes.length, "kind", "kinds")}, ${plural(coveredUnits, "unit", "units")} covered`}>
                 <ul className="divide-y divide-hairline">
                   {scopeTypes.map((type) => (
-                    <li key={type.code} className="flex items-center justify-between gap-3 px-5 py-2 text-[14px]">
+                    <li key={type.code} className="flex items-center justify-between gap-3 px-5 py-2 text-body-md">
                       <span className="font-medium">{type.name}</span>
                       <span className="tabular-nums text-ink-2">{units(type.assets.length)}</span>
                     </li>
@@ -316,7 +316,7 @@ export function AgreementView({
             </GuidedSection>
 
             <GuidedSection id="company" title="Your company on the agreement" state={company?.ready ? "Confirmed" : company ? "Needs checking" : undefined} isDone={doneFor("company")}>
-              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-[14px]">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-body-md">
                 <p className="min-w-0">
                   <span className="font-semibold">{company?.name ?? "No company name yet"}</span>
                   <span className="block break-words text-ink-2">{[company?.address, company?.phone].filter(Boolean).join(", ") || "Add the address and phone in Settings"}</span>

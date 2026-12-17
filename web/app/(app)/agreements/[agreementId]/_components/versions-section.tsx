@@ -43,12 +43,12 @@ export function VersionsSection({ agreementId, versions, shownNo, sentVersion, a
         {versions.map((version) => {
           const viewing = version.versionNo === shownNo;
           return (
-            <li key={version.versionNo} data-version={version.versionNo} aria-current={viewing ? "true" : undefined} className={`flex flex-col gap-2 px-4 py-3 text-[13px] ${viewing ? "bg-action-tint" : ""}`}>
+            <li key={version.versionNo} data-version={version.versionNo} aria-current={viewing ? "true" : undefined} className={`flex flex-col gap-2 px-4 py-3 text-body-md ${viewing ? "bg-action-tint" : ""}`}>
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                 <Link href={`/agreements/${agreementId}?version=${version.versionNo}`} className={`${link} font-semibold`}>
                   {`Version ${version.versionNo}`}
                 </Link>
-                {viewing && <span className="text-[12px] font-medium text-ink-2">On screen</span>}
+                {viewing && <span className="text-label-sm font-medium text-ink-2">On screen</span>}
                 {version.versionNo === latest && <StatusPill tone="neutral" label="Current" />}
                 {version.versionNo === sentVersion && <StatusPill tone="neutral" label="Sent" />}
                 {version.versionNo === acceptedVersion && <StatusPill tone="attention" label="Accepted" />}

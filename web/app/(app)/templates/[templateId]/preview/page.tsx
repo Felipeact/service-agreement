@@ -18,7 +18,7 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
   const { template, canEdit, agreements } = await loadTemplatePreview(templateId);
   return (
     <div className="flex flex-col gap-4">
-      <Link href="/templates" className="inline-flex min-h-11 w-fit items-center gap-1 text-[13px] font-medium text-ink-2 hover:text-ink lg:min-h-0">
+      <Link href="/templates" className="inline-flex min-h-11 w-fit items-center gap-1 text-body-md font-medium text-ink-2 hover:text-ink lg:min-h-0">
         <span aria-hidden="true">←</span> Templates
       </Link>
       <PageHeader title={template.body.name} subtitle={`Version ${template.versionNo}, as the customer receives it.`} />

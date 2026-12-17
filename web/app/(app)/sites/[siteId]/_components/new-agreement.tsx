@@ -24,7 +24,7 @@ export function NewAgreementPrompt({ state, pending, action }: PromptProps) {
         </Button>
       </form>
       {state.status === "open_exists" && (
-        <p role="alert" className="text-[13px] font-medium text-ink">
+        <p role="alert" className="text-body-md font-medium text-ink">
           {`${state.number} is already in progress for this site.`}{" "}
           <Link href={`/agreements/${state.agreementId}`} className="inline-flex min-h-11 items-center text-action lg:min-h-0">
             {`Open ${state.number}`}
@@ -33,7 +33,7 @@ export function NewAgreementPrompt({ state, pending, action }: PromptProps) {
       )}
       {state.status === "plan_limit" && <PlanLimitAlert message={state.message} billingHref={state.billingHref} />}
       {message && (
-        <p role="alert" className="text-[13px] font-medium text-danger">
+        <p role="alert" className="text-body-md font-medium text-danger">
           {message}
         </p>
       )}

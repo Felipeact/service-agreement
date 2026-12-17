@@ -29,14 +29,14 @@ export function ImportPageView({ site, jobs, actions, agreementId, words = DEFAU
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <Link href={`/sites/${site.id}`} className="inline-flex min-h-11 items-center text-[13px] font-medium text-action lg:min-h-0">
+        <Link href={`/sites/${site.id}`} className="inline-flex min-h-11 items-center text-body-md font-medium text-action lg:min-h-0">
           Back to site
         </Link>
         <PageHeader title={site.name} />
       </div>
       {agreementId && (
         <section aria-label="Your agreement" className="flex flex-col gap-2 rounded-panel bg-action-tint px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[13px] text-ink">{itemText("Your agreement is started. Finish reading the equipment list here, add it to the site, then continue.", words)}</p>
+          <p className="text-body-md text-ink">{itemText("Your agreement is started. Finish reading the equipment list here, add it to the site, then continue.", words)}</p>
           <Link href={`/agreements/${agreementId}`} className="inline-flex min-h-11 shrink-0 items-center font-semibold text-action lg:min-h-0">
             Skip to the agreement
           </Link>
@@ -46,7 +46,7 @@ export function ImportPageView({ site, jobs, actions, agreementId, words = DEFAU
         <section className="flex flex-col gap-3">
           <h2 className="text-[15px] font-semibold">{itemText("Import equipment list", words)}</h2>
           {importsLeft && (
-            <p data-imports-left="" className="text-[13px] text-ink-2">
+            <p data-imports-left="" className="text-body-md text-ink-2">
               {importsLeft}. Reading a list uses one, and it carries on in the background if you leave the page.
             </p>
           )}

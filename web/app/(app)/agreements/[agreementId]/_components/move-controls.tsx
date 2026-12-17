@@ -8,7 +8,7 @@ import { messageFor, type MoveState } from "@/components/agreements/state";
 function Alert({ state }: { state: MoveState }) {
   const message = messageFor(state.status);
   return message ? (
-    <p role="alert" className="text-[13px] font-medium text-danger">
+    <p role="alert" className="text-body-md font-medium text-danger">
       {message}
     </p>
   ) : null;

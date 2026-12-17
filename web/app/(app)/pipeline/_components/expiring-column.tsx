@@ -26,15 +26,15 @@ function ExpiringCard({ row, today, index }: { row: ExpiringAgreement; today: st
     >
       <div className="flex items-center justify-between gap-2">
         <StatusPill tone="attention" label={`Ends ${formatTermDate(row.termEnd)}`} />
-        <span title={`${left} days left`} className="inline-flex items-center gap-1 text-[12px] font-semibold text-danger">
+        <span title={`${left} days left`} className="inline-flex items-center gap-1 text-label-sm font-semibold text-danger">
           <Icon name="clock" className="size-3.5" />
           {left}d
         </span>
       </div>
       <h3 className="mt-3 text-[15px] leading-snug font-semibold tracking-tight">{row.site}</h3>
-      <p className="text-[12px] text-ink-2">{row.customer}</p>
-      <p className="text-[12px] text-ink-2">{row.number}</p>
-      <p className="mt-2 text-[12px] break-words text-ink-2">{expiringLabel(row, today)}</p>
+      <p className="text-label-sm text-ink-2">{row.customer}</p>
+      <p className="text-label-sm text-ink-2">{row.number}</p>
+      <p className="mt-2 text-label-sm break-words text-ink-2">{expiringLabel(row, today)}</p>
       <div className="mt-3 flex items-end justify-between gap-2 border-t border-hairline pt-3">
         <span className="text-[15px] font-semibold">{formatCad(row.annualCents)}/yr</span>
         <Icon name="chevron" className="size-4 text-ink-2" />
@@ -66,7 +66,7 @@ export function ExpiringColumn({ rows, today, className = "" }: { rows: Expiring
       {rows.length === 0 ? (
         <div className="flex flex-col items-center gap-2 px-1 py-5 text-center text-ink-2">
           <Icon name="calendar" className="size-9 opacity-70" />
-          <p className="text-[12px]">Nothing ends in the next {EXPIRING_WINDOW_DAYS} days</p>
+          <p className="text-label-sm">Nothing ends in the next {EXPIRING_WINDOW_DAYS} days</p>
         </div>
       ) : (
         rows.map((row, index) => <ExpiringCard key={row.id} row={row} today={today} index={index} />)

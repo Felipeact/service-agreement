@@ -6,7 +6,7 @@ import { TEMPLATE_MESSAGES, type DuplicateTemplateState } from "./state";
 
 type DuplicateAction = (templateId: string) => Promise<DuplicateTemplateState>;
 
-const ITEM = "flex min-h-11 w-full items-center px-3 text-left text-[13px] font-medium text-ink hover:bg-ground disabled:opacity-50 lg:min-h-9";
+const ITEM = "flex min-h-11 w-full items-center px-3 text-left text-body-md font-medium text-ink hover:bg-ground disabled:opacity-50 lg:min-h-9";
 
 /** Saves a copy and opens its editor; a form, so it works by touch (agreement-templates AC 19). `item` is a row of the card menu. */
 export function DuplicateControl({ templateId, action, look = "button", className = "w-full" }: { templateId: string; action: DuplicateAction; look?: "item" | "button"; className?: string }) {
@@ -24,7 +24,7 @@ export function DuplicateControl({ templateId, action, look = "button", classNam
         </Button>
       )}
       {failed && (
-        <p role="alert" className="px-1 text-[13px] font-medium text-danger">
+        <p role="alert" className="px-1 text-body-md font-medium text-danger">
           {TEMPLATE_MESSAGES[state.status as keyof typeof TEMPLATE_MESSAGES]}
         </p>
       )}

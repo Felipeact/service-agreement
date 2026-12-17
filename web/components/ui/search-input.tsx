@@ -27,13 +27,13 @@ export function SearchInput({ label, shortcut, className = "", ...props }: Searc
         type="search"
         aria-label={label}
         aria-keyshortcuts={shortcut}
-        className={`h-11 w-full rounded-control border pr-3 pl-8 text-[13px] transition-colors duration-150 lg:h-[34px] ${TONE.field} ${shortcut ? "lg:pr-9" : ""}`}
+        className={`h-11 w-full rounded-control border pr-3 pl-8 text-body-md transition-colors duration-150 lg:h-[34px] ${TONE.field} ${shortcut ? "lg:pr-9" : ""}`}
         {...props}
       />
       {shortcut && (
         <kbd
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded-[4px] border border-hairline bg-ground px-1.5 text-[11px] leading-4 font-medium text-ink-2 lg:block"
+          className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded-[4px] border border-hairline bg-ground px-1.5 text-label-sm leading-4 font-medium text-ink-2 lg:block"
         >
           {shortcut}
         </kbd>

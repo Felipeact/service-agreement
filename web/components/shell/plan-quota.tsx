@@ -23,7 +23,7 @@ export function PlanQuota({ planName, used, limit, canManage }: PlanQuotaFigure)
   const barColour = full ? "bg-red-300" : share >= 0.8 ? "bg-amber-300" : "bg-surface";
   return (
     <div className="rounded-xl bg-linear-to-br from-action to-action-press p-3 text-surface shadow-md shadow-action/25" data-slot="plan-quota">
-      <div className="flex items-baseline justify-between gap-2 text-[12px]">
+      <div className="flex items-baseline justify-between gap-2 text-label-sm">
         <span className="font-medium text-blue-100">Agreements made</span>
         <span className="font-semibold text-surface">
           {used} / {limit}
@@ -35,8 +35,8 @@ export function PlanQuota({ planName, used, limit, canManage }: PlanQuotaFigure)
         className="mt-2 h-1.5 bg-surface/25"
         indicatorClassName={barColour}
       />
-      <p className="mt-1.5 text-[11px] leading-snug text-blue-100">Made in total, signed or not.</p>
-      <div className="mt-2 flex items-center justify-between text-[12px] text-blue-100">
+      <p className="mt-1.5 text-label-sm leading-snug text-blue-100">Made in total, signed or not.</p>
+      <div className="mt-2 flex items-center justify-between text-label-sm text-blue-100">
         <span>{planName} plan</span>
         {canManage && (
           <Link href={BILLING_HREF} className="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-surface underline-offset-2 hover:underline lg:min-h-0">
