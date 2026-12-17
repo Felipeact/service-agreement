@@ -6,7 +6,7 @@ import { Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LinkButton } from "@/components/ui/link-button";
 import { CameraPanel, ChecklistRow, Dock, DockIcon, DockIcons, Note, Orb, PlateSheet, Pill, ProposedBlock, RecBadge, Screen, ScreenHeader, Shutter } from "./assistant-views";
-import { ASSISTANT_AWAKE_REPLY, ASSISTANT_GREETING, ASSISTANT_MAX_TURN_CHARS, ASSISTANT_NAME, ASSISTANT_RESUME_GREETING, ASSISTANT_STANDBY_REPLY, applyNameplate, heardWakePhrase, isEcho, isStandbyRequest, isNameplateRequest, isPhotoRequest, type AssistantDraft, type AssistantTurn, type Nameplate } from "@/domain/technical-reports/assistant";
+import { ASSISTANT_AWAKE_REPLY, ASSISTANT_GREETING, isBargeIn, ASSISTANT_MAX_TURN_CHARS, ASSISTANT_NAME, ASSISTANT_RESUME_GREETING, ASSISTANT_STANDBY_REPLY, applyNameplate, heardWakePhrase, isEcho, isStandbyRequest, isNameplateRequest, isPhotoRequest, type AssistantDraft, type AssistantTurn, type Nameplate } from "@/domain/technical-reports/assistant";
 import { LIMITS } from "@/domain/technical-reports";
 import { fingerprint, writeDraft } from "@/lib/offline-draft";
 import { clearSession, isWorthResuming, loadSession, saveSession, type SavedSession } from "@/lib/assistant-session-store";
@@ -47,6 +47,9 @@ const SAVE_DELAY_MS = 1200;
 
 /** Where the conversation's draft stands: not saved yet (no client), being saved, saved, or kept on the phone after a failed save. */
 type SaveStatus = "local" | "saving" | "saved" | "failed";
+
+/** A tenth of a second of silence (WAV), played on the starting tap so the phone lets the player speak later replies. */
+const SILENCE = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
 
 const SAVE_STATUS_TEXT: Record<SaveStatus, string> = { local: "On this phone", saving: "Saving…", saved: "Saved as draft", failed: "On this phone" };
 
@@ -168,10 +171,41 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
 
   const handleStopSpeaking = () => {
     audio.current?.pause();
-    audio.current = null;
+    if (typeof window !== "undefined") window.speechSynthesis?.cancel();
     stopSpeech.current?.();
     stopSpeech.current = null;
   };
+
+  /**
+   * Phones only let a page play sound it started from a tap. Every reply after the first arrives seconds later, long after the tap,
+   * so each new player was refused and the technician had to read. One player, unlocked here on the tap that starts the session, is
+   * reused for every reply (and the phone's own voice is woken as a fallback). Call it from the tap, before anything is awaited.
+   */
+  const unlockVoice = () => {
+    if (!audio.current && typeof Audio !== "undefined") audio.current = new Audio();
+    const player = audio.current;
+    try {
+      if (player) {
+        player.src = SILENCE;
+        void Promise.resolve(player.play()).catch(() => undefined);
+      }
+      window.speechSynthesis?.speak(new SpeechSynthesisUtterance(""));
+    } catch {
+      // A browser without a player or a voice: the replies stay on screen.
+    }
+  };
+
+  /** The phone's own voice, for when the player is refused: the reply is still heard, in a plainer voice. */
+  const speakWithPhone = (text: string) =>
+    new Promise<boolean>((resolve) => {
+      const voice = typeof window !== "undefined" ? window.speechSynthesis : undefined;
+      if (!voice || typeof SpeechSynthesisUtterance === "undefined") return resolve(false);
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.onend = () => resolve(true);
+      utterance.onerror = () => resolve(false);
+      stopSpeech.current = () => resolve(true);
+      voice.speak(utterance);
+    });
 
   const stopCamera = () => {
     camera.current?.getTracks().forEach((track) => track.stop());
@@ -217,16 +251,23 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
       goTo("listening");
       return;
     }
-    const player = new Audio(`data:${outcome.mime};base64,${outcome.audio}`);
-    audio.current = player;
+    // The same player every time, so the phone keeps the permission the starting tap gave it.
+    if (!audio.current) audio.current = new Audio();
+    const player = audio.current;
+    player.src = `data:${outcome.mime};base64,${outcome.audio}`;
     goTo("speaking");
-    await new Promise<void>((resolve) => {
-      stopSpeech.current = resolve;
-      player.onended = () => resolve();
-      player.onerror = () => resolve();
-      player.play().catch(() => resolve());
+    const isPlayed = await new Promise<boolean>((resolve) => {
+      stopSpeech.current = () => resolve(true);
+      player.onended = () => resolve(true);
+      player.onerror = () => resolve(false);
+      try {
+        Promise.resolve(player.play()).catch(() => resolve(false));
+      } catch {
+        resolve(false);
+      }
     });
-    if (audio.current === player) audio.current = null;
+    if (!isPlayed && !isOver.current && phaseRef.current === "speaking") await speakWithPhone(text);
+    stopSpeech.current = null;
     if (!isOver.current && phaseRef.current === "speaking") goTo("listening");
   };
 
@@ -314,6 +355,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
   };
 
   const handleBegin = async () => {
+    unlockVoice();
     setNotice(null);
     // With no signal the live assistant cannot hear or answer, so the offline interview takes over (SP-8).
     if (!navigator.onLine) {
@@ -381,9 +423,10 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
           const greeting = turnsRef.current.length > 0 ? ASSISTANT_RESUME_GREETING : ASSISTANT_GREETING;
           addLine({ role: "assistant", text: greeting });
           void sayAloud(greeting);
-        } else if (event.type === "speech_started") {
-          if (phaseRef.current === "speaking") handleStopSpeaking();
         } else if (event.type === "turn") {
+          // The technician talks over the assistant: it stops. Only real words do this, never its own voice coming back through the
+          // microphone or a noise on site, which used to cut every reply after the first one short.
+          if (phaseRef.current === "speaking" && isBargeIn(event.text, lastReply.current)) handleStopSpeaking();
           if (!event.isEnd) setHeard(event.text);
           else if (event.text !== "") {
             setHeard("");

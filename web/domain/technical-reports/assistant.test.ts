@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { applyNameplate, applyPatch, blankAssistantDraft, heardWakePhrase, isEcho, isStandbyRequest, isNameplateRequest, isPhotoRequest, nameplateIsEmpty, readNameplate, keepWhatWasHeard, missingFromDraft, readAssistantAnswer, replyIsFaithful, type AssistantTurn } from "./assistant";
+import { applyNameplate, applyPatch, blankAssistantDraft, heardWakePhrase, isBargeIn, isEcho, isStandbyRequest, isNameplateRequest, isPhotoRequest, nameplateIsEmpty, readNameplate, keepWhatWasHeard, missingFromDraft, readAssistantAnswer, replyIsFaithful, type AssistantTurn } from "./assistant";
 
 const said = (text: string): AssistantTurn => ({ role: "technician", text });
 
@@ -95,6 +95,17 @@ describe("missingFromDraft", () => {
     expect(missingFromDraft(blankAssistantDraft())).toEqual(["the client's name", "which unit you worked on", "a short description of the work"]);
     const filled = applyPatch(blankAssistantDraft(), { clientName: "A", description: "Done.", units: [{ tag: "RTU-1" }] });
     expect(missingFromDraft(filled)).toEqual(["what you checked or did on each unit"]);
+  });
+});
+
+describe("isBargeIn", () => {
+  test("the technician's own words stop the assistant; its echo, a noise or one word do not", () => {
+    const reply = "Got it. What did you find on RTU-2?";
+    expect(isBargeIn("wait the belt is worn", reply)).toBe(true);
+    expect(isBargeIn("what did you find on", reply)).toBe(false);
+    expect(isBargeIn("uh", reply)).toBe(false);
+    expect(isBargeIn("", reply)).toBe(false);
+    expect(isBargeIn("  ...  ", reply)).toBe(false);
   });
 });
 
