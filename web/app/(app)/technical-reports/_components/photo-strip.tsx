@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Glasses } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TextInput } from "@/components/ui/text-input";
 import type { ReportPhoto } from "@/application/ports";
@@ -20,30 +21,50 @@ type Props = { reportId: string; unitId: string; unitIndex: number; photos: Repo
 export function PhotoStrip({ reportId, unitId, unitIndex, photos, actions }: Props) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
+  const glassesInput = useRef<HTMLInputElement>(null);
+  const [isGlassesHintOpen, setIsGlassesHintOpen] = useState(false);
   const [caption, setCaption] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [isWorking, startWorking] = useTransition();
   const isFull = photos.length >= LIMITS.photosPerUnit;
 
+  /**
+   * Adds the picked photos one by one, up to the unit's limit. Each is re-encoded first, which drops location data, so a photo from a
+   * pair of glasses is handled exactly like one from the phone.
+   */
   const handlePick = (files: FileList | null) => {
-    const file = files?.[0];
+    const picked = Array.from(files ?? []).slice(0, Math.max(0, LIMITS.photosPerUnit - photos.length));
+    const isOverLimit = (files?.length ?? 0) > picked.length;
     if (input.current) input.current.value = "";
-    if (!file) return;
+    if (glassesInput.current) glassesInput.current.value = "";
+    if (picked.length === 0) return;
     setMessage(null);
     startWorking(async () => {
-      try {
-        const jpeg = await reencodeToJpeg(file);
-        const form = new FormData();
-        form.set("reportId", reportId);
-        form.set("unitId", unitId);
-        form.set("caption", caption);
-        form.set("photo", jpeg, "photo.jpg");
-        const outcome = await actions.upload(form);
-        if (outcome.success) { setCaption(""); router.refresh(); } else setMessage(outcome.message);
-      } catch (err) {
-        setMessage(err instanceof Error ? err.message : "The photo could not be added.");
+      let added = 0;
+      for (const file of picked) {
+        try {
+          const jpeg = await reencodeToJpeg(file);
+          const form = new FormData();
+          form.set("reportId", reportId);
+          form.set("unitId", unitId);
+          form.set("caption", caption);
+          form.set("photo", jpeg, "photo.jpg");
+          const outcome = await actions.upload(form);
+          if (!outcome.success) { setMessage(outcome.message); break; }
+          added += 1;
+        } catch (err) {
+          setMessage(err instanceof Error ? err.message : "The photo could not be added.");
+          break;
+        }
       }
+      if (added > 0) { setCaption(""); router.refresh(); }
+      if (isOverLimit && added === picked.length) setMessage(`Only ${picked.length} more photo${picked.length === 1 ? "" : "s"} fit on this unit; the rest were left out.`);
     });
+  };
+
+  const handleFromGlasses = () => {
+    setIsGlassesHintOpen(true);
+    glassesInput.current?.click();
   };
 
   const handleRemove = (photoId: string) => {
@@ -76,9 +97,20 @@ export function PhotoStrip({ reportId, unitId, unitIndex, photos, actions }: Pro
       )}
       <TextInput id={`u${unitIndex}-photo-caption`} label="Caption for the next photo (optional)" value={caption} maxLength={200} onChange={(event) => setCaption(event.target.value)} />
       <input ref={input} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(event) => handlePick(event.target.files)} />
-      <Button type="button" onClick={() => input.current?.click()} disabled={isWorking || isFull} className="self-start">
-        {isWorking ? "Working…" : isFull ? "Photo limit reached" : "Add a photo"}
-      </Button>
+      <input ref={glassesInput} type="file" accept="image/*" multiple className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(event) => handlePick(event.target.files)} />
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" onClick={() => input.current?.click()} disabled={isWorking || isFull}>
+          {isWorking ? "Working…" : isFull ? "Photo limit reached" : "Add a photo"}
+        </Button>
+        <Button type="button" variant="ghost" onClick={handleFromGlasses} disabled={isWorking || isFull} aria-describedby={isGlassesHintOpen ? `u${unitIndex}-glasses-hint` : undefined}>
+          <Glasses className="size-4" aria-hidden="true" />From your glasses
+        </Button>
+      </div>
+      {isGlassesHintOpen && (
+        <p id={`u${unitIndex}-glasses-hint`} className="text-label-sm text-ink-2">
+          Photos taken with the glasses&apos; button are saved to this phone&apos;s photo library by the Meta AI app (if they are not there yet, import them in the Meta AI app first). Pick one or several; each is copied without its location before it is added.
+        </p>
+      )}
       {message && <p role="alert" className="text-body-md font-medium text-danger">{message}</p>}
     </div>
   );

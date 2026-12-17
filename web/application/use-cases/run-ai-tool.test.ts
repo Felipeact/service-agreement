@@ -21,10 +21,18 @@ const reportRecord = { ...reportRow, authorId: "u-tech", customerId: null, siteI
 
 function setup({ modules = ["technical_reports"] as string[], logged = true, writesEnabled = true, source = "mcp" as "mcp" | "api", create = vi.fn(async () => ({ ok: true, id: "ag-1" }) as const), detail = vi.fn(async () => null as unknown) } = {}) {
   const audit: ToolAudit = { record: vi.fn(async () => undefined) };
-  const customers = { list: vi.fn(async () => [{ id: "c1", name: "Northside School", primaryContact: "Pat", primaryEmail: null, primaryPhone: null, agreementNumbers: ["AG-1001"], agreementCount: 1, active: true, siteCount: 1, assetCount: 2, annualCents: 123456, primaryContactId: null }]), detail, contact: vi.fn(async () => null) };
+  const customers = { list: vi.fn(async () => { throw new Error("a tool must not load the whole customer list"); }), detail, contact: vi.fn(async () => null) };
+  const customerSearch = {
+    search: vi.fn(async () => ({ rows: [{ id: "c1", name: "Northside School", primaryContact: "Pat", primaryEmail: null, primaryPhone: null, agreementCount: 1, siteCount: 1, annualCents: 123456 }], hasMore: false })),
+    findActiveByName: vi.fn(async () => null as { id: string; name: string } | null),
+  };
+  const agreementSearch = { search: vi.fn(async () => ({ rows: [], hasMore: false })) };
+  const technicalReportSearch = { search: vi.fn(async () => ({ rows: [reportRow], hasMore: true })) };
   const agreementStore = { create, setTemplate: vi.fn() } as unknown as AgreementStore;
   const tools = makeRunAiTool({
-    agreements: { list: vi.fn(async () => []) },
+    agreements: agreementSearch as never,
+    customerSearch,
+    technicalReportSearch: technicalReportSearch as never,
     agreementReader: { get: vi.fn(async () => null) },
     agreementStore,
     customerStore: stores.customerStore,
@@ -36,14 +44,14 @@ function setup({ modules = ["technical_reports"] as string[], logged = true, wri
     customers: customers as never,
     records: { search: vi.fn() },
     reports: {} as never,
-    technicalReports: { modules: vi.fn(async () => modules), list: vi.fn(async () => [reportRow]), get: vi.fn(async (id: string) => (id === REPORT_ID ? reportRecord : null)), logExport: vi.fn(async () => logged) } as never,
+    technicalReports: { modules: vi.fn(async () => modules), list: vi.fn(async () => { throw new Error("a tool must not load every report"); }), get: vi.fn(async (id: string) => (id === REPORT_ID ? reportRecord : null)), logExport: vi.fn(async () => logged) } as never,
     generateServiceLines: vi.fn(async () => ({ ok: true, added: 2 }) as const),
     audit,
     today: () => "2026-11-27",
     writesEnabled,
     source,
   });
-  return { tools, audit, create };
+  return { tools, audit, create, customerSearch, agreementSearch, technicalReportSearch };
 }
 
 describe("runTool", () => {
@@ -92,7 +100,7 @@ describe("runTool", () => {
     expect((await tools.runTool("who_am_i", {}, reader)).ok).toBe(true);
     const failing = makeRunAiTool({
       agreements: {
-        list: async () => {
+        search: async () => {
           throw new Error("db");
         },
       },
@@ -108,6 +116,52 @@ describe("runTool", () => {
     const { tools } = setup();
     expect(tools.toolsFor(reader).some((tool) => tool.access === "write")).toBe(false);
     expect(tools.toolsFor(estimator).filter((tool) => tool.access === "write")).toHaveLength(5);
+  });
+});
+
+describe("searches run in the database", () => {
+  test("search_customers passes the query and page, and says there is no next page", async () => {
+    const { tools, customerSearch } = setup();
+    const result = await tools.runTool("search_customers", { query: "north", limit: 5, offset: 10 }, reader);
+    expect(customerSearch.search).toHaveBeenCalledWith("north", { limit: 5, offset: 10 });
+    expect(result).toMatchObject({ ok: true, data: { count: 1, hasMore: false, nextOffset: null } });
+  });
+
+  test("search_agreements sends every filter to the database and pages from the offset", async () => {
+    const { tools, agreementSearch } = setup();
+    agreementSearch.search.mockResolvedValueOnce({ rows: [{ id: "a1", number: "AG-1", status: "sent", stage: "sent", customer: "C", site: "S", versionNo: 1, annualCents: null, updatedAt: "2026-11-01T00:00:00Z", termEnd: null }] as never, hasMore: true });
+    const result = await tools.runTool("search_agreements", { status: "sent", site_id: SITE, expiring_soon: true, query: "ag", limit: 1, offset: 4 }, reader);
+    expect(agreementSearch.search).toHaveBeenCalledWith({ status: "sent", siteId: SITE, expiring: true, query: "ag" }, "2026-11-27", { limit: 1, offset: 4 });
+    expect(result).toMatchObject({ ok: true, data: { count: 1, hasMore: true, nextOffset: 5, agreements: [{ id: "a1", number: "AG-1" }] } });
+  });
+
+  test("search_technical_reports filters by status in the database and offers the next page", async () => {
+    const { tools, technicalReportSearch } = setup();
+    const owner: ToolCaller = { ...reader, role: "owner" };
+    const result = await tools.runTool("search_technical_reports", { status: "confirmed", query: "tide", limit: 1 }, owner);
+    expect(technicalReportSearch.search).toHaveBeenCalledWith({ query: "tide", status: "confirmed" }, { limit: 1, offset: 0 });
+    expect(result).toMatchObject({ ok: true, data: { count: 1, hasMore: true, nextOffset: 1, reports: [{ number: "TR-0007" }] } });
+  });
+
+  test("a negative or huge offset is refused before anything runs", async () => {
+    const { tools, customerSearch } = setup();
+    expect((await tools.runTool("search_customers", { offset: -1 }, reader)).ok).toBe(false);
+    expect((await tools.runTool("search_customers", { offset: 10_001 }, reader)).ok).toBe(false);
+    expect(customerSearch.search).not.toHaveBeenCalled();
+  });
+
+  test("create_customer looks the trimmed name up in the database and reuses an existing customer", async () => {
+    const { tools, customerSearch } = setup();
+    customerSearch.findActiveByName.mockResolvedValueOnce({ id: "c9", name: "Northside School" });
+    const result = await tools.runTool("create_customer", { name: "  northside school " }, estimator);
+    expect(customerSearch.findActiveByName).toHaveBeenCalledWith("northside school");
+    expect(result).toMatchObject({ ok: true, data: { customerId: "c9", created: false } });
+    expect(stores.customerStore.create).not.toHaveBeenCalled();
+  });
+
+  test("create_customer creates when no active customer has the name", async () => {
+    const { tools } = setup();
+    expect(await tools.runTool("create_customer", { name: "Brand New Co" }, estimator)).toMatchObject({ ok: true, data: { customerId: "c-new", created: true } });
   });
 });
 
@@ -154,13 +208,14 @@ describe("customer, site and equipment tools", () => {
   });
 
   test("create_customer makes the customer and its contact in the caller's org, and reuses a customer of the same name", async () => {
-    const { tools } = setup();
+    const { tools, customerSearch } = setup();
     stores.customerStore.create.mockClear();
     const made = await tools.runTool("create_customer", { name: "Chinatown BBQ", contact_name: "Lee", contact_email: "lee@bbq.ca" }, estimator);
     expect(stores.customerStore.create).toHaveBeenCalledWith("org-1", { name: "Chinatown BBQ" });
     expect(stores.contactStore.create).toHaveBeenCalledWith("org-1", "c-new", { name: "Lee", email: "lee@bbq.ca", phone: null });
     expect(made).toMatchObject({ ok: true, data: { customerId: "c-new", created: true, contact: { added: true } } });
     stores.customerStore.create.mockClear();
+    customerSearch.findActiveByName.mockResolvedValueOnce({ id: "c1", name: "Northside School" });
     const again = await tools.runTool("create_customer", { name: "northside school" }, estimator);
     expect(again).toMatchObject({ ok: true, data: { customerId: "c1", created: false } });
     expect(stores.customerStore.create).not.toHaveBeenCalled();
@@ -247,9 +302,10 @@ describe("technical report tools", () => {
   const R1 = REPORT_ID;
 
   test("an owner lists and reads a sent report in export schema 1, and the read is logged", async () => {
-    const { tools } = setup();
+    const { tools, technicalReportSearch } = setup();
     expect(await tools.runTool("search_technical_reports", { query: "tide" }, owner)).toMatchObject({ ok: true, data: { count: 1, reports: [{ number: "TR-0007", client: "Tidewater Hotel" }] } });
-    expect(await tools.runTool("search_technical_reports", { status: "draft" }, owner)).toMatchObject({ ok: true, data: { count: 0 } });
+    technicalReportSearch.search.mockResolvedValueOnce({ rows: [], hasMore: false });
+    expect(await tools.runTool("search_technical_reports", { status: "draft" }, owner)).toMatchObject({ ok: true, data: { count: 0, hasMore: false, nextOffset: null } });
   });
 
   test("a company without the module, and an estimator or viewer, get a plain refusal and no data", async () => {

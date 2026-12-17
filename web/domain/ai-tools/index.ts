@@ -29,12 +29,15 @@ export type ToolDefinition = {
 export const MAX_RESULTS = 25;
 export const DEFAULT_RESULTS = 10;
 export const MAX_QUERY_LENGTH = 100;
+/** The furthest a search may page; a caller that needs more narrows the query. */
+export const MAX_OFFSET = 10_000;
 export const EXPIRY_WINDOWS = [30, 60, 90] as const;
 /** The most units one add_equipment call takes; a longer list is sent in several calls. */
 export const MAX_UNITS_PER_CALL = 60;
 export type ExpiryWindow = (typeof EXPIRY_WINDOWS)[number];
 
 const limitProperty = { type: "integer", minimum: 1, maximum: MAX_RESULTS, description: `How many results, at most ${MAX_RESULTS}. Default ${DEFAULT_RESULTS}.` };
+const offsetProperty = { type: "integer", minimum: 0, maximum: MAX_OFFSET, description: `How many results to skip, for the next page: pass the nextOffset a previous answer gave. Default 0.` };
 const queryProperty = (what: string) => ({ type: "string", maxLength: MAX_QUERY_LENGTH, description: what });
 const idProperty = (what: string) => ({ type: "string", format: "uuid", description: what });
 const none: ToolInputSchema = { type: "object", properties: {}, additionalProperties: false };
@@ -51,9 +54,9 @@ export const AI_TOOLS: readonly ToolDefinition[] = [
   {
     name: "search_customers",
     title: "Search customers",
-    description: "List the company's customers, optionally those whose name, contact or agreement number contains the query. Returns each customer's id, primary contact and how many agreements they have.",
+    description: "List the company's customers, optionally those whose name, contact or agreement number contains the query. Returns each customer's id, primary contact and how many agreements they have. When hasMore is true, call again with offset set to nextOffset for the next page.",
     access: "read",
-    inputSchema: { type: "object", properties: { query: queryProperty("Part of a customer name, contact name or agreement number."), limit: limitProperty }, additionalProperties: false },
+    inputSchema: { type: "object", properties: { query: queryProperty("Part of a customer name, contact name or agreement number."), limit: limitProperty, offset: offsetProperty }, additionalProperties: false },
   },
   {
     name: "get_customer",
@@ -72,7 +75,7 @@ export const AI_TOOLS: readonly ToolDefinition[] = [
   {
     name: "search_agreements",
     title: "Search agreements",
-    description: "List service agreements, newest change first, with number, status, customer, site, yearly value and term end. Filter by status, site, or only those ending soon.",
+    description: "List service agreements, newest change first, with number, status, customer, site, yearly value and term end. Filter by status, site, or only those ending soon. When hasMore is true, call again with offset set to nextOffset for the next page.",
     access: "read",
     inputSchema: {
       type: "object",
@@ -82,6 +85,7 @@ export const AI_TOOLS: readonly ToolDefinition[] = [
         expiring_soon: { type: "boolean", description: "Only agreements whose term ends soon." },
         query: queryProperty("Part of an agreement number, customer or site name."),
         limit: limitProperty,
+        offset: offsetProperty,
       },
       additionalProperties: false,
     },
@@ -114,11 +118,11 @@ export const AI_TOOLS: readonly ToolDefinition[] = [
   {
     name: "search_technical_reports",
     title: "Search field reports",
-    description: "List field reports (service reports written by technicians), newest work first, with number, status, client, site, work date and technician. Needs the Field Reports module. Owners and admins see all; a technician sees only their own. No prices.",
+    description: "List field reports (service reports written by technicians), newest work first, with number, status, client, site, work date and technician. Needs the Field Reports module. Owners and admins see all; a technician sees only their own. No prices. When hasMore is true, call again with offset set to nextOffset for the next page.",
     access: "read",
     inputSchema: {
       type: "object",
-      properties: { status: { type: "string", enum: ["draft", "sent", "awaiting_confirmation", "signed_on_site", "confirmed"], description: "Only reports in this state." }, query: queryProperty("Part of a report number, client or site."), limit: limitProperty },
+      properties: { status: { type: "string", enum: ["draft", "sent", "awaiting_confirmation", "signed_on_site", "confirmed"], description: "Only reports in this state." }, query: queryProperty("Part of a report number, client or site."), limit: limitProperty, offset: offsetProperty },
       additionalProperties: false,
     },
   },
@@ -218,14 +222,14 @@ export const toolByName = (name: string): ToolDefinition | undefined => AI_TOOLS
 /** A call whose arguments passed validation. */
 export type ToolCall =
   | { tool: "who_am_i" }
-  | { tool: "search_customers"; query: string; limit: number }
+  | { tool: "search_customers"; query: string; limit: number; offset: number }
   | { tool: "get_customer"; customerId: string }
   | { tool: "search_sites_and_equipment"; query: string }
-  | { tool: "search_agreements"; status?: StatusFilterValue; siteId?: string; expiringSoon: boolean; query: string; limit: number }
+  | { tool: "search_agreements"; status?: StatusFilterValue; siteId?: string; expiringSoon: boolean; query: string; limit: number; offset: number }
   | { tool: "get_agreement"; agreementId: string }
   | { tool: "get_expiring_agreements"; withinDays: ExpiryWindow }
   | { tool: "get_revenue_summary"; from?: string; to?: string }
-  | { tool: "search_technical_reports"; status?: string; query: string; limit: number }
+  | { tool: "search_technical_reports"; status?: string; query: string; limit: number; offset: number }
   | { tool: "get_technical_report"; reportId: string }
   | { tool: "create_customer"; name: string; contactName: string | null; contactEmail: string | null; contactPhone: string | null }
   | { tool: "create_site"; customerId: string; name: string; address: string | null }
@@ -280,6 +284,12 @@ export function parseToolCall(name: string, args: unknown): ParsedCall {
     if (value === undefined) return DEFAULT_RESULTS;
     return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= MAX_RESULTS ? value : null;
   };
+  const offset = (): number | null => {
+    const value = input.offset;
+    if (value === undefined) return 0;
+    return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= MAX_OFFSET ? value : null;
+  };
+  const OFFSET_ERROR = `offset must be a whole number from 0 to ${MAX_OFFSET}.`;
 
   switch (name) {
     case "who_am_i":
@@ -289,7 +299,9 @@ export function parseToolCall(name: string, args: unknown): ParsedCall {
       const count = limit();
       if (query === null) return fail(`query must be text of at most ${MAX_QUERY_LENGTH} characters.`);
       if (count === null) return fail(`limit must be a whole number from 1 to ${MAX_RESULTS}.`);
-      return { ok: true, call: { tool: "search_customers", query: query ?? "", limit: count } };
+      const skip = offset();
+      if (skip === null) return fail(OFFSET_ERROR);
+      return { ok: true, call: { tool: "search_customers", query: query ?? "", limit: count, offset: skip } };
     }
     case "get_customer": {
       const customerId = id("customer_id");
@@ -304,6 +316,8 @@ export function parseToolCall(name: string, args: unknown): ParsedCall {
       const count = limit();
       if (query === null) return fail(`query must be text of at most ${MAX_QUERY_LENGTH} characters.`);
       if (count === null) return fail(`limit must be a whole number from 1 to ${MAX_RESULTS}.`);
+      const skip = offset();
+      if (skip === null) return fail(OFFSET_ERROR);
       let status: StatusFilterValue | undefined;
       if (input.status !== undefined) {
         if (typeof input.status !== "string" || !(STATUS_FILTER_VALUES as readonly string[]).includes(input.status)) return fail(`status must be one of: ${STATUS_FILTER_VALUES.join(", ")}.`);
@@ -316,7 +330,7 @@ export function parseToolCall(name: string, args: unknown): ParsedCall {
         siteId = parsed;
       }
       if (input.expiring_soon !== undefined && typeof input.expiring_soon !== "boolean") return fail("expiring_soon must be true or false.");
-      return { ok: true, call: { tool: "search_agreements", status, siteId, expiringSoon: input.expiring_soon === true, query: query ?? "", limit: count } };
+      return { ok: true, call: { tool: "search_agreements", status, siteId, expiringSoon: input.expiring_soon === true, query: query ?? "", limit: count, offset: skip } };
     }
     case "get_agreement": {
       const agreementId = id("agreement_id");
@@ -339,12 +353,14 @@ export function parseToolCall(name: string, args: unknown): ParsedCall {
       const count = limit();
       if (query === null) return fail(`query must be text of at most ${MAX_QUERY_LENGTH} characters.`);
       if (count === null) return fail(`limit must be a whole number from 1 to ${MAX_RESULTS}.`);
+      const skip = offset();
+      if (skip === null) return fail(OFFSET_ERROR);
       let status: string | undefined;
       if (input.status !== undefined) {
         if (typeof input.status !== "string" || !["draft", "sent", "awaiting_confirmation", "signed_on_site", "confirmed"].includes(input.status)) return fail("status must be one of: draft, sent, awaiting_confirmation, signed_on_site, confirmed.");
         status = input.status;
       }
-      return { ok: true, call: { tool: "search_technical_reports", status, query: query ?? "", limit: count } };
+      return { ok: true, call: { tool: "search_technical_reports", status, query: query ?? "", limit: count, offset: skip } };
     }
     case "get_technical_report": {
       const reportId = id("report_id");

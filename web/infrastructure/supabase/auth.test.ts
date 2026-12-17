@@ -95,6 +95,32 @@ describe("supabaseAuthGateway", () => {
     expect(await supabaseAuthGateway(typed).verifyEmailLink("abc")).toEqual({ ok: false, code: "invalid_link" });
   });
 
+  test("SP-9: a code from the email is checked for that address, as an email OTP", async () => {
+    const verifyOtp = otpReply(null);
+    const { typed } = stubAuth({ verifyOtp });
+
+    expect(await supabaseAuthGateway(typed).verifyEmailCode("tech@example.com", "123456")).toEqual({ ok: true });
+    expect(verifyOtp).toHaveBeenCalledWith({ email: "tech@example.com", token: "123456", type: "email" });
+  });
+
+  test("SP-9: a wrong, used or expired code (403 otp_expired) is invalid_code", async () => {
+    const { typed } = stubAuth({ verifyOtp: otpReply({ status: 403, code: "otp_expired", message: "Token has expired or is invalid" }) });
+    expect(await supabaseAuthGateway(typed).verifyEmailCode("tech@example.com", "123456")).toEqual({ ok: false, code: "invalid_code" });
+  });
+
+  test("SP-9: too many tries (429) is rate_limited", async () => {
+    const { typed } = stubAuth({ verifyOtp: otpReply({ status: 429, code: "over_request_rate_limit", message: "slow down" }) });
+    expect(await supabaseAuthGateway(typed).verifyEmailCode("tech@example.com", "123456")).toEqual({ ok: false, code: "rate_limited" });
+  });
+
+  test("SP-9: a server failure or a thrown error is unavailable", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const failed = stubAuth({ verifyOtp: otpReply({ status: 500, code: "unexpected_failure", message: "boom" }) });
+    expect(await supabaseAuthGateway(failed.typed).verifyEmailCode("tech@example.com", "123456")).toEqual({ ok: false, code: "unavailable" });
+    const thrown = stubAuth({ verifyOtp: vi.fn(async () => { throw new Error("network"); }) });
+    expect(await supabaseAuthGateway(thrown.typed).verifyEmailCode("tech@example.com", "123456")).toEqual({ ok: false, code: "unavailable" });
+  });
+
   test("C21: signs out this browser only", async () => {
     const signOut = vi.fn(async () => ({ error: null }));
     const { typed } = stubAuth({ signOut });
@@ -106,26 +132,25 @@ describe("supabaseAuthGateway", () => {
 
 describe("supabaseMemberDirectory", () => {
   const claims = { sub: "u1", email: "owner@example.com" };
+  const whoamiRow = { org_id: "o1", org_name: "Service Pacts", role: "owner", frozen: false, plan: "team" };
 
-  test("C17: no claims is signed_out, without reading any table", async () => {
-    const { typed, client } = stubAuth({ getClaims: claimsReply(null) });
+  /** `whoami` answers `rows`; the older reads answer from the stub's defaults (rpc `my_org_frozen` false). */
+  function stubWhoami(rows: unknown[] | null, error: { code: string } | null = null, membershipRows: unknown[] = []) {
+    const stub = stubAuth({ getClaims: claimsReply(claims) }, membershipRows);
+    stub.rpc.mockImplementation(async (...args: unknown[]) => (args[0] === "whoami" ? { data: rows, error } : { data: false, error: null }) as never);
+    return stub;
+  }
+
+  test("C17: no claims is signed_out, without reading anything", async () => {
+    const { typed, client, rpc } = stubAuth({ getClaims: claimsReply(null) });
 
     expect(await supabaseMemberDirectory(typed).currentMember()).toEqual({ status: "signed_out" });
     expect(client.from).toHaveBeenCalledTimes(0);
+    expect(rpc).toHaveBeenCalledTimes(0);
   });
 
-  test("C17: the membership is looked up by the sub claim", async () => {
-    const { typed, client, query } = stubAuth({ getClaims: claimsReply(claims) });
-
-    await supabaseMemberDirectory(typed).currentMember();
-    expect(client.from).toHaveBeenCalledWith("memberships");
-    expect(query.eq).toHaveBeenCalledWith("user_id", "u1");
-  });
-
-  test("C18: a membership row becomes the member", async () => {
-    const { typed } = stubAuth({ getClaims: claimsReply(claims) }, [
-      { org_id: "o1", role: "owner", orgs: { name: "Service Pacts" } },
-    ]);
+  test("C18: one whoami call becomes the member, with the plan, and no table is read", async () => {
+    const { typed, client, rpc } = stubWhoami([whoamiRow]);
 
     expect(await supabaseMemberDirectory(typed).currentMember()).toEqual({
       status: "member",
@@ -136,37 +161,74 @@ describe("supabaseMemberDirectory", () => {
       role: "owner",
       billingRole: "owner",
       frozen: false,
+      plan: "team",
     });
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith("whoami");
+    expect(client.from).toHaveBeenCalledTimes(0);
   });
 
   test("a frozen workspace gives the member the viewer's read-only role and keeps the real one for billing", async () => {
-    const { typed, rpc } = stubAuth({ getClaims: claimsReply(claims) }, [{ org_id: "o1", role: "owner", orgs: { name: "Service Pacts" } }]);
-    rpc.mockResolvedValue({ data: true, error: null });
-
+    const { typed } = stubWhoami([{ ...whoamiRow, frozen: true }]);
     expect(await supabaseMemberDirectory(typed).currentMember()).toMatchObject({ status: "member", role: "viewer", billingRole: "owner", frozen: true });
-    expect(rpc).toHaveBeenCalledWith("my_org_frozen");
   });
 
-  test("a failed freeze read leaves the member's own role, so a database hiccup does not lock anyone out", async () => {
-    const { typed, rpc } = stubAuth({ getClaims: claimsReply(claims) }, [{ org_id: "o1", role: "estimator", orgs: { name: "Service Pacts" } }]);
-    rpc.mockResolvedValue({ data: null, error: { code: "XX000" } });
-
-    expect(await supabaseMemberDirectory(typed).currentMember()).toMatchObject({ role: "estimator", frozen: false });
+  test("a frozen workspace leaves a technician's role as it is", async () => {
+    const { typed } = stubWhoami([{ ...whoamiRow, role: "technician", frozen: true }]);
+    expect(await supabaseMemberDirectory(typed).currentMember()).toMatchObject({ role: "technician", frozen: true });
   });
 
-  test("C19: no membership row is no_membership", async () => {
-    const { typed } = stubAuth({ getClaims: claimsReply(claims) }, []);
-    expect(await supabaseMemberDirectory(typed).currentMember()).toEqual({
-      status: "no_membership",
-      email: "owner@example.com",
+  test("no billing row is a null plan", async () => {
+    const { typed } = stubWhoami([{ ...whoamiRow, plan: null }]);
+    expect(await supabaseMemberDirectory(typed).currentMember()).toMatchObject({ status: "member", plan: null });
+  });
+
+  test("C19: no whoami row is no_membership", async () => {
+    const { typed } = stubWhoami([]);
+    expect(await supabaseMemberDirectory(typed).currentMember()).toEqual({ status: "no_membership", email: "owner@example.com" });
+  });
+
+  describe("when whoami fails (its migration not applied yet), the older three reads answer", () => {
+    test("the membership is looked up by the sub claim, earliest first, and the plan is left unread", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const { typed, client, query, rpc } = stubWhoami(null, { code: "PGRST202" }, [{ org_id: "o1", role: "owner", orgs: { name: "Service Pacts" } }]);
+
+      const member = await supabaseMemberDirectory(typed).currentMember();
+      expect(member).toEqual({
+        status: "member",
+        userId: "u1",
+        email: "owner@example.com",
+        orgId: "o1",
+        orgName: "Service Pacts",
+        role: "owner",
+        billingRole: "owner",
+        frozen: false,
+      });
+      expect(client.from).toHaveBeenCalledWith("memberships");
+      expect(query.eq).toHaveBeenCalledWith("user_id", "u1");
+      expect(query.order).toHaveBeenCalledWith("created_at", { ascending: true });
+      expect(query.limit).toHaveBeenCalledWith(1);
+      expect(rpc).toHaveBeenCalledWith("my_org_frozen");
     });
-  });
 
-  test("C20: the earliest membership wins", async () => {
-    const { typed, query } = stubAuth({ getClaims: claimsReply(claims) }, []);
+    test("a frozen workspace still gives the viewer's role", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const { typed, rpc } = stubAuth({ getClaims: claimsReply(claims) }, [{ org_id: "o1", role: "owner", orgs: { name: "Service Pacts" } }]);
+      rpc.mockImplementation(async (...args: unknown[]) => (args[0] === "whoami" ? { data: null, error: { code: "PGRST202" } } : { data: true, error: null }) as never);
+      expect(await supabaseMemberDirectory(typed).currentMember()).toMatchObject({ role: "viewer", billingRole: "owner", frozen: true });
+    });
 
-    await supabaseMemberDirectory(typed).currentMember();
-    expect(query.order).toHaveBeenCalledWith("created_at", { ascending: true });
-    expect(query.limit).toHaveBeenCalledWith(1);
+    test("a failed freeze read leaves the member's own role, so a database hiccup does not lock anyone out", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const { typed, rpc } = stubAuth({ getClaims: claimsReply(claims) }, [{ org_id: "o1", role: "estimator", orgs: { name: "Service Pacts" } }]);
+      rpc.mockResolvedValue({ data: null, error: { code: "XX000" } });
+      expect(await supabaseMemberDirectory(typed).currentMember()).toMatchObject({ role: "estimator", frozen: false });
+    });
+
+    test("C19: no membership row is no_membership", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const { typed } = stubWhoami(null, { code: "PGRST202" }, []);
+      expect(await supabaseMemberDirectory(typed).currentMember()).toEqual({ status: "no_membership", email: "owner@example.com" });
+    });
   });
 });

@@ -62,10 +62,18 @@ export type MagicLinkResult = { ok: true } | { ok: false; code: "rate_limited" |
 
 export type EmailLinkResult = { ok: true } | { ok: false; code: "invalid_link" };
 
+/** A wrong, used or expired code is `invalid_code`; Supabase also limits how many codes can be tried. */
+export type EmailCodeResult = { ok: true } | { ok: false; code: "invalid_code" | "rate_limited" | "unavailable" };
+
 export interface AuthGateway {
   requestMagicLink(email: string): Promise<MagicLinkResult>;
   /** Exchanges the `token_hash` from the sign-in email for a session. */
   verifyEmailLink(tokenHash: string): Promise<EmailLinkResult>;
+  /**
+   * Exchanges the code from the same sign-in email for a session, in the browser that asked for it. The link signs in
+   * whichever browser opens it, which on a phone is often not the one the person started in (SP-9).
+   */
+  verifyEmailCode(email: string, code: string): Promise<EmailCodeResult>;
   /** Ends this browser's session only. */
   signOut(): Promise<void>;
 }
@@ -88,6 +96,8 @@ export type CurrentMember =
       billingRole?: MemberRole;
       /** The company's subscription has ended: read-only until it renews. */
       frozen?: boolean;
+      /** The company's plan key, or `null` with no billing row, when the same read answered it; absent when it was not read. */
+      plan?: string | null;
     };
 
 export interface MemberDirectory {
@@ -142,6 +152,17 @@ export type AgreementListRow = {
 export interface AgreementLister {
   /** Newest change first; `today` (`YYYY-MM-DD`) anchors the `expiring` window. */
   list(filter: AgreementFilter, today: string): Promise<AgreementListRow[]>;
+}
+
+/** Which page of a search to read: skip `offset` rows, then read at most `limit`. */
+export type PageRequest = { limit: number; offset: number };
+
+/** One page of a search, and whether another page follows it. */
+export type Page<T> = { rows: T[]; hasMore: boolean };
+
+/** The agreement search the tools use: filtered, ordered and paged by the database (newest change first). */
+export interface AgreementSearch {
+  search(filter: AgreementFilter & { query: string }, today: string, page: PageRequest): Promise<Page<AgreementListRow>>;
 }
 
 /** One block of a chat message: text, a tool the model wants run, a tool's answer, or a PDF the member attached. */
@@ -273,6 +294,16 @@ export type CustomerSummary = {
   /** What the customer's accepted and completed agreements are worth a year, in cents; 0 when none is priced. */
   annualCents?: number;
 };
+
+/** One customer a search found: the summary fields a search answers with, read in one database call. */
+export type CustomerMatch = Pick<CustomerSummary, "id" | "name" | "primaryContact" | "primaryEmail" | "primaryPhone" | "siteCount" | "agreementCount"> & { annualCents: number };
+
+/** The customer search the tools use: active customers only, filtered, ordered by name and paged by the database. */
+export interface CustomerSearch {
+  search(query: string, page: PageRequest): Promise<Page<CustomerMatch>>;
+  /** The active customer of that name (case and surrounding spaces ignored), the oldest when there are several; null when none. */
+  findActiveByName(name: string): Promise<{ id: string; name: string } | null>;
+}
 
 /** What a contact is for: billing (the customer's), or approver / site contact of the named site (contact-roles door 1). */
 export type ContactRole = { kind: "billing" } | { kind: "approver" | "site"; site: string };
@@ -1561,6 +1592,11 @@ export type ReportFailure = "forbidden" | "not_found" | "locked" | "invalid" | "
 export type SaveReportResult = { ok: true; id: string } | { ok: false; reason: ReportFailure };
 
 /** The reports the signed-in person may read. The database filters by role; a technician gets only their own. */
+/** The field-report search the tools use: filtered, ordered and paged by the database, which still decides who reads which report. */
+export interface TechnicalReportSearch {
+  search(filter: { query: string; status?: string }, page: PageRequest): Promise<Page<ReportSummary>>;
+}
+
 export interface TechnicalReportReader {
   /** The modules switched on for the caller's organization. */
   modules(): Promise<string[]>;

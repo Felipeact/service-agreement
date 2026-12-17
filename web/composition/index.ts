@@ -5,7 +5,7 @@ import type { ToolAudit } from "@/application/ports";
 import { authCookieOptions } from "@/infrastructure/supabase/cookie-domain";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { connection } from "next/server";
+import { after, connection } from "next/server";
 import type { BillingGateway, CheckoutStarter, EmailMessage, EmailSendResult, WorkspaceEmailCheck } from "@/application/ports";
 import type { OrgSettingsValue } from "@/domain/org-settings";
 import type { SetupProfileValue } from "@/domain/org-settings/setup";
@@ -23,6 +23,7 @@ import {
   makeGenerateServiceLines,
   makeAskAssistant,
   makeRunAiTool,
+  type ToolCaller,
   makeAskSiteAgent,
   makeReviewAgreement,
   makeApplyServiceLines,
@@ -36,6 +37,7 @@ import {
   makeRecordPortalView,
   makeReissueLink,
   makeRequestSignInLink,
+  makeVerifySignInCode,
   makeSendAgreement,
   makeSendForSignature,
   makeStartTrial,
@@ -84,6 +86,7 @@ import { makeResolveEquipmentTypes } from "@/application/use-cases/resolve-equip
 import { makeFixImportRows } from "@/application/use-cases/fix-import-rows";
 import { claudeAgreementReviewer } from "@/infrastructure/claude/agreement-reviewer";
 import { claudeAssistantChat } from "@/infrastructure/claude/assistant";
+import { createTokenCache } from "@/infrastructure/cache/token-cache";
 import { createRateLimiter } from "@/infrastructure/rate-limit/limiter";
 import { handleMcpMessage } from "@/infrastructure/mcp/protocol";
 import { claudeSiteAgent } from "@/infrastructure/claude/site-agent";
@@ -91,7 +94,7 @@ import { siteKnowledge } from "@/components/site/agent/knowledge";
 import { supabaseAssistantUsage } from "@/infrastructure/supabase/assistant-usage";
 import { supabaseOAuthConsent } from "@/infrastructure/supabase/oauth-consent";
 import { readMemberPlan } from "@/infrastructure/supabase/member-plan";
-import { supabaseToolAudit } from "@/infrastructure/supabase/tool-audit";
+import { deferredToolAudit, supabaseToolAudit } from "@/infrastructure/supabase/tool-audit";
 import { today as businessDay } from "@/lib/business-day";
 import { makeImportContractWording } from "@/application/use-cases/import-contract-wording";
 import { supabaseCatalogWriter } from "@/infrastructure/supabase/catalog-writer";
@@ -121,6 +124,7 @@ import { supabaseStripeEvents } from "@/infrastructure/supabase/stripe-events";
 import { supabaseSignedCopyReader } from "@/infrastructure/supabase/signed-copy";
 import { supabaseImportReviewReader, supabaseImportRowStore } from "@/infrastructure/supabase/import-review";
 import { supabaseTaskLibraryReader, supabaseTaskLibraryStore } from "@/infrastructure/supabase/task-library";
+import { supabaseAgreementSearch, supabaseCustomerSearch, supabaseTechnicalReportSearch } from "@/infrastructure/supabase/search";
 import { supabaseReportConfirmation, supabaseTechnicalReportContracts, supabaseTechnicalReportLifecycle, supabaseTechnicalReportReader, supabaseTechnicalReportWriter } from "@/infrastructure/supabase/technical-reports";
 import { supabaseInvitationAcceptor, supabaseInvitationLinkSender, supabaseMemberAdmin, supabaseMemberRoster } from "@/infrastructure/supabase/members";
 import { supabaseImportHistory, supabaseImportJobReader, supabaseImportJobStore } from "@/infrastructure/supabase/imports";
@@ -246,6 +250,7 @@ export async function getContainer() {
   return {
     requestSignInLink: makeRequestSignInLink(auth),
     verifyEmailLink: auth.verifyEmailLink,
+    verifySignInCode: makeVerifySignInCode(auth),
     signOut: auth.signOut,
     currentMember: members.currentMember,
     // Consent for an AI client that asks to use the MCP endpoint as this member (Supabase Auth's OAuth server).
@@ -650,7 +655,9 @@ export type BillingContainer = Awaited<ReturnType<typeof getBillingContainer>>;
 function aiToolRunner(supabase: SupabaseClient<Database>, source: "mcp" | "api" | "app", audit: ToolAudit, writesEnabled: boolean) {
   const agreementReader = supabaseAgreementReader(supabase);
   return makeRunAiTool({
-    agreements: supabaseAgreementLister(supabase),
+    agreements: supabaseAgreementSearch(supabase),
+    customerSearch: supabaseCustomerSearch(supabase),
+    technicalReportSearch: supabaseTechnicalReportSearch(supabase),
     agreementReader,
     agreementStore: supabaseAgreementStore(supabase),
     customerStore: supabaseCustomerStore(supabase),
@@ -671,6 +678,22 @@ function aiToolRunner(supabase: SupabaseClient<Database>, source: "mcp" | "api" 
   });
 }
 
+/**
+ * Who holds a bearer token, kept 30 seconds per token in this process (never past the token's exp). A hit skips the claims check and
+ * the `whoami()` read. A role, plan or freeze change reaches the API within that window; row-level security still checks every read
+ * and write in the database as it happens, so the window only delays the app's own plan and role gates.
+ */
+const toolCallers = createTokenCache<ToolCaller | null>({ ttlMs: 30_000, maxEntries: 5_000 });
+
+/** Runs a task after the response is sent (Next's `after`); outside a request scope, as soon as possible without being awaited. */
+function afterResponse(task: () => Promise<void>) {
+  try {
+    after(task);
+  } catch {
+    void task();
+  }
+}
+
 async function getToolContainer(accessToken: string, source: "mcp" | "api") {
   const url = required("NEXT_PUBLIC_SUPABASE_URL", process.env.NEXT_PUBLIC_SUPABASE_URL);
   const key = required("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
@@ -678,11 +701,20 @@ async function getToolContainer(accessToken: string, source: "mcp" | "api") {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { headers: { Authorization: `Bearer ${accessToken}` } },
   });
-  const member = await supabaseMemberDirectory(supabase, accessToken).currentMember();
-  if (member.status !== "member") return null;
-  const tools = aiToolRunner(supabase, source, supabaseToolAudit(supabase, member.orgId), process.env.MCP_WRITE_TOOLS?.trim().toLowerCase() !== "off");
-  const plan = await readMemberPlan(supabase);
-  const caller = { userId: member.userId, orgId: member.orgId, email: member.email, orgName: member.orgName, role: member.role, canWrite: member.role === "owner" || member.role === "admin" || member.role === "estimator", plan };
+  const caller = await toolCallers(
+    accessToken,
+    async (): Promise<ToolCaller | null> => {
+      const member = await supabaseMemberDirectory(supabase, accessToken).currentMember();
+      if (member.status !== "member") return null;
+      // `whoami()` answers the plan in the same read; only the older three-read fallback leaves it unread.
+      const plan = member.plan !== undefined ? member.plan : await readMemberPlan(supabase);
+      return { userId: member.userId, orgId: member.orgId, email: member.email, orgName: member.orgName, role: member.role, canWrite: member.role === "owner" || member.role === "admin" || member.role === "estimator", plan };
+    },
+    (answer) => answer !== null,
+  );
+  if (!caller) return null;
+  const audit = deferredToolAudit(supabaseToolAudit(supabase, caller.orgId), afterResponse);
+  const tools = aiToolRunner(supabase, source, audit, process.env.MCP_WRITE_TOOLS?.trim().toLowerCase() !== "off");
   return { caller, ...tools };
 }
 /** The MCP door: tools run as the member who holds the bearer token, gated by their company's plan. */
