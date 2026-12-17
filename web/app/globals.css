@@ -334,3 +334,99 @@ dialog[open]::backdrop {
     animation-name: fade-in;
   }
 }
+
+/*
+ * Field Reports as an app on phones and tablets (SP-10). Only below 1024px and only inside the module ([data-field-app] on the
+ * shell), so the office desktop and Service Pacts keep behaving like a web app.
+ */
+/* With viewport-fit=cover (the signed-in layout), a phone on its side keeps every page clear of the notch. */
+html {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
+@media (max-width: 1023px) {
+  html:has([data-field-app]) {
+    /* No rubber-band bounce or pull-to-refresh on the shell; lists still scroll. */
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  [data-field-app] {
+    /* Taps act at once: no double-tap zoom delay. */
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+  }
+  /* Buttons, links and tabs are controls, not text to select; what the technician wrote stays selectable. */
+  [data-field-app] :is(button, a, nav, [role="tab"], label) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* iPhone zooms the page into any field with text under 16px; 16px keeps the screen still while typing. */
+  [data-field-app] :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+    font-size: 16px;
+  }
+}
+
+/* The top bar and the tab bar stay put while the screen under them slides. */
+.field-top-bar {
+  view-transition-name: field-top-bar;
+}
+.field-tab-bar {
+  view-transition-name: field-tab-bar;
+}
+::view-transition-group(field-top-bar),
+::view-transition-group(field-tab-bar) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(field-top-bar),
+::view-transition-old(field-tab-bar) {
+  display: none;
+}
+::view-transition-new(field-top-bar),
+::view-transition-new(field-tab-bar) {
+  animation: none;
+}
+
+/* Deeper into the app slides in from the right, back slides in from the left, like a native stack. Phones and tablets only. */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(.nav-forward) {
+    --slide-offset: -48px;
+    animation: 140ms ease-in both screen-fade reverse, 320ms cubic-bezier(0.16, 1, 0.3, 1) both screen-slide reverse;
+  }
+  ::view-transition-new(.nav-forward) {
+    --slide-offset: 48px;
+    animation: 200ms ease-out 100ms both screen-fade, 320ms cubic-bezier(0.16, 1, 0.3, 1) both screen-slide;
+  }
+  ::view-transition-old(.nav-back) {
+    --slide-offset: 48px;
+    animation: 140ms ease-in both screen-fade reverse, 320ms cubic-bezier(0.16, 1, 0.3, 1) both screen-slide reverse;
+  }
+  ::view-transition-new(.nav-back) {
+    --slide-offset: -48px;
+    animation: 200ms ease-out 100ms both screen-fade, 320ms cubic-bezier(0.16, 1, 0.3, 1) both screen-slide;
+  }
+}
+@media (min-width: 1024px), (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.nav-forward),
+  ::view-transition-new(.nav-forward),
+  ::view-transition-old(.nav-back),
+  ::view-transition-new(.nav-back) {
+    animation: none;
+  }
+}
+@keyframes screen-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes screen-slide {
+  from {
+    translate: var(--slide-offset);
+  }
+  to {
+    translate: 0;
+  }
+}

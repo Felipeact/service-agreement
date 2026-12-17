@@ -354,8 +354,9 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate
         </SectionPanel>
       )}
 
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
-        <div className="flex flex-col gap-2 sm:flex-row">
+      {/* Below 1024px the step's buttons stay on screen at the bottom, clear of the home indicator, like an app's toolbar (SP-10). */}
+      <div className="flex items-center gap-2 border-hairline sm:justify-between max-lg:sticky max-lg:bottom-0 max-lg:z-20 max-lg:-mx-4 max-lg:border-t max-lg:bg-surface/95 max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-lg:backdrop-blur-md md:max-lg:-mx-6 md:max-lg:px-6 [&>button]:max-sm:flex-1">
+        <div className="flex gap-2">
           {step === 0 ? <Button type="button" onClick={() => router.back()} disabled={isSaving}>Cancel</Button> : <Button type="button" onClick={() => goTo(step - 1)} disabled={isSaving}>Back</Button>}
           {step < LAST_STEP && <Button type="submit" variant="ghost" disabled={isSaving}>{isSaving ? "Saving…" : "Save draft"}</Button>}
         </div>

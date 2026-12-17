@@ -2,7 +2,7 @@
 
 import { BellIcon, PanelLeftIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SearchInput } from "@/components/ui/search-input";
 import { SEARCH_MAX } from "@/domain/records";
@@ -11,7 +11,9 @@ import { PlanQuota, type PlanQuotaFigure } from "./plan-quota";
 import { SidebarAccount } from "./sidebar-account";
 import { UserMenu } from "./user-menu";
 import { ModuleMark, WorkspaceCard } from "./workspace-card";
-import { activeModule, availableModules } from "./modules";
+import { activeModule, availableModules, fieldReportsAccess, fieldReportsNav } from "./modules";
+import { fieldScreen } from "./field-app";
+import { FieldTabBar, FieldTopBar } from "./field-app-bars";
 import type { ItemWords } from "@/domain/org-settings";
 import { ItemWordsProvider } from "./item-words";
 import type { TechnicalNav } from "./nav-items";
@@ -88,6 +90,17 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
   const isFieldReports = current.id === "field-reports";
   const searchAction = isFieldReports ? "/technical-reports" : "/search";
   const primaryAction = isFieldReports ? newReport : newAgreement;
+  // Below 1024px Field Reports is an app (SP-10): its own top bar with a back arrow, a bottom tab bar, no sidebar menu.
+  const searchParams = useSearchParams();
+  const screen = isFieldReports ? fieldScreen(pathname, searchParams.get("by")) : null;
+  const fieldMe = {
+    email,
+    role,
+    orgName,
+    signOut,
+    otherModules: modules.filter((module) => module.id !== current.id),
+    extraLinks: fieldReportsNav(fieldReportsAccess(role)).filter((item) => item.href !== "/technical-reports" && item.href !== "/technical-reports/new"),
+  };
   const topSearchRef = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   // Desktop only: the sidebar slides away to give the work the full width. The choice is remembered per browser.
@@ -135,6 +148,7 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
   return (
     <div
       data-app-shell=""
+      data-field-app={isFieldReports ? "" : undefined}
       className={`min-h-dvh lg:grid lg:transition-[grid-template-columns] lg:duration-300 lg:ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
         collapsed ? "lg:grid-cols-[0px_minmax(0,1fr)]" : "lg:grid-cols-[280px_minmax(0,1fr)]"
       }`}
@@ -164,13 +178,14 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
 
       <div className="relative isolate min-w-0">
         {/* The public hero's soft blue and cyan wash and faint grid, behind the top of every page. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] overflow-hidden">
+        <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] overflow-hidden ${isFieldReports ? "max-lg:hidden" : ""}`}>
           <div className="absolute -top-40 left-[6%] size-[440px] rounded-full bg-action/10 blur-[100px]" />
           <div className="absolute -top-32 right-[8%] size-[400px] rounded-full bg-cyan-400/10 blur-[110px]" />
           <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(15,23,42,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.03)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_80%_80%_at_50%_0%,#000_35%,transparent_100%)]" />
         </div>
 
-        <div className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-hairline bg-surface/80 px-3 backdrop-blur-md sm:px-6 lg:border-0 lg:bg-ground/70 lg:px-8">
+        {screen && <FieldTopBar screen={screen} orgName={orgName} module={current} />}
+        <div className={`sticky top-0 z-30 flex h-16 items-center gap-2 ${screen ? "max-lg:hidden" : ""} border-b border-hairline bg-surface/80 px-3 backdrop-blur-md sm:px-6 lg:border-0 lg:bg-ground/70 lg:px-8`}>
           <Link href={current.href} aria-label={current.id === "service-pacts" ? "Service Pacts, Pipeline" : current.name} className="flex min-h-11 items-center gap-2 lg:hidden">
             <ModuleMark module={current} className="size-8" />
             <span className="text-[17px] font-bold tracking-tight">{current.id === "service-pacts" ? PRODUCT_NAME : current.name}</span>
@@ -232,7 +247,8 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
             )}
           </div>
         )}
-        <main id="main-content" tabIndex={-1} className="flex flex-col gap-6 px-4 focus:outline-none pt-5 pb-16 md:px-6 lg:px-8 lg:pt-3">{words ? <ItemWordsProvider words={words}>{children}</ItemWordsProvider> : children}</main>
+        <main id="main-content" tabIndex={-1} className={`flex flex-col gap-6 px-4 focus:outline-none pt-5 pb-16 md:px-6 lg:px-8 lg:pt-3 ${screen?.showTabs ? "max-lg:pb-[calc(7rem+env(safe-area-inset-bottom))]" : ""}`}>{words ? <ItemWordsProvider words={words}>{children}</ItemWordsProvider> : children}</main>
+        {screen && <FieldTabBar screen={screen} canCreate={Boolean(newReport)} me={fieldMe} />}
       </div>
     </div>
   );

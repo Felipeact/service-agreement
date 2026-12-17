@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { BULK_PDF_MAX, authorsOf, filterQuery, filterReports, isUnfiltered, monthTotals, pageOf, parseBulkIds, parseDay, parseReportFilter, reportListCsv, tabCounts, type ReportRow } from "./list";
+import { BULK_PDF_MAX, authorsOf, groupByDay, filterQuery, filterReports, isUnfiltered, monthTotals, pageOf, parseBulkIds, parseDay, parseReportFilter, reportListCsv, tabCounts, type ReportRow } from "./list";
 
 const row = (over: Partial<ReportRow>): ReportRow => ({ number: 142, version: 1, status: "draft", kind: "preventive_maintenance", clientName: "Tidewater Hotel", siteAddress: "1200 Harbour Rd", authorName: "Marcus Lee", workDate: "2026-12-10", ...over });
 const rows = [
@@ -89,5 +89,24 @@ describe("dates, pages and totals", () => {
     expect(parseBulkIds("")).toBeNull();
     const tooMany = Array.from({ length: BULK_PDF_MAX + 1 }, (_, index) => `0b6f4c2d-1e3a-4f5b-8c7d-${String(index).padStart(12, "0")}`).join(",");
     expect(parseBulkIds(tooMany)).toBeNull();
+  });
+});
+
+describe("groupByDay (SP-10 phone list)", () => {
+  const at = (workDate: string, id: string) => ({ workDate, id });
+  test("keeps the order and labels today, yesterday and older days", () => {
+    const groups = groupByDay([at("2026-12-17", "a"), at("2026-12-17", "b"), at("2026-12-16T15:00:00Z", "c"), at("2026-12-12", "d")], "2026-12-17");
+    expect(groups.map((group) => [group.label, group.rows.map((row) => row.id)])).toEqual([
+      ["Today", ["a", "b"]],
+      ["Yesterday", ["c"]],
+      ["Sat, Dec 12", ["d"]],
+    ]);
+  });
+  test("names the year of a day from another year, and crosses a month edge for yesterday", () => {
+    expect(groupByDay([at("2026-02-28", "a")], "2026-03-01")[0]!.label).toBe("Yesterday");
+    expect(groupByDay([at("2025-12-30", "a")], "2026-12-17")[0]!.label).toContain("2025");
+  });
+  test("an empty page has no groups", () => {
+    expect(groupByDay([], "2026-12-17")).toEqual([]);
   });
 });

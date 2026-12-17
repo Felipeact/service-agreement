@@ -14,7 +14,7 @@ const workspaceState = vi.fn<() => Promise<"none" | "pending" | "refused">>();
 const getItemWords = vi.fn(async () => ({ singular: "equipment", plural: "equipment", Singular: "Equipment", Plural: "Equipment" }));
 const loadBillingUsage = vi.fn(async (_member: { orgId: string; role: string }) => null as unknown);
 vi.mock("@/composition", () => ({ getContainer: async () => ({ currentMember, workspaceState, signOut, pipelineBoard, getItemWords, loadBillingUsage, reportModules: async () => [] as string[], clock: { now: () => new Date("2027-12-01T17:00:00Z") } }) }));
-vi.mock("next/navigation", () => ({ redirect, usePathname: () => "/pipeline", useRouter: () => ({ push: () => {}, refresh: () => {} }) }));
+vi.mock("next/navigation", () => ({ redirect, usePathname: () => "/pipeline", useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: () => {}, refresh: () => {} }) }));
 
 const { MemberGate } = await import("./member-gate");
 const { signOutAction } = await import("./actions");

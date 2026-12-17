@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ScreenTransition } from "@/components/shell/screen-transition";
 import { redirect } from "next/navigation";
 import { canReport } from "@/domain/technical-reports";
 import { ModuleOff } from "../_components/list-view";
@@ -19,10 +20,10 @@ export default async function FieldAssistantPage({ searchParams }: PageProps<"/t
   if (!canReport(member.role, "create", true)) redirect("/technical-reports");
   const blank = blankValues(member.email);
   return (
-    <>
+    <ScreenTransition>
       {/* Answers recorded with no signal (SP-8) are offered first, so they are never left behind on the phone. */}
       <OfflineCatchUp blank={blank} dictate={dictateAction} turn={assistantTurnAction} readPlate={readNameplateAction} />
       <AssistantSession blank={blank} isHandsFree={mode === "hands-free"} start={startAssistantAction} turn={assistantTurnAction} speak={speakAssistantAction} readPlate={readNameplateAction} end={endAssistantAction} />
-    </>
+    </ScreenTransition>
   );
 }

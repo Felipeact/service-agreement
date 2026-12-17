@@ -468,6 +468,7 @@ A service report a technician writes on a phone, signed on site or confirmed fro
 - [x] Field Reports screens (2026-12-14): top bar follows the module (New report, report search), New report asks hands free / talk and show / type it, filters apply at once with chips, webhook page with status, example message and signature check, assistant keeps the technician's words when the AI fails
 - [x] Installable app for technicians (PWA, 2026-12-14): manifest, home-screen icons, shortcuts, offline page, Install banner
 - [x] Offline Pacts (SP-8, 2026-12-17): with no signal, an offline interview records answers and photos on the phone and fills in the draft when signal returns; the worker keeps only that public page and the build files
+- [x] Field Reports feels like an app on phones and tablets (SP-10, 2026-12-17): tab bar, app top bar, sheets, safe areas, day-grouped cards, pinned editor actions, slide transitions
 - [ ] Open signed-in app pages with no signal (cache signed-in pages, cleared on sign-out) and push notifications: separate decisions
 - [ ] Native app with true offline conversation (on-device speech and AI), with the glasses companion (SP-6)
 - [ ] Owner decisions: speech-to-text vendor, image handling for GPS removal, retention and deletion (PIPEDA, LGPD), whether estimators and viewers see reports, technician seat price

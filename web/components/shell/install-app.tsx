@@ -34,15 +34,15 @@ export function ServiceWorkerRegistrar() {
 }
 
 /**
- * Offers to put Field Reports on the home screen, for a technician who opens it in the browser. Android and desktop Chrome show their
- * own install prompt from a button; an iPhone gets the two taps that do it. Hidden once installed, and for good once dismissed.
+ * How this browser can install Field Reports right now, and the two things to do about it. `respectDismiss` hides the offer for good
+ * once the banner was dismissed; the Me sheet passes false, so installing stays one tap away there.
  */
-export function InstallAppBanner() {
+export function useInstallOffer({ respectDismiss = true }: { respectDismiss?: boolean } = {}) {
   const [way, setWay] = useState<InstallWay>("none");
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
 
   useEffect(() => {
-    if (isInstalled(window) || window.localStorage.getItem(DISMISS_KEY) === "yes") return;
+    if (isInstalled(window) || (respectDismiss && window.localStorage.getItem(DISMISS_KEY) === "yes")) return;
     // The browser decides whether it can install, so what it supports is only known here, after hydration.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (isAppleMobile(navigator.userAgent, navigator.maxTouchPoints)) setWay("ios");
@@ -58,20 +58,30 @@ export function InstallAppBanner() {
       window.removeEventListener("beforeinstallprompt", handleOffer);
       window.removeEventListener("appinstalled", handleInstalled);
     };
-  }, []);
+  }, [respectDismiss]);
 
-  const handleDismiss = () => {
+  const dismiss = () => {
     window.localStorage.setItem(DISMISS_KEY, "yes");
     setWay("none");
   };
 
-  const handleInstall = async () => {
+  const install = async () => {
     if (!prompt) return;
     await prompt.prompt();
     const choice = await prompt.userChoice.catch(() => ({ outcome: "dismissed" as const }));
     setPrompt(null);
     if (choice.outcome === "accepted") setWay("none");
   };
+
+  return { way, install, dismiss };
+}
+
+/**
+ * Offers to put Field Reports on the home screen, for a technician who opens it in the browser. Android and desktop Chrome show their
+ * own install prompt from a button; an iPhone gets the two taps that do it. Hidden once installed, and for good once dismissed.
+ */
+export function InstallAppBanner() {
+  const { way, install: handleInstall, dismiss: handleDismiss } = useInstallOffer();
 
   if (way === "none") return null;
   return (

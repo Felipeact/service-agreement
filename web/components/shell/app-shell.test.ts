@@ -2,7 +2,8 @@ import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/pipeline" }));
+const navigation = vi.hoisted(() => ({ pathname: "/pipeline", search: "" }));
+vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname, useSearchParams: () => new URLSearchParams(navigation.search) }));
 
 const { AppShell } = await import("./app-shell");
 
@@ -37,5 +38,46 @@ describe("shell search entries", () => {
     const input = tag(aside, /<input[^>]*>/);
     expect(input).toMatch(/class="(?:[^"]*\s)?h-11(?:\s[^"]*)?"/);
     expect(input).toMatch(/class="(?:[^"]*\s)?lg:h-\[34px\](?:\s[^"]*)?"/);
+  });
+});
+
+describe("Field Reports as an app below 1024px (SP-10)", () => {
+  const render = (pathname: string, search = "") => {
+    navigation.pathname = pathname;
+    navigation.search = search;
+    const out = renderToStaticMarkup(
+      createElement(AppShell, { orgName: "Org", email: "u@x.test", signOut: async () => {}, role: "technician", newReport: createElement("span", null, "New"), technical: { enabled: true, technicianOnly: true } } as unknown as ComponentProps<typeof AppShell>, createElement("p", null, "body")),
+    );
+    navigation.pathname = "/pipeline";
+    navigation.search = "";
+    return out;
+  };
+
+  test("the reports list gets the app's top bar and the tab bar (Reports, New report, Me); the web top bar steps aside below 1024px", () => {
+    const out = render("/technical-reports");
+    expect(out).toContain("data-field-app");
+    const tabs = out.slice(out.indexOf('<nav aria-label="App"'), out.indexOf("</nav>", out.indexOf('<nav aria-label="App"')));
+    expect(tabs).toMatch(/class="[^"]*\blg:hidden\b/);
+    expect(tabs).toContain(">Reports<");
+    expect(tabs).toContain('aria-label="New report"');
+    expect(tabs).toContain(">Me<");
+    expect(tag(out, /<a [^>]*aria-current="page"[^>]*>/)).toContain('href="/technical-reports"');
+    expect(out).toMatch(/class="[^"]*field-top-bar[^"]*lg:hidden/);
+    expect(out).toMatch(/sticky top-0 z-30 flex h-16 items-center gap-2 max-lg:hidden/);
+  });
+
+  test("a report and the typed form are full screen: a back arrow, no tab bar", () => {
+    const report = render("/technical-reports/0d6c3f5e-9a51-4c51-8e6b-6f2f3b1b0a11");
+    expect(report).not.toContain('aria-label="App"');
+    expect(report).toContain('aria-label="Back to Reports"');
+    const typing = render("/technical-reports/new", "by=typing");
+    expect(typing).not.toContain('aria-label="App"');
+    expect(typing).toContain('href="/technical-reports/new"');
+  });
+
+  test("Service Pacts keeps the web shell: no tab bar, no app top bar", () => {
+    expect(html).not.toContain("data-field-app");
+    expect(html).not.toContain('aria-label="App"');
+    expect(html).not.toContain("field-top-bar");
   });
 });

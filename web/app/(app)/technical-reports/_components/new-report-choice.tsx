@@ -1,22 +1,12 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Camera, Hand, Keyboard, Mic, RotateCcw } from "lucide-react";
 import { ASSISTANT_NAME } from "@/domain/technical-reports/assistant";
-import { readDraft } from "@/lib/offline-draft";
-import { isWorthResuming, loadSession } from "@/lib/assistant-session-store";
-import { listAnswers } from "@/lib/offline-interview-store";
+import { NEW_REPORT_ROUTES, OFFLINE_CATCH_UP_HREF, usePhoneLeftovers } from "@/lib/pwa/field-routes";
 
-/** Where each way of writing a report starts. The assistant reads `mode`; the editor opens with `by=typing`. */
-export const NEW_REPORT_ROUTES = {
-  handsFree: "/technical-reports/assistant?mode=hands-free",
-  camera: "/technical-reports/assistant",
-  typing: "/technical-reports/new?by=typing",
-} as const;
-
-/** Where answers recorded with no signal are turned into a draft (SP-8). */
-const OFFLINE_CATCH_UP_HREF = "/technical-reports/assistant?catch-up=1";
+export { NEW_REPORT_ROUTES };
 
 type Choice = { href: string; icon: ReactNode; title: string; text: string; points: string[]; isMain?: boolean };
 
@@ -50,17 +40,9 @@ const CHOICES: Choice[] = [
  * or the keyboard. Work left unsaved on this phone is offered first, so starting again never hides it.
  */
 export function NewReportChoice() {
-  const [unsaved, setUnsaved] = useState<{ typed: boolean; talked: boolean }>({ typed: false, talked: false });
-  const [hasOfflineAnswers, setHasOfflineAnswers] = useState(false);
-
-  // Browser storage can only be read after hydration, so what was left on the phone arrives in an effect.
-  useEffect(() => {
-    const now = Date.now();
-    const session = loadSession(window.localStorage, now);
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setUnsaved({ typed: readDraft(window.localStorage, null, now) !== null, talked: Boolean(session && isWorthResuming(session)) });
-    void listAnswers(now).then((answers) => setHasOfflineAnswers(answers.length > 0));
-  }, []);
+  const leftovers = usePhoneLeftovers();
+  const unsaved = { typed: leftovers.typed, talked: leftovers.talked };
+  const hasOfflineAnswers = leftovers.offlineAnswers;
 
   return (
     <div className="flex flex-col gap-4">
