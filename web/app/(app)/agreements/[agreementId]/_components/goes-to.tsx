@@ -36,7 +36,7 @@ export function GoesTo({ siteId, name, email, address, change }: Props) {
   }
 
   return (
-    <section aria-label="Goes to" className={`flex flex-col gap-2 p-5 text-[14px] ${panel}`}>
+    <section aria-label="Goes to" className={`flex flex-col gap-2 p-5 text-body-md ${panel}`}>
       <div className="flex items-center justify-between">
         <h2 className="text-[15px] font-bold">Goes to</h2>
         {!isEditing && (
@@ -60,16 +60,16 @@ export function GoesTo({ siteId, name, email, address, change }: Props) {
           }}
           className="flex flex-col gap-2"
         >
-          <label className="flex flex-col gap-1 text-[13px] font-medium">
+          <label className="flex flex-col gap-1 text-body-md font-medium">
             Name
             <input value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} required maxLength={120} className={field} />
           </label>
-          <label className="flex flex-col gap-1 text-[13px] font-medium">
+          <label className="flex flex-col gap-1 text-body-md font-medium">
             Email
             <input type="email" value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} required maxLength={254} className={field} />
           </label>
           {message && (
-            <p role="alert" className="text-[13px] font-medium text-danger">
+            <p role="alert" className="text-body-md font-medium text-danger">
               {message}
             </p>
           )}

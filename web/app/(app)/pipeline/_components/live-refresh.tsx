@@ -98,7 +98,7 @@ export function LiveRefresh({ className = "" }: { className?: string }) {
   const stale = offline || (!paused && now - Math.max(refreshedAt, lastUsedAt) > INTERVAL_MS * 3 + CAPTION_MS);
 
   return (
-    <span data-live-refresh className={`flex items-center gap-1.5 text-[12px] text-ink-2 ${className}`}>
+    <span data-live-refresh className={`flex items-center gap-1.5 text-label-sm text-ink-2 ${className}`}>
       {offline ? "Offline. Showing the last data." : stale ? `Couldn't refresh. ${updatedLabel(now - refreshedAt)}.` : paused ? "Paused while you use a card" : updatedLabel(now - refreshedAt)}
       {stale && (
         <button type="button" onClick={() => refresh(true)} className="min-h-11 font-medium text-action lg:min-h-0">

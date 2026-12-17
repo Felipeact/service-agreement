@@ -16,7 +16,7 @@ export function CustomizeControl({ templateId, action }: { templateId: string; a
         {pending ? "Customizing…" : "Customize"}
       </Button>
       {failed && (
-        <p role="alert" className="px-1 text-[13px] font-medium text-danger">
+        <p role="alert" className="px-1 text-body-md font-medium text-danger">
           {TEMPLATE_MESSAGES[state.status as keyof typeof TEMPLATE_MESSAGES]}
         </p>
       )}

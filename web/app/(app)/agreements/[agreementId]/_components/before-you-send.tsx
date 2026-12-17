@@ -49,16 +49,16 @@ export function BeforeYouSend({ number, items, term, recipient, words = DEFAULT_
       <h2 className="text-[17px] font-bold tracking-tight">Before you send</h2>
       <ul className="flex flex-col gap-2.5">
         {items.map((item) => (
-          <li key={item.key} className="flex gap-2.5 text-[14px]">
+          <li key={item.key} className="flex gap-2.5 text-body-md">
             {item.done ? <CheckIcon className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-label="Done" /> : <CircleIcon className="mt-0.5 size-4 shrink-0 text-amber-500" aria-label="To do" />}
             <a href={`#${item.target}`} className="-my-1.5 flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-control hover:bg-board lg:min-h-0">
               <span className="font-medium">{itemText(item.label, words)}</span>
-              <span className="break-words text-[12px] text-ink-2">{itemText(item.detail, words)}</span>
+              <span className="break-words text-label-sm text-ink-2">{itemText(item.detail, words)}</span>
             </a>
           </li>
         ))}
       </ul>
-      <label className="flex flex-col gap-1 text-[13px] font-medium">
+      <label className="flex flex-col gap-1 text-body-md font-medium">
         Term starts
         <input
           type="date"
@@ -67,24 +67,24 @@ export function BeforeYouSend({ number, items, term, recipient, words = DEFAULT_
           value={start}
           onChange={(event) => handleStart(event.target.value)}
           aria-describedby={message ? "card-term-message" : undefined}
-          className="min-h-11 rounded-control border border-hairline bg-surface px-3 text-[14px] focus:border-action focus:outline-none lg:min-h-9"
+          className="min-h-11 rounded-control border border-hairline bg-surface px-3 text-body-md focus:border-action focus:outline-none lg:min-h-9"
         />
       </label>
       <StaleStartNotice start={start} />
       {isSaving && (
-        <p role="status" className="text-[12px] text-ink-2">
+        <p role="status" className="text-label-sm text-ink-2">
           Saving the start date…
         </p>
       )}
       {message && (
-        <p id="card-term-message" role="alert" className="text-[12px] font-medium text-danger">
+        <p id="card-term-message" role="alert" className="text-label-sm font-medium text-danger">
           {message}
         </p>
       )}
       {isReady ? (
         <LinkControls number={number} canSend recipient={recipient} send={send} words={words} />
       ) : (
-        <button type="button" disabled className="min-h-11 cursor-not-allowed rounded-control bg-board px-4 text-[14px] font-semibold text-ink-2 lg:min-h-9">
+        <button type="button" disabled className="min-h-11 cursor-not-allowed rounded-control bg-board px-4 text-body-md font-semibold text-ink-2 lg:min-h-9">
           {firstOpen?.key === "term" && items.filter((item) => !item.done).length === 1 ? "Set the start date to send" : "Finish the open items to send"}
         </button>
       )}

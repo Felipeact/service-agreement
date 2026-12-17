@@ -43,7 +43,7 @@ export function TemplateGrid({ templates, canWrite, canUse, now, actions, dialog
             role="tab"
             aria-selected={kind === tab.key}
             onClick={() => setKind(tab.key)}
-            className={`inline-flex h-11 shrink-0 items-center rounded-control px-3 text-[13px] font-semibold transition-colors lg:h-9 ${kind === tab.key ? "bg-action-tint text-action-press" : "text-ink-nav hover:bg-board hover:text-ink"}`}
+            className={`inline-flex h-11 shrink-0 items-center rounded-control px-3 text-body-md font-semibold transition-colors lg:h-9 ${kind === tab.key ? "bg-action-tint text-action-press" : "text-ink-nav hover:bg-board hover:text-ink"}`}
           >
             {tab.label}
           </button>

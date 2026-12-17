@@ -61,7 +61,7 @@ export function Modal({ open, onClose, title, sub, children, wide = false }: Mod
           <h2 id={titleId} className="text-[17px] font-bold tracking-tight">
             {title}
           </h2>
-          {sub && <p className="text-[13px] text-ink-2">{sub}</p>}
+          {sub && <p className="text-body-md text-ink-2">{sub}</p>}
         </div>
         <button type="button" onClick={onClose} className="inline-flex h-11 min-w-11 items-center justify-center rounded-control text-ink-2 hover:bg-board hover:text-ink lg:h-8 lg:min-w-8">
           <XIcon aria-hidden="true" className="size-4" />

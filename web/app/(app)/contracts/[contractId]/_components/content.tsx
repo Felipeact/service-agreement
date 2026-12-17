@@ -27,8 +27,8 @@ const link = "inline-flex min-h-11 items-center font-medium text-action lg:min-h
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <dt className="text-[12px] font-medium text-ink-2">{label}</dt>
-      <dd className="text-[13px] break-words">{children}</dd>
+      <dt className="text-label-sm font-medium text-ink-2">{label}</dt>
+      <dd className="text-body-md break-words">{children}</dd>
     </div>
   );
 }
@@ -43,7 +43,7 @@ export function ContractView({ contract, agreement, signing }: ContractViewProps
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-6">
-        <Link href={`/agreements/${contract.agreementId}`} className="inline-flex min-h-11 items-center gap-1 text-[13px] font-semibold text-action hover:underline lg:min-h-8">
+        <Link href={`/agreements/${contract.agreementId}`} className="inline-flex min-h-11 items-center gap-1 text-body-md font-semibold text-action hover:underline lg:min-h-8">
           <span aria-hidden="true">←</span> {`Agreement ${contract.number}`}
         </Link>
         <PageHeader
@@ -97,13 +97,13 @@ export function ContractView({ contract, agreement, signing }: ContractViewProps
             </Fact>
           </dl>
         ) : (
-          <p className="text-[13px] text-ink-2">Parties not recorded for this contract.</p>
+          <p className="text-body-md text-ink-2">Parties not recorded for this contract.</p>
         )}
       </SectionPanel>
 
 
       <SectionPanel id="contract-term" title="Term">
-        <p data-term className="text-[14px] text-ink-nav">
+        <p data-term className="text-body-md text-ink-nav">
           {termSummary(agreement.term)}
         </p>
       </SectionPanel>
@@ -111,7 +111,7 @@ export function ContractView({ contract, agreement, signing }: ContractViewProps
       <section aria-label="Service lines" className="overflow-hidden rounded-panel border border-hairline bg-surface shadow-card">
         <h2 className="border-b border-hairline px-4 py-3 text-[15px] font-semibold tracking-tight">Service lines</h2>
         {shown.lines.length === 0 ? (
-          <p className="px-4 py-6 text-center text-[13px] text-ink-2">No service lines.</p>
+          <p className="px-4 py-6 text-center text-body-md text-ink-2">No service lines.</p>
         ) : (
           <ul className="divide-y divide-hairline">
             {shown.lines.map((line) => (
@@ -120,10 +120,10 @@ export function ContractView({ contract, agreement, signing }: ContractViewProps
           </ul>
         )}
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-hairline px-4 py-3">
-          <p className="text-[14px] font-semibold">
+          <p className="text-body-md font-semibold">
             Total per year <span>{formatCadExact(shown.annualCents)}</span>
           </p>
-          <p className="text-[12px] text-ink-2">Before tax</p>
+          <p className="text-label-sm text-ink-2">Before tax</p>
         </div>
       </section>
 
@@ -144,7 +144,7 @@ export function ContractView({ contract, agreement, signing }: ContractViewProps
       <aside aria-label="Signature and link" className="flex min-w-0 flex-col gap-6">
         {signing && <SigningArea {...signing} />}
         {contract.signingLinkEmail && contract.signingLinkEmail.status !== "pending" && (
-          <p data-signing-link-email className="text-[13px] text-ink-2">
+          <p data-signing-link-email className="text-body-md text-ink-2">
             {contract.signingLinkEmail.status === "sent"
               ? `Signing link emailed to ${contract.signingLinkEmail.to} on ${formatDay(contract.signingLinkEmail.sentAt)}`
               : `The signing link email did not go out: ${notEmailedWords(contract.signingLinkEmail.reason)}`}

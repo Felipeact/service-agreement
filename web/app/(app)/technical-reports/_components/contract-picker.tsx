@@ -50,13 +50,13 @@ export function ContractPicker({ actions, getWorkDate, linkedTo, onPick }: Props
   return (
     <SectionPanel id="contract-picker" title="Start from a contract" note="Optional. Fills in the client, site, units and checklist, with no prices.">
       <div className="flex flex-col gap-3">
-        {linkedTo && <p className="text-[13px] font-medium text-ink">Filled in from {linkedTo}. You can still change anything below.</p>}
+        {linkedTo && <p className="text-body-md font-medium text-ink">Filled in from {linkedTo}. You can still change anything below.</p>}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
           <TextInput id="contract-query" label="Client, site or contract number" value={query} onChange={(event) => setQuery(event.target.value)} className="sm:flex-1" />
           <Button type="button" onClick={handleSearch} disabled={isWorking}>{isWorking ? "Searching…" : "Search"}</Button>
         </div>
-        {message && <p role="alert" className="text-[13px] font-medium text-danger">{message}</p>}
-        {options && options.length === 0 && <p className="text-[13px] text-ink-2">No accepted contract matches. You can still write the report without one.</p>}
+        {message && <p role="alert" className="text-body-md font-medium text-danger">{message}</p>}
+        {options && options.length === 0 && <p className="text-body-md text-ink-2">No accepted contract matches. You can still write the report without one.</p>}
         {options && options.length > 0 && (
           <ul className="flex flex-col divide-y divide-hairline rounded-card border border-hairline">
             {options.map((option) => {
@@ -64,8 +64,8 @@ export function ContractPicker({ actions, getWorkDate, linkedTo, onPick }: Props
               return (
                 <li key={option.agreementId}>
                   <button type="button" onClick={() => handlePick(option.agreementId, label)} disabled={isWorking} className="flex min-h-11 w-full flex-col items-start gap-0.5 px-3 py-2 text-left hover:bg-ground focus-visible:outline-2 focus-visible:outline-action">
-                    <span className="text-[14px] font-semibold">{option.customerName}</span>
-                    <span className="text-[12px] text-ink-2">{[option.siteName, option.siteAddress, option.number].filter(Boolean).join(" · ")}</span>
+                    <span className="text-body-md font-semibold">{option.customerName}</span>
+                    <span className="text-label-sm text-ink-2">{[option.siteName, option.siteAddress, option.number].filter(Boolean).join(" · ")}</span>
                   </button>
                 </li>
               );

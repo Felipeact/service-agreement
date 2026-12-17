@@ -22,7 +22,7 @@ export function Group({ name, children }: { name: string; children: ReactNode })
   return (
     <div role="group" aria-label={name} className="flex shrink-0 flex-col items-stretch gap-1 border-r border-hairline px-2 last:border-r-0">
       <div className="flex min-h-11 items-center gap-0.5">{children}</div>
-      <span className="text-center text-[11px] text-ink-2">{name}</span>
+      <span className="text-center text-label-sm text-ink-2">{name}</span>
     </div>
   );
 }
@@ -35,11 +35,11 @@ export function Tile({ icon: Icon, label, onClick, disabled, note }: { icon: Luc
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
       disabled={disabled}
-      className="flex min-h-14 min-w-[4.75rem] shrink-0 flex-col items-center justify-center gap-1 rounded-control px-2 py-1.5 text-[12px] font-medium text-ink hover:bg-surface disabled:opacity-45"
+      className="flex min-h-14 min-w-[4.75rem] shrink-0 flex-col items-center justify-center gap-1 rounded-control px-2 py-1.5 text-label-sm font-medium text-ink hover:bg-surface disabled:opacity-45"
     >
       <Icon className="size-5" aria-hidden="true" />
       <span className="leading-tight">{label}</span>
-      {note && <span className="text-[10px] leading-none text-ink-2">{note}</span>}
+      {note && <span className="text-label-sm leading-none text-ink-2">{note}</span>}
     </button>
   );
 }
@@ -108,13 +108,13 @@ export function InsertTab({ editor, document, part, onPicture, uploading }: { ed
       )}
       <Group name="Fields">
         <Popover.Root>
-          <Popover.Trigger className="flex min-h-14 min-w-[4.75rem] flex-col items-center justify-center gap-1 rounded-control px-2 text-[12px] font-medium hover:bg-surface data-[state=open]:bg-surface">
+          <Popover.Trigger className="flex min-h-14 min-w-[4.75rem] flex-col items-center justify-center gap-1 rounded-control px-2 text-label-sm font-medium hover:bg-surface data-[state=open]:bg-surface">
             <Braces className="size-5" aria-hidden="true" />
             Field
           </Popover.Trigger>
           <Popover.Portal>
             <Popover.Content sideOffset={6} align="end" className="z-50 w-[min(20rem,calc(100vw-2rem))] rounded-panel border border-hairline bg-surface p-3 shadow-card" onOpenAutoFocus={(event) => event.preventDefault()}>
-              <p className="mb-2 text-[13px] font-semibold">Put a field at the cursor</p>
+              <p className="mb-2 text-body-md font-semibold">Put a field at the cursor</p>
               <FieldChips editor={editor} />
             </Popover.Content>
           </Popover.Portal>

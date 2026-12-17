@@ -82,22 +82,22 @@ export function ContractWordingEditor({ initial, save, importAction, env }: Prop
       notices={
         <>
           {importedFrom && (
-            <p role="status" className="rounded-control bg-ground px-3 py-2 text-[13px] font-medium text-ink">
+            <p role="status" className="rounded-control bg-ground px-3 py-2 text-body-md font-medium text-ink">
               Imported from {importedFrom}. Nothing is saved until you save.
             </p>
           )}
           {Object.keys(saveErrors).length > 0 && (
-            <p role="alert" className="rounded-control bg-attention-bg px-3 py-2 text-[13px] font-medium text-attention-fg">
+            <p role="alert" className="rounded-control bg-attention-bg px-3 py-2 text-body-md font-medium text-attention-fg">
               Fix what is listed under Before you save, then save again. Nothing you typed is lost.
             </p>
           )}
           {failed && (
-            <p role="alert" className="text-[13px] font-medium text-danger">
+            <p role="alert" className="text-body-md font-medium text-danger">
               {WORDING_MESSAGES[state.status as "forbidden" | "not_found" | "unavailable"]}
             </p>
           )}
           {state.status === "saved" && (
-            <p role="status" className="text-[13px] font-medium text-ink">
+            <p role="status" className="text-body-md font-medium text-ink">
               {WORDING_MESSAGES.saved}
             </p>
           )}

@@ -94,6 +94,19 @@
   --color-input: var(--color-field);
   --color-ring: var(--color-action);
 
+  /* Type scale (docs/DESIGN.md "Typography"). The floor is 12px: nothing smaller is legible enough for the estimator's desk or a phone.
+     Use these in place of text-[Npx]: 12 label, 14 body, 16 large body, 20 and 28 headings. */
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-headline-md: 20px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 36px;
+
   /* The public site's softer geometry (DESIGN.md "Shapes"): buttons, inputs and menus 8px, cards 12px, panels, columns and modals 16px. */
   --radius-control: 8px;
   --radius-card: 12px;

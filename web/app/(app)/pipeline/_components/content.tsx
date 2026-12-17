@@ -65,7 +65,7 @@ type PipelineViewProps = {
 /** "Live" beside the title: the board re-reads the server on its own (see `LiveRefresh`). */
 function LivePill() {
   return (
-    <span className="inline-flex h-[22px] items-center gap-1.5 rounded-full border border-pill-completed-border bg-pill-completed px-2.5 text-[11px] leading-4 font-semibold whitespace-nowrap text-pill-completed-ink">
+    <span className="inline-flex h-[22px] items-center gap-1.5 rounded-full border border-pill-completed-border bg-pill-completed px-2.5 text-label-sm leading-4 font-semibold whitespace-nowrap text-pill-completed-ink">
       <span aria-hidden="true" className="size-1.5 rounded-full bg-stage-completed" />
       Live CAD
     </span>
@@ -133,7 +133,7 @@ export function PipelineView({ cards, title = "Sales Pipeline", canCreate = fals
               <button
                 type="button"
                 onClick={() => setFollowUpOnly(true)}
-                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-control bg-violet-600 px-3.5 text-[13px] font-medium whitespace-nowrap text-white shadow-card transition-colors duration-150 hover:bg-violet-700 lg:h-[38px]"
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-control bg-violet-600 px-3.5 text-body-md font-medium whitespace-nowrap text-white shadow-card transition-colors duration-150 hover:bg-violet-700 lg:h-[38px]"
               >
                 <SparklesIcon className="size-3.5" aria-hidden="true" />
                 Insights ({stats.followUpCount})
@@ -163,7 +163,7 @@ export function PipelineView({ cards, title = "Sales Pipeline", canCreate = fals
                   placeholder="Search deal name or company…"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  className="h-11 w-full rounded-control border border-field bg-surface pr-3 pl-8 text-[13px] text-ink placeholder:text-ink-2 focus:border-action focus:ring-1 focus:ring-action focus:outline-none lg:h-10"
+                  className="h-11 w-full rounded-control border border-field bg-surface pr-3 pl-8 text-body-md text-ink placeholder:text-ink-2 focus:border-action focus:ring-1 focus:ring-action focus:outline-none lg:h-10"
                 />
               </label>
               <button
@@ -172,14 +172,14 @@ export function PipelineView({ cards, title = "Sales Pipeline", canCreate = fals
                 aria-pressed={followUpOnly}
                 onClick={() => setFollowUpOnly((on) => !on)}
                 title={FOLLOW_UP_RULE}
-                className="inline-flex h-11 items-center gap-2 rounded-control border border-hairline bg-surface px-3 text-[13px] font-semibold whitespace-nowrap text-ink transition-colors duration-150 hover:border-line-strong aria-pressed:border-action aria-pressed:bg-action-tint aria-pressed:text-action-press lg:h-10"
+                className="inline-flex h-11 items-center gap-2 rounded-control border border-hairline bg-surface px-3 text-body-md font-semibold whitespace-nowrap text-ink transition-colors duration-150 hover:border-line-strong aria-pressed:border-action aria-pressed:bg-action-tint aria-pressed:text-action-press lg:h-10"
               >
                 Follow-ups due
-                <span className={`rounded-full px-1.5 text-[11px] ${stats.followUpCount > 0 ? "bg-attention-bg text-attention-fg" : "bg-board text-ink-2"}`}>{stats.followUpCount}</span>
+                <span className={`rounded-full px-1.5 text-label-sm ${stats.followUpCount > 0 ? "bg-attention-bg text-attention-fg" : "bg-board text-ink-2"}`}>{stats.followUpCount}</span>
               </button>
               <label className="flex flex-col gap-1">
                 <span className="sr-only">Time in stage</span>
-                <select id="board-age" value={minAge} onChange={(event) => setMinAge(Number(event.target.value))} className="h-11 w-40 rounded-control border border-field bg-surface px-3 text-[13px] text-ink lg:h-10">
+                <select id="board-age" value={minAge} onChange={(event) => setMinAge(Number(event.target.value))} className="h-11 w-40 rounded-control border border-field bg-surface px-3 text-body-md text-ink lg:h-10">
                   {AGE_CHOICES.map((choice) => (
                     <option key={choice.value} value={choice.value}>
                       {choice.label}
@@ -188,7 +188,7 @@ export function PipelineView({ cards, title = "Sales Pipeline", canCreate = fals
                 </select>
               </label>
               <p className="sr-only">Press j and k to move between cards.</p>
-              <div className="ml-auto inline-flex rounded-control bg-board p-0.5 text-[13px] font-semibold">
+              <div className="ml-auto inline-flex rounded-control bg-board p-0.5 text-body-md font-semibold">
                 <span aria-current="true" className="inline-flex h-11 items-center gap-1.5 rounded-control bg-surface px-3 text-action shadow-card lg:h-8">
                   <LayoutGridIcon className="size-4" aria-hidden="true" />
                   Kanban
@@ -247,7 +247,7 @@ export function PipelineView({ cards, title = "Sales Pipeline", canCreate = fals
                         {label}
                         <span className={active ? "text-action" : "text-ink-2"}>{countOf(view)}</span>
                         {waiting > 0 && (
-                          <span className="rounded-full bg-attention-bg px-1.5 text-[11px] leading-4 font-semibold text-attention-fg">
+                          <span className="rounded-full bg-attention-bg px-1.5 text-label-sm leading-4 font-semibold text-attention-fg">
                             {waiting}
                             <span className="sr-only"> to follow up</span>
                           </span>

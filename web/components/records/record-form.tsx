@@ -11,7 +11,7 @@ export function RecordPage({ title, canWrite, children, back }: { title: string;
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       {back && (
-        <Link href={back.href} className="inline-flex min-h-11 w-fit items-center gap-1 text-[13px] font-semibold text-action hover:underline lg:min-h-8">
+        <Link href={back.href} className="inline-flex min-h-11 w-fit items-center gap-1 text-body-md font-semibold text-action hover:underline lg:min-h-8">
           <span aria-hidden="true">←</span> {back.label}
         </Link>
       )}
@@ -25,7 +25,7 @@ export function RecordPage({ title, canWrite, children, back }: { title: string;
 export function FormAlert({ status }: { status: string }) {
   if (status === "not_found") {
     return (
-      <p role="alert" className="text-[13px] font-medium text-danger">
+      <p role="alert" className="text-body-md font-medium text-danger">
         {RECORD_MESSAGES.not_found}{" "}
         <Link href="/customers" className="inline-flex min-h-11 items-center text-action lg:min-h-0">
           Back to customers
@@ -35,7 +35,7 @@ export function FormAlert({ status }: { status: string }) {
   }
   if (status === "forbidden" || status === "unavailable" || status === "in_use") {
     return (
-      <p role="alert" className="text-[13px] font-medium text-danger">
+      <p role="alert" className="text-body-md font-medium text-danger">
         {RECORD_MESSAGES[status]}
       </p>
     );

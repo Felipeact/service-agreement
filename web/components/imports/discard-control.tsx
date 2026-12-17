@@ -30,7 +30,7 @@ export function DiscardPrompt({ name, confirming, pending, state, onStart, onCan
     <div className="flex flex-col gap-2">
       {confirming ? (
         <form action={action} className="flex flex-col gap-2">
-          <p className="text-[13px] font-medium text-ink">{`Discard ${name}? The file will be deleted.`}</p>
+          <p className="text-body-md font-medium text-ink">{`Discard ${name}? The file will be deleted.`}</p>
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" variant="danger" disabled={pending}>
               {pending ? "Discarding…" : "Discard"}
@@ -44,7 +44,7 @@ export function DiscardPrompt({ name, confirming, pending, state, onStart, onCan
         </div>
       )}
       {message && (
-        <p role="alert" className="text-[13px] font-medium text-danger">
+        <p role="alert" className="text-body-md font-medium text-danger">
           {message}
         </p>
       )}

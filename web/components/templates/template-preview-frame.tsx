@@ -93,7 +93,7 @@ export function TemplatePreviewFrame<V = TemplateFormInput>({ values, endpoint =
     <section aria-label="Preview" className="flex min-w-0 flex-col gap-3 rounded-panel border border-hairline bg-surface p-4 shadow-card xl:sticky xl:top-4">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2 className="text-[15px] font-semibold tracking-tight">Preview</h2>
-        <div role="status" aria-live="polite" className="flex min-h-5 flex-wrap items-center gap-x-3 text-[13px] text-ink-2">
+        <div role="status" aria-live="polite" className="flex min-h-5 flex-wrap items-center gap-x-3 text-body-md text-ink-2">
           {shown === "updating" && <span>{PREVIEW_MESSAGES.updating}</span>}
           {shown === "invalid" && <span>{PREVIEW_MESSAGES.invalid}</span>}
           {shown === "unavailable" && (
@@ -117,7 +117,7 @@ export function TemplatePreviewFrame<V = TemplateFormInput>({ values, endpoint =
         <div aria-hidden="true" className="h-[24rem] w-full rounded-control border border-dashed border-hairline bg-ground xl:h-[calc(100dvh-9rem)]" />
       )}
       {url && (
-        <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-[13px] font-medium text-action lg:min-h-0">
+        <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-body-md font-medium text-action lg:min-h-0">
           {PREVIEW_MESSAGES.newTab}
         </a>
       )}

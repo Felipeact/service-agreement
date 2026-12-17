@@ -23,12 +23,12 @@ export function Content() {
       <Band tone="surface" label="Where we are">
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
           <div className="flex flex-col gap-4">
-            <h2 className="text-[28px] font-extrabold tracking-[-0.035em]">Where we are</h2>
-            <p className="max-w-[56ch] text-[16px] leading-relaxed text-ink-nav">The import, the agreement builder, the customer review page, e-signature and the automations are built and tested. We have no customers yet, so this site shows no quotes, logos or results. We are looking for the first contractors to shape it with.</p>
+            <h2 className="text-headline-lg font-extrabold tracking-[-0.035em]">Where we are</h2>
+            <p className="max-w-[56ch] text-body-lg leading-relaxed text-ink-nav">The import, the agreement builder, the customer review page, e-signature and the automations are built and tested. We have no customers yet, so this site shows no quotes, logos or results. We are looking for the first contractors to shape it with.</p>
           </div>
           <div className="flex flex-col gap-4">
-            <h2 className="text-[28px] font-extrabold tracking-[-0.035em]">Where it works</h2>
-            <p className="max-w-[56ch] text-[16px] leading-relaxed text-ink-nav">Canada outside Quebec at launch, in Canadian dollars. Quebec has its own e-signature framework and language rules and comes later.</p>
+            <h2 className="text-headline-lg font-extrabold tracking-[-0.035em]">Where it works</h2>
+            <p className="max-w-[56ch] text-body-lg leading-relaxed text-ink-nav">Canada outside Quebec at launch, in Canadian dollars. Quebec has its own e-signature framework and language rules and comes later.</p>
           </div>
         </div>
       </Band>

@@ -53,7 +53,7 @@ export function CardUpdate({ publishableKey, actions }: Props) {
   const [opening, setOpening] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  if (!publishableKey || !stripePromise) return <p className="rounded-control bg-board px-4 py-3 text-[13px] text-ink-2">Card updates aren&apos;t set up yet</p>;
+  if (!publishableKey || !stripePromise) return <p className="rounded-control bg-board px-4 py-3 text-body-md text-ink-2">Card updates aren&apos;t set up yet</p>;
 
   async function open() {
     if (!actions || opening) return;
@@ -86,7 +86,7 @@ export function CardUpdate({ publishableKey, actions }: Props) {
         <CardUpdateButton pending={opening} onClick={open} />
       </div>
       {notice && (
-        <p role="alert" className="text-[13px] font-medium text-danger">
+        <p role="alert" className="text-body-md font-medium text-danger">
           {notice}
         </p>
       )}

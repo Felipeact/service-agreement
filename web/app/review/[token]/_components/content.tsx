@@ -46,7 +46,7 @@ const DECIDED = {
 function Message({ children, tone = "plain" }: { children: ReactNode; tone?: "plain" | "notice" }) {
   const colours = tone === "notice" ? "border-transparent bg-attention-bg text-attention-fg" : "border-hairline bg-surface text-ink";
   return (
-    <div role="status" className={`flex flex-col gap-1 rounded-panel border px-4 py-3 text-[14px] font-medium ${colours}`}>
+    <div role="status" className={`flex flex-col gap-1 rounded-panel border px-4 py-3 text-body-md font-medium ${colours}`}>
       {children}
     </div>
   );
@@ -55,7 +55,7 @@ function Message({ children, tone = "plain" }: { children: ReactNode; tone?: "pl
 function Phone({ phone }: { phone: string | null }) {
   if (!phone) return null;
   return (
-    <p className="text-[14px] font-normal">
+    <p className="text-body-md font-normal">
       {"Phone "}
       <a href={`tel:${phone}`} className="inline-flex min-h-11 items-center font-semibold underline lg:min-h-0">
         {phone}
@@ -73,12 +73,12 @@ function TemplateTable({ item }: { item: TableItem }) {
   const body = item.header ? item.rows.slice(1) : item.rows;
   return (
     <div className="overflow-x-auto rounded-panel border border-hairline bg-surface shadow-card">
-      <table className="w-full min-w-[320px] text-left text-[14px]">
+      <table className="w-full min-w-[320px] text-left text-body-md">
         {head && (
           <thead className="border-b border-hairline bg-ground">
             <tr>
               {head.map((cell, column) => (
-                <th key={column} scope="col" className="px-4 py-2 text-[13px] font-semibold">
+                <th key={column} scope="col" className="px-4 py-2 text-body-md font-semibold">
                   {cell}
                 </th>
               ))}
@@ -115,7 +115,7 @@ function TemplateText({ label, blocks }: { label: string; blocks: BlockItem[] })
             {block.text}
           </h2>
         ) : (
-          <p key={index} className={`text-[14px] break-words whitespace-pre-line ${indent} ${blockStyleClass(block.style)}`.trim()}>
+          <p key={index} className={`text-body-md break-words whitespace-pre-line ${indent} ${blockStyleClass(block.style)}`.trim()}>
             {block.text}
           </p>
         );
@@ -147,7 +147,7 @@ function Content({ view, accent, logoUrl, imageUrls }: { view: PortalView; accen
             <h2 className={heading}>{title}</h2>
             <div
               data-line-head
-              className="hidden gap-x-3 border-b border-hairline px-4 py-2 text-[12px] font-medium text-ink-2 md:grid md:grid-cols-[minmax(0,3fr)_6rem_8rem_8rem]"
+              className="hidden gap-x-3 border-b border-hairline px-4 py-2 text-label-sm font-medium text-ink-2 md:grid md:grid-cols-[minmax(0,3fr)_6rem_8rem_8rem]"
             >
               <span>{columns.description}</span>
               <span>{columns.visits}</span>
@@ -156,7 +156,7 @@ function Content({ view, accent, logoUrl, imageUrls }: { view: PortalView; accen
             </div>
             <ul className="divide-y divide-hairline">
               {view.lines.map((line, index) => (
-                <li key={index} className="grid gap-x-3 gap-y-0.5 px-4 py-3 text-[14px] md:grid-cols-[minmax(0,3fr)_6rem_8rem_8rem]">
+                <li key={index} className="grid gap-x-3 gap-y-0.5 px-4 py-3 text-body-md md:grid-cols-[minmax(0,3fr)_6rem_8rem_8rem]">
                   <span className="font-medium break-words">{line.description}</span>
                   <span className="text-ink-2 md:text-ink">
                     {options.visitsFormat === "times_per_year"
@@ -172,7 +172,7 @@ function Content({ view, accent, logoUrl, imageUrls }: { view: PortalView; accen
               <p className="text-[15px] font-semibold">
                 {columns.total} <span>{formatCadExact(view.annualCents)}</span>
               </p>
-              <p className="text-[12px] text-ink-2">before tax</p>
+              <p className="text-label-sm text-ink-2">before tax</p>
             </div>
           </section>
         );
@@ -205,7 +205,7 @@ function Content({ view, accent, logoUrl, imageUrls }: { view: PortalView; accen
               <h2 className={heading}>Terms</h2>
               <dl className="divide-y divide-hairline">
                 {terms.map((term) => (
-                  <div key={term.label} className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 px-4 py-2.5 text-[14px]">
+                  <div key={term.label} className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 px-4 py-2.5 text-body-md">
                     <dt className="text-ink-2">{term.label}</dt>
                     <dd className="font-medium">{term.value}</dd>
                   </div>
@@ -316,8 +316,8 @@ export function ReviewView({ token, view, state, actions, logoUrl = null, imageU
         <div className={`mx-auto flex max-w-[760px] flex-col gap-0.5 px-4 py-4 ${header.align === "center" ? "items-center text-center" : ""}`}>
           {logoUrl && header.logo && <TenantLogoImage src={logoUrl} name={tenantName} size={header.logoSize} centered={header.align === "center"} />}
           {header.name && <p className="text-[18px] font-bold break-words">{tenantName}</p>}
-          {header.address && view.tenant?.address && <p className="text-[13px] text-ink-2">{view.tenant.address}</p>}
-          {header.phone && view.tenant?.phone && <p className="text-[13px] text-ink-2">{view.tenant.phone}</p>}
+          {header.address && view.tenant?.address && <p className="text-body-md text-ink-2">{view.tenant.address}</p>}
+          {header.phone && view.tenant?.phone && <p className="text-body-md text-ink-2">{view.tenant.phone}</p>}
         </div>
         )}
       </header>
@@ -326,13 +326,13 @@ export function ReviewView({ token, view, state, actions, logoUrl = null, imageU
           <div className="flex flex-col gap-2">
             <h1 className="text-[22px] leading-tight font-bold">{`Agreement ${view.agreement.number}`}</h1>
             <div data-accent-rule="" style={{ backgroundColor: accent }} className="h-1 w-16 rounded-full" />
-            <p className="text-[14px] text-ink-2">{`Version ${view.link.versionNo} · ${view.customer.name} · ${view.site.name}`}</p>
+            <p className="text-body-md text-ink-2">{`Version ${view.link.versionNo} · ${view.customer.name} · ${view.site.name}`}</p>
             {/* A link always shows a frozen version (term-dates AC 18, 19). */}
-            <p data-term className="text-[14px] text-ink-2">
+            <p data-term className="text-body-md text-ink-2">
               {termLine(view.term, false)}
             </p>
             {state === "open" && view.validUntil && (
-              <p className="text-[14px] text-ink-2">Valid until {formatTermDate(view.validUntil)}</p>
+              <p className="text-body-md text-ink-2">Valid until {formatTermDate(view.validUntil)}</p>
             )}
           </div>
         ) : (

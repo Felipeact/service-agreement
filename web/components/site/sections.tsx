@@ -15,8 +15,8 @@ export function Wrap({ children, className = "" }: { children: ReactNode; classN
 export function SectionHead({ title, text, onDark = false, className = "" }: { title: string; text?: string; onDark?: boolean; className?: string }) {
   return (
     <Reveal className={`flex max-w-[60ch] flex-col gap-3 ${className}`}>
-      <h2 className="text-[28px] leading-[1.1] font-semibold tracking-[-0.02em] text-balance lg:text-[36px]">{title}</h2>
-      {text && <p className={`text-[16px] leading-relaxed text-pretty lg:text-[17px] ${onDark ? "text-night-ink" : "text-ink-2"}`}>{text}</p>}
+      <h2 className="text-headline-lg leading-[1.1] font-semibold tracking-[-0.02em] text-balance lg:text-[36px]">{title}</h2>
+      {text && <p className={`text-body-lg leading-relaxed text-pretty lg:text-[17px] ${onDark ? "text-night-ink" : "text-ink-2"}`}>{text}</p>}
     </Reveal>
   );
 }
@@ -41,7 +41,7 @@ export function PageHero({ title, text, accent, children }: { title: string; tex
             title
           )}
         </h1>
-        <p style={{ "--i": 1 } as CSSProperties} className="hero-in max-w-[62ch] text-[16px] leading-relaxed text-pretty text-ink-2 lg:text-[18px]">{text}</p>
+        <p style={{ "--i": 1 } as CSSProperties} className="hero-in max-w-[62ch] text-body-lg leading-relaxed text-pretty text-ink-2 lg:text-[18px]">{text}</p>
         {children && (
           <div style={{ "--i": 2 } as CSSProperties} className="hero-in">
             {children}
@@ -67,8 +67,8 @@ export function StepsGrid({ detailed = false, onDark = false }: { detailed?: boo
           className={`flex flex-col gap-2 rounded-panel border p-5 shadow-card ${onDark ? "border-night-line bg-night-raised/90 text-surface" : "border-hairline bg-surface"}`}
         >
           <div className="flex items-center justify-between">
-            <span className={`flex size-8 items-center justify-center rounded-full text-[14px] font-semibold ${onDark ? "bg-action text-surface" : `text-ink ${STEP_TINT[step.n - 1] ?? "bg-board"}`}`}>{step.n}</span>
-            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${onDark ? "bg-night-line text-night-ink" : "bg-board text-ink-2"}`}>{step.who}</span>
+            <span className={`flex size-8 items-center justify-center rounded-full text-body-md font-semibold ${onDark ? "bg-action text-surface" : `text-ink ${STEP_TINT[step.n - 1] ?? "bg-board"}`}`}>{step.n}</span>
+            <span className={`rounded-full px-2 py-0.5 text-label-sm font-semibold ${onDark ? "bg-night-line text-night-ink" : "bg-board text-ink-2"}`}>{step.who}</span>
           </div>
           <h3 className="text-[18px] font-semibold tracking-tight">{step.title}</h3>
           <p className="text-[15px] font-medium text-pretty">{step.summary}</p>
@@ -85,7 +85,7 @@ export function TradeCards() {
       {TRADE_PAGES.map((trade, i) => (
         <Reveal as="li" key={trade.code} index={i % 4}>
           <Link href="/trades" className="flex h-full min-h-11 flex-col gap-2 rounded-panel border border-hairline bg-surface p-5 shadow-card transition-shadow duration-200 hover:shadow-lift">
-            <span className="w-fit rounded-full bg-board px-2 py-0.5 text-[11px] font-semibold text-ink-2">{trade.status}</span>
+            <span className="w-fit rounded-full bg-board px-2 py-0.5 text-label-sm font-semibold text-ink-2">{trade.status}</span>
             <h3 className="font-display text-[18px] font-semibold tracking-tight">{trade.name}</h3>
             <p className="text-[15px] text-pretty text-ink-2">{trade.items.slice(0, 3).join(", ")}…</p>
           </Link>
@@ -102,7 +102,7 @@ export function PlansTeaser() {
       <div className="grid gap-3 md:grid-cols-3">
         {PLANS.map((plan, i) => (
           <Reveal key={plan.key} index={i} className="flex flex-col gap-1 rounded-panel border border-hairline bg-surface p-5 shadow-card">
-            <p className="font-display text-[16px] font-semibold">{plan.name}</p>
+            <p className="font-display text-body-lg font-semibold">{plan.name}</p>
             <p className="flex items-baseline gap-1.5">
               <span className="text-[30px] leading-none font-semibold tracking-tight">{formatPlanPrice(plan.monthlyCents)}</span>
               <span className="text-ink-2">a month</span>
@@ -115,7 +115,7 @@ export function PlansTeaser() {
           </Reveal>
         ))}
       </div>
-      <p className="text-[14px] text-ink-2">Extra seats {formatPlanPrice(EXTRA_SEAT_CENTS)} a month.</p>
+      <p className="text-body-md text-ink-2">Extra seats {formatPlanPrice(EXTRA_SEAT_CENTS)} a month.</p>
     </div>
   );
 }
@@ -125,7 +125,7 @@ export function FaqList({ items = FAQS }: { items?: readonly Faq[] }) {
     <div className="flex flex-col divide-y divide-hairline rounded-panel border border-hairline bg-surface shadow-card">
       {items.map((item) => (
         <details key={item.q} className="group px-5">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-display text-[16px] font-semibold marker:hidden [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-display text-body-lg font-semibold marker:hidden [&::-webkit-details-marker]:hidden">
             {item.q}
             <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0 fill-none stroke-ink-2 transition-transform duration-200 group-open:rotate-180" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="m5 8 5 5 5-5" />
@@ -147,7 +147,7 @@ export function CtaBand({ title = "See it with your own list.", text = `Monthly 
         <div className="flex flex-col gap-6">
           <div className="flex max-w-[52ch] flex-col gap-3">
             <h2 className="font-display text-[30px] leading-[1.08] font-semibold tracking-tight text-balance lg:text-[42px]">{title}</h2>
-            <p className="text-[16px] text-pretty text-night-ink">{text}</p>
+            <p className="text-body-lg text-pretty text-night-ink">{text}</p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <LinkButton href="/register" variant="primary">

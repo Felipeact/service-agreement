@@ -12,11 +12,11 @@ export function ContractWordingCard({ own, canWrite }: { own: boolean; canWrite:
         <Icon name="file" className="size-5" />
       </span>
       <div className="flex flex-col gap-1">
-        <h3 className="font-display text-[16px] leading-snug font-semibold tracking-tight">Contract wording</h3>
-        <p className="line-clamp-2 min-h-[2.9em] text-[13px] text-ink-2">The terms, schedules and signature blocks on the contract a customer signs after accepting an agreement.</p>
+        <h3 className="font-display text-body-lg leading-snug font-semibold tracking-tight">Contract wording</h3>
+        <p className="line-clamp-2 min-h-[2.9em] text-body-md text-ink-2">The terms, schedules and signature blocks on the contract a customer signs after accepting an agreement.</p>
       </div>
       <hr className="border-hairline" />
-      <span className="text-[12px] font-semibold text-ink">{own ? "Your contract wording" : "Standard contract wording"}</span>
+      <span className="text-label-sm font-semibold text-ink">{own ? "Your contract wording" : "Standard contract wording"}</span>
       <div className="mt-auto flex flex-wrap gap-2">
         <LinkButton href="/templates/contract/preview" aria-label="Preview contract wording" className="flex-1">
           Preview

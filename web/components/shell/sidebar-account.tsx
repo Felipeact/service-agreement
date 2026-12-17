@@ -16,14 +16,14 @@ export function SidebarAccount({ email, role, signOut, full = false }: { email: 
   return (
     <div className="flex items-center gap-3 border-t border-hairline pt-3">
       <div className="flex min-w-0 items-center gap-2.5">
-        <span aria-hidden="true" className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-action to-cyan-500 text-[12px] font-bold text-surface ring-2 ring-surface">
+        <span aria-hidden="true" className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-action to-cyan-500 text-label-sm font-bold text-surface ring-2 ring-surface">
           {initialsOf(email)}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[13px] leading-tight font-semibold text-ink" title={email}>
+          <p className="truncate text-body-md leading-tight font-semibold text-ink" title={email}>
             {email.split("@")[0]}
           </p>
-          {label && <p className="truncate text-[11px] text-ink-2">{label}</p>}
+          {label && <p className="truncate text-label-sm text-ink-2">{label}</p>}
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-0.5">

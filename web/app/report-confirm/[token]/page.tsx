@@ -16,8 +16,8 @@ export default async function ReportConfirmPage({ params }: PageProps<"/report-c
   if (!isReportToken(token)) return <LinkNotWorking />;
   const view = await getReportConfirmationContainer().view(hashReportToken(token));
   if (!view || view.state === "invalid") return <LinkNotWorking />;
-  if (view.state === "expired") return <Page><p role="status" className="rounded-card border border-hairline bg-surface px-4 py-3 text-[14px]">This link has expired. Ask the company for a new one.</p></Page>;
-  if (view.state === "used") return <Page><p role="status" className="rounded-card border border-hairline bg-surface px-4 py-3 text-[14px]">Report {view.report} was already confirmed. Thank you.</p></Page>;
+  if (view.state === "expired") return <Page><p role="status" className="rounded-card border border-hairline bg-surface px-4 py-3 text-body-md">This link has expired. Ask the company for a new one.</p></Page>;
+  if (view.state === "used") return <Page><p role="status" className="rounded-card border border-hairline bg-surface px-4 py-3 text-body-md">Report {view.report} was already confirmed. Thank you.</p></Page>;
   return (
     <Page>
       <ClientReport view={view} />

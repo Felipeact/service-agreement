@@ -32,7 +32,7 @@ function PlanCard({ plan, interval }: CardProps) {
   const isFeatured = plan.key === FEATURED;
   const access = PLAN_ACCESS[plan.key];
   const tone = isFeatured
-    ? { card: "bg-[#0f172a] border-2 border-blue-500 shadow-2xl shadow-blue-500/20 text-white md:-translate-y-2", icon: "bg-blue-500/20 text-blue-300 border-blue-400/30", name: "text-white", blurb: "text-slate-300", price: "text-white", unit: "text-blue-200", note: "text-slate-400", rule: "border-slate-800", list: "text-slate-200", strong: "text-white", check: "text-emerald-400", button: "bg-blue-600 hover:bg-blue-500 text-white" }
+    ? { card: "bg-[#0f172a] border-2 border-blue-500 shadow-2xl shadow-blue-500/20 text-white md:-translate-y-2", icon: "bg-blue-500/20 text-blue-300 border-blue-400/30", name: "text-white", blurb: "text-slate-300", price: "text-white", unit: "text-blue-200", note: "text-ink-2", rule: "border-slate-800", list: "text-slate-200", strong: "text-white", check: "text-emerald-400", button: "bg-blue-600 hover:bg-blue-500 text-white" }
     : { card: "bg-white border border-slate-200/90 shadow-xs hover:shadow-xl hover:border-blue-300", icon: "bg-blue-50 text-blue-600 border-blue-100", name: "text-slate-900", blurb: "text-slate-500", price: "text-slate-900", unit: "text-slate-500", note: "text-slate-500", rule: "border-slate-100", list: "text-slate-700", strong: "text-slate-900", check: "text-blue-600", button: "bg-slate-900 hover:bg-slate-800 text-white" };
   const features = [
     <><strong className={tone.strong}>{plan.liveAgreements}</strong> live agreements at a time</>,
@@ -45,8 +45,8 @@ function PlanCard({ plan, interval }: CardProps) {
   return (
     <motion.div className={`relative rounded-3xl p-7 transition-all duration-300 flex flex-col justify-between ${tone.card}`} variants={ITEM} data-plan={plan.key} data-featured={isFeatured || undefined}>
       {isFeatured && (
-        <div className="absolute -top-3.5 right-6 bg-blue-600 text-white text-[10px] font-bold uppercase tracking-widest px-3.5 py-1 rounded-full shadow-lg shadow-blue-500/40 flex items-center gap-1">
-          <span className="material-symbols-outlined text-[13px]" aria-hidden="true">verified</span> Recommended
+        <div className="absolute -top-3.5 right-6 bg-blue-600 text-white text-label-sm font-bold uppercase tracking-widest px-3.5 py-1 rounded-full shadow-lg shadow-blue-500/40 flex items-center gap-1">
+          <span className="material-symbols-outlined text-body-md" aria-hidden="true">verified</span> Recommended
         </div>
       )}
       <div className="space-y-5">
@@ -62,12 +62,12 @@ function PlanCard({ plan, interval }: CardProps) {
             <span className={`text-4xl font-extrabold font-mono ${tone.price}`}>{priceOf(plan.key, interval)}</span>
             <span className={`text-xs font-mono uppercase tracking-wider font-semibold ml-1 ${tone.unit}`}>CAD / mo</span>
           </div>
-          <p className={`text-[11px] mt-1 font-mono ${tone.note}`}>{billedNote(plan.key, interval)}</p>
+          <p className={`text-label-sm mt-1 font-mono ${tone.note}`}>{billedNote(plan.key, interval)}</p>
         </div>
         <ul className={`space-y-3 text-xs ${tone.list}`}>
           {features.map((feature, index) => (
             <li key={index} className="flex items-start gap-2.5">
-              <span className={`material-symbols-outlined text-[16px] mt-0.5 ${tone.check}`} aria-hidden="true">check_circle</span>
+              <span className={`material-symbols-outlined text-body-lg mt-0.5 ${tone.check}`} aria-hidden="true">check_circle</span>
               <span>{feature}</span>
             </li>
           ))}

@@ -42,7 +42,7 @@ export function CustomerDetailView({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-6">
-        <Link href="/customers" className="inline-flex min-h-11 items-center gap-1 text-[13px] font-semibold text-action hover:underline lg:min-h-8">
+        <Link href="/customers" className="inline-flex min-h-11 items-center gap-1 text-body-md font-semibold text-action hover:underline lg:min-h-8">
           <span aria-hidden="true">←</span> Customers
         </Link>
         <PageHeader
@@ -70,10 +70,10 @@ export function CustomerDetailView({
       <div className="flex min-w-0 flex-col gap-6 xl:order-1">
       <SectionPanel id="customer-agreements" title="Agreements" flush>
         {customer.agreements.length === 0 ? (
-          <p className="px-4 py-6 text-center text-[13px] text-ink-2">No agreements yet</p>
+          <p className="px-4 py-6 text-center text-body-md text-ink-2">No agreements yet</p>
         ) : (
           <>
-            <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1fr)_9rem_7rem] gap-4 border-b border-hairline bg-ground/70 px-5 py-2.5 text-[12px] font-semibold text-ink-2 md:grid">
+            <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1fr)_9rem_7rem] gap-4 border-b border-hairline bg-ground/70 px-5 py-2.5 text-label-sm font-semibold text-ink-2 md:grid">
               <span>Agreement</span>
               <span>Stage</span>
               <span className="text-right">Per year</span>
@@ -84,7 +84,7 @@ export function CustomerDetailView({
                   <Link href={`/agreements/${agreement.id}`} data-agreement-row className="flex min-h-11 flex-col gap-1 px-4 py-3 text-ink hover:bg-ground/70 md:grid md:grid-cols-[minmax(0,1fr)_9rem_7rem] md:items-center md:gap-4 md:px-5">
                     <span>
                       <span className="block font-semibold text-action">{agreement.siteName}</span>
-                      <span className="block text-[12px] text-ink-2">
+                      <span className="block text-label-sm text-ink-2">
                         {agreement.number ?? "Unnumbered"} · v{agreement.versionNo}
                       </span>
                     </span>
@@ -106,21 +106,21 @@ export function CustomerDetailView({
         action={customer.sites.length > 0 ? <ShowInactiveToggle href={`/customers/${customer.id}`} showing={showInactive} /> : undefined}
       >
         {sites.length === 0 ? (
-          <p className="py-2 text-center text-[13px] text-ink-2">{customer.sites.length === 0 ? "No sites yet" : "No active sites."}</p>
+          <p className="py-2 text-center text-body-md text-ink-2">{customer.sites.length === 0 ? "No sites yet" : "No active sites."}</p>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {sites.map((site) => (
               <li key={site.id} className="relative flex min-h-11 items-start gap-3 rounded-card border border-hairline p-3 hover:border-action hover:bg-action-tint">
                 <MapPinIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-action" />
-                <span className="min-w-0 text-[14px]">
+                <span className="min-w-0 text-body-md">
                   <span className="flex flex-wrap items-center gap-2 font-semibold">
                     <Link href={`/sites/${site.id}`} className="after:absolute after:inset-0">{site.name}</Link>
                     {!site.active && <StatusPill tone="neutral" label="Inactive" />}
                   </span>
-                  <span className="block text-[12px] text-ink-2">
+                  <span className="block text-label-sm text-ink-2">
                     {value(site.address)} · {site.assetCount} {site.assetCount === 1 ? "asset" : "assets"}
                   </span>
-                  {site.contactName && <span className="block text-[12px] text-ink-2">{site.contactName}</span>}
+                  {site.contactName && <span className="block text-label-sm text-ink-2">{site.contactName}</span>}
                 </span>
               </li>
             ))}
@@ -131,18 +131,18 @@ export function CustomerDetailView({
       <div className="min-w-0 xl:order-2">
       <SectionPanel id="customer-contacts" title="Contacts" action={canWrite ? <LinkButton href={`/customers/${customer.id}/contacts/new`}>Add</LinkButton> : undefined}>
         {customer.contacts.length === 0 ? (
-          <p className="py-2 text-center text-[13px] text-ink-2">No contacts yet</p>
+          <p className="py-2 text-center text-body-md text-ink-2">No contacts yet</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {customer.contacts.map((contact) => (
               <li key={contact.id} className="flex items-center gap-3">
-                <span aria-hidden="true" className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-board text-[12px] font-semibold text-ink-2">
+                <span aria-hidden="true" className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-board text-label-sm font-semibold text-ink-2">
                   {initialsOf(contact.name)}
                 </span>
-                <span className="min-w-0 flex-1 text-[14px]">
+                <span className="min-w-0 flex-1 text-body-md">
                   <span className="block font-semibold">{contact.name}</span>
                   {(contact.roles ?? []).length > 0 && (
-                    <span className="flex flex-wrap gap-x-3 text-[12px] text-ink-2">
+                    <span className="flex flex-wrap gap-x-3 text-label-sm text-ink-2">
                       {(contact.roles ?? []).map((role) => (
                         <span key={role.kind === "billing" ? "billing" : `${role.kind}:${role.site}`}>
                           {role.kind === "billing" ? "Billing" : `${role.kind === "approver" ? "Approver" : "Site"} · ${role.site}`}
@@ -150,15 +150,15 @@ export function CustomerDetailView({
                       ))}
                     </span>
                   )}
-                  <span className="block truncate text-[12px] text-ink-2">
+                  <span className="block truncate text-label-sm text-ink-2">
                     <ContactLink href={`mailto:${contact.email}`} text={contact.email} />
                   </span>
-                  <span className="block text-[12px] text-ink-2">
+                  <span className="block text-label-sm text-ink-2">
                     <ContactLink href={`tel:${contact.phone}`} text={contact.phone} />
                   </span>
                 </span>
                 {canWrite && (
-                  <Link href={`/contacts/${contact.id}/edit`} aria-label={`Edit ${contact.name}`} className="inline-flex h-11 min-w-11 items-center justify-center rounded-control px-3 text-[13px] font-semibold text-ink-nav hover:bg-board hover:text-ink lg:h-9">
+                  <Link href={`/contacts/${contact.id}/edit`} aria-label={`Edit ${contact.name}`} className="inline-flex h-11 min-w-11 items-center justify-center rounded-control px-3 text-body-md font-semibold text-ink-nav hover:bg-board hover:text-ink lg:h-9">
                     Edit
                   </Link>
                 )}

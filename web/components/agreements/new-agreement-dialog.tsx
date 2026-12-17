@@ -322,7 +322,7 @@ export function NewAgreementDialog({ customers, sites, actions, templates, initi
               <h2 id="new-agreement-title" className="text-[17px] font-bold tracking-tight">
                 New agreement
               </h2>
-              <p className="text-[13px] text-ink-2">Pick the customer and site, then bring in what is on site.</p>
+              <p className="text-body-md text-ink-2">Pick the customer and site, then bring in what is on site.</p>
             </div>
             <button
               type="button"
@@ -429,9 +429,9 @@ export function NewAgreementDialog({ customers, sites, actions, templates, initi
               ))}
             </Select>
             {templates === null ? (
-              <p className="text-[12px] text-ink-2">{TEMPLATES_UNAVAILABLE}</p>
+              <p className="text-label-sm text-ink-2">{TEMPLATES_UNAVAILABLE}</p>
             ) : (
-              <p className="text-[12px] text-ink-2">
+              <p className="text-label-sm text-ink-2">
                 {chosenTemplate?.description && <span className="block">{chosenTemplate.description}</span>}
                 <span className="block font-medium">{presetLabel(chosenTemplate?.presetLines ?? 0, chosenTemplate?.termMonths ?? null)}</span>
               </p>
@@ -448,7 +448,7 @@ export function NewAgreementDialog({ customers, sites, actions, templates, initi
                   aria-selected={mode === option.value}
                   disabled={busy}
                   onClick={() => setMode(option.value)}
-                  className={`inline-flex h-11 shrink-0 items-center rounded-control px-3 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 lg:h-9 ${
+                  className={`inline-flex h-11 shrink-0 items-center rounded-control px-3 text-body-md font-semibold whitespace-nowrap transition-colors duration-150 lg:h-9 ${
                     mode === option.value ? "bg-action-tint text-action-press" : "text-ink-nav hover:bg-board hover:text-ink"
                   }`}
                 >
@@ -471,18 +471,18 @@ export function NewAgreementDialog({ customers, sites, actions, templates, initi
             )}
             {mode === "pick" && assetTypes && <EquipmentPicker types={assetTypes} picked={picked} onChange={setPicked} disabled={busy} />}
             {mode === "later" && (
-              <div className="flex flex-col gap-1 rounded-control border border-dashed border-line-strong bg-ground px-4 py-5 text-[13px]">
+              <div className="flex flex-col gap-1 rounded-control border border-dashed border-line-strong bg-ground px-4 py-5 text-body-md">
                 <p className="font-semibold text-ink">{itemText("Skip equipment intake for now", words)}</p>
                 <p className="text-ink-2">{itemText("Start drafting the agreement terms immediately. Once you add or import equipment to the site later, the service lines can be built from what is on site.", words)}</p>
               </div>
             )}
           </div>
 
-          <div role="status" aria-live="polite" className="min-h-5 text-[13px] text-ink-2">
+          <div role="status" aria-live="polite" className="min-h-5 text-body-md text-ink-2">
             <ProgressLine phase={phase} progress={progress} />
           </div>
           {notice && (
-            <p role="alert" className="rounded-control bg-attention-bg px-3 py-2.5 text-[13px] text-attention-fg">
+            <p role="alert" className="rounded-control bg-attention-bg px-3 py-2.5 text-body-md text-attention-fg">
               <NoticeText text={notice.text} />{" "}
               {notice.href && (
                 <Link href={notice.href} className="inline-flex min-h-11 items-center font-semibold underline lg:min-h-0">

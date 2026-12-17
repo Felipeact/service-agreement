@@ -34,9 +34,9 @@ import { THEME_ACCENTS } from "@/domain/agreement/layout";
 
 /** Every tool is a 44px touch target below desktop and a compact 32px one on it. */
 export const TOOL =
-  "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-control px-2 text-[12px] font-semibold text-ink hover:bg-board focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action disabled:pointer-events-none disabled:opacity-35 aria-pressed:bg-action-tint aria-pressed:text-action data-[state=open]:bg-board lg:min-h-8 lg:min-w-8";
+  "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-control px-2 text-label-sm font-semibold text-ink hover:bg-board focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action disabled:pointer-events-none disabled:opacity-35 aria-pressed:bg-action-tint aria-pressed:text-action data-[state=open]:bg-board lg:min-h-8 lg:min-w-8";
 const SELECT =
-  "min-h-11 shrink-0 rounded-control border border-hairline bg-surface px-2 text-[12px] font-medium text-ink focus-visible:outline-2 focus-visible:outline-action lg:min-h-8";
+  "min-h-11 shrink-0 rounded-control border border-hairline bg-surface px-2 text-label-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-action lg:min-h-8";
 const PANEL = "z-50 rounded-panel border border-hairline bg-surface p-3 shadow-card";
 
 /** The colours offered for text, highlight and cells: the theme colours, ink and greys, then soft fills. */
@@ -65,7 +65,7 @@ export function ColourPicker({ label, icon, colours, current, onPick }: { label:
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content className={`${PANEL} w-60`} sideOffset={6} align="start" onOpenAutoFocus={(event) => event.preventDefault()}>
-          <p className="mb-2 text-[13px] font-semibold">{label}</p>
+          <p className="mb-2 text-body-md font-semibold">{label}</p>
           <div className="grid grid-cols-5 gap-1.5">
             {colours.map((colour) => (
               <Popover.Close key={colour} asChild>
@@ -87,9 +87,9 @@ export function ColourPicker({ label, icon, colours, current, onPick }: { label:
               if (typedHex) onPick(typedHex);
             }}
           >
-            <label className="flex flex-1 flex-col gap-1 text-[12px] font-medium">
+            <label className="flex flex-1 flex-col gap-1 text-label-sm font-medium">
               Hex colour
-              <input value={typed} onChange={(event) => setTyped(event.target.value)} placeholder="#1d4ed8" className="min-h-11 rounded-control border border-hairline px-2 text-[13px] lg:min-h-9" />
+              <input value={typed} onChange={(event) => setTyped(event.target.value)} placeholder="#1d4ed8" className="min-h-11 rounded-control border border-hairline px-2 text-body-md lg:min-h-9" />
             </label>
             <button type="submit" disabled={!typedHex} className={`${TOOL} border border-hairline`}>
               Use
@@ -116,7 +116,7 @@ export function TablePicker({ onInsert, disabled }: { onInsert: (rows: number, c
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content className={PANEL} sideOffset={6} align="start" onOpenAutoFocus={(event) => event.preventDefault()}>
-          <p className="mb-2 text-[13px] font-semibold">
+          <p className="mb-2 text-body-md font-semibold">
             Insert table: {hover[0]} × {hover[1]}
           </p>
           <div className="grid grid-cols-6 gap-1" role="grid" aria-label="Table size">
@@ -135,7 +135,7 @@ export function TablePicker({ onInsert, disabled }: { onInsert: (rows: number, c
               )),
             )}
           </div>
-          <p className="mt-2 text-[12px] text-ink-2">The first row is a header. Add more rows and columns from the table menu.</p>
+          <p className="mt-2 text-label-sm text-ink-2">The first row is a header. Add more rows and columns from the table menu.</p>
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -144,7 +144,7 @@ export function TablePicker({ onInsert, disabled }: { onInsert: (rows: number, c
 
 export function TableMenu({ editor }: { editor: Editor }) {
   const run = (action: (chain: ReturnType<Editor["chain"]>) => ReturnType<Editor["chain"]>) => action(editor.chain().focus()).run();
-  const item = "flex min-h-11 w-full items-center rounded-control px-2 text-left text-[13px] hover:bg-board disabled:opacity-40 lg:min-h-8";
+  const item = "flex min-h-11 w-full items-center rounded-control px-2 text-left text-body-md hover:bg-board disabled:opacity-40 lg:min-h-8";
   const entries: [string, () => void, boolean?][] = [
     ["Add row above", () => run((chain) => chain.addRowBefore())],
     ["Add row below", () => run((chain) => chain.addRowAfter())],
@@ -172,7 +172,7 @@ export function TableMenu({ editor }: { editor: Editor }) {
               </Popover.Close>
             ))}
           </div>
-          <p className="mt-2 mb-1 text-[12px] font-semibold">Cell colour</p>
+          <p className="mt-2 mb-1 text-label-sm font-semibold">Cell colour</p>
           <div className="grid grid-cols-6 gap-1.5">
             {[null, ...FILL_COLOURS].map((colour) => (
               <Popover.Close key={colour ?? "none"} asChild>
@@ -180,7 +180,7 @@ export function TableMenu({ editor }: { editor: Editor }) {
                   type="button"
                   aria-label={colour ?? "No colour"}
                   onClick={() => run((chain) => chain.setCellAttribute("background", colour))}
-                  className="flex size-9 items-center justify-center rounded-control border border-hairline text-[10px] text-ink-2"
+                  className="flex size-9 items-center justify-center rounded-control border border-hairline text-label-sm text-ink-2"
                   style={colour ? { backgroundColor: colour } : undefined}
                 >
                   {colour ? "" : "None"}
@@ -216,9 +216,9 @@ export function LinkTool({ editor, active }: { editor: Editor; active: boolean }
               if (valid) editor.chain().focus().extendMarkRange("link").setLink({ href: href.trim() }).run();
             }}
           >
-            <label className="flex flex-col gap-1 text-[12px] font-medium">
+            <label className="flex flex-col gap-1 text-label-sm font-medium">
               Web address (https only)
-              <input value={href} onChange={(event) => setHref(event.target.value)} className="min-h-11 rounded-control border border-hairline px-2 text-[13px] lg:min-h-9" />
+              <input value={href} onChange={(event) => setHref(event.target.value)} className="min-h-11 rounded-control border border-hairline px-2 text-body-md lg:min-h-9" />
             </label>
             <div className="flex gap-2">
               <Popover.Close asChild>

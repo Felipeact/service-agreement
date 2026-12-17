@@ -55,7 +55,7 @@ export function SubscriptionControls({ ending, endDate, actions }: Props) {
         <CancelPrompt confirming={confirming} pending={pending} endDate={endDate} onStart={() => setConfirming(true)} onDismiss={() => setConfirming(false)} onConfirm={confirm} />
       )}
       {notice && (
-        <p role="alert" className="text-[13px] font-medium text-danger">
+        <p role="alert" className="text-body-md font-medium text-danger">
           {notice}
         </p>
       )}

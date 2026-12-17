@@ -38,7 +38,7 @@ type LineFormProps = {
   words?: ItemWords;
 };
 
-const legend = "text-[13px] font-medium text-ink";
+const legend = "text-body-md font-medium text-ink";
 
 /**
  * The suggested price a visit for the checked equipment: the labour of all its units at the shop rate, as the standard plan
@@ -115,7 +115,7 @@ export function LineForm({
           ))}
         </div>
         {errors.assetTypeIds && (
-          <p id={typesError} className="text-[12px] font-medium text-danger">
+          <p id={typesError} className="text-label-sm font-medium text-danger">
             {`Choose at least one ${words.singular} type`}
           </p>
         )}
@@ -138,7 +138,7 @@ export function LineForm({
         {onCancel && <Button onClick={onCancel}>Cancel</Button>}
       </div>
       {message && (
-        <p role="alert" className="text-[13px] font-medium text-danger">
+        <p role="alert" className="text-body-md font-medium text-danger">
           {message}
         </p>
       )}
@@ -161,7 +161,7 @@ function SuggestedPrice({ idPrefix, suggestion }: { idPrefix: string; suggestion
     if (input instanceof HTMLInputElement) input.value = (cents / 100).toFixed(2);
   }
   return (
-    <p data-suggested-price className="-mt-1 flex flex-wrap items-center gap-x-2 text-[12px] text-ink-2">
+    <p data-suggested-price className="-mt-1 flex flex-wrap items-center gap-x-2 text-label-sm text-ink-2">
       {`Suggested ${dollars(cents)} a visit: ${Math.round(minutes / 6) / 10} h on site at ${dollars(DEFAULT_RATES.hourlyRateCents)} an hour.`}
       <button type="button" onClick={handleUse} className="inline-flex min-h-11 items-center font-semibold text-action hover:underline lg:min-h-0">
         Use it

@@ -56,11 +56,11 @@ function EquipmentCell({ row }: { row: SiteListRow }) {
   return (
     <span className="flex flex-wrap items-center gap-1">
       {row.equipment.slice(0, EQUIPMENT_SHOWN).map((type) => (
-        <span key={type.code} className="inline-flex items-center gap-1 rounded-control bg-board px-1.5 py-0.5 text-[12px] font-medium text-ink">
+        <span key={type.code} className="inline-flex items-center gap-1 rounded-control bg-board px-1.5 py-0.5 text-label-sm font-medium text-ink">
           {`${type.code} ×${type.count}`}
         </span>
       ))}
-      {rest > 0 && <span className="text-[12px] text-ink-2">{`+${rest} more`}</span>}
+      {rest > 0 && <span className="text-label-sm text-ink-2">{`+${rest} more`}</span>}
     </span>
   );
 }
@@ -97,7 +97,7 @@ export function SitesListView({ rows, customers, filter }: Props) {
                 type="button"
                 aria-pressed={segment === item.value}
                 onClick={() => setSegment(item.value)}
-                className={`inline-flex h-11 shrink-0 items-center rounded-control px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 lg:h-9 ${
+                className={`inline-flex h-11 shrink-0 items-center rounded-control px-3.5 text-body-md font-medium whitespace-nowrap transition-colors duration-150 lg:h-9 ${
                   segment === item.value ? "bg-action-tint font-semibold text-action-press" : "text-ink-nav hover:bg-board hover:text-ink"
                 }`}
               >
@@ -124,7 +124,7 @@ export function SitesListView({ rows, customers, filter }: Props) {
           <Link
             href={sitesHref(filter, !showing)}
             aria-current={showing ? "true" : undefined}
-            className={`inline-flex h-11 shrink-0 items-center justify-center rounded-control border px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 lg:h-[34px] ${
+            className={`inline-flex h-11 shrink-0 items-center justify-center rounded-control border px-3.5 text-body-md font-medium whitespace-nowrap transition-colors duration-150 lg:h-[34px] ${
               showing ? "border-action bg-action-tint text-action" : "border-hairline bg-surface text-ink hover:bg-ground"
             }`}
           >
@@ -137,13 +137,13 @@ export function SitesListView({ rows, customers, filter }: Props) {
       {rows.length === 0 ? (
         filtered ? (
           <EmptyPanel title="No sites match these filters." text="Try a different customer, or clear the filters.">
-            <Link href={sitesHref({}, showing)} className={`${LINK} text-[13px] font-medium`}>
+            <Link href={sitesHref({}, showing)} className={`${LINK} text-body-md font-medium`}>
               Clear filters
             </Link>
           </EmptyPanel>
         ) : (
           <EmptyPanel title="No sites yet" text="Sites you add to a customer appear here." art={<Spot kind="pin" />}>
-            <Link href="/customers" className={`${LINK} text-[13px] font-medium`}>
+            <Link href="/customers" className={`${LINK} text-body-md font-medium`}>
               Go to Customers
             </Link>
           </EmptyPanel>
@@ -170,14 +170,14 @@ export function SitesListView({ rows, customers, filter }: Props) {
                   </Link>
                   {!row.active && <StatusPill tone="neutral" label="Inactive" />}
                 </span>
-                {row.address && <span className="text-[12px] text-ink-2">{row.address}</span>}
+                {row.address && <span className="text-label-sm text-ink-2">{row.address}</span>}
               </span>
               <Link href={`/customers/${row.customerId}`} className={`${LINK} text-ink-2`}>
                 {row.customer}
               </Link>
               <span className="flex flex-col gap-1">
                 <EquipmentCell row={row} />
-                <span className="text-[12px] text-ink-2">{`${row.assetCount} ${row.assetCount === 1 ? "asset" : "assets"}`}</span>
+                <span className="text-label-sm text-ink-2">{`${row.assetCount} ${row.assetCount === 1 ? "asset" : "assets"}`}</span>
               </span>
               {row.liveAgreement ? (
                 <span className="flex flex-wrap items-center gap-2">
