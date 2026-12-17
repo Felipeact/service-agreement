@@ -19,8 +19,20 @@ describe("fieldScreen (SP-10)", () => {
     expect(fieldScreen("/technical-reports/assistant?mode=hands-free")).toMatchObject({ title: "Pacts", showTabs: false });
   });
 
-  it("the office pages keep the tab bar and go back to the list", () => {
-    expect(fieldScreen("/technical-reports/webhook")).toMatchObject({ title: "Webhook", showTabs: true, back: { href: "/technical-reports" } });
+  it("Me is a tab screen like Reports, and its pages go back to it with the tab bar showing", () => {
+    expect(fieldScreen("/technical-reports/me")).toEqual({ title: "Me", back: null, tab: "me", showTabs: true });
+    expect(fieldScreen("/technical-reports/me/microphone")).toMatchObject({ title: "Microphone and glasses", showTabs: true, back: { href: "/technical-reports/me", label: "Me" } });
+    expect(fieldScreen("/technical-reports/me/help")).toMatchObject({ title: "Help", showTabs: true, back: { href: "/technical-reports/me" } });
+  });
+
+  it("a draft's Edit and Send report open on their own screen and go back to the draft", () => {
+    expect(fieldScreen(`/technical-reports/${ID}`, null, "edit")).toMatchObject({ title: "Edit report", showTabs: false, back: { href: `/technical-reports/${ID}`, label: "Report" } });
+    expect(fieldScreen(`/technical-reports/${ID}`, null, "send")).toMatchObject({ title: "Send report", back: { href: `/technical-reports/${ID}` } });
+    expect(fieldScreen(`/technical-reports/${ID}`, null, "other").back?.href).toBe("/technical-reports");
+  });
+
+  it("the office pages are opened from Me, keep the tab bar and go back to Me", () => {
+    expect(fieldScreen("/technical-reports/webhook")).toMatchObject({ title: "Webhook", showTabs: true, back: { href: "/technical-reports/me" } });
     expect(fieldScreen("/technical-reports/retention")).toMatchObject({ title: "Data retention", showTabs: true });
   });
 

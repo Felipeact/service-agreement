@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LinkButton } from "@/components/ui/link-button";
-import { CameraPanel, ChecklistRow, Dock, DockIcon, DockIcons, Note, Orb, PlateSheet, Pill, ProposedBlock, RecBadge, Screen, ScreenHeader, Shutter, TILE_ICONS, Tile } from "./assistant-views";
+import { CameraPanel, ChecklistRow, Dock, DockIcon, DockIcons, Note, Orb, PlateSheet, Pill, ProposedBlock, RecBadge, Screen, ScreenHeader, Shutter } from "./assistant-views";
 import { ASSISTANT_AWAKE_REPLY, ASSISTANT_GREETING, ASSISTANT_MAX_TURN_CHARS, ASSISTANT_NAME, ASSISTANT_RESUME_GREETING, ASSISTANT_STANDBY_REPLY, applyNameplate, heardWakePhrase, isEcho, isStandbyRequest, isNameplateRequest, isPhotoRequest, type AssistantDraft, type AssistantTurn, type Nameplate } from "@/domain/technical-reports/assistant";
 import { LIMITS } from "@/domain/technical-reports";
 import { fingerprint, writeDraft } from "@/lib/offline-draft";
@@ -14,6 +14,8 @@ import { keepSessionPhoto, listSessionPhotos } from "@/lib/session-photos";
 import { browserMicrophone, keepScreenOn, listMicrophones, loadMicrophoneChoice, saveMicrophoneChoice, sourceOfTrack } from "@/lib/capture-sources";
 import { sourceName, type CaptureSource } from "@/domain/technical-reports/capture-source";
 import type { AssistantSpeechState, AssistantStartState, AssistantTurnState, NameplateState } from "../_actions/assistant";
+import type { SaveReportPayload, SaveReportState } from "../_actions/save-report";
+import { conversationPayload } from "./conversation-draft";
 import { STREAM_SAMPLE_RATE, makeChunker, makeResampler, parseStreamMessage, streamUrl } from "./assistant-stream";
 import type { EditorValues } from "./report-editor";
 import { GlassesHelp } from "./glasses-help";
@@ -36,7 +38,17 @@ type Props = {
   /** Gives back the seconds of the session that were not used. */
   end: (unusedSeconds: number) => Promise<void>;
   readPlate: (input: { mime: "image/jpeg"; base64: string }) => Promise<NameplateState>;
+  /** Saves the conversation as a draft report once it knows the client, and keeps it up to date as the talk goes on (SP-10). */
+  save: (id: string | null, input: SaveReportPayload) => Promise<SaveReportState>;
 };
+
+/** How long the draft waits after the last change before it is saved again, so a burst of answers is one save. */
+const SAVE_DELAY_MS = 1200;
+
+/** Where the conversation's draft stands: not saved yet (no client), being saved, saved, or kept on the phone after a failed save. */
+type SaveStatus = "local" | "saving" | "saved" | "failed";
+
+const SAVE_STATUS_TEXT: Record<SaveStatus, string> = { local: "On this phone", saving: "Saving…", saved: "Saved as draft", failed: "On this phone" };
 
 const PHASE_TEXT: Record<Phase, string> = {
   idle: "Ready",
@@ -87,10 +99,11 @@ export function toEditorValues(blank: EditorValues, draft: AssistantDraft, needs
 
 /**
  * A spoken conversation with the field assistant. The phone streams the microphone to the speech service, each finished sentence goes to
- * the assistant, and its answer is spoken back and written into a draft on screen. Nothing is saved or sent: the technician opens the
- * draft in the editor, checks it, and saves it themselves.
+ * the assistant, and its answer is spoken back and written into a draft on screen. Once the assistant has the client's name the
+ * conversation is saved as a draft report, which shows under Drafts and keeps updating (SP-10). Nothing is ever sent: the technician
+ * opens the draft, checks it and sends it themselves.
  */
-export function AssistantSession({ blank, isHandsFree = false, start, turn, speak, readPlate, end }: Props) {
+export function AssistantSession({ blank, isHandsFree = false, start, turn, speak, readPlate, end, save }: Props) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("idle");
   const [notice, setNotice] = useState<string | null>(null);
@@ -111,6 +124,12 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
   const [micInUse, setMicInUse] = useState<CaptureSource | null>(null);
   const [isFindingMic, setIsFindingMic] = useState(false);
   const [canKeepScreenOn, setCanKeepScreenOn] = useState(true);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("local");
+  // The draft report this conversation is saved as, and what was last saved there.
+  const reportId = useRef<string | null>(null);
+  const savedPayload = useRef("");
+  const isSaving = useRef(false);
+  const hasMoreToSave = useRef(false);
 
   const draftRef = useRef(draft);
   const turnsRef = useRef<AssistantTurn[]>([]);
@@ -525,13 +544,60 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     setResumable(((saved) => (saved && isWorthResuming(saved) ? saved : null))(loadSession(window.localStorage, Date.now())));
   }, []);
   useEffect(() => {
-    if (lines.some((line) => line.role === "technician")) saveSession(window.localStorage, draft, lines, Date.now());
+    if (lines.some((line) => line.role === "technician")) saveSession(window.localStorage, draft, lines, Date.now(), reportId.current);
+  }, [draft, lines, saveStatus]);
+
+  /**
+   * Saves the conversation as a draft report, or updates the one it already is. One save at a time: a change that comes in meanwhile
+   * is saved right after. With no signal the save fails quietly; the conversation is still kept on the phone and the next change tries again.
+   */
+  const persistDraft = async (): Promise<boolean> => {
+    const payload = conversationPayload(toEditorValues(blank, draftRef.current, false));
+    if (!payload) return false;
+    const text = JSON.stringify(payload);
+    if (text === savedPayload.current && reportId.current) return true;
+    if (isSaving.current) {
+      hasMoreToSave.current = true;
+      return false;
+    }
+    isSaving.current = true;
+    setSaveStatus("saving");
+    let isSaved = false;
+    try {
+      const outcome = await save(reportId.current, payload);
+      if (outcome.success) {
+        reportId.current = outcome.id;
+        savedPayload.current = text;
+        isSaved = true;
+      }
+    } catch {
+      // No signal: kept on the phone, saved with the next change or when the draft is opened.
+    }
+    isSaving.current = false;
+    setSaveStatus(isSaved ? "saved" : "failed");
+    if (hasMoreToSave.current) {
+      hasMoreToSave.current = false;
+      return persistDraft();
+    }
+    return isSaved;
+  };
+  const persistRef = useRef(persistDraft);
+  useEffect(() => {
+    persistRef.current = persistDraft;
+  });
+
+  useEffect(() => {
+    if (!lines.some((line) => line.role === "technician")) return;
+    const timer = window.setTimeout(() => void persistRef.current(), SAVE_DELAY_MS);
+    return () => window.clearTimeout(timer);
   }, [draft, lines]);
 
   const handleResume = () => {
     if (!resumable) return;
     draftRef.current = resumable.draft;
     setDraft(resumable.draft);
+    reportId.current = resumable.reportId ?? null;
+    if (resumable.reportId) setSaveStatus("saved");
     turnsRef.current = resumable.turns;
     setLines(resumable.turns);
     setResumable(null);
@@ -558,8 +624,20 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     goTo("ended");
   };
 
-  const handleOpenEditor = (withSpokenNotes = false) => {
+  const handleOpenEditor = async (withSpokenNotes = false) => {
     const base = withSpokenNotes && draft.description === "" ? { ...draft, description: spokenNotes(lines) } : draft;
+    // Saved as a draft report: save the last words, then open that report. It is the same draft the Reports list shows.
+    if (base === draft && (reportId.current || conversationPayload(toEditorValues(blank, draft, false)))) {
+      // A save already on its way finishes first, so the report is never created twice.
+      for (let waited = 0; isSaving.current && waited < 100; waited += 1) await new Promise((resolve) => window.setTimeout(resolve, 100));
+      const isSaved = await persistDraft();
+      if (isSaved && reportId.current) {
+        clearSession(window.localStorage);
+        router.push(`/technical-reports/${reportId.current}`);
+        return;
+      }
+      if (reportId.current) return setNotice("The last changes could not be saved. Your conversation is kept on this phone; try again when you have signal.");
+    }
     const values = toEditorValues(blank, base, keptUnits.length > 0);
     const isKept = writeDraft(window.localStorage, null, values, fingerprint(blank), Date.now());
     if (!isKept) return setNotice("This phone could not keep the draft. Nothing was lost on screen; try again.");
@@ -662,7 +740,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
           {(hasDraft || keptUnits.length > 0) ? (
             <div className="flex flex-col gap-2.5 rounded-card border border-hairline bg-surface p-4" aria-label="Draft so far">
-              <div className="flex items-center justify-between gap-2"><p className="font-semibold">{draft.clientName || "No client yet"}</p><Pill tone="grey">Not saved</Pill></div>
+              <div className="flex items-center justify-between gap-2"><p className="font-semibold">{draft.clientName || "No client yet"}</p><Pill tone={saveStatus === "saved" ? "green" : "grey"}>{SAVE_STATUS_TEXT[saveStatus]}</Pill></div>
               {draft.siteAddress && <p className="text-body-md text-ink-2">{draft.siteAddress}</p>}
               {draft.units.map((item, index) => (
                 <div key={`${item.tag}-${index}`} className="rounded-card border border-hairline p-3">
@@ -698,9 +776,9 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
         <Dock>
           <div className="flex w-full flex-col gap-2">
             {(hasDraft || keptUnits.length > 0)
-              ? <Button type="button" variant="primary" size="lg" onClick={() => handleOpenEditor()}>Open the draft in the editor</Button>
+              ? <Button type="button" variant="primary" size="lg" onClick={() => void handleOpenEditor()}>{saveStatus === "saved" ? "Open the draft" : "Open the draft in the editor"}</Button>
               : hasSpoken
-                ? <Button type="button" variant="primary" size="lg" onClick={() => handleOpenEditor(true)}>Type the report from what I said</Button>
+                ? <Button type="button" variant="primary" size="lg" onClick={() => void handleOpenEditor(true)}>Type the report from what I said</Button>
                 : <LinkButton href={TYPING_HREF} variant="primary" className="h-12">Type the report instead</LinkButton>}
             <Button type="button" size="lg" onClick={handleStart}>{hasSpoken ? "Keep talking" : "Try talking again"}</Button>
           </div>
@@ -709,31 +787,28 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     );
   }
 
-  // Before you start: what it does, and the notice about recording near people.
+  const chosenMic = microphones.find((source) => source.id === micChoice);
+
+  // Before you start, as in the approved mockup: the orb, one line on what happens, and one big button. The microphone choice and the
+  // glasses notes fold away (Me › Microphone and glasses has them too); the notice about people nearby stays in view.
   return (
     <Screen>
-      <ScreenHeader title={isHandsFree ? "Hands free" : "Talk and show"} back={{ href: "/technical-reports/new", label: "Back to New report" }} badge={<Pill tone="green">20 min a day</Pill>} />
+      <ScreenHeader title={isHandsFree ? "Hands free" : "Talk and show"} back={{ href: "/technical-reports", label: "Back to Reports" }} badge={<Pill tone="green">20 min a day</Pill>} />
       <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-4">
-        <div className="flex items-center gap-3.5">
-          <Orb state="idle" size="sm" />
-          <div><h2 className="text-[17px] font-semibold">Hey, I&apos;m {ASSISTANT_NAME}</h2><p className="text-body-md text-ink-2">Talk through the job. I write the draft.</p></div>
+        <div className="flex flex-col items-center gap-3 px-2 pt-4 pb-2 text-center">
+          <Orb state="idle" size="md" />
+          <h2 className="text-[22px] font-extrabold tracking-tight">Talk me through the job</h2>
+          <p className="max-w-72 text-body-md text-ink-2">{isHandsFree ? `${ASSISTANT_NAME} asks one question at a time and fills the draft. Phone in your pocket works.` : `${ASSISTANT_NAME} asks one question at a time and fills the draft. Turn the camera on to read a nameplate or keep a photo.`}</p>
+          <p className="max-w-72 text-label-sm text-ink-2">Saved as a draft once {ASSISTANT_NAME} has the client&apos;s name. Never sent without you.</p>
         </div>
         <p role="status" aria-live="polite" className="sr-only">{PHASE_TEXT[phase]}</p>
         {resumable && phase === "idle" && (
           <div className="flex flex-col gap-2 rounded-card border border-action-glow bg-action-tint p-3" role="region" aria-label="Resume your last session">
             <p className="text-body-md font-semibold">You have a session you didn&apos;t finish</p>
-            <p className="text-label-sm text-ink-2">It was kept on this phone. Resume to carry on with the same draft.</p>
+            <p className="text-label-sm text-ink-2">{resumable.reportId ? "It is saved as a draft. Resume to carry on with it." : "It was kept on this phone. Resume to carry on with the same draft."}</p>
             <div className="flex gap-2"><Button type="button" variant="primary" size="lg" className="flex-1" onClick={handleResume}>Resume</Button><Button type="button" size="lg" className="flex-1" onClick={handleDiscardSaved}>Discard</Button></div>
           </div>
         )}
-        <div className="flex flex-col gap-2">
-          <Tile icon={TILE_ICONS.listen} title="I listen" text="All the time the session is on." />
-          <Tile icon={TILE_ICONS.look} title="I look when you ask" text="I read nameplates and keep photos on request. The camera stays off until you turn it on." />
-          <Tile icon={TILE_ICONS.decide} title="You decide" text="I never save or send. You check the draft." />
-        </div>
-        <MicrophonePicker sources={microphones} value={micChoice} onChange={handleMicChoice} onFind={() => void handleFindMicrophones()} isFinding={isFindingMic} />
-        <GlassesHelp canKeepScreenOn={canKeepScreenOn} />
-        <Note tone="info">If people are nearby, tell them the microphone and camera can be on, and get their agreement first. Your voice is turned into text and sent to the assistant; the sound itself is not kept. Say &quot;Stand by&quot; to pause me and &quot;Hey {ASSISTANT_NAME}&quot; to wake me. While standing by I still listen, and the time still counts.</Note>
         {alert}
         {phase === "notice" && (
           <div className="flex flex-col gap-2 rounded-card border border-hairline bg-action-tint p-3" role="dialog" aria-label="Before you start">
@@ -742,10 +817,18 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
             <div className="flex gap-2"><Button type="button" variant="primary" size="lg" className="flex-1" onClick={handleAcceptNotice}>Continue</Button><Button type="button" size="lg" className="flex-1" onClick={() => goTo("idle")}>Not now</Button></div>
           </div>
         )}
+        <details className="rounded-card border border-hairline bg-surface p-3">
+          <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 text-body-md font-semibold">Microphone and glasses{chosenMic && <span className="truncate text-label-sm font-medium text-ink-2">{sourceName(chosenMic)}</span>}</summary>
+          <div className="mt-2 flex flex-col gap-3">
+            <MicrophonePicker sources={microphones} value={micChoice} onChange={handleMicChoice} onFind={() => void handleFindMicrophones()} isFinding={isFindingMic} />
+            <GlassesHelp canKeepScreenOn={canKeepScreenOn} />
+          </div>
+        </details>
+        <Note tone="info">If people are nearby, tell them the microphone and camera can be on, and get their agreement first. Your voice is turned into text and sent to the assistant; the sound itself is not kept. Say &quot;Stand by&quot; to pause me and &quot;Hey {ASSISTANT_NAME}&quot; to wake me. While standing by I still listen, and the time still counts.</Note>
       </div>
       <Dock>
         <div className="flex w-full flex-col gap-2">
-          <Button type="button" variant="primary" size="lg" className="w-full" disabled={phase === "notice"} onClick={handleStart}>Start talking</Button>
+          <Button type="button" variant="primary" size="lg" className="h-14 w-full text-[17px]" disabled={phase === "notice"} onClick={handleStart}>{isHandsFree ? "Start hands free" : "Start talking"}</Button>
           {notice && <LinkButton href={TYPING_HREF} className="h-12">Type the report instead</LinkButton>}
         </div>
       </Dock>

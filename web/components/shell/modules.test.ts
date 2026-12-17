@@ -32,6 +32,6 @@ describe("modules", () => {
     expect(fieldReportsNav({ canCreate: true, canManage: true }).map((item) => item.label)).toEqual(["All reports", "New report", "Webhook", "Data retention"]);
     expect(fieldReportsNav({ canCreate: true, canManage: false }).map((item) => item.label)).toEqual(["All reports", "New report"]);
     expect(fieldReportsNav({ canCreate: false, canManage: false }).map((item) => item.label)).toEqual(["All reports"]);
-    expect(fieldReportsNav({ canCreate: true, canManage: true })[0]?.except).toEqual(["/technical-reports/new", "/technical-reports/assistant", "/technical-reports/webhook", "/technical-reports/retention"]);
+    expect(fieldReportsNav({ canCreate: true, canManage: true })[0]?.except).toEqual(["/technical-reports/new", "/technical-reports/assistant", "/technical-reports/webhook", "/technical-reports/retention", "/technical-reports/me"]);
   });
 });

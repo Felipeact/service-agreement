@@ -15,7 +15,8 @@ export function Screen({ children, overlay, tone = "plain" }: { children: ReactN
   // The hands-full screen sits on the halo's soft blue, so the points glow; every other screen stays white.
   const ground = tone === "blue" ? "bg-[linear-gradient(180deg,#eef4ff_0%,#dbe7ff_55%,#c7d9ff_100%)]" : "bg-surface";
   return (
-    <div className={`relative mx-auto flex h-[min(780px,calc(100svh-7rem))] min-h-[600px] w-full max-w-[420px] flex-col overflow-hidden rounded-panel border border-hairline shadow-md ${ground}`}>
+    // On a desktop it is a phone-sized panel; in the app on a phone or tablet it is the whole screen, with its own top bar (SP-10 mockup).
+    <div className={`relative mx-auto flex h-[min(780px,calc(100svh-7rem))] min-h-[600px] w-full max-w-[420px] flex-col overflow-hidden rounded-panel border border-hairline shadow-md max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:h-auto max-lg:min-h-0 max-lg:max-w-none max-lg:rounded-none max-lg:border-0 max-lg:pt-[env(safe-area-inset-top)] max-lg:pb-[env(safe-area-inset-bottom)] max-lg:shadow-none ${ground}`}>
       {children}
       {overlay}
     </div>
@@ -58,8 +59,8 @@ const ORB_LABEL = { idle: `${ASSISTANT_NAME} is ready`, listening: `${ASSISTANT_
  * Pacts' picture: the particle halo (concept C). It listens (moves with the technician's voice when `level` is given), thinks (draws
  * in and turns) and speaks (pulses). `lg` for the hands-full screen, `sm` beside a heading, `xs` inline with a status line.
  */
-export function Orb({ state, size, level }: { state: HaloState; size: "xs" | "sm" | "lg"; level?: RefObject<number | null> }) {
-  const box = size === "lg" ? "size-64" : size === "sm" ? "size-16" : "size-10";
+export function Orb({ state, size, level }: { state: HaloState; size: "xs" | "sm" | "md" | "lg"; level?: RefObject<number | null> }) {
+  const box = size === "lg" ? "size-64" : size === "md" ? "size-44" : size === "sm" ? "size-16" : "size-10";
   return <AssistantHalo state={state} level={level} label={ORB_LABEL[state]} className={box} />;
 }
 

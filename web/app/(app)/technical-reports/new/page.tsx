@@ -26,7 +26,7 @@ export default async function NewTechnicalReportPage({ searchParams }: PageProps
     return (
       <ScreenTransition>
         <div className="flex flex-col gap-4">
-          <PageHeader title="New report" subtitle="How do you want to write it?" />
+          <div className="max-lg:hidden"><PageHeader title="New report" subtitle="How do you want to write it?" /></div>
           <NewReportChoice />
         </div>
       </ScreenTransition>
@@ -35,7 +35,7 @@ export default async function NewTechnicalReportPage({ searchParams }: PageProps
   return (
     <ScreenTransition>
       <div className="flex flex-col gap-4">
-        <PageHeader title="New report" subtitle="Type it" action={<LinkButton href="/technical-reports/new">Choose another way</LinkButton>} />
+        <div className="max-lg:hidden"><PageHeader title="New report" subtitle="Type it" action={<LinkButton href="/technical-reports/new">Choose another way</LinkButton>} /></div>
         <ReportEditor reportId={null} initial={blankValues(member.email)} save={saveReportAction} tidy={tidyDescriptionAction} dictate={dictateAction} contracts={{ search: searchContractsAction, loadPrefill: loadPrefillAction }} />
       </div>
     </ScreenTransition>

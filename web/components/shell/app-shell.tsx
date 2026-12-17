@@ -11,7 +11,7 @@ import { PlanQuota, type PlanQuotaFigure } from "./plan-quota";
 import { SidebarAccount } from "./sidebar-account";
 import { UserMenu } from "./user-menu";
 import { ModuleMark, WorkspaceCard } from "./workspace-card";
-import { activeModule, availableModules, fieldReportsAccess, fieldReportsNav } from "./modules";
+import { activeModule, availableModules } from "./modules";
 import { fieldScreen } from "./field-app";
 import { FieldTabBar, FieldTopBar } from "./field-app-bars";
 import type { ItemWords } from "@/domain/org-settings";
@@ -92,15 +92,7 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
   const primaryAction = isFieldReports ? newReport : newAgreement;
   // Below 1024px Field Reports is an app (SP-10): its own top bar with a back arrow, a bottom tab bar, no sidebar menu.
   const searchParams = useSearchParams();
-  const screen = isFieldReports ? fieldScreen(pathname, searchParams.get("by")) : null;
-  const fieldMe = {
-    email,
-    role,
-    orgName,
-    signOut,
-    otherModules: modules.filter((module) => module.id !== current.id),
-    extraLinks: fieldReportsNav(fieldReportsAccess(role)).filter((item) => item.href !== "/technical-reports" && item.href !== "/technical-reports/new"),
-  };
+  const screen = isFieldReports ? fieldScreen(pathname, searchParams.get("by"), searchParams.get("view")) : null;
   const topSearchRef = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   // Desktop only: the sidebar slides away to give the work the full width. The choice is remembered per browser.
@@ -184,7 +176,7 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
           <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(15,23,42,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.03)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_80%_80%_at_50%_0%,#000_35%,transparent_100%)]" />
         </div>
 
-        {screen && <FieldTopBar screen={screen} orgName={orgName} module={current} />}
+        {screen && <FieldTopBar screen={screen} />}
         <div className={`sticky top-0 z-30 flex h-16 items-center gap-2 ${screen ? "max-lg:hidden" : ""} border-b border-hairline bg-surface/80 px-3 backdrop-blur-md sm:px-6 lg:border-0 lg:bg-ground/70 lg:px-8`}>
           <Link href={current.href} aria-label={current.id === "service-pacts" ? "Service Pacts, Pipeline" : current.name} className="flex min-h-11 items-center gap-2 lg:hidden">
             <ModuleMark module={current} className="size-8" />
@@ -248,7 +240,7 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
           </div>
         )}
         <main id="main-content" tabIndex={-1} className={`flex flex-col gap-6 px-4 focus:outline-none pt-5 pb-16 md:px-6 lg:px-8 lg:pt-3 ${screen?.showTabs ? "max-lg:pb-[calc(7rem+env(safe-area-inset-bottom))]" : ""}`}>{words ? <ItemWordsProvider words={words}>{children}</ItemWordsProvider> : children}</main>
-        {screen && <FieldTabBar screen={screen} canCreate={Boolean(newReport)} me={fieldMe} />}
+        {screen && <FieldTabBar screen={screen} canCreate={Boolean(newReport)} />}
       </div>
     </div>
   );

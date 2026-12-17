@@ -36,7 +36,7 @@ describe("filterReports", () => {
 
 describe("tabCounts and authorsOf", () => {
   test("counts every tab and lists each technician once", () => {
-    expect(tabCounts(rows)).toEqual({ all: 4, draft: 1, awaiting: 1, sent: 1, signed: 1 });
+    expect(tabCounts(rows)).toEqual({ all: 4, draft: 1, awaiting: 1, sent: 1, signed: 1, done: 2 });
     expect(authorsOf(rows)).toEqual(["Marcus Lee", "Priya Nair"]);
   });
 });

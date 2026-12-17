@@ -38,7 +38,7 @@ export function fieldReportsAccess(role: string | undefined): { canCreate: boole
 /** The sidebar of Field Reports. "All reports" is current on the list and on a report, but not on the pages that have their own item. */
 export function fieldReportsNav(access: { canCreate: boolean; canManage: boolean }): NavItem[] {
   return [
-    { label: "All reports", href: "/technical-reports", icon: "file", except: ["/technical-reports/new", "/technical-reports/assistant", "/technical-reports/webhook", "/technical-reports/retention"] },
+    { label: "All reports", href: "/technical-reports", icon: "file", except: ["/technical-reports/new", "/technical-reports/assistant", "/technical-reports/webhook", "/technical-reports/retention", "/technical-reports/me"] },
     ...(access.canCreate ? [{ label: "New report", href: "/technical-reports/new", icon: "template", also: ["/technical-reports/assistant"] } satisfies NavItem] : []),
     ...(access.canManage
       ? [
