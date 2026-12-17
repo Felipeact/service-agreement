@@ -27,10 +27,10 @@ async function text(over: Partial<ReportPdfDocument> = {}) {
 }
 
 describe("the technical report PDF", () => {
-  test("a needs-work task prints the work needed in its row and in the Needs work box (SP-14)", async () => {
+  test("a needs-work task prints the work needed in the Needs work box (SP-14)", async () => {
     const units = [{ ...document.report.units[0]!, items: [{ description: "Check belt", result: "needs_work" as const, note: "Replace the cracked supply fan belt" }] }];
     const out = winAnsi(await text({ report: { ...document.report, units } }));
-    expect(out).toContain("Work needed: Replace the cracked supply fan belt");
+    expect(out).toContain("Replace the cracked supply fan belt");
     expect(out).toContain("RTU-3, Check belt:");
   });
 
@@ -41,23 +41,21 @@ describe("the technical report PDF", () => {
     expect(out).toContain("Replaced the filters on RTU-3.");
   });
 
-  test("prints the letterhead, number, version, facts, checklist results, recommended work and the sign-off", async () => {
+  test("prints the letterhead, number, version, facts, work needed and recommended work", async () => {
     const out = await text();
     for (const expected of ["Harbour Air Services", "Job Report #TR-0007", "Version 2", "Preventive maintenance", "Tidewater Hotel", "1200 Harbour Rd", "Marcus Lee",
-      "Job Summary", "Tasks Completed", "WORK SUMMARY", "RTU-3", "X100", "SN-9", "Replace filters", "Done", "Needs work", "Not answered", "Two filters", "Recommended Work", "Replace the belt on RTU-3", "Confirmed by the client", "Dana Kerr, Facilities"]) {
+      "Job Summary", "WORK SUMMARY", "RTU-3", "X100", "SN-9", "Needs work", "Recommended Work", "Replace the belt on RTU-3"]) {
       expect(winAnsi(out), expected).toContain(expected);
     }
   });
 
-  test("does not print the client's email, which belongs to the confirmation, not the document", async () => {
-    expect(await text()).not.toContain("dana@tidewater.example");
+  test("leaves out the checklist, which is internal (SP-17), and any sign-off, since reports are not signed (SP-20)", async () => {
+    const out = winAnsi(await text({ report: { ...document.report, signoff: { ...document.report.signoff!, mode: "on_site" } } }));
+    for (const hidden of ["Tasks Completed", "Replace filters", "Not answered", "Two filters", "Signed on site", "Confirmed by the client", "Dana Kerr"]) expect(out, hidden).not.toContain(hidden);
   });
 
-  test("says 'Signed on site' for an on-site sign-off, and prints no sign-off block for none", async () => {
-    expect(await text({ report: { ...document.report, signoff: { ...document.report.signoff!, mode: "on_site" } } })).toContain("Signed on site");
-    const none = await text({ report: { ...document.report, signoff: null } });
-    expect(none).not.toContain("Signed on site");
-    expect(none).not.toContain("Confirmed by the client");
+  test("does not print the client's email, which belongs to the confirmation, not the document", async () => {
+    expect(await text()).not.toContain("dana@tidewater.example");
   });
 
   test("draws a unit's photos and the logo, and leaves out a format it cannot draw", async () => {

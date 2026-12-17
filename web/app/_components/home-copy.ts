@@ -52,8 +52,8 @@ export const MODULES: readonly ConceptModule[] = [
     key: "reports",
     label: "Field reports",
     title: "Service reports finished before the tech leaves",
-    text: "A technician writes the report on a phone, from the contract's checklist. The site contact signs on the phone or confirms from a link, and a sent report is locked.",
-    points: ["Filled from the contract", "Signed on site or by link", "Locked once sent"],
+    text: "A technician writes the report on a phone, from the contract's checklist. The office emails it to the client as a PDF, and a finished report is locked.",
+    points: ["Filled from the contract", "Emailed as a PDF", "Locked once finished"],
   },
 ];
 

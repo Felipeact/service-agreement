@@ -11,9 +11,12 @@ const rows = [
 
 describe("parseReportFilter", () => {
   test("reads what is valid and ignores what is not", () => {
-    expect(parseReportFilter({ status: "signed", q: " harbour ", kind: "diagnostic", author: "Priya Nair" })).toEqual({ tab: "signed", q: "harbour", kind: "diagnostic", author: "Priya Nair", from: null, to: null, page: 1 });
+    expect(parseReportFilter({ status: "finished", q: " harbour ", kind: "diagnostic", author: "Priya Nair" })).toEqual({ tab: "finished", q: "harbour", kind: "diagnostic", author: "Priya Nair", from: null, to: null, page: 1 });
     expect(parseReportFilter({ status: "nope", kind: "x", q: ["a", "b"] })).toEqual({ tab: "all", q: "a", kind: null, author: null, from: null, to: null, page: 1 });
     expect(isUnfiltered(parseReportFilter({}))).toBe(true);
+    // The signing tabs are gone (SP-20): an old link to one shows the whole list.
+    expect(parseReportFilter({ status: "signed" }).tab).toBe("all");
+    expect(parseReportFilter({ status: "awaiting" }).tab).toBe("all");
   });
 });
 
@@ -21,7 +24,7 @@ describe("filterReports", () => {
   const f = (params: Record<string, string>) => filterReports(rows, parseReportFilter(params)).map((r) => r.number);
   test("narrows by tab, type and technician", () => {
     expect(f({ status: "draft" })).toEqual([142]);
-    expect(f({ status: "signed" })).toEqual([140]);
+    expect(f({ status: "finished" })).toEqual([141, 140, 139]);
     expect(f({ kind: "diagnostic" })).toEqual([141]);
     expect(f({ author: "Priya Nair" })).toEqual([141, 139]);
   });
@@ -36,7 +39,11 @@ describe("filterReports", () => {
 
 describe("tabCounts and authorsOf", () => {
   test("counts every tab and lists each technician once", () => {
-    expect(tabCounts(rows)).toEqual({ all: 4, draft: 1, awaiting: 1, sent: 1, signed: 1, done: 2 });
+    expect(tabCounts(rows)).toEqual({ all: 4, draft: 1, finished: 3, archived: 0 });
+    // An archived report leaves All and Finished and shows only under Archived (SP-19).
+    const withArchived = [...rows, row({ number: 138, status: "sent", archived: true })];
+    expect(tabCounts(withArchived)).toEqual({ all: 4, draft: 1, finished: 3, archived: 1 });
+    expect(filterReports(withArchived, parseReportFilter({ status: "archived" })).map((r) => r.number)).toEqual([138]);
     expect(authorsOf(rows)).toEqual(["Marcus Lee", "Priya Nair"]);
   });
 });
@@ -58,9 +65,9 @@ describe("dates, pages and totals", () => {
   });
 
   test("filterQuery writes only what is set, and the page only when asked", () => {
-    const filter = parseReportFilter({ status: "sent", from: "2026-12-01", page: "3" });
-    expect(filterQuery(filter)).toBe("status=sent&from=2026-12-01");
-    expect(filterQuery(filter, true)).toBe("status=sent&from=2026-12-01&page=3");
+    const filter = parseReportFilter({ status: "finished", from: "2026-12-01", page: "3" });
+    expect(filterQuery(filter)).toBe("status=finished&from=2026-12-01");
+    expect(filterQuery(filter, true)).toBe("status=finished&from=2026-12-01&page=3");
   });
 
   test("pageOf cuts pages and keeps a page past the end on the last one", () => {
@@ -70,9 +77,9 @@ describe("dates, pages and totals", () => {
     expect(pageOf([], 1, 25)).toEqual({ rows: [], page: 1, pages: 1 });
   });
 
-  test("monthTotals counts this month by work date: written, signed or confirmed, awaiting, drafts", () => {
+  test("monthTotals counts this month by work date: written, finished, drafts", () => {
     const month = [row({ status: "draft" }), row({ status: "signed_on_site" }), row({ status: "confirmed" }), row({ status: "awaiting_confirmation" }), row({ status: "sent", workDate: "2026-11-28" })];
-    expect(monthTotals(month, "2026-12-14")).toEqual({ month: 4, signed: 2, awaiting: 1, drafts: 1 });
+    expect(monthTotals(month, "2026-12-14")).toEqual({ month: 4, finished: 3, drafts: 1 });
   });
 
   test("reportListCsv writes one formula-safe row per report", () => {

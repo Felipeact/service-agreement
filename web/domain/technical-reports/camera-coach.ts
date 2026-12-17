@@ -79,3 +79,19 @@ export function newNeedsWork(before: AssistantDraft, after: AssistantDraft): { u
   });
   return found;
 }
+
+/**
+ * The units a turn just started, for an overview photo of each (SP-18): Pacts asks to see the whole unit and keeps one picture, the
+ * way a technician photographs a unit before working on it. Only the units added at the end count, never a renamed one.
+ */
+export function newUnits(before: AssistantDraft, after: AssistantDraft): { unit: number; name: string }[] {
+  const added: { unit: number; name: string }[] = [];
+  for (let index = before.units.length; index < after.units.length; index += 1) {
+    const unit = after.units[index]!;
+    added.push({ unit: index, name: unit.tag.trim() || unit.type.trim() || "unit" });
+  }
+  return added;
+}
+
+/** What Pacts says to take the overview photo of a unit just started. */
+export const askForOverview = (name: string): string => `Show me the whole ${name === "unit" ? "unit" : name}, I'll take a photo of it.`;

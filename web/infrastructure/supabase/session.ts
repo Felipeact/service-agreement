@@ -15,7 +15,7 @@ const PUBLIC_PATHS = ["/", "/login", "/auth/confirm", "/pricing", "/modules/tech
  * `/api/automation/notify` (outbox-dispatch door 6), and DocuSeal's signed webhook posts to `/api/webhooks/docuseal`
  * (signature-webhook door 4).
  */
-const PUBLIC_PREFIXES = ["/review/", "/sign/", "/report-confirm/", "/api/automation/", "/api/webhooks/", "/concepts/", "/.well-known/", "/api/v1/"];
+const PUBLIC_PREFIXES = ["/review/", "/sign/", "/api/automation/", "/api/webhooks/", "/concepts/", "/.well-known/", "/api/v1/"];
 /**
  * The first segment of every address that needs a session: the signed-in app (`app/(app)/*`), the first-run setup, the
  * OAuth consent, the API and the auth routes. A signed-out visitor on one of these is sent to sign in. Any other address

@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PhotoFailure, ReportPhoto, ReportPhotoData, TechnicalReportPhotos } from "@/application/ports";
 import { photoStorageKey, validatePhotoUpload } from "@/domain/technical-reports";
 
-const BUCKET = "report-photos";
+export const BUCKET = "report-photos";
 const LINK_SECONDS = 60 * 60;
 
 type PhotoRow = { id: string; unit_id: string; position: number; caption: string; content_type: string; bytes: number; storage_path: string };

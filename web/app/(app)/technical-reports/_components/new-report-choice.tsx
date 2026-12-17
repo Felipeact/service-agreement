@@ -102,7 +102,7 @@ export function NewReportChoice() {
           </li>
         ))}
       </ul>
-      <p className="text-body-md text-ink-2">Whichever you pick, nothing is sent until you check the report and send it yourself. The voice options use your 20 minutes of assistant time a day.</p>
+      <p className="text-body-md text-ink-2">Whichever you pick, nothing is finished until you check the report and finish it yourself. The voice options use your 20 minutes of assistant time a day.</p>
     </div>
   );
 }

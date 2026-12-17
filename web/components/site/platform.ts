@@ -70,12 +70,12 @@ export const PLATFORM_CAPABILITIES: readonly PlatformCapability[] = [
 export const FIELD_REPORTS: PlatformCapability = {
   id: "field-reports",
   name: "Field Reports",
-  summary: "Talk or type it, signed on site",
+  summary: "Talk or type it, emailed as a PDF",
   href: "/modules/technical-reports",
   icon: ClipboardCheck,
   title: "Service reports finished before the technician leaves",
-  text: "A technician types the report on a phone or talks it through with Pacts, the voice assistant, which asks one question at a time and fills in the draft. Start from a contract and the client, site, units and the month's checklist fill in. The site contact signs on the phone or confirms from an emailed link, and a sent report is locked.",
-  points: ["Voice assistant, hands free", "Reads a nameplate from one photo", "Filled from the contract", "Signed on site or confirmed by link", "Locked once sent; mistakes become a correction", "Exported as JSON or CSV"],
+  text: "A technician types the report on a phone or talks it through with Pacts, the voice assistant, which asks one question at a time and fills in the draft. Start from a contract and the client, site, units and the month's checklist fill in. The technician finishes it, the office emails the client a PDF, and a finished report is locked.",
+  points: ["Voice assistant, hands free", "Reads a nameplate from one photo", "Filled from the contract", "Emailed to the client as a PDF", "Locked once finished; mistakes become a correction", "Exported as JSON or CSV"],
 };
 
 /** The add-on modules column of the Platform menu. */

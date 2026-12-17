@@ -29,10 +29,11 @@ export type ReportStatus = (typeof REPORT_STATUSES)[number];
 
 export const STATUS_LABELS: Record<ReportStatus, string> = {
   draft: "Draft",
-  sent: "Sent",
-  awaiting_confirmation: "Awaiting confirmation",
-  signed_on_site: "Signed on site",
-  confirmed: "Confirmed",
+  sent: "Finished",
+  // Reports are no longer signed (2026-12-17). Older reports kept these statuses in the database and now read as finished.
+  awaiting_confirmation: "Finished",
+  signed_on_site: "Finished",
+  confirmed: "Finished",
 };
 
 /** How the client signs off when the report is sent. */
@@ -328,7 +329,9 @@ export function readyToSend(draft: ReportDraft, mode: SignoffMode): SendCheck {
 // ---------------------------------------------------------------------------------------------------------------------
 
 export type ReportRole = "owner" | "admin" | "estimator" | "viewer" | "technician";
-export type ReportAction = "create" | "edit_draft" | "send" | "view" | "export" | "manage_integrations" | "create_version" | "redact";
+/** `send` finishes a report (locks it); `email_client` sends its PDF to the client, which only the office does (Felipe, 2026-12-17). */
+/** `delete_draft` removes a draft for good; `archive` hides a finished report from the list (SP-19). */
+export type ReportAction = "create" | "edit_draft" | "delete_draft" | "archive" | "send" | "email_client" | "view" | "export" | "manage_integrations" | "create_version" | "redact";
 
 /**
  * Owners and admins act on every report; a technician acts only on their own, and never exports or manages integrations;
@@ -338,7 +341,7 @@ export function canReport(role: ReportRole, action: ReportAction, isAuthor: bool
   if (role === "owner" || role === "admin") return true;
   if (role !== "technician") return false;
   if (action === "create") return true;
-  if (action === "view" || action === "edit_draft" || action === "send" || action === "create_version") return isAuthor;
+  if (action === "view" || action === "edit_draft" || action === "delete_draft" || action === "archive" || action === "send" || action === "create_version") return isAuthor;
   return false;
 }
 

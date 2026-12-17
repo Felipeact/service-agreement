@@ -6,6 +6,7 @@ import {
   REPORT_STATUSES,
   buildReportExport,
   canReport,
+  STATUS_LABELS,
   canTransition,
   checklistFromScope,
   draftFromPrefill,
@@ -224,12 +225,23 @@ describe("who may do what", () => {
 
   test("a technician acts only on their own reports, and cannot export or manage integrations", () => {
     expect(canReport("technician", "create", false)).toBe(true);
-    for (const action of ["view", "edit_draft", "send", "create_version"] as const) {
+    for (const action of ["view", "edit_draft", "delete_draft", "archive", "send", "create_version"] as const) {
       expect(canReport("technician", action, true)).toBe(true);
       expect(canReport("technician", action, false)).toBe(false);
     }
     expect(canReport("technician", "export", true)).toBe(false);
     expect(canReport("technician", "manage_integrations", true)).toBe(false);
+  });
+
+  test("only the office emails a report to the client, never a technician (SP-16)", () => {
+    expect(canReport("technician", "email_client", true)).toBe(false);
+    expect(canReport("owner", "email_client", false)).toBe(true);
+    expect(canReport("admin", "email_client", false)).toBe(true);
+  });
+
+  test("reports are not signed: every older status reads as Finished (SP-20)", () => {
+    for (const status of ["sent", "awaiting_confirmation", "signed_on_site", "confirmed"] as const) expect(STATUS_LABELS[status]).toBe("Finished");
+    expect(STATUS_LABELS.draft).toBe("Draft");
   });
 
   test("estimators and viewers have no access at all", () => {

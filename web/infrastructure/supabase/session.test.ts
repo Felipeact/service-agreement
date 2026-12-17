@@ -231,7 +231,7 @@ describe("the customer's signing address", () => {
 });
 
 describe("updateSession on the technical-reports addresses", () => {
-  test.each(["/report-confirm/abc", "/modules/technical-reports"])("signed out, %s passes through", async (path) => {
+  test.each(["/modules/technical-reports"])("signed out, %s passes through", async (path) => {
     scenario = { claims: null };
     const response = await updateSession(request(path));
 
@@ -250,7 +250,8 @@ describe("updateSession on the technical-reports addresses", () => {
     },
   );
 
-  test.each(["/report-confirm", "/modules"])("signed out, %s is not public and carries on to the 404", async (path) => {
+  // Reports are no longer confirmed by the client (2026-12-17): the old confirmation links lead nowhere.
+  test.each(["/report-confirm", "/report-confirm/abc", "/modules"])("signed out, %s is not public and carries on to the 404", async (path) => {
     scenario = { claims: null };
     expect(isPublicPath(path)).toBe(false);
     const response = await updateSession(request(path));

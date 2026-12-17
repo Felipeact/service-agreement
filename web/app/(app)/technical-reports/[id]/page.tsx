@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/shell/page-header";
 import { LinkButton } from "@/components/ui/link-button";
 import { StatusPill } from "@/components/ui/status-pill";
 import { STATUS_LABELS, formatReportNumber, readyToSend } from "@/domain/technical-reports";
-import { createVersionAction, emailReportAction, resendConfirmLinkAction, sendReportAction } from "../_actions/report-lifecycle";
+import { createVersionAction, emailReportAction, sendReportAction } from "../_actions/report-lifecycle";
 import { EmailAgain } from "../_components/email-again";
 import { redactReportAction } from "../_actions/redact";
 import { RedactForm } from "../_components/redact-form";
@@ -14,8 +14,9 @@ import { saveReportAction } from "../_actions/save-report";
 import { dictateAction } from "../_actions/dictate";
 import { tidyDescriptionAction } from "../_actions/tidy-description";
 import { CorrectionButton } from "../_components/correction-button";
-import { ResendLinkButton } from "../_components/resend-link-button";
 import { SendPanel } from "../_components/send-panel";
+import { ShelfButton } from "../_components/shelf-button";
+import { archiveReportAction, deleteDraftAction, restoreReportAction } from "../_actions/shelf";
 import { ModuleOff } from "../_components/list-view";
 import { ReportDetail } from "../_components/report-detail";
 import { ReportEditor } from "../_components/report-editor";
@@ -26,7 +27,7 @@ import { loadReport } from "../_data-access/reports";
 export const metadata: Metadata = { title: "Field report" };
 
 /**
- * One report. A draft opens with the editor and the send panel on a desktop; on a phone it opens as a summary with Edit and Send report
+ * One report. A draft opens with the editor and the send panel on a desktop; on a phone it opens as a summary with Edit and Finish report
  * pinned at the bottom, each opening its own screen (`?view=edit`, `?view=send`), as in the approved mockup (SP-10).
  */
 export default async function TechnicalReportPage({ params, searchParams }: PageProps<"/technical-reports/[id]">) {
@@ -36,13 +37,13 @@ export default async function TechnicalReportPage({ params, searchParams }: Page
   const data = await loadReport(id);
   if (!data.enabled) return <ModuleOff />;
   if (!data.report) notFound();
-  const { report, photos, canEdit, canCorrect, canResend, canExport, canEmail } = data;
+  const { report, photos, canEdit, canCorrect, canExport, canEmail, canEmailClient, canDelete, canArchive, isArchived } = data;
   const check = readyToSend(report, "none");
   return (
     <ScreenTransition>
       <div className="flex flex-col gap-4">
         <div className={canEdit && view !== "edit" && view !== "send" ? "max-lg:hidden" : ""}>
-          <PageHeader title={formatReportNumber(report.number)} badge={<StatusPill label={STATUS_LABELS[report.status]} tone={report.status === "draft" ? "attention" : "neutral"} />} subtitle={report.clientName} />
+          <PageHeader title={formatReportNumber(report.number)} badge={<StatusPill label={isArchived ? "Archived" : STATUS_LABELS[report.status]} tone={report.status === "draft" ? "attention" : "neutral"} />} subtitle={report.clientName} />
         </div>
         {canEdit ? (
           <>
@@ -51,8 +52,9 @@ export default async function TechnicalReportPage({ params, searchParams }: Page
               <ReportEditor reportId={report.id} initial={valuesFromReport(report)} save={saveReportAction} tidy={tidyDescriptionAction} dictate={dictateAction} photos={{ items: photos, actions: { upload: uploadPhotoAction, remove: removePhotoAction } }} />
             </div>
             <div className={view === "send" ? "" : "max-lg:hidden"}>
-              <SendPanel reportId={report.id} clientEmail={report.clientEmail} reasons={check.ok ? [] : check.reasons} send={sendReportAction} />
+              <SendPanel reportId={report.id} clientEmail={report.clientEmail} reasons={check.ok ? [] : check.reasons} canEmailClient={canEmailClient} send={sendReportAction} />
             </div>
+            {canDelete && <div className={view === "send" ? "" : "max-lg:hidden"}><ShelfButton reportId={report.id} action="delete" run={deleteDraftAction} /></div>}
           </>
         ) : (
           <>
@@ -68,8 +70,8 @@ export default async function TechnicalReportPage({ params, searchParams }: Page
               </div>
             )}
             {canEmail && <EmailAgain reportId={report.id} clientEmail={report.clientEmail} email={emailReportAction} />}
-            {canResend && <ResendLinkButton reportId={report.id} resend={resendConfirmLinkAction} />}
             {canExport && <RedactForm reportId={report.id} redact={redactReportAction} />}
+            {canArchive && <ShelfButton reportId={report.id} action={isArchived ? "restore" : "archive"} run={isArchived ? restoreReportAction : archiveReportAction} />}
             {canCorrect && <CorrectionButton reportId={report.id} authorName={data.memberName} createVersion={createVersionAction} />}
           </>
         )}

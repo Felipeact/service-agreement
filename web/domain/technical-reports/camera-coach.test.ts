@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { applyPatch, blankAssistantDraft } from "./assistant";
-import { ASKS_PER_UNIT, ASK_GAP_MS, LOOKS_BEFORE_ASKING, READS_PER_UNIT, afterLook, canRead, freshLook, isConfirmation, isRejection, newNeedsWork, readBack, unitNeedingPlate, type LookState } from "./camera-coach";
+import { ASKS_PER_UNIT, ASK_GAP_MS, LOOKS_BEFORE_ASKING, READS_PER_UNIT, afterLook, canRead, freshLook, isConfirmation, isRejection, askForOverview, newNeedsWork, newUnits, readBack, unitNeedingPlate, type LookState } from "./camera-coach";
 
 describe("unitNeedingPlate", () => {
   test("wants the last unit's nameplate while its model or serial is missing", () => {
@@ -64,5 +64,16 @@ describe("newNeedsWork", () => {
     const before = applyPatch(blankAssistantDraft(), { units: [{ tag: "RTU-1", items: [{ description: "Belt", result: "needs_work" }, { description: "Coil", result: "done" }] }] });
     const after = applyPatch(before, { units: [{ tag: "RTU-1", items: [{ description: "Coil", result: "needs_work" }, { description: "Fan", result: "needs_work" }] }] });
     expect(newNeedsWork(before, after)).toEqual([{ unit: 0, item: "Coil" }, { unit: 0, item: "Fan" }]);
+  });
+});
+
+describe("newUnits (SP-18)", () => {
+  test("lists only the units a turn added, by tag, then type", () => {
+    const before = applyPatch(blankAssistantDraft(), { units: [{ tag: "RTU-1" }] });
+    expect(newUnits(before, before)).toEqual([]);
+    const after = applyPatch(before, { units: [{ tag: "RTU-2" }] });
+    expect(newUnits(before, after)).toEqual([{ unit: 1, name: "RTU-2" }]);
+    expect(newUnits(blankAssistantDraft(), applyPatch(blankAssistantDraft(), { units: [{ type: "Boiler" }] }))).toEqual([{ unit: 0, name: "Boiler" }]);
+    expect(askForOverview("RTU-2")).toBe("Show me the whole RTU-2, I'll take a photo of it.");
   });
 });

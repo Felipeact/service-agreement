@@ -1,15 +1,14 @@
 import { Document, Image, Page, renderToBuffer, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { ReportPdfDocument, ReportPhotoData, ReportRecord } from "@/application/ports";
-import { KIND_LABELS, formatReportNumber, type ChecklistItem, type ReportUnit } from "@/domain/technical-reports";
+import { KIND_LABELS, formatReportNumber, type ReportUnit } from "@/domain/technical-reports";
 import { renderWithoutLogoOnFailure } from "./logo-fallback";
 import { logoBox, logoSize, LOGO_BOXES } from "./logo";
-import { date } from "./pdf-sections";
 
 /**
  * The field report as a Letter-size "Job Report", laid out after the owner's three templates (SP-12, 2026-12-17): logo and company
  * address on top, the report number and work date, a facts table, the Job Summary (date, technician, asset table, work summary), then by
  * type: a preventive maintenance report lists each unit's Tasks Completed; a diagnostic or other report leads with the full description
- * of work. Recommended work, photos and any sign-off follow. A draft carries a "Draft preview" mark and is never stored.
+ * of work. Work needed, recommended work and photos follow; the checklist (tasks completed) is internal and stays in the app (SP-17). A draft carries a "Draft preview" mark and is never stored.
  */
 
 const INK = "#111827";
@@ -20,7 +19,6 @@ const AMBER_INK = "#92400e";
 const AMBER_BG = "#fef3c7";
 const DRAFT_RED = "#b91c1c";
 
-const RESULT_TEXT = { done: "Done", not_done: "Not done", needs_work: "Needs work", na: "Not applicable" } as const;
 const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 const s = StyleSheet.create({
@@ -123,44 +121,6 @@ function AssetTable({ units }: { units: ReportUnit[] }) {
   );
 }
 
-/** One checklist line: the task, its result, and its note, which on a needs-work task says what work is needed. */
-function TaskRow({ item }: { item: ChecklistItem }) {
-  const needsWork = item.result === "needs_work";
-  return (
-    <View style={s.tableRow} wrap={false}>
-      <Text style={{ flex: 2, paddingRight: 6 }}>{item.description}</Text>
-      <Text style={[s.result, { flex: 1, paddingRight: 6 }, needsWork ? s.needsWork : {}]}>{item.result ? RESULT_TEXT[item.result] : "Not answered"}</Text>
-      <View style={{ flex: 2.6 }}>
-        {needsWork
-          ? <Text style={s.workNeeded}>{item.note ? `Work needed: ${item.note}` : "Work needed: not described"}</Text>
-          : <Text>{dash(item.note)}</Text>}
-      </View>
-    </View>
-  );
-}
-
-/** "Tasks Completed": each unit's checklist under a header line of tag, type, model and serial, as in the maintenance templates. */
-function TasksCompleted({ units }: { units: ReportUnit[] }) {
-  const withTasks = units.filter((unit) => unit.items.length > 0);
-  if (withTasks.length === 0) return null;
-  return (
-    <View>
-      <Text style={s.h1} minPresenceAhead={80}>Tasks Completed</Text>
-      {withTasks.map((unit, index) => (
-        <View key={index}>
-          <Text style={s.unitHead} minPresenceAhead={50}>{[unitName(unit), [unit.type !== unitName(unit) ? unit.type : null, unit.model].filter(Boolean).join(" - "), unit.serial].filter(Boolean).join(" | ")}</Text>
-          <View style={[s.tableHead, { marginTop: 4 }]}>
-            <Text style={[s.th, { flex: 2 }]}>Task</Text>
-            <Text style={[s.th, { flex: 1 }]}>Result</Text>
-            <Text style={[s.th, { flex: 2.6 }]}>Notes</Text>
-          </View>
-          {unit.items.map((item, itemIndex) => <TaskRow key={itemIndex} item={item} />)}
-        </View>
-      ))}
-    </View>
-  );
-}
-
 /** Every needs-work task in one place, so the client sees what is still to be done without reading every table. */
 function NeedsWorkCallout({ units }: { units: ReportUnit[] }) {
   const found = units.flatMap((unit) => unit.items.filter((item) => item.result === "needs_work").map((item) => ({ unit: unitName(unit), item })));
@@ -211,7 +171,6 @@ export function TechnicalReportPdf({ document }: { document: ReportPdfDocument }
   const { tenant, report, photos } = document;
   const number = formatReportNumber(report.number);
   const isDraft = report.status === "draft";
-  const isMaintenance = report.kind === "preventive_maintenance";
   const description = paragraphs(report.description);
   return (
     <Document title={`Job Report ${number}${report.version > 1 ? ` version ${report.version}` : ""}`} author={tenant.name}>
@@ -253,7 +212,6 @@ export function TechnicalReportPdf({ document }: { document: ReportPdfDocument }
 
         <View style={s.rule} />
         <NeedsWorkCallout units={report.units} />
-        {isMaintenance ? <TasksCompleted units={report.units} /> : report.units.some((unit) => unit.items.length > 0) && <TasksCompleted units={report.units} />}
 
         {report.recommendedWork.length > 0 && (
           <View wrap={false}>
@@ -265,13 +223,6 @@ export function TechnicalReportPdf({ document }: { document: ReportPdfDocument }
         )}
 
         <Photos report={report} photos={photos} />
-
-        {report.signoff && (
-          <View wrap={false}>
-            <Text style={s.h1}>{report.signoff.mode === "on_site" ? "Signed on site" : "Confirmed by the client"}</Text>
-            <Text>{`${report.signoff.name}${report.signoff.role ? `, ${report.signoff.role}` : ""} · ${date.format(new Date(report.signoff.at))}`}</Text>
-          </View>
-        )}
 
       </Page>
     </Document>

@@ -267,7 +267,7 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate
           </Select>
           <TextInput id="workDate" label="Work date" type="date" error={errors.workDate?.message} {...register("workDate")} />
           <TextInput id="clientName" label="Client" error={errors.clientName?.message} {...register("clientName")} />
-          <TextInput id="clientEmail" label="Client email (for a confirmation link)" type="email" error={errors.clientEmail?.message} {...register("clientEmail")} />
+          <TextInput id="clientEmail" label="Client email" type="email" error={errors.clientEmail?.message} {...register("clientEmail")} />
           <TextInput id="siteAddress" label="Site address" className="sm:col-span-2" error={errors.siteAddress?.message} {...register("siteAddress")} />
           <TextInput id="authorName" label="Your name" error={errors.authorName?.message} {...register("authorName")} />
         </div>

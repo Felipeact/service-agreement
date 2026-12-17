@@ -5,28 +5,26 @@ import { KIND_LABELS, REPORT_KINDS, STATUS_LABELS, csvCell, formatReportNumber, 
  * shows the result. Anything in the address that is not valid is ignored, so a bad link shows the whole list, never an error.
  */
 
-export const REPORT_TABS = ["all", "draft", "awaiting", "sent", "signed", "done"] as const;
+export const REPORT_TABS = ["all", "draft", "finished", "archived"] as const;
 export type ReportTab = (typeof REPORT_TABS)[number];
 
-/** The tabs over the table on a desktop. */
-export const DESKTOP_TABS = ["all", "draft", "awaiting", "sent", "signed"] as const satisfies readonly ReportTab[];
-/** The segmented control on a phone (SP-10 mockup): Done is everything the client no longer has to act on. */
-export const PHONE_TABS = ["all", "draft", "awaiting", "done"] as const satisfies readonly ReportTab[];
+/** The tabs over the table on a desktop. Reports are not signed (Felipe, 2026-12-17): a report is a draft or finished. */
+export const DESKTOP_TABS = REPORT_TABS;
+/** The segmented control on a phone; Archived is a link under the list, so the three segments fit the width. */
+export const PHONE_TABS = ["all", "draft", "finished"] as const satisfies readonly ReportTab[];
 
-export const TAB_LABELS: Record<ReportTab, string> = { all: "All", draft: "Drafts", awaiting: "Awaiting confirmation", sent: "Sent", signed: "Signed", done: "Done" };
-/** The shorter words of the phone's segmented control. */
-export const PHONE_TAB_LABELS: Record<(typeof PHONE_TABS)[number], string> = { all: "All", draft: "Drafts", awaiting: "Awaiting", done: "Done" };
+export const TAB_LABELS: Record<ReportTab, string> = { all: "All", draft: "Drafts", finished: "Finished", archived: "Archived" };
+/** The words of the phone's segmented control. */
+export const PHONE_TAB_LABELS: Record<(typeof PHONE_TABS)[number], string> = { all: "All", draft: "Drafts", finished: "Finished" };
 
-/** Which statuses each tab holds. "Signed" is signed on site or confirmed by the client; "Done" adds the ones sent with no sign-off. */
-const TAB_STATUSES: Record<Exclude<ReportTab, "all">, ReportStatus[]> = {
+/** Which statuses each tab holds. Reports sent before signing was dropped (awaiting, signed, confirmed) count as finished. */
+const TAB_STATUSES: Record<Exclude<ReportTab, "all" | "archived">, ReportStatus[]> = {
   draft: ["draft"],
-  awaiting: ["awaiting_confirmation"],
-  sent: ["sent"],
-  signed: ["signed_on_site", "confirmed"],
-  done: ["sent", "signed_on_site", "confirmed"],
+  finished: ["sent", "awaiting_confirmation", "signed_on_site", "confirmed"],
 };
 
-export type ReportRow = { number: number; version: number; status: ReportStatus; kind: ReportKind; clientName: string; siteAddress: string | null; authorName: string; workDate: string };
+/** `archived` is a finished report put away (SP-19): it shows only under Archived. Missing reads as not archived. */
+export type ReportRow = { number: number; version: number; status: ReportStatus; kind: ReportKind; clientName: string; siteAddress: string | null; authorName: string; workDate: string; archived?: boolean };
 
 /** `from` and `to` are work dates (YYYY-MM-DD), both inclusive; `page` counts from 1. */
 export type ReportFilter = { tab: ReportTab; q: string; kind: ReportKind | null; author: string | null; from: string | null; to: string | null; page: number };
@@ -66,7 +64,7 @@ export function parseReportFilter(params: Params): ReportFilter {
 /** True when the filter changes nothing. */
 export const isUnfiltered = (filter: ReportFilter): boolean => filter.tab === "all" && filter.q === "" && filter.kind === null && filter.author === null && filter.from === null && filter.to === null;
 
-const inTab = (row: ReportRow, tab: ReportTab) => tab === "all" || TAB_STATUSES[tab].includes(row.status);
+const inTab = (row: ReportRow, tab: ReportTab) => (tab === "archived" ? row.archived === true : row.archived !== true && (tab === "all" || TAB_STATUSES[tab].includes(row.status)));
 
 /** The rows that match every part of the filter. The search looks at client, site, technician and the report number ("TR-0142" or "142"). */
 export function filterReports<T extends ReportRow>(rows: T[], filter: ReportFilter): T[] {
@@ -111,21 +109,18 @@ export function pageOf<T>(rows: T[], page: number, size = REPORTS_PER_PAGE): { r
   return { rows: rows.slice((current - 1) * size, current * size), page: current, pages };
 }
 
-export type MonthTotals = { month: number; signed: number; awaiting: number; drafts: number };
+export type MonthTotals = { month: number; finished: number; drafts: number };
 
 /**
- * This month at a glance, by work date in the company's calendar (America/Vancouver): reports written, signed on site or confirmed,
- * waiting for the client, and drafts. `today` is YYYY-MM-DD, passed in so the rule stays pure.
+ * This month at a glance, by work date in the company's calendar (America/Vancouver): reports written, finished, and drafts.
+ * `today` is YYYY-MM-DD, passed in so the rule stays pure.
  */
-export function monthTotals(rows: Pick<ReportRow, "status" | "workDate">[], today: string): MonthTotals {
+export function monthTotals(rows: Pick<ReportRow, "status" | "workDate" | "archived">[], today: string): MonthTotals {
   const month = today.slice(0, 7);
-  const inMonth = rows.filter((row) => row.workDate.slice(0, 7) === month);
-  return {
-    month: inMonth.length,
-    signed: inMonth.filter((row) => row.status === "signed_on_site" || row.status === "confirmed").length,
-    awaiting: inMonth.filter((row) => row.status === "awaiting_confirmation").length,
-    drafts: inMonth.filter((row) => row.status === "draft").length,
-  };
+  // Archived reports are left out, so each number matches the list its card opens.
+  const inMonth = rows.filter((row) => row.workDate.slice(0, 7) === month && row.archived !== true);
+  const drafts = inMonth.filter((row) => row.status === "draft").length;
+  return { month: inMonth.length, finished: inMonth.length - drafts, drafts };
 }
 
 const LIST_CSV_HEADER = ["report", "version", "status", "work_date", "type", "client", "site", "technician", "units"];
