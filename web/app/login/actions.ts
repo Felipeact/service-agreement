@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { getContainer } from "@/composition";
 import { acceptInvitationsAfterSignIn } from "./accept-invitations";
+import { forgetPendingEmail, rememberPendingEmail } from "./pending-email";
 import type { CodeState, LoginState } from "./state";
 
 const HOME_PATH = "/pipeline";
@@ -16,7 +17,15 @@ export async function requestSignInLinkAction(_previous: LoginState, formData: F
   const email = field(formData, "email");
   const { requestSignInLink } = await getContainer();
   const result = await requestSignInLink(email);
-  return result.ok ? { status: "sent", email: result.email } : { status: result.code, email };
+  if (!result.ok) return { status: result.code, email };
+  await rememberPendingEmail(result.email);
+  return { status: "sent", email: result.email };
+}
+
+/** "Use a different email": forgets the address the last email went to and shows the empty email form again. */
+export async function chooseAnotherEmailAction(): Promise<void> {
+  await forgetPendingEmail();
+  redirect("/login");
 }
 
 /**
@@ -29,6 +38,7 @@ export async function verifySignInCodeAction(_previous: CodeState, formData: For
   const { verifySignInCode, acceptInvitations } = await getContainer();
   const result = await verifySignInCode(field(formData, "email"), field(formData, "code"));
   if (!result.ok) return { status: result.code };
+  await forgetPendingEmail();
   await acceptInvitationsAfterSignIn(acceptInvitations);
   redirect(HOME_PATH);
 }

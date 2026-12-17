@@ -21,15 +21,18 @@ type CodeFieldsProps = {
   /** The browser-side form (React Hook Form); without it the field is plain and posts through `action`. */
   onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
   register?: UseFormRegister<{ code: string }>;
+  /** Forgets the address so the empty email form shows again; without it the link is left out. */
+  chooseAnotherEmail?: () => Promise<void>;
 };
 
 /**
  * The second way in, under "link sent": the code from the same email. It signs in this browser, so it works when the phone
  * opens the link somewhere else, such as the mail app's own browser or Safari instead of the installed Field Reports app (SP-9).
  */
-export function CodeFields({ email, state, pending, action, onSubmit, register }: CodeFieldsProps) {
+export function CodeFields({ email, state, pending, action, onSubmit, register, chooseAnotherEmail }: CodeFieldsProps) {
   const notice = state.status === "idle" ? undefined : CODE_NOTICES[state.status];
   return (
+    <>
     <form action={action} onSubmit={onSubmit} noValidate className="mt-4 space-y-3" data-purpose="sign-in-code-form">
       <input type="hidden" name="email" value={email} />
       <div>
@@ -44,5 +47,13 @@ export function CodeFields({ email, state, pending, action, onSubmit, register }
         {pending ? "Signing in..." : "Sign in with code"}
       </motion.button>
     </form>
+    {chooseAnotherEmail && (
+      <form action={chooseAnotherEmail} className="mt-2 text-center" data-purpose="choose-another-email">
+        <button className="min-h-11 px-3 text-[13px] font-medium text-slate-600 underline hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600" type="submit">
+          Not {email}? Use a different email
+        </button>
+      </form>
+    )}
+    </>
   );
 }
