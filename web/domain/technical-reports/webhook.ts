@@ -1,12 +1,29 @@
 /**
- * The report webhook: where a company's confirmation messages may go, and what a message holds. Pure: no network, no
+ * The report webhook: where a company's report messages may go, and what a message holds. Pure: no network, no
  * clock, no randomness. Signing and sending live in infrastructure.
  */
 
 /** A message is tried this many times in all. The database uses the same number for its final failure. */
 export const WEBHOOK_MAX_ATTEMPTS = 6;
-export const WEBHOOK_EVENT = "report.confirmed";
+/**
+ * What a message can be about (SP-28): a report finished (leaves draft), emailed to the client by the office, or confirmed by the
+ * client through the old confirmation link. Each report sends each event at most once.
+ */
+export const WEBHOOK_EVENTS = ["report.finished", "report.emailed", "report.confirmed"] as const;
+export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
 export const WEBHOOK_TEST_EVENT = "webhook.test";
+
+/** Reads an event name from storage; anything unknown is the oldest event, `report.confirmed`, the only one before SP-28. */
+export function webhookEventOf(value: unknown): WebhookEvent {
+  return WEBHOOK_EVENTS.includes(value as WebhookEvent) ? (value as WebhookEvent) : "report.confirmed";
+}
+
+/** The event in words, for the webhook page. */
+export const WEBHOOK_EVENT_LABEL: Record<WebhookEvent, string> = {
+  "report.finished": "Finished",
+  "report.emailed": "Emailed",
+  "report.confirmed": "Confirmed",
+};
 
 const URL_MAX = 500;
 const BLOCKED_SUFFIXES = [".local", ".localhost", ".internal", ".lan", ".home", ".corp", ".intranet", ".home.arpa"];
@@ -88,14 +105,26 @@ export function isPrivateAddress(ip: string): boolean {
   return (first & 0xfe00) === 0xfc00 || (first & 0xffc0) === 0xfe80 || (first & 0xff00) === 0xff00 || text.startsWith("2001:db8:") || text.startsWith("2001:0db8:");
 }
 
-/** What the receiver gets when a report is confirmed. Identifiers and the link to read the report: no client or site details. */
-export type WebhookReport = { id: string; number: number; version: number; status: string; confirmedAt: string | null };
+/** The report a message is about. Identifiers and times only: no client or site details. */
+export type WebhookReport = { id: string; number: number; version: number; status: string; finishedAt: string | null; confirmedAt: string | null };
+
+/** What the receiver gets: the event, when it happened, the report's identifiers and the link to read it. */
+export type WebhookReportData = {
+  reportId: string;
+  reportNumber: string;
+  version: number;
+  status: string;
+  occurredAt: string;
+  finishedAt: string | null;
+  confirmedAt: string | null;
+  readUrl: string;
+};
 
 export type WebhookMessage = {
   id: string;
-  type: typeof WEBHOOK_EVENT | typeof WEBHOOK_TEST_EVENT;
+  type: WebhookEvent | typeof WEBHOOK_TEST_EVENT;
   attempt: number;
-  data: { reportId: string; reportNumber: string; version: number; status: string; confirmedAt: string | null; readUrl: string } | { note: string };
+  data: WebhookReportData | { note: string };
 };
 
 /** `TR-0007`, the number a company sees on a report. */
@@ -103,26 +132,32 @@ export function webhookReportNumber(number: number): string {
   return `TR-${String(number).padStart(4, "0")}`;
 }
 
-/** The message for a confirmed report. `readUrl` is the API address the receiver reads the whole report from, with its own API key. */
-export function confirmedMessage(deliveryId: string, attempt: number, report: WebhookReport, apiBase: string): WebhookMessage {
+/**
+ * The message for one event on one report. `occurredAt` is when the event happened (when the delivery was queued); `readUrl` is the
+ * API address the receiver reads the whole report from, with its own API key.
+ */
+export function reportMessage(input: { deliveryId: string; attempt: number; event: WebhookEvent; occurredAt: string; report: WebhookReport; apiBase: string }): WebhookMessage {
+  const { report } = input;
   return {
-    id: deliveryId,
-    type: WEBHOOK_EVENT,
-    attempt,
+    id: input.deliveryId,
+    type: input.event,
+    attempt: input.attempt,
     data: {
       reportId: report.id,
       reportNumber: webhookReportNumber(report.number),
       version: report.version,
       status: report.status,
+      occurredAt: input.occurredAt,
+      finishedAt: report.finishedAt,
       confirmedAt: report.confirmedAt,
-      readUrl: `${apiBase.replace(/\/+$/, "")}/api/v1/technical-reports/${report.id}`,
+      readUrl: `${input.apiBase.replace(/\/+$/, "")}/api/v1/technical-reports/${report.id}`,
     },
   };
 }
 
 /** What is sent to the address when it is saved, so a wrong address is found at once and not on the first real report. */
 export function testMessage(): WebhookMessage {
-  return { id: "test", type: WEBHOOK_TEST_EVENT, attempt: 1, data: { note: "This is a test message from Service Pacts. No report was confirmed." } };
+  return { id: "test", type: WEBHOOK_TEST_EVENT, attempt: 1, data: { note: "This is a test message from Service Pacts. It is not about a report." } };
 }
 
 /** Whether a result status counts as accepted: any 2xx. */

@@ -167,6 +167,12 @@ export function supabaseTechnicalReportLifecycle(client: Client): TechnicalRepor
       if (error) console.error(`An export could not be logged: ${error.code} ${error.message}`);
       return !error;
     },
+
+    async logEmailed(id) {
+      const { error } = await client.rpc("log_report_emailed", { p_report: id });
+      if (error) console.error(`An emailed report could not be logged: ${error.code} ${error.message}`);
+      return !error;
+    },
   };
 }
 

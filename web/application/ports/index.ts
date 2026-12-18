@@ -15,6 +15,7 @@ import type {
 import type { ContractDocument, ContractParties, ContractStatus, SignatureRequestStatus, SignedDocumentKind, ContractWordingBody } from "@/domain/contract";
 import type { ItemWords, OrgSettingsValue } from "@/domain/org-settings";
 import type { SetupCatalogType, SetupProfileValue } from "@/domain/org-settings/setup";
+import type { WebhookEvent, WebhookReport } from "@/domain/technical-reports/webhook";
 import type { DraftType } from "@/domain/catalog-draft";
 import type { SplitBlock } from "@/domain/contract/import";
 import type { TenantLogo } from "@/domain/org-settings/logo";
@@ -1639,6 +1640,8 @@ export interface TechnicalReportLifecycle {
   createLink(id: string, tokenHash: string): Promise<{ expiresAt: Date } | null>;
   /** Writes an `exported` event to the audit trail; false when refused (a draft, or no access). */
   logExport(id: string): Promise<boolean>;
+  /** Writes an `emailed` event once the office's email to the client was accepted, which also queues the `report.emailed` webhook. False when refused. */
+  logEmailed(id: string): Promise<boolean>;
 }
 
 /** One accepted contract a report can start from. No prices. */
@@ -1760,6 +1763,8 @@ export type WebhookDeliveryOutcome = "queued" | "delivered" | "failed";
 export type WebhookDelivery = {
   id: string;
   reportId: string;
+  /** Which event the message was for (SP-28). */
+  event: WebhookEvent;
   number: number;
   version: number;
   outcome: WebhookDeliveryOutcome;
@@ -1788,7 +1793,7 @@ export interface WebhookSender {
 }
 
 export type WebhookClaim =
-  | { state: "send"; deliveryId: string; url: string; secretSealed: string; attempt: number; report: { id: string; number: number; version: number; status: string; confirmedAt: string | null } }
+  | { state: "send"; deliveryId: string; url: string; secretSealed: string; attempt: number; event: WebhookEvent; occurredAt: string; report: WebhookReport }
   | { state: "done"; outcome: WebhookDeliveryOutcome }
   | { state: "removed" };
 

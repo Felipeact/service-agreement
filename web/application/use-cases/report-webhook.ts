@@ -1,5 +1,5 @@
 import type { CallbackFailure, PortalTokens, ReportFailure, ReportWebhookCallbacks, ReportWebhookStore, SignedCallback, WebhookDeliveryOutcome, WebhookSender } from "@/application/ports";
-import { WEBHOOK_EVENT, WEBHOOK_TEST_EVENT, confirmedMessage, isAcceptedStatus, testMessage, validateWebhookUrl } from "@/domain/technical-reports/webhook";
+import { WEBHOOK_TEST_EVENT, isAcceptedStatus, reportMessage, testMessage, validateWebhookUrl } from "@/domain/technical-reports/webhook";
 
 /** The pieces a message needs that are not pure: the clock, a new secret, and the signed headers. */
 type Signing = {
@@ -78,8 +78,8 @@ export function makeDeliverReportWebhook(deps: { callbacks: ReportWebhookCallbac
       console.error("Report webhook secret could not be opened", claim.deliveryId);
       return finish(deps, call, { ok: false, httpStatus: null, error: "The saved secret could not be read. Save the address again." });
     }
-    const body = JSON.stringify(confirmedMessage(claim.deliveryId, claim.attempt, claim.report, deps.apiBase));
-    const sent = await deps.sender.post({ url: claim.url, headers: deps.signing.headers(secret, deps.signing.nowSeconds(), body, WEBHOOK_EVENT, claim.deliveryId), body });
+    const body = JSON.stringify(reportMessage({ deliveryId: claim.deliveryId, attempt: claim.attempt, event: claim.event, occurredAt: claim.occurredAt, report: claim.report, apiBase: deps.apiBase }));
+    const sent = await deps.sender.post({ url: claim.url, headers: deps.signing.headers(secret, deps.signing.nowSeconds(), body, claim.event, claim.deliveryId), body });
     if (sent.ok && isAcceptedStatus(sent.status)) return finish(deps, call, { ok: true, httpStatus: sent.status, error: null });
     return finish(deps, call, { ok: false, httpStatus: sent.status, error: sent.ok ? `The receiver answered ${sent.status}.` : sent.error });
   };

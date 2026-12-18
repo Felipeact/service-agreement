@@ -4,7 +4,7 @@ import { EmptyPanel } from "@/components/ui/empty-panel";
 import { SectionPanel } from "@/components/ui/section-panel";
 import { StatusPill } from "@/components/ui/status-pill";
 import { formatReportNumber } from "@/domain/technical-reports";
-import { WEBHOOK_EVENT, confirmedMessage } from "@/domain/technical-reports/webhook";
+import { WEBHOOK_EVENT_LABEL, reportMessage } from "@/domain/technical-reports/webhook";
 import { CopyBlock } from "../_components/copy-block";
 import type { WebhookDeliveryOutcome } from "@/application/ports";
 import { removeWebhookAction, saveWebhookAction } from "../_actions/webhook";
@@ -23,7 +23,14 @@ const OUTCOME: Record<WebhookDeliveryOutcome, { label: string } & ({ tone: "atte
 
 /** A sample of the real message, drawn by the same code that sends it, so the example can never drift from what is sent. */
 const SAMPLE_MESSAGE = JSON.stringify(
-  confirmedMessage("3f1c9a2e-7b44-4c1a-9d0e-5a6b7c8d9e0f", 1, { id: "0b6f4c2d-1e3a-4f5b-8c7d-9e0a1b2c3d4e", number: 142, version: 1, status: "confirmed", confirmedAt: "2026-12-14T18:32:05Z" }, "https://app.example.com"),
+  reportMessage({
+    deliveryId: "3f1c9a2e-7b44-4c1a-9d0e-5a6b7c8d9e0f",
+    attempt: 1,
+    event: "report.finished",
+    occurredAt: "2026-12-14T18:32:05Z",
+    report: { id: "0b6f4c2d-1e3a-4f5b-8c7d-9e0a1b2c3d4e", number: 142, version: 1, status: "sent", finishedAt: "2026-12-14T18:32:05Z", confirmedAt: null },
+    apiBase: "https://app.example.com",
+  }),
   null,
   2,
 );
@@ -60,7 +67,7 @@ export default async function WebhookPage() {
   const latest = deliveries[0];
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="Webhook" subtitle="Tell another system when a client confirms a report." />
+      <PageHeader title="Webhook" subtitle="Tell another system when a report is finished or emailed to the client." />
 
       <section aria-label="Webhook status" className="grid gap-3 sm:grid-cols-3">
         <div className="flex flex-col gap-1 rounded-card border border-hairline bg-surface p-4">
@@ -74,7 +81,7 @@ export default async function WebhookPage() {
         <div className="flex flex-col gap-1 rounded-card border border-hairline bg-surface p-4">
           <span className="text-label-sm text-ink-2">Last message</span>
           <span className="text-[15px] font-semibold">{latest ? OUTCOME[latest.outcome].label : "None yet"}</span>
-          <span className="text-label-sm text-ink-2">{latest ? stamp.format(new Date(latest.createdAt)) : "Sent when a client confirms a report."}</span>
+          <span className="text-label-sm text-ink-2">{latest ? stamp.format(new Date(latest.createdAt)) : "Sent when a report is finished."}</span>
         </div>
         <div className="flex flex-col gap-1 rounded-card border border-hairline bg-surface p-4">
           <span className="text-label-sm text-ink-2">Latest {deliveries.length} {deliveries.length === 1 ? "message" : "messages"}</span>
@@ -87,7 +94,7 @@ export default async function WebhookPage() {
         <WebhookSettings url={url} save={saveWebhookAction} remove={removeWebhookAction} />
       </SectionPanel>
 
-      <SectionPanel id="webhook-notes" title="What your system receives" note={`One POST for each confirmed report, event ${WEBHOOK_EVENT}. It holds no client name, address or contact.`}>
+      <SectionPanel id="webhook-notes" title="What your system receives" note="One POST when a report is finished (report.finished) and one when the office first emails it to the client (report.emailed). It holds no client name, address or contact.">
         <div className="grid gap-5 lg:grid-cols-2">
           <div className="flex flex-col gap-3 text-body-md text-ink-nav">
             <ol className="flex flex-col gap-3">
@@ -103,7 +110,7 @@ export default async function WebhookPage() {
         </div>
       </SectionPanel>
       {deliveries.length === 0 ? (
-        <EmptyPanel title="No messages yet" text={url ? "The first one is sent when a client confirms a report." : "Save an address to start receiving messages."} />
+        <EmptyPanel title="No messages yet" text={url ? "The first one is sent when a report is finished." : "Save an address to start receiving messages."} />
       ) : (
         <SectionPanel id="webhook-deliveries" title="Latest messages" note="Newest first." flush>
           <ul className="divide-y divide-hairline">
@@ -112,7 +119,10 @@ export default async function WebhookPage() {
               return (
                 <li key={delivery.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-body-md font-semibold">{formatReportNumber(delivery.number)}{delivery.version > 1 ? ` v${delivery.version}` : ""}</span>
+                    <span className="text-body-md font-semibold">
+                      {formatReportNumber(delivery.number)}{delivery.version > 1 ? ` v${delivery.version}` : ""}
+                      <span className="font-normal text-ink-2"> · {WEBHOOK_EVENT_LABEL[delivery.event]}</span>
+                    </span>
                     <span className="text-label-sm text-ink-2">
                       {stamp.format(new Date(delivery.createdAt))} · {delivery.attempts} {delivery.attempts === 1 ? "try" : "tries"}
                       {delivery.httpStatus ? ` · answered ${delivery.httpStatus}` : ""}

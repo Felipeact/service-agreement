@@ -67,7 +67,7 @@ describe("configure the webhook", () => {
 });
 
 const CALL = { body: '{"deliveryId":"d1"}', timestamp: "1700000000", signature: "sha256=" + "0".repeat(64) };
-const SEND: WebhookClaim = { state: "send", deliveryId: "d1", url: "https://hooks.example.com/in", secretSealed: "sealed(whsec_company)", attempt: 2, report: { id: "r1", number: 7, version: 1, status: "confirmed", confirmedAt: "2026-12-12T10:00:00Z" } };
+const SEND: WebhookClaim = { state: "send", deliveryId: "d1", url: "https://hooks.example.com/in", secretSealed: "sealed(whsec_company)", attempt: 2, event: "report.finished", occurredAt: "2026-12-12T10:00:00Z", report: { id: "r1", number: 7, version: 1, status: "sent", finishedAt: "2026-12-12T10:00:00Z", confirmedAt: null } };
 
 function callbacks(claim: WebhookClaim, outcome: "queued" | "delivered" | "failed" = "delivered"): ReportWebhookCallbacks {
   return { claim: vi.fn(async () => ({ ok: true as const, claim })), complete: vi.fn(async () => ({ ok: true as const, outcome, attempts: 2 })) };
@@ -81,9 +81,19 @@ describe("deliver a report webhook", () => {
     expect(await deliverer(cb, sender)(CALL)).toEqual({ ok: true, outcome: "delivered" });
     const sent = vi.mocked(sender.post).mock.calls[0]![0];
     expect(sent.url).toBe("https://hooks.example.com/in");
-    expect(sent.headers).toEqual({ "X-Test": "whsec_company|1700000000|report.confirmed|d1" });
-    expect(JSON.parse(sent.body)).toEqual({ id: "d1", type: "report.confirmed", attempt: 2, data: { reportId: "r1", reportNumber: "TR-0007", version: 1, status: "confirmed", confirmedAt: "2026-12-12T10:00:00Z", readUrl: "https://app.example.com/api/v1/technical-reports/r1" } });
+    expect(sent.headers).toEqual({ "X-Test": "whsec_company|1700000000|report.finished|d1" });
+    expect(JSON.parse(sent.body)).toEqual({ id: "d1", type: "report.finished", attempt: 2, data: { reportId: "r1", reportNumber: "TR-0007", version: 1, status: "sent", occurredAt: "2026-12-12T10:00:00Z", finishedAt: "2026-12-12T10:00:00Z", confirmedAt: null, readUrl: "https://app.example.com/api/v1/technical-reports/r1" } });
     expect(cb.complete).toHaveBeenCalledWith(CALL, { ok: true, httpStatus: 204, error: null });
+  });
+
+  test("SP-28: each event is sent under its own name, in the body and the signed header", async () => {
+    for (const event of ["report.emailed", "report.confirmed"] as const) {
+      const sender = accepting();
+      await deliverer(callbacks({ ...SEND, event }), sender)(CALL);
+      const sent = vi.mocked(sender.post).mock.calls[0]![0];
+      expect(JSON.parse(sent.body).type).toBe(event);
+      expect(sent.headers["X-Test"]).toContain(`|${event}|`);
+    }
   });
 
   test("a failed try is recorded and asks n8n to try again while tries remain", async () => {

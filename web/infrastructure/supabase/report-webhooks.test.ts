@@ -11,10 +11,10 @@ const CALL = { body: '{"deliveryId":"d1"}', timestamp: "1700000000", signature: 
 
 describe("supabaseReportWebhookStore", () => {
   test("reads the address and the deliveries", async () => {
-    const { supabase } = client({ data: { url: "https://h.example.com/in", deliveries: [{ id: "d1", reportId: "r1", number: 3, version: 1, outcome: "delivered", attempts: 1, httpStatus: 204, error: null, createdAt: "2026-12-12T10:00:00Z", finishedAt: "2026-12-12T10:00:02Z" }, { nonsense: true }] } });
+    const { supabase } = client({ data: { url: "https://h.example.com/in", deliveries: [{ id: "d1", reportId: "r1", event: "report.emailed", number: 3, version: 1, outcome: "delivered", attempts: 1, httpStatus: 204, error: null, createdAt: "2026-12-12T10:00:00Z", finishedAt: "2026-12-12T10:00:02Z" }, { nonsense: true }] } });
     const state = await supabaseReportWebhookStore(supabase).state();
     expect(state?.url).toBe("https://h.example.com/in");
-    expect(state?.deliveries).toEqual([{ id: "d1", reportId: "r1", number: 3, version: 1, outcome: "delivered", attempts: 1, httpStatus: 204, error: null, createdAt: "2026-12-12T10:00:00Z", finishedAt: "2026-12-12T10:00:02Z" }]);
+    expect(state?.deliveries).toEqual([{ id: "d1", reportId: "r1", event: "report.emailed", number: 3, version: 1, outcome: "delivered", attempts: 1, httpStatus: 204, error: null, createdAt: "2026-12-12T10:00:00Z", finishedAt: "2026-12-12T10:00:02Z" }]);
   });
 
   test("a refusal reads as no access and any other failure throws", async () => {
@@ -34,10 +34,16 @@ describe("supabaseReportWebhookStore", () => {
 
 describe("supabaseReportWebhookCallbacks", () => {
   test("passes the signed call as it came and reads a send claim", async () => {
-    const { rpc, supabase } = client({ data: { state: "send", deliveryId: "d1", url: "https://h.example.com/in", secretSealed: "v1.x", attempt: 2, report: { id: "r1", number: 7, version: 1, status: "confirmed", confirmedAt: "2026-12-12T10:00:00Z" } } });
+    const { rpc, supabase } = client({ data: { state: "send", deliveryId: "d1", url: "https://h.example.com/in", secretSealed: "v1.x", attempt: 2, event: "report.finished", occurredAt: "2026-12-12T10:00:01Z", report: { id: "r1", number: 7, version: 1, status: "sent", finishedAt: "2026-12-12T10:00:00Z", confirmedAt: null } } });
     const result = await supabaseReportWebhookCallbacks(supabase).claim(CALL);
     expect(rpc).toHaveBeenCalledWith("report_webhook_claim", { p_body: CALL.body, p_timestamp: CALL.timestamp, p_signature: CALL.signature });
-    expect(result).toEqual({ ok: true, claim: { state: "send", deliveryId: "d1", url: "https://h.example.com/in", secretSealed: "v1.x", attempt: 2, report: { id: "r1", number: 7, version: 1, status: "confirmed", confirmedAt: "2026-12-12T10:00:00Z" } } });
+    expect(result).toEqual({ ok: true, claim: { state: "send", deliveryId: "d1", url: "https://h.example.com/in", secretSealed: "v1.x", attempt: 2, event: "report.finished", occurredAt: "2026-12-12T10:00:01Z", report: { id: "r1", number: 7, version: 1, status: "sent", finishedAt: "2026-12-12T10:00:00Z", confirmedAt: null } } });
+  });
+
+  test("a claim from before migration 20261218100000 has no event and reads as a confirmation", async () => {
+    const { supabase } = client({ data: { state: "send", deliveryId: "d1", url: "https://h.example.com/in", secretSealed: "v1.x", attempt: 1, report: { id: "r1", number: 7, version: 1, status: "confirmed", confirmedAt: "2026-12-12T10:00:00Z" } } });
+    const result = await supabaseReportWebhookCallbacks(supabase).claim(CALL);
+    expect(result).toEqual({ ok: true, claim: expect.objectContaining({ event: "report.confirmed", occurredAt: "2026-12-12T10:00:00Z", report: { id: "r1", number: 7, version: 1, status: "confirmed", finishedAt: null, confirmedAt: "2026-12-12T10:00:00Z" } }) });
   });
 
   test("reads done and removed claims", async () => {
