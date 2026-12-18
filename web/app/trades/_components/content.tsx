@@ -1,48 +1,150 @@
-import { TRADE_PAGES } from "@/components/site/content";
-import { ActionLink, ClosingBand, PageOpening, SitePage } from "@/components/site/sheet/blocks";
-import { InkFill, StaggerItem, StaggerList } from "@/components/site/sheet/effects";
-import { Settle } from "@/components/site/sheet/motion";
+import { RedesignPage, SiteFooter } from "@/components/redesign/chrome";
+import { SiteNav } from "@/components/redesign/site-nav";
+import { Words } from "@/components/redesign/words";
 
-/** The trades page (`/trades`): each trade a drawing on the sheet, its name set large, its starter pack beside it. */
+/** Built straight from the approved redesign mockup (docs/redesign-mockup, page "trades"): same layout, classes and copy. */
 export function Content() {
   return (
-    <SitePage>
-      <PageOpening title="Set up for the work you already do" text="Pick every trade you work in when you register. Each comes with its own types, checklists and visit months, and anything else is drafted with you.">
-        <ActionLink href="/register">Get started</ActionLink>
-      </PageOpening>
-      <nav aria-label="Trades" className="sticky top-16 z-10 border-b border-hairline bg-surface/95 backdrop-blur">
-        <ul className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6 lg:px-8">
-          {TRADE_PAGES.map((trade) => (
-            <li key={trade.code} className="shrink-0">
-              <a href={`#${trade.code}`} className="inline-flex min-h-12 items-center px-3 text-body-md font-semibold text-ink-nav hover:text-ink">
-                {trade.name}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      {TRADE_PAGES.map((trade, index) => (
-        <section key={trade.code} id={trade.code} aria-labelledby={`${trade.code}-title`} className={`scroll-mt-28 ${index % 2 === 0 ? "bg-surface" : "bg-ground"}`}>
-          <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-16 lg:px-8 lg:py-24">
-            <Settle className="flex flex-col gap-5">
-              <span className={`w-fit rounded-full px-3 py-1 text-body-md font-semibold ${trade.code === "other" ? "bg-board text-ink-2" : "bg-pill-completed text-pill-completed-ink"}`}>{trade.status}</span>
-              <InkFill id={`${trade.code}-title`} text={trade.name} className="text-[44px] leading-[0.95] font-medium tracking-[-0.045em] sm:text-[64px] lg:text-[80px]" />
-              <p className="max-w-[52ch] text-[17px] leading-relaxed text-ink-nav">{trade.blurb}</p>
-            </Settle>
-            <Settle className="flex flex-col gap-4 self-end" delay={0.15}>
-              <p className="text-body-md font-semibold text-ink">{trade.count ? `${trade.count}, for example` : "For example"}</p>
-              <StaggerList className="flex flex-col border-t-2 border-ink">
-                {trade.items.map((item) => (
-                  <StaggerItem key={item} className="border-b border-line-strong py-3 text-[17px] font-semibold">
-                    {item}
-                  </StaggerItem>
-                ))}
-              </StaggerList>
-            </Settle>
+    <RedesignPage>
+      <main>
+      <div className="frame">
+        <SiteNav />
+        <div className="wrap hero">
+          <p className="eyebrow rise">
+            Trades
+          </p>
+          <Words as="h1" className="h-page words" text="Set up for the work you already do." />
+          <p className="lead rise" style={{ "--d": ".3s" }}>
+            Starter packs of equipment types, checklists and visit months. Edit any of it.
+          </p>
+        </div>
+      </div>
+      <section className="pub">
+        <div className="wrap">
+          <div className="trades">
+            <div className="trade rise" style={{ "--d": "0.00s" }}>
+              <span className="pill ok" style={{ alignSelf: "flex-start" }}>
+                Starter pack ready
+              </span>
+              <h3>
+                Heating and cooling
+              </h3>
+              <p style={{ margin: "0", color: "var(--ink2)" }}>
+                The fullest pack, with a maintenance checklist for each type and default visit months for spring and fall.
+              </p>
+              <div className="chips">
+                <span className="chip">
+                  Rooftop units
+                </span>
+                <span className="chip">
+                  Air handlers
+                </span>
+                <span className="chip">
+                  Boilers
+                </span>
+                <span className="chip">
+                  Make-up air
+                </span>
+                <span className="chip">
+                  Split systems
+                </span>
+                <span className="chip">
+                  Chillers
+                </span>
+              </div>
+              <span className="muted" style={{ fontSize: "13px", marginTop: "auto" }}>
+                About 40 types
+              </span>
+            </div>
+            <div className="trade rise" style={{ "--d": "0.08s" }}>
+              <span className="pill ok" style={{ alignSelf: "flex-start" }}>
+                Starter pack ready
+              </span>
+              <h3>
+                Plumbing
+              </h3>
+              <p style={{ margin: "0", color: "var(--ink2)" }}>
+                Backflow, water heaters, pumps and more.
+              </p>
+              <div className="chips">
+                <span className="chip">
+                  Backflow preventers
+                </span>
+                <span className="chip">
+                  Water heaters
+                </span>
+                <span className="chip">
+                  Sump pumps
+                </span>
+                <span className="chip">
+                  Grease interceptors
+                </span>
+              </div>
+              <span className="muted" style={{ fontSize: "13px", marginTop: "auto" }}>
+                20 types
+              </span>
+            </div>
+            <div className="trade rise" style={{ "--d": "0.16s" }}>
+              <span className="pill ok" style={{ alignSelf: "flex-start" }}>
+                Starter pack ready
+              </span>
+              <h3>
+                Electrical
+              </h3>
+              <p style={{ margin: "0", color: "var(--ink2)" }}>
+                Panels, emergency lighting and generators, with checklists you can edit.
+              </p>
+              <div className="chips">
+                <span className="chip">
+                  Panels
+                </span>
+                <span className="chip">
+                  Emergency lighting
+                </span>
+                <span className="chip">
+                  Generators
+                </span>
+                <span className="chip">
+                  Transfer switches
+                </span>
+              </div>
+              <span className="muted" style={{ fontSize: "13px", marginTop: "auto" }}>
+                20 types
+              </span>
+            </div>
+            <div className="trade rise" style={{ "--d": "0.24s" }}>
+              <span className="pill violet" style={{ alignSelf: "flex-start" }}>
+                Drafted with you
+              </span>
+              <h3>
+                Another trade
+              </h3>
+              <p style={{ margin: "0", color: "var(--ink2)" }}>
+                Describe your trade or upload a proposal you already use. AI drafts the types, checklists and visit months, and you review every line.
+              </p>
+              <div className="chips">
+                <span className="chip">
+                  Janitorial areas
+                </span>
+                <span className="chip">
+                  Landscaping zones
+                </span>
+                <span className="chip">
+                  Pest control stations
+                </span>
+                <span className="chip">
+                  Pools
+                </span>
+              </div>
+              <span className="muted" style={{ fontSize: "13px", marginTop: "auto" }}>
+                Your list
+              </span>
+            </div>
           </div>
-        </section>
-      ))}
-      <ClosingBand title="Work in more than one trade? Pick them all." text="Your workspace is set up for every trade you choose when you register." />
-    </SitePage>
+        </div>
+      </section>
+      </main>
+      <SiteFooter cta="Bring the next equipment list you're quoting." />
+    </RedesignPage>
   );
 }

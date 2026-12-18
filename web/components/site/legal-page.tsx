@@ -1,8 +1,9 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { RedesignPage, SiteFooter } from "@/components/redesign/chrome";
+import { SiteNav } from "@/components/redesign/site-nav";
+import { Words } from "@/components/redesign/words";
 import type { LegalCopy } from "./legal-copy";
-import { GradientFrame, SitePage, Wrap } from "./sheet/blocks";
-import { SectionIndex } from "./sheet/effects";
-import { OpeningTitle } from "./sheet/motion";
 
 export type LegalSection = { heading: string; body: readonly ReactNode[] };
 
@@ -10,44 +11,54 @@ export type LegalSection = { heading: string; body: readonly ReactNode[] };
 export const LEGAL_NOTICE = "Starter text, pending review by a lawyer";
 
 /**
- * A legal page: a short Night opening with the starter-text notice, then the sections numbered down the page with an
- * index beside them on wide screens. The numbers are the sections' own, so a reader can cite one.
+ * A legal page in the approved redesign mockup's layout (docs/redesign-mockup, page "terms"): the hero with the "Legal"
+ * eyebrow, then the numbered section links beside the text. The wording is the real legal copy, as the mockup asks.
  */
 export function LegalPage(copy: LegalCopy) {
   const anchor = (index: number) => `section-${index + 1}`;
   return (
-    <SitePage>
-      <GradientFrame under>
-        <Wrap className="relative flex flex-col gap-5 pt-16 pb-14 lg:pt-24 lg:pb-20">
-          <OpeningTitle text={copy.title} className="text-[44px] leading-[0.95] font-medium tracking-[-0.045em] sm:text-[64px]" />
-          <p className="max-w-[60ch] text-[18px] leading-relaxed font-medium text-ink/70">{copy.intro}</p>
-          <p role="note" className="w-fit max-w-full rounded-full bg-white/40 px-4 py-2 text-body-md font-medium text-ink ring-1 ring-ink/10 ring-inset">
+    <RedesignPage>
+      <main>
+      <div className="frame">
+        <SiteNav />
+        <div className="wrap hero">
+          <p className="eyebrow rise">Legal</p>
+          <Words as="h1" className="h-page words" text={copy.title} />
+          <p className="lead rise" style={{ "--d": ".3s" }}>
+            {copy.intro}
+          </p>
+          <p role="note" className="muted rise" style={{ "--d": ".4s", margin: "16px 0 0" }}>
             {LEGAL_NOTICE}. Last updated {copy.updated}.
           </p>
-        </Wrap>
-      </GradientFrame>
-      <section className="bg-surface">
-        <Wrap className="grid gap-10 py-14 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-16 lg:py-20">
-          <nav aria-label="Sections" className="hidden pl-3 lg:block">
-            <SectionIndex sections={copy.sections.map((section, index) => ({ id: anchor(index), label: section.heading }))} />
-          </nav>
-          <div className="flex max-w-[72ch] flex-col gap-10">
+        </div>
+      </div>
+      <section className="pub">
+        <div className="wrap two">
+          <nav aria-label="Sections" style={{ display: "grid", gap: "4px", alignContent: "start", position: "sticky", top: "24px" }}>
             {copy.sections.map((section, index) => (
-              <div key={section.heading} id={anchor(index)} className="flex scroll-mt-24 flex-col gap-3">
-                <h2 className="flex gap-3 text-[22px] leading-snug font-medium tracking-[-0.03em]">
-                  <span className="text-line-strong tabular-nums">{index + 1}</span>
-                  {section.heading}
-                </h2>
+              <Link
+                key={section.heading}
+                href={`#${anchor(index)}`}
+                style={{ textDecoration: "none", color: "var(--ink2)", minHeight: "36px", display: "flex", alignItems: "center" }}
+              >
+                {index + 1}. {section.heading}
+              </Link>
+            ))}
+          </nav>
+          <div className="legal">
+            {copy.sections.map((section, index) => (
+              <div key={section.heading} id={anchor(index)} style={{ scrollMarginTop: "24px" }}>
+                <h2>{section.heading}</h2>
                 {section.body.map((paragraph, i) => (
-                  <p key={i} className="text-body-lg leading-relaxed text-ink-nav">
-                    {paragraph}
-                  </p>
+                  <p key={i}>{paragraph}</p>
                 ))}
               </div>
             ))}
           </div>
-        </Wrap>
+        </div>
       </section>
-    </SitePage>
+      </main>
+      <SiteFooter cta="Questions about this page? Write to us." />
+    </RedesignPage>
   );
 }

@@ -53,11 +53,11 @@ describe("the product's own copy, outside the org's item words", () => {
     expect(layout.match(/\bdescription\b(?=[,\s}])/g)?.length ?? 0).toBeGreaterThanOrEqual(4);
   });
 
-  test("C2302: the sign-in headline (from the owner's mockup) is 'From service list to signed agreement.' and no longer than 40 characters", () => {
+  test("C2302: the sign-in headline (from the approved redesign mockup) is 'Welcome back.' and no longer than 40 characters", () => {
     const content = source("login/_components/content.tsx");
-    // Since the redesign (SP-37) the page's h1 is AuthSplit's title, given as the `title` prop.
-    const headline = content.match(/\btitle="([^"]*)"/)?.[1] ?? "";
-    expect(headline).toBe("From service list to signed agreement.");
+    // Since SP-40 the page's h1 is the mockup's Words heading, given as the `text` prop.
+    const headline = content.match(/<Words as="h1"[^>]*\btext="([^"]*)"/)?.[1] ?? "";
+    expect(headline).toBe("Welcome back.");
     expect(headline.length).toBeLessThanOrEqual(40);
   });
 

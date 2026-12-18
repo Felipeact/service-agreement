@@ -1,40 +1,75 @@
-import { HOSTING_DATABASE } from "@/components/site/content";
-import { CONTACT_MAILBOXES } from "@/components/site/company-copy";
-import { ActionLink, Band, Heading, PageOpening, SitePage, Wrap } from "@/components/site/sheet/blocks";
-import { StaggerItem, StaggerList } from "@/components/site/sheet/effects";
+import { RedesignPage, SiteFooter } from "@/components/redesign/chrome";
+import { SiteNav } from "@/components/redesign/site-nav";
+import { Words } from "@/components/redesign/words";
 
-/** The contact page (`/contact`): the three mailboxes and the way back in for members. */
+/** Built straight from the approved redesign mockup (docs/redesign-mockup, page "contact"): same layout, classes and copy. */
 export function Content() {
   return (
-    <SitePage>
-      <PageOpening title="Talk to us" text="Questions about a trade, a list you quote from, or the legal side of e-signature? Write to us and a person answers." />
-      <Band tone="surface" label="Email">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-16">
-          <div className="flex flex-col gap-6">
-            <Heading title="Email" text="Tell us your trade, roughly how many agreements you run, and what you quote from today." />
-            <StaggerList className="flex flex-col border-t-2 border-ink">
-              {CONTACT_MAILBOXES.map((mailbox) => (
-                <StaggerItem key={mailbox.address} className="flex flex-col gap-1 border-b border-line-strong py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
-                  <a href={`mailto:${mailbox.address}`} className="inline-flex min-h-11 w-fit items-center bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-bottom-left bg-no-repeat text-[20px] font-bold tracking-[-0.02em] break-all text-action transition-[background-size] duration-300 hover:bg-[length:100%_2px] focus-visible:bg-[length:100%_2px] sm:text-[22px]">
-                    {mailbox.address}
-                  </a>
-                  <p className="max-w-[36ch] text-[15px] text-ink-nav sm:text-right">{mailbox.purpose}</p>
-                </StaggerItem>
-              ))}
-            </StaggerList>
-          </div>
-          <div className="flex h-fit flex-col gap-3 rounded-panel border border-hairline bg-ground p-8">
-            <h2 className="text-[22px] font-medium tracking-[-0.03em]">Already a member?</h2>
-            <p className="text-[15px] leading-relaxed text-ink-nav">Sign in from the top of any page. A sign-in link is emailed to you, so there is no password to remember.</p>
-            <ActionLink href="/login" tone="outline">
-              Go to the sign-in page
-            </ActionLink>
-          </div>
+    <RedesignPage>
+      <main>
+      <div className="frame">
+        <SiteNav />
+        <div className="wrap hero">
+          <p className="eyebrow rise">
+            Contact
+          </p>
+          <Words as="h1" className="h-page words" text="A person answers." />
+          <p className="lead rise" style={{ "--d": ".3s" }}>
+            Questions before you buy, help with your account, or anything else.
+          </p>
         </div>
-      </Band>
-      <section aria-label="Where your data is kept" className="border-t border-hairline bg-surface">
-        <Wrap className="py-8 text-body-md text-ink-2">{HOSTING_DATABASE}</Wrap>
+      </div>
+      <section className="pub">
+        <div className="wrap two">
+          <div style={{ display: "grid", gap: "20px" }}>
+            <div>
+              <p className="eyebrow">
+                General
+              </p>
+              <a href="mailto:hello@servicepacts.com" style={{ fontSize: "20px", fontWeight: "500" }}>
+                hello@servicepacts.com
+              </a>
+            </div>
+            <div>
+              <p className="eyebrow">
+                Support
+              </p>
+              <a href="mailto:support@servicepacts.com" style={{ fontSize: "20px", fontWeight: "500" }}>
+                support@servicepacts.com
+              </a>
+            </div>
+            <div>
+              <p className="eyebrow">
+                Sales
+              </p>
+              <a href="mailto:sales@servicepacts.com" style={{ fontSize: "20px", fontWeight: "500" }}>
+                sales@servicepacts.com
+              </a>
+            </div>
+          </div>
+          <form className="box in-box fgrid" action="mailto:hello@servicepacts.com" method="post" encType="text/plain">
+            <label className="f">
+              Name
+              <input className="in" id="c-name" name="name" autoComplete="name" required />
+            </label>
+            <label className="f">
+              Email
+              <input className="in" id="c-email" name="email" type="email" autoComplete="email" required />
+            </label>
+            <label className="f full">
+              Message
+              <textarea className="in" id="c-msg" name="message" required />
+            </label>
+            <div className="full">
+              <button className="btn dark" type="submit">
+                Send message
+              </button>
+            </div>
+          </form>
+        </div>
       </section>
-    </SitePage>
+      </main>
+      <SiteFooter cta="Bring the next equipment list you're quoting." />
+    </RedesignPage>
   );
 }

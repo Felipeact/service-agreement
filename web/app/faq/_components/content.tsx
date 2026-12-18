@@ -1,30 +1,92 @@
-import { FAQS } from "@/components/site/content";
-import { FAQ_GROUPS } from "@/components/site/company-copy";
-import { ActionLink, Band, ClosingBand, PageOpening, SitePage } from "@/components/site/sheet/blocks";
-import { FaqList } from "@/components/site/sheet/faq";
+import { HOSTING_APP, HOSTING_DATABASE } from "@/components/site/content";
+import { RedesignPage, SiteFooter } from "@/components/redesign/chrome";
+import { SiteNav } from "@/components/redesign/site-nav";
+import { Words } from "@/components/redesign/words";
 
-/** The FAQ (`/faq`): the questions in their groups, then any not grouped. */
+/** Built straight from the approved redesign mockup (docs/redesign-mockup, page "faq"): same layout, classes and copy. */
 export function Content() {
-  const listed = new Set(FAQ_GROUPS.flatMap((group) => group.questions));
-  const groups = [...FAQ_GROUPS.map((group) => ({ title: group.title, items: FAQS.filter((faq) => group.questions.includes(faq.q)) })), { title: "More", items: FAQS.filter((faq) => !listed.has(faq.q)) }].filter((group) => group.items.length > 0);
   return (
-    <SitePage>
-      <PageOpening title="Questions, answered plainly" text="If yours is not here, write to us from the contact page and a person answers.">
-        <ActionLink href="/contact" tone="ghost">
-          Contact us
-        </ActionLink>
-      </PageOpening>
-      <Band tone="surface" label="Questions">
-        <div className="flex flex-col gap-14">
-          {groups.map((group) => (
-            <div key={group.title} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] lg:gap-16">
-              <h2 className="text-[26px] leading-tight font-medium tracking-[-0.035em] lg:sticky lg:top-24 lg:self-start">{group.title}</h2>
-              <FaqList items={group.items} />
-            </div>
-          ))}
+    <RedesignPage>
+      <main>
+      <div className="frame">
+        <SiteNav />
+        <div className="wrap hero">
+          <p className="eyebrow rise">
+            FAQ
+          </p>
+          <Words as="h1" className="h-page words" text="Questions, answered plainly." />
+          <p className="lead rise" style={{ "--d": ".3s" }}>
+            If yours is not here, write to us from the contact page and a person answers.
+          </p>
         </div>
-      </Band>
-      <ClosingBand title="See it with your own list." />
-    </SitePage>
+      </div>
+      <section className="pub">
+        <div className="wrap two">
+          <p className="eyebrow">
+            General
+          </p>
+          <div className="faq">
+            <details open>
+              <summary>
+                Who is it for?
+              </summary>
+              <p>
+                Owners, estimators and office managers at trade contractors that service things on a recurring schedule: heating, cooling and mechanical first, then plumbing, electrical and others.
+              </p>
+            </details>
+            <details>
+              <summary>
+                Is it a field-service suite?
+              </summary>
+              <p>
+                {"No. It has no dispatch, GPS or payroll. It does one job, from the customer's list to a signed recurring contract."}
+              </p>
+            </details>
+            <details>
+              <summary>
+                Does my customer need an account?
+              </summary>
+              <p>
+                No. They get a link by email, review the agreement, decide, and sign.
+              </p>
+            </details>
+            <details>
+              <summary>
+                What file types can I import?
+              </summary>
+              <p>
+                Excel, CSV, Word and PDF. AI reads the rows, maps them to your types and shows a review grid for anything it is unsure of.
+              </p>
+            </details>
+            <details>
+              <summary>
+                How does billing work?
+              </summary>
+              <p>
+                Pick a plan and pay by card at checkout. Billing is monthly or annual (annual saves 20%), and you can cancel any time.
+              </p>
+            </details>
+            <details>
+              <summary>
+                Do you charge per seat?
+              </summary>
+              <p>
+                Each plan includes some seats (Starter 2, Team 5, Business 10). Every extra seat is $19 a month.
+              </p>
+            </details>
+            <details>
+              <summary>
+                Where is my data hosted?
+              </summary>
+              <p>
+                {`${HOSTING_DATABASE} ${HOSTING_APP}`}
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+      </main>
+      <SiteFooter cta="Bring the next equipment list you're quoting." />
+    </RedesignPage>
   );
 }

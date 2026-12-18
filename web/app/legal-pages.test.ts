@@ -35,7 +35,7 @@ describe("public legal pages", () => {
     const html = renderToStaticMarkup(createElement(RegisterFields, { state: INITIAL_PRICING_STATE, pending: false, action: () => {} }));
     expect(html).toContain('href="/terms"');
     expect(html).toContain('href="/privacy"');
-    expect(html.indexOf("Continue to secure checkout")).toBeLessThan(html.indexOf('href="/terms"'));
+    expect(html.indexOf("Continue to payment")).toBeLessThan(html.indexOf('href="/terms"'));
   });
 
   test("C6026: /security states the verified database region, says the app server region is unconfirmed, and names no other", () => {

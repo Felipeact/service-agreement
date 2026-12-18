@@ -1,25 +1,41 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
-import { AuthSplit } from "@/components/site/sheet/auth-split";
+import { RedesignPage } from "@/components/redesign/chrome";
+import type { ReactNode } from "react";
+import { Words } from "@/components/redesign/words";
+import { LogoMark } from "@/components/redesign/logo";
 
-/** The register page in the redesign (SP-37): the gradient side with the line, the live form on the card. */
+/** Built straight from the approved redesign mockup (docs/redesign-mockup, page "register"): same layout, classes and copy. */
 export function Content({ form }: { form: ReactNode }) {
   return (
-    <AuthSplit
-      title="Create your workspace."
-      text="Tell us your trade and we set up your workspace: templates, task checklists and 12-month visit plans, all ready to use and fully editable."
-      note="Next: your card, entered securely with Stripe. Then a sign-in link by email, and invitations for your team."
-      cardTitle="Your details"
-      cardText="Your details, trades, plan tier and team size."
-      form={form}
-      below={
-        <p className="m-0">
-          Have an account?{" "}
-          <Link className="font-semibold text-ink underline-offset-4 hover:underline" href="/login">
-            Sign in
+    <RedesignPage>
+      <main>
+      <div className="frame auth" style={{ minHeight: "calc(100vh - 16px)" }}>
+        <div className="side">
+          <Link className="logo" href="/">
+            <LogoMark />
+            Service Pacts
           </Link>
-        </p>
-      }
-    />
+          <div>
+            <Words as="h1" className="h-page words" text="Start with your next list." style={{ fontSize: "clamp(40px,6vw,72px)" }} />
+            <p className="lead">
+              Pick a plan, tell us your trades, and your workspace is set up for them.
+            </p>
+          </div>
+          <p style={{ margin: "0", color: "rgba(3,7,18,.6)" }}>
+            Prices in CAD. Cancel any time.
+          </p>
+        </div>
+        <div className="form-side">
+          <div style={{ background: "#fff", padding: "32px", borderRadius: "24px", maxWidth: "460px", width: "100%", display: "grid", gap: "16px", boxShadow: "0 0 0 1px var(--line)" }}>
+            <h2 style={{ margin: "0", fontSize: "24px", fontWeight: "500" }}>Create your account</h2>
+            {form}
+            <p style={{ margin: "0", fontSize: "14px" }}>
+              Have an account? <Link href="/login">Sign in</Link>
+            </p>
+          </div>
+        </div>
+      </div>
+      </main>
+    </RedesignPage>
   );
 }
