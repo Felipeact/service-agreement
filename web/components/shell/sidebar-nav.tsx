@@ -42,11 +42,11 @@ function NavEntry({ item, pathname, onNavigate, pillId, count }: { item: NavItem
       aria-current={active ? "page" : undefined}
       aria-label={count === undefined ? undefined : `${item.label}, ${count}`}
       onClick={onNavigate}
-      className={`${ITEM_CLASSES} relative isolate ${active ? "font-semibold text-action-press" : "text-ink-nav hover:bg-board hover:text-ink"}`}
+      className={`${ITEM_CLASSES} relative isolate ${active ? "font-semibold text-ink" : "text-ink-nav hover:bg-ground hover:text-ink"}`}
     >
-      {/* One pale-blue pill that glides to whichever item is current, so the shell shows where you went. */}
-      {active && <motion.span aria-hidden="true" layoutId={pillId} transition={{ type: "spring", stiffness: 500, damping: 40 }} className="absolute inset-0 -z-10 rounded-xl bg-action-tint ring-1 ring-blue-100" />}
-      <Icon name={item.icon} className={`size-[18px] ${active ? "text-action" : ""}`} />
+      {/* One soft pill that glides to whichever item is current, so the shell shows where you went. */}
+      {active && <motion.span aria-hidden="true" layoutId={pillId} transition={{ type: "spring", stiffness: 500, damping: 40 }} className="absolute inset-0 -z-10 rounded-xl bg-ground shadow-card ring-1 ring-ink/5" />}
+      <Icon name={item.icon} className="size-[18px]" />
       {item.label}
       {count !== undefined && <CountBadge count={count} active={active} />}
     </Link>

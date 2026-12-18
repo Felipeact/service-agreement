@@ -308,7 +308,7 @@ export function LinesSection({
           <div className="flex items-baseline justify-between border-t border-hairline px-5 py-3">
             <p className="text-body-md font-semibold">Total a year</p>
             <p className="text-right">
-              <span className="text-[17px] font-extrabold tabular-nums">{money(totalCents)}</span>
+              <span className="text-[17px] font-semibold tabular-nums">{money(totalCents)}</span>
               <span className="block text-label-sm text-ink-2">Before tax</span>
             </p>
           </div>

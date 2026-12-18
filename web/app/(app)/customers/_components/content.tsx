@@ -62,7 +62,7 @@ export function CustomersView({ customers, initialQuery = "", role, showInactive
       />
 
       {customers.length > 0 && (
-        <div className="flex flex-col gap-3 rounded-panel border border-hairline bg-surface p-3 shadow-card lg:flex-row lg:items-center">
+        <div className="flex flex-col gap-3 rounded-panel bg-surface ring-1 ring-ink/5 p-3 shadow-card lg:flex-row lg:items-center">
           <label className="relative block lg:w-80">
             <span className="sr-only">Search customers</span>
             <SearchIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-2" />
@@ -83,7 +83,7 @@ export function CustomersView({ customers, initialQuery = "", role, showInactive
                 role="tab"
                 aria-selected={status === tab.key}
                 onClick={() => setStatus(tab.key)}
-                className={`inline-flex h-11 shrink-0 items-center rounded-control px-3 text-body-md font-semibold transition-colors lg:h-9 ${status === tab.key ? "bg-action-tint text-action-press" : "text-ink-nav hover:bg-board hover:text-ink"}`}
+                className={`inline-flex h-11 shrink-0 items-center rounded-control px-3 text-body-md font-semibold transition-colors lg:h-9 ${status === tab.key ? "bg-surface text-ink shadow-card ring-1 ring-ink/5" : "text-ink-nav hover:bg-board hover:text-ink"}`}
               >
                 {tab.label}
               </button>
@@ -107,7 +107,7 @@ export function CustomersView({ customers, initialQuery = "", role, showInactive
           {shown.map((customer) => (
             <li key={customer.id}>
               <CustomerSheet customer={customer} canEdit={Boolean(role && canWriteRecords(role))}>
-                <div className="group relative flex h-full flex-col rounded-panel border border-hairline bg-surface shadow-card transition-[box-shadow,transform] hover:-translate-y-px hover:shadow-lift">
+                <div className="group relative flex h-full flex-col rounded-panel bg-surface ring-1 ring-ink/5 shadow-card transition-[box-shadow,transform] hover:-translate-y-px hover:shadow-lift">
                   <span className="flex items-start gap-3 p-5 pb-4">
                     <span aria-hidden="true" className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-action-tint text-[15px] font-bold text-action-press">
                       {initialsOf(customer.name)}

@@ -54,7 +54,7 @@ export function Modal({ open, onClose, title, sub, children, wide = false }: Mod
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(event) => event.target === ref.current && onClose()}
-      className={`m-auto w-[calc(100%-2rem)] ${wide ? "max-w-3xl" : "max-w-lg"} rounded-panel border border-hairline bg-surface p-0 text-ink shadow-panel backdrop:bg-ink/40`}
+      className={`m-auto w-[calc(100%-2rem)] ${wide ? "max-w-3xl" : "max-w-lg"} rounded-panel bg-surface ring-1 ring-ink/5 p-0 text-ink shadow-panel backdrop:bg-ink/40`}
     >
       <div className="flex items-start gap-3 border-b border-hairline px-5 py-4">
         <div className="mr-auto">

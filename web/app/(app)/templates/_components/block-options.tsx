@@ -33,7 +33,7 @@ const FOOTER_LABELS: Record<PageFooter, string> = {
 /** A small card that sits under the selected block or in the header: a heading, then its fields. */
 export function OptionsCard({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <section aria-label={label} className="flex flex-col gap-3 rounded-panel border border-hairline bg-surface p-4 shadow-card">
+    <section aria-label={label} className="flex flex-col gap-3 rounded-panel bg-surface ring-1 ring-ink/5 p-4 shadow-card">
       <h2 className="font-display text-[15px] font-semibold tracking-tight">{label}</h2>
       {children}
     </section>

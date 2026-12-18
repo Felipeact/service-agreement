@@ -15,6 +15,7 @@ import type {
 import type { ContractDocument, ContractParties, ContractStatus, SignatureRequestStatus, SignedDocumentKind, ContractWordingBody } from "@/domain/contract";
 import type { ItemWords, OrgSettingsValue } from "@/domain/org-settings";
 import type { SetupCatalogType, SetupProfileValue } from "@/domain/org-settings/setup";
+import type { WebhookEvent, WebhookReport } from "@/domain/technical-reports/webhook";
 import type { DraftType } from "@/domain/catalog-draft";
 import type { SplitBlock } from "@/domain/contract/import";
 import type { TenantLogo } from "@/domain/org-settings/logo";
@@ -1573,7 +1574,7 @@ export type ReportSummary = {
   workDate: string;
   authorName: string;
   unitCount: number;
-  /** Put away by the office or its technician (SP-19). Missing (the API search, or before the archive migration) reads as false. */
+  /** Put away by the office or its technician (SP-19). Missing (before the archive migration) reads as false. */
   archived?: boolean;
 };
 
@@ -1596,7 +1597,8 @@ export type SaveReportResult = { ok: true; id: string } | { ok: false; reason: R
 /** The reports the signed-in person may read. The database filters by role; a technician gets only their own. */
 /** The field-report search the tools use: filtered, ordered and paged by the database, which still decides who reads which report. */
 export interface TechnicalReportSearch {
-  search(filter: { query: string; status?: string }, page: PageRequest): Promise<Page<ReportSummary>>;
+  /** `status` is the app's state (draft or finished); archived reports come back only with `includeArchived`, each row saying whether it is. */
+  search(filter: { query: string; status?: import("@/domain/technical-reports").ReportStage; includeArchived: boolean }, page: PageRequest): Promise<Page<ReportSummary>>;
 }
 
 export interface TechnicalReportReader {
@@ -1638,6 +1640,8 @@ export interface TechnicalReportLifecycle {
   createLink(id: string, tokenHash: string): Promise<{ expiresAt: Date } | null>;
   /** Writes an `exported` event to the audit trail; false when refused (a draft, or no access). */
   logExport(id: string): Promise<boolean>;
+  /** Writes an `emailed` event once the office's email to the client was accepted, which also queues the `report.emailed` webhook. False when refused. */
+  logEmailed(id: string): Promise<boolean>;
 }
 
 /** One accepted contract a report can start from. No prices. */
@@ -1759,6 +1763,8 @@ export type WebhookDeliveryOutcome = "queued" | "delivered" | "failed";
 export type WebhookDelivery = {
   id: string;
   reportId: string;
+  /** Which event the message was for (SP-28). */
+  event: WebhookEvent;
   number: number;
   version: number;
   outcome: WebhookDeliveryOutcome;
@@ -1787,7 +1793,7 @@ export interface WebhookSender {
 }
 
 export type WebhookClaim =
-  | { state: "send"; deliveryId: string; url: string; secretSealed: string; attempt: number; report: { id: string; number: number; version: number; status: string; confirmedAt: string | null } }
+  | { state: "send"; deliveryId: string; url: string; secretSealed: string; attempt: number; event: WebhookEvent; occurredAt: string; report: WebhookReport }
   | { state: "done"; outcome: WebhookDeliveryOutcome }
   | { state: "removed" };
 

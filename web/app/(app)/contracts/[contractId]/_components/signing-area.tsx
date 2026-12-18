@@ -187,7 +187,7 @@ export function SigningArea(props: SigningAreaProps) {
 
   if (kind === "none") return null;
   return (
-    <section aria-label="Signature" className="flex flex-col gap-2 rounded-panel border border-hairline bg-surface shadow-card px-4 py-3">
+    <section aria-label="Signature" className="flex flex-col gap-2 rounded-panel bg-surface ring-1 ring-ink/5 shadow-card px-4 py-3">
       <h2 className="text-body-md font-semibold">Signature</h2>
       {kind === "send" && (
         <SendForSignaturePrompt

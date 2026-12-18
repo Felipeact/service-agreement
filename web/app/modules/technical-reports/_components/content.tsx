@@ -26,8 +26,8 @@ export function Content() {
           {FIELD_REPORTS_STEPS.map((step, index) => (
             <li key={step.title} className="relative flex flex-col gap-3 pt-5">
               <DrawnRule delay={index * 0.15} />
-              <span aria-hidden="true" className="text-[56px] leading-none font-extrabold tracking-[-0.05em] text-line-strong tabular-nums">{index + 1}</span>
-              <h3 className="text-[22px] font-extrabold tracking-[-0.03em]">{step.title}</h3>
+              <span aria-hidden="true" className="text-[56px] leading-none font-medium tracking-[-0.05em] text-line-strong tabular-nums">{index + 1}</span>
+              <h3 className="text-[22px] font-medium tracking-[-0.03em]">{step.title}</h3>
               <p className="text-[15px] leading-relaxed text-ink-nav">{step.text}</p>
             </li>
           ))}
@@ -49,7 +49,7 @@ export function Content() {
         <StaggerList className="grid gap-4 md:grid-cols-2">
           {FIELD_REPORTS_WAYS.map((way) => (
             <StaggerItem key={way.title} className="flex flex-col gap-3 rounded-panel border border-hairline bg-ground p-8">
-              <h3 className="text-[24px] font-extrabold tracking-[-0.03em]">{way.title}</h3>
+              <h3 className="text-[24px] font-medium tracking-[-0.03em]">{way.title}</h3>
               <p className="text-[15px] leading-relaxed text-ink-nav">{way.text}</p>
             </StaggerItem>
           ))}

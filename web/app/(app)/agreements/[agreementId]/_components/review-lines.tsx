@@ -126,14 +126,14 @@ export function ReviewBanner() {
   }
   if (failure) {
     return (
-      <p role="alert" className="rounded-panel border border-hairline bg-surface px-4 py-3 text-body-md font-medium text-danger">
+      <p role="alert" className="rounded-panel bg-surface ring-1 ring-ink/5 px-4 py-3 text-body-md font-medium text-danger">
         {failure}
       </p>
     );
   }
   if (applyState.status === "applied") {
     return (
-      <p role="status" className="rounded-panel border border-hairline bg-surface px-4 py-3 text-body-md text-ink-2">
+      <p role="status" className="rounded-panel bg-surface ring-1 ring-ink/5 px-4 py-3 text-body-md text-ink-2">
         {`Applied. The agreement now has ${applyState.lines} service ${applyState.lines === 1 ? "line" : "lines"}.`}
       </p>
     );

@@ -29,17 +29,17 @@ export function FieldTopBar({ screen }: { screen: FieldScreen }) {
       <div className="flex min-h-14 items-center gap-2 px-4 py-1.5">
         {screen.back ? (
           <>
-            <Link href={screen.back.href} transitionTypes={["nav-back"]} aria-label={`Back to ${screen.back.label}`} className="-ml-2.5 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 rounded-control text-body-md font-semibold text-action active:bg-board sm:pr-2">
+            <Link href={screen.back.href} transitionTypes={["nav-back"]} aria-label={`Back to ${screen.back.label}`} className="-ml-2.5 inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 rounded-full text-body-md font-semibold text-ink active:bg-board sm:pr-2">
               <ChevronLeft aria-hidden="true" className="size-6" />
               <span className="max-sm:sr-only">{screen.back.label}</span>
             </Link>
-            <p className="min-w-0 flex-1 truncate text-[17px] font-extrabold tracking-tight">{screen.title}</p>
+            <p className="min-w-0 flex-1 truncate text-[17px] font-semibold tracking-[-0.01em]">{screen.title}</p>
           </>
         ) : (
           <>
-            <p className="min-w-0 flex-1 truncate text-[30px] leading-tight font-extrabold tracking-[-0.02em]">{screen.title}</p>
+            <p className="min-w-0 flex-1 truncate text-[32px] leading-tight font-medium tracking-[-0.035em]">{screen.title}</p>
             {screen.tab === "reports" && (
-              <button type="button" onClick={toggleReportFilters} aria-label="Filters" aria-controls="report-more-filters" className="inline-flex size-11 items-center justify-center rounded-control border border-hairline bg-surface text-ink-nav active:bg-board">
+              <button type="button" onClick={toggleReportFilters} aria-label="Filters" aria-controls="report-more-filters" className="inline-flex size-11 items-center justify-center rounded-full bg-surface ring-1 ring-ink/10 text-ink-nav active:bg-board">
                 <SlidersHorizontal aria-hidden="true" className="size-5" />
               </button>
             )}
@@ -50,7 +50,7 @@ export function FieldTopBar({ screen }: { screen: FieldScreen }) {
   );
 }
 
-const TAB = "flex h-14 min-w-20 flex-col items-center justify-center gap-0.5 rounded-card text-[11px] font-semibold active:bg-board";
+const TAB = "flex h-14 min-w-20 flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-semibold active:bg-ground";
 
 /**
  * The bottom tab bar of the installed app below 1024px: Reports, the New report button in the middle and Me. It clears the home
@@ -60,9 +60,9 @@ export function FieldTabBar({ screen, canCreate }: { screen: FieldScreen; canCre
   const isTyping = useKeyboardOpen();
   if (!screen.showTabs || isTyping) return null;
   const current = (tab: FieldScreen["tab"]) => (screen.tab === tab ? "page" : undefined);
-  const tone = (tab: FieldScreen["tab"]) => (screen.tab === tab ? "text-action" : "text-ink-2");
+  const tone = (tab: FieldScreen["tab"]) => (screen.tab === tab ? "text-ink" : "text-ink-2");
   return (
-    <nav aria-label="App" className="field-tab-bar fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-surface/95 pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] backdrop-blur-md select-none lg:hidden">
+    <nav aria-label="App" className="field-tab-bar fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-30 rounded-[24px] bg-surface/95 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] shadow-panel ring-1 ring-ink/5 backdrop-blur-md select-none lg:hidden">
       <ul className={`mx-auto grid h-16 max-w-md items-center ${canCreate ? "grid-cols-3" : "grid-cols-2"}`}>
         <li className="flex justify-center">
           <Link href="/technical-reports" aria-current={current("reports")} onClick={tapFeedback} className={`${TAB} ${tone("reports")}`}>
@@ -113,7 +113,7 @@ function useKeyboardOpen(): boolean {
 }
 
 const SHEET = "max-h-[85dvh] gap-0 overflow-y-auto rounded-t-[24px] border-hairline bg-surface px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden";
-const ROW = "flex min-h-16 w-full items-center gap-3.5 rounded-card border border-hairline bg-surface px-3.5 py-2.5 text-left active:scale-[0.98] active:bg-board transition-transform duration-100 motion-reduce:transition-none";
+const ROW = "flex min-h-16 w-full items-center gap-3.5 rounded-2xl bg-surface ring-1 ring-ink/5 px-3.5 py-2.5 text-left active:scale-[0.98] active:bg-board transition-transform duration-100 motion-reduce:transition-none";
 
 /** The grab handle at the top of a bottom sheet, so it reads as something that slides. */
 function Grabber() {
@@ -124,9 +124,9 @@ function SheetRow({ href, icon, title, text }: { href: string; icon: ReactNode; 
   return (
     <SheetClose asChild>
       <Link href={href} transitionTypes={["nav-forward"]} className={ROW}>
-        <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-control bg-action-tint text-action">{icon}</span>
+        <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-ground text-ink ring-1 ring-ink/5">{icon}</span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[16px] font-bold text-ink">{title}</span>
+          <span className="text-[16px] font-semibold text-ink">{title}</span>
           <span className="text-body-md text-ink-2">{text}</span>
         </span>
       </Link>
@@ -142,13 +142,13 @@ function NewReportSheet({ isCurrent }: { isCurrent: boolean }) {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <button type="button" onClick={tapFeedback} aria-label="New report" aria-current={isCurrent ? "page" : undefined} className="-mt-6 grid size-[60px] place-items-center rounded-[20px] border-4 border-ground bg-action text-surface shadow-lift transition-transform duration-100 active:scale-95 motion-reduce:transition-none">
+        <button type="button" onClick={tapFeedback} aria-label="New report" aria-current={isCurrent ? "page" : undefined} className="-mt-7 grid size-[60px] place-items-center rounded-full border-4 border-ground bg-ink text-surface shadow-lift transition-transform duration-100 active:scale-95 motion-reduce:transition-none">
           <Plus aria-hidden="true" className="size-7" strokeWidth={2.6} />
         </button>
       </SheetTrigger>
       <SheetContent side="bottom" className={SHEET}>
         <Grabber />
-        <SheetTitle className="px-1 pt-1.5 pb-3 text-[18px] font-extrabold tracking-tight text-ink">New report</SheetTitle>
+        <SheetTitle className="px-1 pt-1.5 pb-3 text-[20px] font-medium tracking-[-0.02em] text-ink">New report</SheetTitle>
         <SheetDescription className="sr-only">How do you want to write it? Nothing is sent until you check it.</SheetDescription>
         <div className="flex flex-col gap-2.5">
           <SheetRow href={NEW_REPORT_ROUTES.handsFree} icon={<Hand className="size-5" />} title="Hands free" text="Talk it through, phone in your pocket" />

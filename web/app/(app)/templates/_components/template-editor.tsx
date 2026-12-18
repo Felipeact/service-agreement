@@ -10,7 +10,7 @@ import { SAVE_MESSAGES, type SaveTemplateState } from "./state";
 /** The Word-style editor is large (ProseMirror and its extensions): it loads in the browser only, after the page. */
 const RichDocumentEditor = dynamic(() => import("./rich-editor/rich-document-editor").then((module) => module.RichDocumentEditor), {
   ssr: false,
-  loading: () => <div aria-busy="true" aria-label="Loading the editor" className="h-[70dvh] animate-pulse rounded-panel border border-hairline bg-surface shadow-card motion-reduce:animate-none" />,
+  loading: () => <div aria-busy="true" aria-label="Loading the editor" className="h-[70dvh] animate-pulse rounded-panel bg-surface ring-1 ring-ink/5 shadow-card motion-reduce:animate-none" />,
 }) as typeof import("./rich-editor/rich-document-editor").RichDocumentEditor;
 
 export type TemplateTypeOption = { code: string; name: string };

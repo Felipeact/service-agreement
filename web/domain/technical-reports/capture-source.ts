@@ -5,7 +5,7 @@
  * Pure: no browser, no clock.
  */
 
-/** What kind of thing the sound or the picture comes from. `companion` is reserved for a native glasses app (not built). */
+/** What kind of thing the sound or the picture comes from. `companion` is the native glasses app (SP-6), through web/lib/companion-bridge.ts. */
 export type CaptureSourceKind = "phone" | "headset" | "glasses" | "companion";
 
 /** A microphone the technician can pick, as the browser names it. An empty label means the browser has not shown names yet. */
@@ -75,4 +75,47 @@ export function chooseMicrophone(sources: CaptureSource[], savedId: string | nul
 /** True when the picker is worth showing: there is more than one microphone to choose from. */
 export function hasChoice(sources: CaptureSource[]): boolean {
   return sources.length > 1;
+}
+
+/**
+ * Whether smart glasses are connected to the phone right now (SP-7). A Bluetooth microphone is listed by the browser only while it is
+ * connected, so a pair of glasses in the list means they are on and linked. Inside the companion app its own glasses status wins.
+ * `unknown`: the browser hides device names until the microphone has been allowed once, so nothing can be told yet.
+ */
+export type GlassesConnection =
+  | { state: "connected"; name: string; microphoneId: string | null }
+  | { state: "headset"; name: string }
+  | { state: "none" }
+  | { state: "unknown" };
+
+/** What the glasses connection is worked out from: the microphones listed, whether the browser showed their names, and the companion app's status if the page runs inside it. */
+export type GlassesConnectionInput = {
+  sources: CaptureSource[];
+  areNamesShown: boolean;
+  companion: { glasses: "connected" | "disconnected" | "unregistered"; deviceName: string } | null;
+};
+
+/** Works out the glasses connection: glasses first (with the microphone to listen through, none for the companion app's own link), then a headset that is not glasses, then nothing. */
+export function glassesConnection({ sources, areNamesShown, companion }: GlassesConnectionInput): GlassesConnection {
+  if (companion?.glasses === "connected") return { state: "connected", name: companion.deviceName.trim() || KIND_NAMES.glasses, microphoneId: null };
+  const glasses = sources.find((source) => source.kind === "glasses");
+  if (glasses) return { state: "connected", name: glasses.label, microphoneId: glasses.id };
+  const headset = sources.find((source) => source.kind === "headset");
+  if (headset) return { state: "headset", name: headset.label };
+  if (companion) return { state: "none" };
+  return areNamesShown ? { state: "none" } : { state: "unknown" };
+}
+
+/** The status line for the glasses: "Glasses connected · Ray-Ban Meta", "No glasses connected". */
+export function glassesConnectionText(connection: GlassesConnection): string {
+  switch (connection.state) {
+    case "connected":
+      return connection.name === KIND_NAMES.glasses ? "Glasses connected" : `Glasses connected · ${connection.name}`;
+    case "headset":
+      return `No glasses · headset connected (${connection.name})`;
+    case "none":
+      return "No glasses connected";
+    default:
+      return "Glasses not checked yet";
+  }
 }

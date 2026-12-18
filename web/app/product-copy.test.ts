@@ -55,8 +55,8 @@ describe("the product's own copy, outside the org's item words", () => {
 
   test("C2302: the sign-in headline (from the owner's mockup) is 'From service list to signed agreement.' and no longer than 40 characters", () => {
     const content = source("login/_components/content.tsx");
-    const heading = content.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "";
-    const headline = shown(heading.replace(/\{" "\}/g, " ").replace(/<br \/>/g, " ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim());
+    // Since the redesign (SP-37) the page's h1 is AuthSplit's title, given as the `title` prop.
+    const headline = content.match(/\btitle="([^"]*)"/)?.[1] ?? "";
     expect(headline).toBe("From service list to signed agreement.");
     expect(headline.length).toBeLessThanOrEqual(40);
   });

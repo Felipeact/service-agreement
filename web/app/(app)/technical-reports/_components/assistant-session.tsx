@@ -21,6 +21,7 @@ import { conversationPayload } from "./conversation-draft";
 import { STREAM_SAMPLE_RATE, makeChunker, makeResampler, parseStreamMessage, streamUrl } from "./assistant-stream";
 import type { EditorValues } from "./report-editor";
 import { GlassesHelp } from "./glasses-help";
+import { GlassesStatus } from "./glasses-status";
 import { MicrophonePicker } from "./microphone-picker";
 
 const NOTICE_KEY = "sp-assistant-notice";
@@ -966,7 +967,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
         <ScreenHeader title="Session ended" back={{ href: "/technical-reports" }} badge={hasDraft ? <Pill tone="blue">Draft</Pill> : undefined} />
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
           {(hasDraft || keptUnits.length > 0) ? (
-            <div className="flex flex-col gap-2.5 rounded-card border border-hairline bg-surface p-4" aria-label="Draft so far">
+            <div className="flex flex-col gap-2.5 rounded-card bg-surface ring-1 ring-ink/5 p-4" aria-label="Draft so far">
               <div className="flex items-center justify-between gap-2"><p className="font-semibold">{draft.clientName || "No client yet"}</p><Pill tone={saveStatus === "saved" ? "green" : "grey"}>{SAVE_STATUS_TEXT[saveStatus]}</Pill></div>
               {draft.siteAddress && <p className="text-body-md text-ink-2">{draft.siteAddress}</p>}
               {draft.units.map((item, index) => (
@@ -988,7 +989,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
               {draft.recommended && <p className="whitespace-pre-wrap text-body-md"><span className="font-semibold">Recommended: </span>{draft.recommended}</p>}
             </div>
           ) : hasSpoken ? (
-            <div className="flex flex-col gap-1 rounded-card border border-hairline bg-surface p-4">
+            <div className="flex flex-col gap-1 rounded-card bg-surface ring-1 ring-ink/5 p-4">
               <p className="font-semibold">No draft yet, but your words are kept</p>
               <p className="text-body-md text-ink-2">{ASSISTANT_NAME} couldn&apos;t turn them into a draft. Type the report and what you said goes into the description, ready to tidy.</p>
             </div>
@@ -1027,7 +1028,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
       <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-4">
         <div className="flex flex-col items-center gap-3 px-2 pt-4 pb-2 text-center">
           <Orb state="idle" size="md" />
-          <h2 className="text-[22px] font-extrabold tracking-tight">Talk me through the job</h2>
+          <h2 className="text-[22px] font-medium tracking-tight">Talk me through the job</h2>
           <p className="max-w-72 text-body-md text-ink-2">{isHandsFree ? `${ASSISTANT_NAME} asks one question at a time and fills the draft. Phone in your pocket works.` : `${ASSISTANT_NAME} asks one question at a time and fills the draft. The camera turns on so ${ASSISTANT_NAME} can read nameplates and keep photos by itself.`}</p>
           <p className="max-w-72 text-label-sm text-ink-2">Saved as a draft once {ASSISTANT_NAME} has the client&apos;s name. Never finished without you.</p>
         </div>
@@ -1047,7 +1048,8 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
             <div className="flex gap-2"><Button type="button" variant="primary" size="lg" className="flex-1" onClick={handleAcceptNotice}>Continue</Button><Button type="button" size="lg" className="flex-1" onClick={() => goTo("idle")}>Not now</Button></div>
           </div>
         )}
-        <details className="rounded-card border border-hairline bg-surface p-3">
+        <GlassesStatus canHide microphoneInUse={micChoice} onUseGlasses={handleMicChoice} onChecked={() => void listMicrophones(navigator.mediaDevices).then(setMicrophones)} />
+        <details className="rounded-card bg-surface ring-1 ring-ink/5 p-3">
           <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 text-body-md font-semibold">Microphone and glasses{chosenMic && <span className="truncate text-label-sm font-medium text-ink-2">{sourceName(chosenMic)}</span>}</summary>
           <div className="mt-2 flex flex-col gap-3">
             <MicrophonePicker sources={microphones} value={micChoice} onChange={handleMicChoice} onFind={() => void handleFindMicrophones()} isFinding={isFindingMic} />

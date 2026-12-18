@@ -314,7 +314,7 @@ export function NewAgreementDialog({ customers, sites, actions, templates, initi
         onClose={reset}
         onCancel={(event) => (busy || thinking) && event.preventDefault()}
         onClick={(event) => event.target === dialogRef.current && !busy && !thinking && close()}
-        className="m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-panel border border-hairline bg-surface p-0 text-ink shadow-panel backdrop:bg-ink/40 backdrop:backdrop-blur-sm"
+        className="m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-panel bg-surface ring-1 ring-ink/5 p-0 text-ink shadow-panel backdrop:bg-ink/40 backdrop:backdrop-blur-sm"
       >
         <form onSubmit={submit} noValidate inert={thinking} className="flex max-h-[calc(100dvh-1.5rem)] flex-col">
           <header className="flex items-start gap-3 border-b border-hairline px-5 py-4">
@@ -449,7 +449,7 @@ export function NewAgreementDialog({ customers, sites, actions, templates, initi
                   disabled={busy}
                   onClick={() => setMode(option.value)}
                   className={`inline-flex h-11 shrink-0 items-center rounded-control px-3 text-body-md font-semibold whitespace-nowrap transition-colors duration-150 lg:h-9 ${
-                    mode === option.value ? "bg-action-tint text-action-press" : "text-ink-nav hover:bg-board hover:text-ink"
+                    mode === option.value ? "bg-surface text-ink shadow-card ring-1 ring-ink/5" : "text-ink-nav hover:bg-board hover:text-ink"
                   }`}
                 >
                   {option.label}

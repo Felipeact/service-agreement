@@ -1,5 +1,5 @@
--- Technical reports: the confirmation webhook. Run after fixture.sql (npm run test:db report_webhook).
--- Needs migrations 20261212100000 to 20261213110000. Org A has the module (uA owner, uT technician); org B has none (uB owner).
+-- Technical reports: the report webhook. Run after fixture.sql (npm run test:db report_webhook).
+-- Needs migrations 20261212100000 to 20261218100000 (SP-28: finished and emailed events). Org A has the module (uA owner, uT technician); org B has none (uB owner).
 -- pg_net starts a request only after commit, so queued requests stay in net.http_request_queue and responses are faked
 -- by inserting into net._http_response.
 
@@ -76,23 +76,26 @@ begin
   rid := tests.wh_confirmed('w-none');
   perform tests.ok('W2 no address, no delivery', (select count(*) from public.report_webhook_deliveries) = 0, 'a delivery was queued without an address');
 
-  -- W3: with an address, one confirmation queues exactly one delivery.
+  -- W3: with an address, a report finished and then confirmed queues exactly one delivery of each event.
   perform tests.act_as('uA');
   perform public.set_report_webhook('https://hooks.example.com/in', 'v1.sealed-secret');
   v := public.report_webhook_state();
   perform tests.ok('W3 state shows the address and no secret', v ->> 'url' = 'https://hooks.example.com/in' and v::text not like '%sealed%', 'state: ' || v::text);
   reset role;
   rid2 := tests.wh_confirmed('w-one');
-  perform tests.ok('W3 one delivery', (select count(*) from public.report_webhook_deliveries where report_id = rid2) = 1, 'not exactly one delivery');
-  select id into did from public.report_webhook_deliveries where report_id = rid2;
+  perform tests.ok('W3 one confirmed delivery', (select count(*) from public.report_webhook_deliveries where report_id = rid2 and event = 'report.confirmed') = 1, 'not exactly one confirmed delivery');
+  perform tests.ok('W3 one finished delivery', (select count(*) from public.report_webhook_deliveries where report_id = rid2 and event = 'report.finished') = 1, 'not exactly one finished delivery');
+  select id into did from public.report_webhook_deliveries where report_id = rid2 and event = 'report.confirmed';
   perform tests.ok('W3 not for the earlier report', (select count(*) from public.report_webhook_deliveries where report_id = rid) = 0, 'an earlier confirmation was queued');
-  perform tests.expect_error('W3 confirming again changes nothing', format($q$insert into public.report_webhook_deliveries (org_id, report_id) values (%L, %L)$q$, tests.id('orgA'), rid2), '23505');
+  perform tests.expect_error('W3 confirming again changes nothing', format($q$insert into public.report_webhook_deliveries (org_id, report_id, event) values (%L, %L, 'report.confirmed')$q$, tests.id('orgA'), rid2), '23505');
+  perform tests.expect_error('W3 unknown event', format($q$insert into public.report_webhook_deliveries (org_id, report_id, event) values (%L, %L, 'report.deleted')$q$, tests.id('orgA'), rid2), '23514');
 
   -- W4: the dispatcher hands it to n8n, signed, once.
   perform private.dispatch_report_webhooks();
   perform private.dispatch_report_webhooks();
-  perform tests.ok('W4 one request', (select count(*) from net.http_request_queue where url = 'https://n8n.test/webhook/events') = 1, 'not exactly one request');
-  select * into q from net.http_request_queue where url = 'https://n8n.test/webhook/events';
+  perform tests.ok('W4 one request each', (select count(*) from net.http_request_queue where url = 'https://n8n.test/webhook/events') = 2
+    and (select count(*) from net.http_request_queue where url = 'https://n8n.test/webhook/events' and (convert_from(body, 'UTF8')::jsonb ->> 'deliveryId')::uuid = did) = 1, 'not exactly one request per delivery');
+  select * into q from net.http_request_queue where url = 'https://n8n.test/webhook/events' and (convert_from(body, 'UTF8')::jsonb ->> 'deliveryId')::uuid = did;
   perform tests.ok('W4 envelope', (convert_from(q.body, 'UTF8')::jsonb ->> 'type') = 'report.confirmed' and (convert_from(q.body, 'UTF8')::jsonb ->> 'deliveryId')::uuid = did, 'envelope wrong');
   perform tests.ok('W4 signed', q.headers ->> 'X-SA-Signature' = 'sha256=' || encode(extensions.hmac((q.headers ->> 'X-SA-Timestamp') || '.' || convert_from(q.body, 'UTF8'), 'shared-secret-for-tests', 'sha256'), 'hex'), 'signature wrong');
   perform tests.ok('W4 sending', (select status from public.report_webhook_deliveries where id = did) = 'sending', 'not sending');
@@ -106,7 +109,8 @@ begin
   perform tests.expect_error('W5 unknown delivery', $q$select tests.wh_claim(gen_random_uuid())$q$, 'P0002');
   v := tests.wh_claim(did);
   perform tests.ok('W5 send', v ->> 'state' = 'send' and v ->> 'url' = 'https://hooks.example.com/in' and v ->> 'secretSealed' = 'v1.sealed-secret'
-    and (v -> 'report' ->> 'number')::int = 2 and v -> 'report' ->> 'status' = 'confirmed', 'claim: ' || v::text);
+    and v ->> 'event' = 'report.confirmed' and v ->> 'occurredAt' is not null
+    and (v -> 'report' ->> 'number')::int = 2 and v -> 'report' ->> 'status' = 'confirmed' and v -> 'report' ->> 'finishedAt' is not null, 'claim: ' || v::text);
   perform tests.ok('W5 identifiers only', v::text not like '%Tidewater%' and v::text not like '%Dana%' and v::text not like '%dana@%' and v::text not like '%filters%', 'personal data in the claim');
   reset role;
   perform tests.act_as('uT');
@@ -126,14 +130,14 @@ begin
   perform tests.expect_error('W6 bad result', format($q$select tests.wh_complete(%L, '{}')$q$, did), '22023');
 
   rid := tests.wh_confirmed('w-two');
-  select id into did from public.report_webhook_deliveries where report_id = rid;
+  select id into did from public.report_webhook_deliveries where report_id = rid and event = 'report.confirmed';
   v := tests.wh_complete(did, '{"ok": true, "httpStatus": 204}');
   perform tests.ok('W6 success is final', v ->> 'outcome' = 'delivered' and (select finished_at is not null and http_status = 204 from public.report_webhook_deliveries where id = did), 'not delivered');
   perform tests.ok('W6 delivered is not sent again', tests.wh_claim(did) ->> 'state' = 'done', 'claimed again');
 
   -- W7: the hand-off to n8n backs off and gives up after 8 tries.
   rid := tests.wh_confirmed('w-three');
-  select id into did from public.report_webhook_deliveries where report_id = rid;
+  select id into did from public.report_webhook_deliveries where report_id = rid and event = 'report.confirmed';
   perform private.dispatch_report_webhooks();
   insert into net._http_response (id, status_code) values ((select request_id from public.report_webhook_deliveries where id = did), 502);
   perform private.dispatch_report_webhooks();
@@ -144,7 +148,7 @@ begin
 
   -- W8: an address removed before the send is reported, and nothing is queued for later confirmations.
   rid := tests.wh_confirmed('w-four');
-  select id into did from public.report_webhook_deliveries where report_id = rid;
+  select id into did from public.report_webhook_deliveries where report_id = rid and event = 'report.confirmed';
   perform tests.act_as('uA');
   perform public.clear_report_webhook();
   perform tests.ok('W8 state has no address', public.report_webhook_state() ->> 'url' is null, 'address still shown');
@@ -156,13 +160,51 @@ begin
 
   -- W9: the history is for owner and admin of the company only, and nobody reads the tables directly.
   perform tests.act_as('uA');
-  perform tests.ok('W9 owner sees history', jsonb_array_length(public.report_webhook_state() -> 'deliveries') = 4, 'history: ' || (public.report_webhook_state() -> 'deliveries')::text);
+  -- Four reports finished and confirmed while the address was set: a finished and a confirmed message each.
+  perform tests.ok('W9 owner sees history', jsonb_array_length(public.report_webhook_state() -> 'deliveries') = 8, 'history: ' || (public.report_webhook_state() -> 'deliveries')::text);
+  perform tests.ok('W9 history names the event', (select bool_and(e ->> 'event' in ('report.finished', 'report.confirmed')) from jsonb_array_elements(public.report_webhook_state() -> 'deliveries') e), 'no event in the history');
   perform tests.expect_error('W9 no direct read', 'select * from public.report_webhook_deliveries', '42501');
   perform tests.expect_error('W9 no secret read', 'select secret_sealed from public.report_webhooks', '42501');
   reset role;
   perform tests.act_as('uB');
   perform tests.expect_error('W9 other org', 'select public.report_webhook_state()', '42501');
   reset role;
+
+  -- W10 (SP-28): finishing a report queues report.finished; the office's email queues report.emailed once.
+  perform tests.act_as('uA');
+  perform public.set_report_webhook('https://hooks.example.com/in', 'v1.sealed-secret');
+  reset role;
+  perform tests.act_as('uT');
+  rid := public.save_technical_report(null, jsonb_build_object('kind', 'diagnostic', 'workDate', '2026-12-18', 'clientName', 'Harbour Inn',
+    'clientEmail', 'ops@harbour.example', 'summary', 'Serviced.', 'description', 'Cleaned coils.', 'authorName', 'Marcus Lee', 'units', '[]'::jsonb));
+  reset role;
+  perform tests.act_as('uA');
+  perform tests.expect_error('W10 a draft is not emailed', format('select public.log_report_emailed(%L)', rid), '55000');
+  reset role;
+  perform tests.ok('W10 a draft queues nothing', (select count(*) from public.report_webhook_deliveries where report_id = rid) = 0, 'a draft was queued');
+  perform tests.act_as('uT');
+  perform public.send_report(rid, 'none');
+  reset role;
+  perform tests.ok('W10 finished queues report.finished only', (select array_agg(event) from public.report_webhook_deliveries where report_id = rid) = array['report.finished'], 'wrong deliveries');
+  perform tests.act_as('uT');
+  perform tests.expect_error('W10 a technician does not log an email', format('select public.log_report_emailed(%L)', rid), '42501');
+  reset role;
+  perform tests.act_as('uB');
+  perform tests.expect_error('W10 another company does not log an email', format('select public.log_report_emailed(%L)', rid), 'P0002');
+  reset role;
+  perform tests.act_as_anon();
+  perform tests.expect_error('W10 anon does not log an email', format('select public.log_report_emailed(%L)', rid), '42501');
+  reset role;
+  perform tests.act_as('uA');
+  perform public.log_report_emailed(rid);
+  perform public.log_report_emailed(rid);
+  reset role;
+  perform tests.ok('W10 emailed twice, one report.emailed', (select count(*) from public.report_webhook_deliveries where report_id = rid and event = 'report.emailed') = 1, 'not exactly one emailed delivery');
+  perform tests.ok('W10 both emails in the audit trail', (select count(*) from public.technical_report_events where report_id = rid and kind = 'emailed') = 2, 'emails not audited');
+  select id into did from public.report_webhook_deliveries where report_id = rid and event = 'report.emailed';
+  v := tests.wh_claim(did);
+  perform tests.ok('W10 claim names the event', v ->> 'event' = 'report.emailed' and v -> 'report' ->> 'status' = 'sent' and v -> 'report' ->> 'finishedAt' is not null
+    and v::text not like '%Harbour%' and v::text not like '%ops@%', 'claim: ' || v::text);
 end $$;
 
 reset role;

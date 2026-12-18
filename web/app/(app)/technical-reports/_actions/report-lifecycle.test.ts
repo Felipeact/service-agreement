@@ -7,7 +7,8 @@ const sendReport = vi.fn();
 const createReportVersion = vi.fn();
 const reportPdf = vi.fn();
 const sendEmail = vi.fn();
-vi.mock("@/composition", () => ({ getContainer: async () => ({ currentMember, reportModules, sendReport, createReportVersion, getReport, reportPdf, sendEmail }) }));
+const logReportEmailed = vi.fn();
+vi.mock("@/composition", () => ({ getContainer: async () => ({ currentMember, reportModules, sendReport, createReportVersion, getReport, reportPdf, sendEmail, logReportEmailed }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 const { sendReportAction, emailReportAction, createVersionAction } = await import("./report-lifecycle");
 
@@ -76,6 +77,7 @@ describe("sendReportAction (SP-16: a technician finishes, only the office emails
     expect(email.to).toEqual(["dana@tidewater.example", "ops@tidewater.example"]);
     expect(email.replyTo).toBe("marcus.lee@example.test");
     expect(email.attachments).toEqual([{ filename: "TR-0007-v1.pdf", contentBase64: "JVBERg==" }]);
+    expect(logReportEmailed).toHaveBeenCalledWith(ID);
   });
 
   test("the report stays finished when the PDF or the email fails, and says so", async () => {
@@ -85,6 +87,7 @@ describe("sendReportAction (SP-16: a technician finishes, only the office emails
     expect(await sendReportAction(ID, to)).toMatchObject({ success: true, message: expect.stringContaining("PDF could not be made") });
     sendEmail.mockResolvedValueOnce({ ok: false, code: "unavailable" });
     expect(await sendReportAction(ID, to)).toMatchObject({ success: true, message: expect.stringContaining("email could not be delivered") });
+    expect(logReportEmailed).not.toHaveBeenCalled();
   });
 
   test("says what the database found missing, and that a finished report is locked", async () => {
@@ -107,8 +110,15 @@ describe("emailReportAction (office only)", () => {
     currentMember.mockResolvedValue(member("owner"));
     expect(await emailReportAction(ID, { recipients: "boss@tidewater.example" })).toEqual({ success: true, id: ID, message: "Emailed, with the PDF attached." });
     expect(sendEmail.mock.calls[0]![0].to).toEqual(["boss@tidewater.example"]);
+    expect(logReportEmailed).toHaveBeenCalledWith(ID);
     getReport.mockResolvedValue(ready);
     expect((await emailReportAction(ID, { recipients: "boss@tidewater.example" })).success).toBe(false);
+  });
+
+  test("SP-28: the email still counts as sent when it cannot be recorded for the webhook", async () => {
+    currentMember.mockResolvedValue(member("admin"));
+    logReportEmailed.mockResolvedValueOnce(false);
+    expect(await emailReportAction(ID, { recipients: "boss@tidewater.example" })).toEqual({ success: true, id: ID, message: "Emailed, with the PDF attached." });
   });
 
   test("a technician can never email a client, even their own report", async () => {

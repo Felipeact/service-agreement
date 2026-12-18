@@ -18,7 +18,7 @@ export function Content() {
         <div className="flex flex-col gap-14">
           {groups.map((group) => (
             <div key={group.title} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] lg:gap-16">
-              <h2 className="text-[26px] leading-tight font-extrabold tracking-[-0.035em] lg:sticky lg:top-24 lg:self-start">{group.title}</h2>
+              <h2 className="text-[26px] leading-tight font-medium tracking-[-0.035em] lg:sticky lg:top-24 lg:self-start">{group.title}</h2>
               <FaqList items={group.items} />
             </div>
           ))}

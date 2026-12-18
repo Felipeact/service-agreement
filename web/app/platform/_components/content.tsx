@@ -6,7 +6,7 @@ import { FIELD_REPORTS, PLATFORM_CAPABILITIES, type PlatformCapability } from "@
 import { ActionLink, Band, ClosingBand, Heading, PageOpening, SitePage } from "@/components/site/sheet/blocks";
 import { DrawnTick, Drift, StaggerItem, StaggerList } from "@/components/site/sheet/effects";
 import { FaqList } from "@/components/site/sheet/faq";
-import { DrawnRule, Settle } from "@/components/site/sheet/motion";
+import { Settle } from "@/components/site/sheet/motion";
 
 /** What Ask AI and the connections do, as built (CONTEXT.md, Ask AI, MCP server, Public REST API). */
 export const CONNECTIONS = [
@@ -117,12 +117,12 @@ export function Content() {
       ))}
       <Band id="ask-ai" tone="night" label="Ask AI and connections">
         <Heading title="Ask AI and the tools around it" text="The assistant in the app, and the connections that carry your agreements into your own tools." onNight />
-        <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2">
           {CONNECTIONS.map((item, index) => (
-            <li key={item.name} className="relative flex flex-col gap-2 pt-4">
-              <DrawnRule className="bg-action-glow" delay={(index % 2) * 0.12} />
-              <h3 className="text-[18px] font-bold tracking-[-0.02em]">{item.name}</h3>
-              <p className="text-[15px] leading-relaxed text-night-ink">{item.text}</p>
+            <li key={item.name} className="flex flex-col gap-2 rounded-[1.5rem] bg-deep-raised p-6 ring-1 ring-white/10 lg:p-8">
+              <span className="eyebrow text-deep-ink">{String(index + 1).padStart(2, "0")}</span>
+              <h3 className="text-[20px] font-medium tracking-[-0.02em]">{item.name}</h3>
+              <p className="text-[15px] leading-relaxed text-deep-ink">{item.text}</p>
             </li>
           ))}
         </ul>

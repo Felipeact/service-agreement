@@ -169,7 +169,7 @@ export function AskAi({ actions }: { actions: AskAiActions }) {
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
         aria-controls="ask-ai-panel"
-        className="mr-1 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-3.5 text-label-sm font-semibold text-violet-700 transition-colors hover:bg-violet-100 lg:min-h-9"
+        className="mr-1 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[linear-gradient(115deg,var(--color-radiant-1),var(--color-radiant-2)_60%,var(--color-radiant-3))] px-3.5 text-label-sm font-semibold text-ink shadow-card ring-1 ring-ink/10 ring-inset transition-[filter] hover:saturate-150 lg:min-h-9"
       >
         <SparklesIcon aria-hidden="true" className="size-3.5" />
         <span className="max-sm:sr-only">Ask AI</span>

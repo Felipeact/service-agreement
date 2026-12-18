@@ -361,6 +361,7 @@ export async function getContainer() {
     isReportArchived: supabaseTechnicalReportShelf(supabase).isArchived,
     createReportVersion: supabaseTechnicalReportLifecycle(supabase).createVersion,
     logReportExport: supabaseTechnicalReportLifecycle(supabase).logExport,
+    logReportEmailed: supabaseTechnicalReportLifecycle(supabase).logEmailed,
     createReportLink: supabaseTechnicalReportLifecycle(supabase).createLink,
     listMembers: memberRoster.members,
     listInvitations: memberRoster.invitations,

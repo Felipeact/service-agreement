@@ -133,7 +133,7 @@ export function SettingsFields({ values, state, pending, readOnly, action, onSub
         )}
       </nav>
 
-      <div className="flex flex-col rounded-panel border border-hairline bg-surface shadow-card">
+      <div className="flex flex-col rounded-panel bg-surface ring-1 ring-ink/5 shadow-card">
       <div className="flex flex-col gap-5 p-5 sm:p-6">
         <Card shown={active === "company"} id="company" title="Company" text="Your legal details and the colour customers see on their agreements.">
           <LogoField key={values.logoPath ?? ""} storedPath={values.logoPath ?? ""} readOnly={readOnly} prepare={prepareLogo} onUploadingChange={setUploading} serverError={errors.logoPath} />

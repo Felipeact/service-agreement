@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CallbackFailure, ReportFailure, ReportWebhookCallbacks, ReportWebhookState, ReportWebhookStore, WebhookClaim, WebhookDelivery, WebhookDeliveryOutcome } from "@/application/ports";
 import { isRecord } from "@/domain/guards";
+import { webhookEventOf } from "@/domain/technical-reports/webhook";
 
 const FAILURES: Record<string, CallbackFailure> = { "42501": "unauthorized", "22023": "malformed", P0002: "not_found" };
 const OUTCOMES: WebhookDeliveryOutcome[] = ["queued", "delivered", "failed"];
@@ -12,7 +13,7 @@ const outcome = (value: unknown): WebhookDeliveryOutcome => (OUTCOMES.includes(v
 function toDelivery(raw: unknown): WebhookDelivery | null {
   if (!isRecord(raw) || typeof raw.id !== "string" || typeof raw.reportId !== "string") return null;
   return {
-    id: raw.id, reportId: raw.reportId, number: number(raw.number) ?? 0, version: number(raw.version) ?? 1, outcome: outcome(raw.outcome),
+    id: raw.id, reportId: raw.reportId, event: webhookEventOf(raw.event), number: number(raw.number) ?? 0, version: number(raw.version) ?? 1, outcome: outcome(raw.outcome),
     attempts: number(raw.attempts) ?? 0, httpStatus: number(raw.httpStatus), error: text(raw.error), createdAt: text(raw.createdAt) ?? "", finishedAt: text(raw.finishedAt),
   };
 }
@@ -56,7 +57,9 @@ function toClaim(raw: unknown): WebhookClaim | null {
   if (raw.state !== "send" || !report || typeof raw.url !== "string" || typeof raw.secretSealed !== "string" || typeof raw.deliveryId !== "string" || typeof report.id !== "string") return null;
   return {
     state: "send", deliveryId: raw.deliveryId, url: raw.url, secretSealed: raw.secretSealed, attempt: number(raw.attempt) ?? 1,
-    report: { id: report.id, number: number(report.number) ?? 0, version: number(report.version) ?? 1, status: text(report.status) ?? "confirmed", confirmedAt: text(report.confirmedAt) },
+    // Before migration 20261218100000 the claim had no event: every delivery then was a confirmation.
+    event: webhookEventOf(raw.event), occurredAt: text(raw.occurredAt) ?? text(report.confirmedAt) ?? "",
+    report: { id: report.id, number: number(report.number) ?? 0, version: number(report.version) ?? 1, status: text(report.status) ?? "sent", finishedAt: text(report.finishedAt), confirmedAt: text(report.confirmedAt) },
   };
 }
 

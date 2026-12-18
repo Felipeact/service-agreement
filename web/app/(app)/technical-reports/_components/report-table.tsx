@@ -32,13 +32,13 @@ export function ReportTable({ reports, canExport }: { reports: ReportSummary[]; 
       {canExport && picked.length > 0 && (
         <div role="region" aria-label="Selected reports" className="sticky top-16 z-10 flex flex-wrap items-center gap-2 rounded-card border border-action/30 bg-action-tint p-2 pl-4 shadow-card lg:top-3">
           <p className="mr-auto text-body-md font-semibold text-action-press">{picked.length} selected{isFull ? ` (most at once: ${BULK_PDF_MAX})` : ""}</p>
-          <a href={`/technical-reports/pdfs?ids=${picked.join(",")}`} download className="inline-flex min-h-11 items-center gap-2 rounded-control bg-action px-4 text-body-md font-semibold text-white hover:bg-action-hover lg:min-h-9">
+          <a href={`/technical-reports/pdfs?ids=${picked.join(",")}`} download className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 text-body-md font-semibold text-white hover:bg-ink/85 lg:min-h-9">
             <FileText aria-hidden="true" className="size-4" />Download {picked.length === 1 ? "PDF" : `${picked.length} PDFs`}
           </a>
           <button type="button" onClick={() => setPicked([])} className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-3 text-body-md font-semibold text-ink-nav hover:bg-surface lg:min-h-9"><X aria-hidden="true" className="size-4" />Clear</button>
         </div>
       )}
-      <div className="overflow-hidden rounded-card border border-hairline bg-surface">
+      <div className="overflow-hidden rounded-card bg-surface ring-1 ring-ink/5">
         <table className="w-full text-left text-body-md">
           <caption className="sr-only">Reports, newest work first</caption>
           <thead className="max-md:sr-only">

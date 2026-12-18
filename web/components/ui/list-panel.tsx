@@ -9,10 +9,10 @@ import type { ReactNode } from "react";
  */
 export function ListPanel({ columns, headings, children, footer, joined = false }: { columns: string; headings: ReactNode[]; children: ReactNode; /** A line under the rows, e.g. "Showing 6 of 6 agreements". */ footer?: ReactNode; /** The panel sits right under a toolbar that is its top: no top corners or top edge of its own. */ joined?: boolean }) {
   return (
-    <div className={`overflow-hidden rounded-panel border border-hairline bg-surface shadow-card ${joined ? "rounded-t-none border-t-0" : ""}`}>
+    <div className={`overflow-hidden rounded-panel bg-surface shadow-card ring-1 ring-ink/5 ${joined ? "rounded-t-none" : ""}`}>
       <div
         aria-hidden="true"
-        className={`hidden h-10 items-center border-b border-hairline bg-ground/70 px-5 text-label-sm font-semibold text-ink-2 md:grid md:gap-x-4 ${columns}`}
+        className={`eyebrow hidden h-10 items-center border-b border-hairline bg-ground/70 px-5 text-ink-2 md:grid md:gap-x-4 ${columns}`}
       >
         {headings.map((heading, index) => (
           <span key={index}>{heading}</span>
@@ -53,8 +53,8 @@ export function FilterChips({ label, chips }: { label: string; chips: Chip[] }) 
           key={chip.label}
           href={chip.href}
           aria-current={chip.active ? "true" : undefined}
-          className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-control px-3 text-body-md font-semibold whitespace-nowrap transition-colors duration-150 lg:h-9 ${
-            chip.active ? "bg-action-tint text-action-press" : "text-ink-nav hover:bg-board hover:text-ink"
+          className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-3.5 text-body-md font-semibold whitespace-nowrap transition-colors duration-150 lg:h-9 ${
+            chip.active ? "bg-surface text-ink shadow-card ring-1 ring-ink/5" : "text-ink-nav hover:bg-surface/70 hover:text-ink"
           }`}
         >
           {chip.dotClass && <span aria-hidden="true" className={`size-2 rounded-full ${chip.dotClass}`} />}

@@ -6,8 +6,8 @@ export function ReviewLoading() {
         <p role="status" className="text-body-md text-ink-2">
           Loading…
         </p>
-        <div aria-hidden className="h-24 rounded-panel border border-hairline bg-surface shadow-card" />
-        <div aria-hidden className="h-48 rounded-panel border border-hairline bg-surface shadow-card" />
+        <div aria-hidden className="h-24 rounded-panel bg-surface ring-1 ring-ink/5 shadow-card" />
+        <div aria-hidden className="h-48 rounded-panel bg-surface ring-1 ring-ink/5 shadow-card" />
       </div>
     </div>
   );

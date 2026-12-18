@@ -154,7 +154,7 @@ export function PipelineView({ cards, title = "Sales Pipeline", canCreate = fals
             <h2 id="board-title" className="sr-only">
               Deal pipeline
             </h2>
-            <div className="flex flex-wrap items-end gap-x-2.5 gap-y-3 rounded-panel border border-hairline bg-surface p-3 shadow-card">
+            <div className="flex flex-wrap items-end gap-x-2.5 gap-y-3 rounded-panel bg-surface ring-1 ring-ink/5 p-3 shadow-card">
               <label className="relative block w-full sm:w-60">
                 <span className="sr-only">Search deal name or company</span>
                 <SearchIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-ink-2" />
