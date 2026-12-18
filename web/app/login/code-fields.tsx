@@ -1,9 +1,7 @@
 "use client";
 
-import * as motion from "motion/react-client";
 import type { FormEvent } from "react";
 import type { UseFormRegister } from "react-hook-form";
-import { TAP } from "@/components/motion/variants";
 import type { CodeState } from "./state";
 
 const CODE_NOTICES: Record<Exclude<CodeState["status"], "idle">, string> = {
@@ -33,27 +31,31 @@ export function CodeFields({ email, state, pending, action, onSubmit, register, 
   const notice = state.status === "idle" ? undefined : CODE_NOTICES[state.status];
   return (
     <>
-    <form action={action} onSubmit={onSubmit} noValidate className="mt-4 space-y-3" data-purpose="sign-in-code-form">
-      <input type="hidden" name="email" value={email} />
-      <div>
-        <label className="block text-[13px] font-semibold text-slate-800 mb-1.5" htmlFor="sign-in-code">Or type the code from the email</label>
-        <p className="text-[12px] text-slate-600 mb-2" id="sign-in-code-help">Use this if the link opens in another browser or app.</p>
-        <input autoComplete="one-time-code" inputMode="numeric" className="w-full h-11 px-3.5 bg-white border border-slate-300 rounded-xl text-base tracking-[0.3em] text-slate-900 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-600/25 focus:border-blue-600 transition shadow-xs font-medium" id="sign-in-code" {...(register ? register("code") : { name: "code" })} aria-describedby="sign-in-code-help" aria-invalid={notice ? true : undefined} placeholder="123456" type="text" maxLength={14} />
-      </div>
-      {notice && (
-        <p className="text-[13px] text-amber-900 bg-amber-50/90 border border-amber-200/90 rounded-xl p-3" role="alert" data-purpose="code-alert">{notice}</p>
-      )}
-      <motion.button disabled={pending} className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-semibold hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 transition-all duration-150" type="submit" whileTap={TAP}>
-        {pending ? "Signing in..." : "Sign in with code"}
-      </motion.button>
-    </form>
-    {chooseAnotherEmail && (
-      <form action={chooseAnotherEmail} className="mt-2 text-center" data-purpose="choose-another-email">
-        <button className="min-h-11 px-3 text-[13px] font-medium text-slate-600 underline hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600" type="submit">
-          Not {email}? Use a different email
+      <form action={action} onSubmit={onSubmit} noValidate data-purpose="sign-in-code-form" style={{ display: "grid", gap: "12px" }}>
+        <input type="hidden" name="email" value={email} />
+        <label className="f" htmlFor="sign-in-code">
+          Or type the code from the email
+          <input className="in" id="sign-in-code" type="text" autoComplete="one-time-code" inputMode="numeric" maxLength={14} placeholder="123456" style={{ letterSpacing: ".3em" }} {...(register ? register("code") : { name: "code" })} aria-describedby="sign-in-code-help" aria-invalid={notice ? true : undefined} />
+        </label>
+        <p className="muted" id="sign-in-code-help" style={{ margin: 0, fontSize: "14px" }}>
+          Use this if the link opens in another browser or app.
+        </p>
+        {notice && (
+          <p role="alert" data-purpose="code-alert" style={{ margin: 0, padding: "12px 14px", borderRadius: "14px", background: "var(--warnbg)", color: "var(--warn)", fontSize: "14px" }}>
+            {notice}
+          </p>
+        )}
+        <button className="btn glass" type="submit" disabled={pending}>
+          {pending ? "Signing in..." : "Sign in with code"}
         </button>
       </form>
-    )}
+      {chooseAnotherEmail && (
+        <form action={chooseAnotherEmail} data-purpose="choose-another-email" style={{ textAlign: "center" }}>
+          <button type="submit" style={{ background: "none", border: 0, cursor: "pointer", minHeight: "44px", fontSize: "14px", color: "var(--ink2)", textDecoration: "underline" }}>
+            Not {email}? Use a different email
+          </button>
+        </form>
+      )}
     </>
   );
 }

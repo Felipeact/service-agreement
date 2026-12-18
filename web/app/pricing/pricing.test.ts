@@ -13,7 +13,7 @@ const textOf = (html: string) => decode(html.replace(/<[^>]+>/g, " ")).replace(/
 const renderPage = () => renderToStaticMarkup(createElement(PricingContent));
 
 /**
- * The plan cards and the comparison table are drawn from PLANS (components/site/plan-cards.tsx), the catalog the checkout, the
+ * The plan cards and the comparison table are drawn from PLANS (components/redesign/plans.tsx), the catalog the checkout, the
  * plan limits and the in-app Billing page read. The mockup's own plan names (Pro, Max) and limits were retired 2026-11-23.
  */
 
@@ -70,23 +70,23 @@ describe("seats are charged beyond the included ones (register-seats)", () => {
 describe("the monthly/annual switch", () => {
   const annual = () => renderToStaticMarkup(createElement(PricingContent, { interval: "year" }));
 
-  test("the switch is two links; monthly is current by default and the buttons say Get started", () => {
+  test("the switch is the mockup's two buttons; monthly is pressed by default and each plan says Start with its name", () => {
     const html = renderPage();
-    expect(html).toContain('href="/pricing?billing=annual"');
-    expect(html).toContain('href="/pricing"');
-    expect(textOf(html)).toContain("Get started");
+    expect(html).toMatch(/<button type="button" aria-pressed="true">Monthly<\/button>/);
+    expect(html).toMatch(/<button type="button" aria-pressed="false">Annual, save 20%<\/button>/);
+    for (const plan of PLANS) expect(textOf(html)).toContain(`Start with ${plan.name}`);
     expect(textOf(html)).not.toMatch(/free trial|start free/i);
   });
 
-  test("annual quotes a twelfth of the yearly price, the yearly total and the saving, and carries the interval into /register", () => {
+  test("annual quotes a twelfth of the yearly price and the yearly total, and carries the interval into /register", () => {
     const html = annual();
     const text = textOf(html);
     for (const [plan, perMonth, yearly] of [["starter", "$63", "$758"], ["team", "$119", "$1,430"]] as const) {
       expect(text).toContain(perMonth);
-      expect(text).toContain(`Billed ${yearly} CAD yearly, save 20%`);
+      expect(text).toContain(`billed ${yearly} yearly`);
       expect(html).toContain(`href="/register?plan=${plan}&amp;billing=annual"`);
     }
-    expect(html).toMatch(/aria-current="page"[^>]*>(<span[^>]*><\/span>)?<span class="relative">Annual/);
+    expect(html).toMatch(/<button type="button" aria-pressed="true">Annual, save 20%<\/button>/);
   });
 });
 
@@ -107,7 +107,7 @@ describe("the landing page pricing section", () => {
     const html = await home("year");
     expect(textOf(html)).toContain("$63");
     expect(textOf(html)).toContain("$119");
-    expect(textOf(html)).toContain("Billed $1,430 CAD yearly, save 20%");
+    expect(textOf(html)).toContain("billed $1,430 yearly");
     expect(html).toContain('href="/register?plan=team&amp;billing=annual"');
   });
 
