@@ -133,7 +133,7 @@ describe("sites list view", () => {
   });
 
   test("C1372: a null address leaves out the address line, so only the asset count is secondary text", () => {
-    const secondary = (out: string) => out.match(/text-\[12px\] text-ink-2/g)?.length ?? 0;
+    const secondary = (out: string) => out.match(/text-label-sm text-ink-2/g)?.length ?? 0;
     const rowOnly = (out: string) => out.slice(out.search(/<ul class="[^"]*divide-y/));
     expect(secondary(rowOnly(html([row()])))).toBe(2);
     expect(secondary(rowOnly(html([row({ address: null })])))).toBe(1);

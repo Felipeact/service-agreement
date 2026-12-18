@@ -23,7 +23,8 @@ let fetchMock: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
   stubLayout();
-  fetchMock = vi.fn(async () => new Response(new Blob(["%PDF-1.4"], { type: "application/pdf" }), { headers: { "Content-Type": "application/pdf" } }));
+  // A byte body, not a jsdom Blob: Node's Response cannot read a jsdom Blob (object.stream is not a function), which made every preview read as unavailable.
+  fetchMock = vi.fn(async () => new Response(new TextEncoder().encode("%PDF-1.4"), { headers: { "Content-Type": "application/pdf" } }));
   vi.stubGlobal("fetch", fetchMock);
   URL.createObjectURL = vi.fn(() => "blob:preview");
   URL.revokeObjectURL = vi.fn();
