@@ -108,3 +108,41 @@ export function keepScreenOn(target: { wakeLock?: WakeLockLike } | undefined, pa
     },
   };
 }
+
+/**
+ * The microphones the browser can see, and whether it showed their names. Without names (the microphone not allowed yet) a pair of
+ * glasses cannot be told from the phone's own microphone, so the glasses status says "not checked yet" instead of "no glasses".
+ */
+export async function scanMicrophones(devices: Pick<MediaDevices, "enumerateDevices"> | undefined): Promise<{ sources: CaptureSource[]; areNamesShown: boolean }> {
+  if (!devices?.enumerateDevices) return { sources: [], areNamesShown: false };
+  try {
+    const inputs = (await devices.enumerateDevices()).filter((device) => device.kind === "audioinput");
+    return {
+      sources: captureSources(inputs.map((device) => ({ id: device.deviceId, label: device.label }))),
+      areNamesShown: inputs.some((device) => device.label.trim() !== ""),
+    };
+  } catch {
+    return { sources: [], areNamesShown: false };
+  }
+}
+
+const PROMPT_KEY = "sp-glasses-prompt";
+
+/** True when the technician said on this device that they don't use glasses, so the connect prompt stays folded. */
+export function isGlassesPromptHidden(storage: Pick<globalThis.Storage, "getItem">): boolean {
+  try {
+    return storage.getItem(PROMPT_KEY) === "hidden";
+  } catch {
+    return false;
+  }
+}
+
+/** Remembers on this device whether to fold the glasses connect prompt. */
+export function setGlassesPromptHidden(storage: Pick<globalThis.Storage, "setItem" | "removeItem">, isHidden: boolean): void {
+  try {
+    if (isHidden) storage.setItem(PROMPT_KEY, "hidden");
+    else storage.removeItem(PROMPT_KEY);
+  } catch {
+    // No room: the prompt simply shows again next time.
+  }
+}
