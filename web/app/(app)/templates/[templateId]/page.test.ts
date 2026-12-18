@@ -73,7 +73,7 @@ describe("/templates/[templateId]", () => {
     currentMember.mockResolvedValue(member(role));
     const node = (await EditTemplateForRequest({ templateId: OWN })) as ReactElement;
     const html = renderToStaticMarkup(node);
-    expect(html).toContain("Edit template");
+    expect(html).toContain("<span>Quarterly HVAC</span>");
     expect(html).toContain("Saving writes version 5.");
     // The Word-style editor loads in the browser; the page hands it the template opened as a page.
     const props = JSON.stringify(node, (_key, value) => (typeof value === "function" ? undefined : value));

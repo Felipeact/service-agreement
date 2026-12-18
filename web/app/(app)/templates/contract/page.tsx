@@ -18,14 +18,15 @@ export const metadata: Metadata = { title: "Contract wording" };
 export default async function ContractWordingPage() {
   const { wording, env } = await loadContractWording();
   return (
-    <div className="flex flex-col gap-4">
+    <>
       <PageHeader
+        crumbs={<><a href="/templates">Templates</a><span>/</span><span>Contract wording</span></>}
         title="Contract wording"
         subtitle={wording.own ? "Saving writes a new version. Contracts already made keep the wording they were made with." : "This is the standard wording. Saving makes it your own; contracts already made keep theirs."}
       />
       <LogoActionsProvider actions={{ current: currentLogoPath, save: saveLogoPath, prepare: prepareLogoUpload }}>
       <ContractWordingEditor initial={contractRichFormFromBody(wording.body)} save={saveContractWordingAction} importAction={importContractWordingAction} env={env} />
       </LogoActionsProvider>
-    </div>
+    </>
   );
 }

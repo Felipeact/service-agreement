@@ -294,20 +294,31 @@ const named = <T, R>(part: Part<T[]>, to: (row: T) => R): Part<R[]> => (part ===
 export function ReportsView({ range, notice, empty, headline, funnel, aging, losses, renewals, revenueByCustomer, revenueByType }: ReportsViewProps) {
   const money = headline !== null;
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Reports" subtitle={`${range.from} to ${range.to}`} />
-      <form method="get" action="/reports" className="flex flex-col gap-3 box p-4 shadow-card sm:flex-row sm:items-end">
-        <TextInput id="rep-from" name="from" type="date" label="From" defaultValue={range.from} required className="sm:w-44" />
-        <TextInput id="rep-to" name="to" type="date" label="To" defaultValue={range.to} required className="sm:w-44" />
-        <Button type="submit" variant="primary">
-          Apply range
-        </Button>
-        <LinkButton href="/reports" variant="secondary">
-          Last 12 months
-        </LinkButton>
-      </form>
+    <>
+      <PageHeader
+        title="Reports"
+        subtitle={`${range.from} to ${range.to}`}
+        action={
+          <form method="get" action="/reports" className="flex flex-wrap items-center gap-2">
+            <label className="block">
+              <span className="sr-only">From</span>
+              <input id="rep-from" name="from" type="date" className="in" defaultValue={range.from} required />
+            </label>
+            <label className="block">
+              <span className="sr-only">To</span>
+              <input id="rep-to" name="to" type="date" className="in" defaultValue={range.to} required />
+            </label>
+            <button type="submit" className="btn dark sm">
+              Apply range
+            </button>
+            <Link href="/reports" className="btn white sm">
+              Last 12 months
+            </Link>
+          </form>
+        }
+      />
       {notice && (
-        <p role="status" className="rounded-control bg-action-tint px-3 py-2.5 text-body-md text-ink">
+        <p role="status" className="box in-box m-0 text-[14px]">
           {notice}
         </p>
       )}
@@ -320,7 +331,7 @@ export function ReportsView({ range, notice, empty, headline, funnel, aging, los
       ) : (
         <>
           <HeadlineSection part={headline} range={range} />
-          <div className="grid items-start gap-6 xl:grid-cols-2">
+          <div className="grid items-start gap-6 min-[1100px]:grid-cols-2">
           <FunnelSection part={funnel} range={range} money={money} />
           <AgingSection part={aging} range={range} />
           <LossesSection part={losses} range={range} money={money} />
@@ -346,6 +357,6 @@ export function ReportsView({ range, notice, empty, headline, funnel, aging, los
           </div>
         </>
       )}
-    </div>
+    </>
   );
 }

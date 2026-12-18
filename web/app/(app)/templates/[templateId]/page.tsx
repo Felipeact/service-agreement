@@ -18,8 +18,8 @@ export async function EditTemplateForRequest({ templateId }: { templateId: strin
   const { template, types, env } = await loadTemplateToEdit(templateId);
 
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title="Edit template" subtitle={`Saving writes version ${template.versionNo + 1}. Agreements already sent keep the version they used.`} />
+    <>
+      <PageHeader crumbs={<><a href="/templates">Templates</a><span>/</span><span>{template.body.name}</span></>} title={template.body.name} subtitle={`Saving writes version ${template.versionNo + 1}. Agreements already sent keep the version they used.`} />
       <LogoActionsProvider actions={{ current: currentLogoPath, save: saveLogoPath, prepare: prepareLogoUpload }}>
       <TemplateEditor
         templateId={template.id}
@@ -30,7 +30,7 @@ export async function EditTemplateForRequest({ templateId }: { templateId: strin
         converted={template.body.schema !== 3}
       />
       </LogoActionsProvider>
-    </div>
+    </>
   );
 }
 

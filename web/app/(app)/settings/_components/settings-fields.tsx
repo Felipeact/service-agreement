@@ -50,8 +50,9 @@ const SECTIONS = [
 ] as const;
 
 /** One tab: the section shown is tinted; the others are plain. 44px tall on a phone. */
-function menuClass(active: boolean): string {
-  return `flex h-11 items-center gap-1.5 rounded-control px-3 text-body-md font-medium whitespace-nowrap transition-colors duration-150 lg:h-9 ${active ? "bg-action-tint font-semibold text-action" : "text-ink-nav hover:bg-board hover:text-ink"}`;
+/** A section link inside the mockup's `.seg`; the CSS draws the current one as the white pill. */
+function menuClass(_active: boolean): string {
+  return "gap-1.5";
 }
 
 /** The fields each section holds, so a tab can say it has something to fix. */
@@ -109,7 +110,8 @@ export function SettingsFields({ values, state, pending, readOnly, action, onSub
 
   return (
     <form action={action} onSubmit={onSubmit} onInput={onInput} noValidate className="flex flex-col gap-6">
-      <nav aria-label="Settings sections" className="relative -mx-4 flex items-center gap-1 overflow-x-auto px-4 md:mx-0 md:px-0">
+      <div className="flex flex-wrap items-center gap-2">
+      <nav aria-label="Settings sections" className="seg seg-links max-w-full overflow-x-auto [scrollbar-width:none]">
         {SECTIONS.map((section) => (
           <a key={section.id} href={`#${section.id}`} onClick={(event) => choose(section.id, event)} className={menuClass(active === section.id)} aria-current={active === section.id ? "location" : undefined}>
             {section.label}
@@ -121,17 +123,10 @@ export function SettingsFields({ values, state, pending, readOnly, action, onSub
             )}
           </a>
         ))}
-        <Link href="/members" className={`ml-auto justify-between ${menuClass(false)}`}>
-          Members
-          <Icon name="chevron" className="size-3.5" />
-        </Link>
-        {billingNav && (
-          <Link href="/settings/billing" className={`justify-between ${menuClass(false)}`}>
-            Billing
-            <Icon name="chevron" className="size-3.5" />
-          </Link>
-        )}
+        <Link href="/members">Members</Link>
+        {billingNav && <Link href="/settings/billing">Billing</Link>}
       </nav>
+      </div>
 
       <div className="flex flex-col box">
       <div className="flex flex-col gap-5 p-5 sm:p-6">
