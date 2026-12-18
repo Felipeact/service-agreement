@@ -21,6 +21,7 @@ import { conversationPayload } from "./conversation-draft";
 import { STREAM_SAMPLE_RATE, makeChunker, makeResampler, parseStreamMessage, streamUrl } from "./assistant-stream";
 import type { EditorValues } from "./report-editor";
 import { GlassesHelp } from "./glasses-help";
+import { GlassesStatus } from "./glasses-status";
 import { MicrophonePicker } from "./microphone-picker";
 
 const NOTICE_KEY = "sp-assistant-notice";
@@ -1047,6 +1048,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
             <div className="flex gap-2"><Button type="button" variant="primary" size="lg" className="flex-1" onClick={handleAcceptNotice}>Continue</Button><Button type="button" size="lg" className="flex-1" onClick={() => goTo("idle")}>Not now</Button></div>
           </div>
         )}
+        <GlassesStatus canHide microphoneInUse={micChoice} onUseGlasses={handleMicChoice} onChecked={() => void listMicrophones(navigator.mediaDevices).then(setMicrophones)} />
         <details className="rounded-card border border-hairline bg-surface p-3">
           <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 text-body-md font-semibold">Microphone and glasses{chosenMic && <span className="truncate text-label-sm font-medium text-ink-2">{sourceName(chosenMic)}</span>}</summary>
           <div className="mt-2 flex flex-col gap-3">

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { CaptureSource } from "@/domain/technical-reports/capture-source";
 import { listMicrophones, loadMicrophoneChoice, saveMicrophoneChoice } from "@/lib/capture-sources";
 import { GlassesHelp } from "../../_components/glasses-help";
+import { GlassesStatus } from "../../_components/glasses-status";
 import { MicrophonePicker } from "../../_components/microphone-picker";
 
 /**
@@ -53,6 +54,7 @@ export function MicrophoneSettings() {
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-3.5">
       <p className="text-body-md text-ink-2">Pick where the assistant listens. The choice is kept on this phone.</p>
+      <GlassesStatus microphoneInUse={choice} onUseGlasses={handleChange} onChecked={() => void listMicrophones(navigator.mediaDevices).then(setSources)} />
       <MicrophonePicker sources={sources} value={choice} onChange={handleChange} onFind={() => void handleFind()} isFinding={isFinding} />
       {notice && <p role="status" className="text-body-md font-medium text-ink">{notice}</p>}
       <GlassesHelp canKeepScreenOn={canKeepScreenOn} />
