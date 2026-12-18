@@ -2,13 +2,8 @@ import Link from "next/link";
 import type { ReportSummary } from "@/application/ports";
 import { PageHeader } from "@/components/shell/page-header";
 import { EmptyPanel } from "@/components/ui/empty-panel";
-import { LinkButton } from "@/components/ui/link-button";
-import { BadgeCheck, ClipboardList, Download, FilePen } from "lucide-react";
-import { buttonClass } from "@/components/ui/button";
 import { KIND_LABELS } from "@/domain/technical-reports";
-import { DESKTOP_TABS, PHONE_TABS, PHONE_TAB_LABELS, REPORTS_PER_PAGE, TAB_LABELS, authorsOf, filterQuery, filterReports, groupByDay, monthTotals, pageOf, tabCounts, type ReportFilter } from "@/domain/technical-reports/list";
-import { ReportCards } from "./report-cards";
-import { archiveReportAction, deleteDraftAction, restoreReportAction } from "../_actions/shelf";
+import { DESKTOP_TABS, REPORTS_PER_PAGE, TAB_LABELS, authorsOf, filterQuery, filterReports, monthTotals, pageOf, tabCounts, type ReportFilter } from "@/domain/technical-reports/list";
 import { ReportTable } from "./report-table";
 import { ReportFilters, type ActiveFilter } from "./report-filters";
 import { InstallAppBanner } from "@/components/shell/install-app";
@@ -17,10 +12,10 @@ import { PhoneLeftovers } from "./phone-leftovers";
 /** The module is not on for this company: no data, a plain way to ask for it. */
 export function ModuleOff() {
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title="Field Reports" />
+    <>
+      <PageHeader title="Field reports" />
       <EmptyPanel title="Field Reports is not switched on" text="This module is added by our team. Ask your account owner to contact sales to turn it on." />
-    </div>
+    </>
   );
 }
 
@@ -45,67 +40,27 @@ function activeFilters(filter: ReportFilter): ActiveFilter[] {
   ];
 }
 
-/** This month at a glance. Each card opens the list narrowed to what it counts, so a number is never a dead end. */
+/** This month at a glance, as the mockup's tiles. Each opens the list narrowed to what it counts, so a number is never a dead end. */
 function MonthCards({ reports, today }: { reports: ReportSummary[]; today: string }) {
   const totals = monthTotals(reports, today);
   const month = { from: `${today.slice(0, 7)}-01`, to: today, q: "", kind: null, author: null, page: 1 };
   const cards = [
-    { label: "Reports this month", value: totals.month, href: listHref({ ...month, tab: "all" }, {}), icon: ClipboardList, tone: "bg-board text-ink-nav" },
-    { label: "Finished", value: totals.finished, href: listHref({ ...month, tab: "finished" }, {}), icon: BadgeCheck, tone: "bg-pill-in-progress text-action" },
-    { label: "Drafts", value: totals.drafts, href: listHref({ ...month, tab: "draft" }, {}), icon: FilePen, tone: "bg-board text-ink-nav" },
+    { label: "Written", value: totals.month, note: "This month", href: listHref({ ...month, tab: "all" }, {}) },
+    { label: "Finished", value: totals.finished, note: "Ready for the office", href: listHref({ ...month, tab: "finished" }, {}) },
+    { label: "Drafts", value: totals.drafts, note: "Still being written", href: listHref({ ...month, tab: "draft" }, {}) },
   ];
   return (
-    <ul aria-label="This month" className="grid grid-cols-3 gap-3 max-lg:hidden">
-      {cards.map(({ label, value, href, icon: Icon, tone }) => (
-        <li key={label}>
-          <Link href={href} className="flex h-full items-start justify-between gap-2 rounded-card bg-surface ring-1 ring-ink/5 p-4 shadow-card transition-colors hover:border-line-strong">
-            <span className="flex flex-col">
-              <span className="text-label-sm font-medium text-ink-2">{label}</span>
-              <span className="text-headline-lg leading-9 font-medium tabular-nums">{value}</span>
-            </span>
-            <span aria-hidden="true" className={`grid size-10 shrink-0 place-items-center rounded-control ${tone}`}><Icon className="size-5" /></span>
+    <ul aria-label="This month" className="tiles m-0 list-none p-0">
+      {cards.map(({ label, value, note, href }) => (
+        <li key={label} className="contents">
+          <Link href={href} className="tile">
+            <small>{label}</small>
+            <b>{value}</b>
+            <span className="d">{note}</span>
           </Link>
         </li>
       ))}
     </ul>
-  );
-}
-
-/** This month on a phone (SP-10 mockup): small chips that scroll sideways, each opening the list narrowed to what it counts. */
-function MonthChips({ reports, today }: { reports: ReportSummary[]; today: string }) {
-  const totals = monthTotals(reports, today);
-  const month = { from: `${today.slice(0, 7)}-01`, to: today, q: "", kind: null, author: null, page: 1 };
-  const chips = [
-    { label: "this month", value: totals.month, tab: "all" as const, tone: "border-hairline bg-surface text-ink" },
-    { label: "finished", value: totals.finished, tab: "finished" as const, tone: "border-pill-completed-border bg-pill-completed text-pill-completed-ink" },
-    { label: totals.drafts === 1 ? "draft" : "drafts", value: totals.drafts, tab: "draft" as const, tone: "border-hairline bg-surface text-ink" },
-  ];
-  return (
-    <ul aria-label="This month" className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] lg:hidden">
-      {chips.map((chip) => (
-        <li key={chip.label} className="shrink-0">
-          <Link href={listHref({ ...month, tab: chip.tab }, {})} className={`inline-flex min-h-11 items-center gap-1 rounded-full border px-3.5 text-body-md ${chip.tone}`}>
-            <span className="font-bold tabular-nums">{chip.value}</span> {chip.label}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** The status control on a phone: three segments that fit the width, All, Drafts and Finished. */
-function PhoneTabs({ filter }: { filter: ReportFilter }) {
-  return (
-    <nav aria-label="Report status" className="grid grid-cols-3 gap-0.5 rounded-control bg-board p-[3px] lg:hidden">
-      {PHONE_TABS.map((tab) => {
-        const isOn = filter.tab === tab;
-        return (
-          <Link key={tab} href={listHref(filter, { tab })} replace scroll={false} aria-current={isOn ? "page" : undefined} className={`inline-flex min-h-11 items-center justify-center rounded-[9px] text-body-md font-semibold ${isOn ? "bg-surface text-ink shadow-card" : "text-ink-2"}`}>
-            {PHONE_TAB_LABELS[tab]}
-          </Link>
-        );
-      })}
-    </nav>
   );
 }
 
@@ -113,17 +68,17 @@ function PhoneTabs({ filter }: { filter: ReportFilter }) {
 function Pager({ filter, page, pages }: { filter: ReportFilter; page: number; pages: number }) {
   if (pages <= 1) return null;
   const numbers = Array.from({ length: pages }, (_, index) => index + 1).filter((number) => number === 1 || number === pages || Math.abs(number - page) <= 1);
-  const cell = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-control border px-3 text-body-md font-semibold lg:min-h-9 lg:min-w-9";
+  const cell = "btn sm min-w-11";
   return (
     <nav aria-label="Pages" className="flex flex-wrap items-center gap-1.5">
-      {page > 1 ? <Link href={listHref(filter, { page: page - 1 })} className={`${cell} border-field bg-surface`}>Previous</Link> : <span aria-disabled="true" className={`${cell} border-hairline text-ink-2`}>Previous</span>}
+      {page > 1 ? <Link href={listHref(filter, { page: page - 1 })} className={`${cell} white`}>Previous</Link> : <span aria-disabled="true" className={`${cell} white opacity-50`}>Previous</span>}
       {numbers.map((number, index) => (
         <span key={number} className="flex items-center gap-1.5">
           {index > 0 && number - numbers[index - 1]! > 1 && <span aria-hidden="true" className="px-1 text-ink-2">…</span>}
-          <Link href={listHref(filter, { page: number })} aria-current={number === page ? "page" : undefined} aria-label={`Page ${number}`} className={`${cell} ${number === page ? "border-action bg-action text-white" : "border-field bg-surface"}`}>{number}</Link>
+          <Link href={listHref(filter, { page: number })} aria-current={number === page ? "page" : undefined} aria-label={`Page ${number}`} className={`${cell} ${number === page ? "dark" : "white"}`}>{number}</Link>
         </span>
       ))}
-      {page < pages ? <Link href={listHref(filter, { page: page + 1 })} className={`${cell} border-field bg-surface`}>Next</Link> : <span aria-disabled="true" className={`${cell} border-hairline text-ink-2`}>Next</span>}
+      {page < pages ? <Link href={listHref(filter, { page: page + 1 })} className={`${cell} white`}>Next</Link> : <span aria-disabled="true" className={`${cell} white opacity-50`}>Next</span>}
     </nav>
   );
 }
@@ -149,70 +104,68 @@ export function ReportListView({ reports, filter, canCreate, canManage = false, 
   const authors = authorsOf(reports);
   const current = pageOf(shown, filter.page);
   const query = filterQuery(filter);
+  const monthName = new Intl.DateTimeFormat("en-CA", { month: "long", timeZone: "UTC" }).format(new Date(`${today.slice(0, 7)}-01T00:00:00Z`));
+  const monthCount = monthTotals(reports, today).month;
   return (
-    <div className="flex flex-col gap-4">
-      <div className="max-lg:hidden">
-        <PageHeader
-          title="Field Reports"
-          subtitle={canManage ? "Review field reports, email them to clients and download PDFs." : "What was done on site, ready to finish."}
-          action={
-            canManage && reports.length > 0 ? (
-              <a href={`/technical-reports/export.csv${query ? `?${query}` : ""}`} download className={buttonClass("secondary")}>
-                <Download aria-hidden="true" className="size-4" />Export CSV
+    <>
+      <PageHeader
+        title="Field reports"
+        subtitle={`${monthName} · ${monthCount} ${monthCount === 1 ? "report" : "reports"}`}
+        action={
+          <>
+            {canManage && reports.length > 0 && (
+              <a href={`/technical-reports/export.csv${query ? `?${query}` : ""}`} download className="btn white sm">
+                Export CSV
               </a>
-            ) : undefined
-          }
-        />
-      </div>
-      {canCreate && <div className="max-lg:hidden"><InstallAppBanner /></div>}
+            )}
+            {canCreate && (
+              <Link href="/technical-reports/new" className="btn dark sm">
+                New report
+              </Link>
+            )}
+          </>
+        }
+      />
+      {canCreate && <InstallAppBanner />}
       {reports.length > 0 && <MonthCards reports={reports} today={today} />}
-      <nav aria-label="Report status" className="-mb-px flex gap-1 overflow-x-auto border-b border-hairline max-lg:hidden">
-        {DESKTOP_TABS.map((tab) => (
-          <Link key={tab} href={listHref(filter, { tab })} aria-current={filter.tab === tab ? "page" : undefined} className={`inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-body-md font-semibold ${filter.tab === tab ? "border-action text-action" : "border-transparent text-ink-nav hover:text-ink"}`}>
-            {TAB_LABELS[tab]}
-            <span className="rounded-full bg-board px-2 text-label-sm text-ink-2">{counts[tab]}</span>
-          </Link>
-        ))}
-      </nav>
+      <div className="filters flex flex-wrap items-center gap-2">
+        <nav aria-label="Report status" className="seg seg-links max-w-full overflow-x-auto [scrollbar-width:none]">
+          {DESKTOP_TABS.map((tab) => (
+            <Link key={tab} href={listHref(filter, { tab })} replace scroll={false} aria-current={filter.tab === tab ? "page" : undefined}>
+              {TAB_LABELS[tab]}
+              <span className="ml-1.5 text-[var(--ink3)]">{counts[tab]}</span>
+            </Link>
+          ))}
+        </nav>
+      </div>
 
       <ReportFilters filter={filter} authors={authors} canManage={canManage} active={activeFilters(filter)} clearHref={listHref(filter, { q: "", kind: null, author: null, from: null, to: null })} />
-      {/* Phone order, as in the mockup: search, the status segments, this month, then what is left on the phone. */}
-      <PhoneTabs filter={filter} />
-      {reports.length > 0 && <MonthChips reports={reports} today={today} />}
       {canCreate && <PhoneLeftovers />}
 
       {reports.length === 0 ? (
         <EmptyPanel title="No reports yet" text="Write the first report after your next job. Talk to the assistant, or start one by hand.">
-          {canCreate && <LinkButton href="/technical-reports/new" variant="primary">New report</LinkButton>}
+          {canCreate && (
+            <Link href="/technical-reports/new" className="btn dark sm">
+              New report
+            </Link>
+          )}
         </EmptyPanel>
       ) : shown.length === 0 ? (
         <EmptyPanel title="No reports match" text={filter.tab === "all" ? "Change the search, the dates or remove a filter." : `None in ${TAB_LABELS[filter.tab]}. Try another status, or remove a filter.`}>
-          <LinkButton href="/technical-reports">Show all reports</LinkButton>
+          <Link href="/technical-reports" className="btn white sm">
+            Show all reports
+          </Link>
         </EmptyPanel>
       ) : (
-        <>
-          {/* Phones and tablets get day-grouped cards; from 1024px the table, with selection and downloads for owners and admins. */}
-          <ReportCards groups={groupByDay(current.rows, today)} shelf={{ deleteDraft: deleteDraftAction, archive: archiveReportAction, restore: restoreReportAction }} />
-          <div className="max-lg:hidden">
-            <ReportTable reports={current.rows} canExport={canManage} />
-          </div>
-        </>
-      )}
-      {/* On a phone, Archived sits under the list so the three status segments still fit the width (SP-19). */}
-      {(counts.archived > 0 || filter.tab === "archived") && (
-        <div className="flex justify-center lg:hidden">
-          <Link href={listHref(filter, { tab: filter.tab === "archived" ? "all" : "archived" })} replace scroll={false} className="inline-flex min-h-11 items-center px-3 text-body-md font-semibold text-action">
-            {filter.tab === "archived" ? "Back to all reports" : `Archived (${counts.archived})`}
-          </Link>
-        </div>
+        <ReportTable reports={current.rows} canExport={canManage} />
       )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <p className="text-label-sm text-ink-2 max-lg:sr-only sm:mr-auto">
+        <p className="m-0 text-[13px] text-[var(--ink3)] sm:mr-auto">
           {shown.length === 0 ? `0 of ${reports.length}` : `${(current.page - 1) * REPORTS_PER_PAGE + 1}–${(current.page - 1) * REPORTS_PER_PAGE + current.rows.length} of ${shown.length}`} {shown.length === 1 ? "report" : "reports"}
           {shown.length !== reports.length ? ` (${reports.length} in all)` : ""}. {canManage ? "You see every report in the company." : "You see only your own reports."}
         </p>
         <Pager filter={filter} page={current.page} pages={current.pages} />
       </div>
-    </div>
+    </>
   );
 }

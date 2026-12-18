@@ -357,3 +357,6 @@
 /* A template tile's picture (SP-41): the mockup's gradient frame with a white page rising from its foot. */
 .rd .thumb-frame { height: 120px; border-radius: 12px; background: linear-gradient(115deg, var(--g1), var(--g2) 60%, var(--g3)); margin-bottom: 8px; position: relative; overflow: hidden; }
 .rd .thumb-frame > .paper { position: absolute; inset: 16px 24px 0; background: #fff; border-radius: 6px 6px 0 0; padding: 10px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+
+/* A choice tile's icon (SP-41): the mockup's gradient square. */
+.rd .tile .gicon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: linear-gradient(115deg, var(--g1), var(--g2) 60%, var(--g3)); color: #030712; }

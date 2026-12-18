@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/shell/page-header";
+import { Crumbs, PageHeader } from "@/components/shell/page-header";
 import { isUuid } from "@/domain/imports";
 import { SavedPreview } from "../../_components/saved-preview";
 import { loadContractPreview } from "../../_data-access/templates";
@@ -13,10 +13,7 @@ export default async function ContractPreviewPage({ searchParams }: PageProps<"/
   const { wording, canEdit, agreements } = await loadContractPreview();
   return (
     <>
-      <a href="/templates" className="inline-flex min-h-11 w-fit items-center gap-1 text-body-md font-medium text-ink-2 hover:text-ink lg:min-h-0">
-        <span aria-hidden="true">←</span> Templates
-      </a>
-      <PageHeader crumbs={<><a href="/templates">Templates</a><span>/</span><a href="/templates/contract">Contract wording</a><span>/</span><span>Preview</span></>} title="Contract preview" subtitle={wording.own ? "Your saved wording, as the customer signs it." : "The standard wording, as the customer signs it."} />
+      <PageHeader crumbs={<Crumbs trail={[{ href: "/templates", label: "Templates" }, { href: "/templates/contract", label: "Contract wording" }]} current={"Preview"} />} title="Contract preview" subtitle={wording.own ? "Your saved wording, as the customer signs it." : "The standard wording, as the customer signs it."} />
       <SavedPreview
         pdfPath="/templates/contract/preview/pdf"
         agreements={agreements}

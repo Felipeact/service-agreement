@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/shell/page-header";
+import { Crumbs, PageHeader } from "@/components/shell/page-header";
 import { isUuid } from "@/domain/imports";
 import { SavedPreview } from "../../_components/saved-preview";
 import { loadTemplatePreview } from "../../_data-access/templates";
@@ -17,10 +17,7 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
   const { template, canEdit, agreements } = await loadTemplatePreview(templateId);
   return (
     <>
-      <a href="/templates" className="inline-flex min-h-11 w-fit items-center gap-1 text-body-md font-medium text-ink-2 hover:text-ink lg:min-h-0">
-        <span aria-hidden="true">←</span> Templates
-      </a>
-      <PageHeader crumbs={<><a href="/templates">Templates</a><span>/</span><a href={`/templates/${template.id}`}>{template.body.name}</a><span>/</span><span>Preview</span></>} title="Preview" subtitle={`${template.body.name}, version ${template.versionNo}, as the customer receives it.`} />
+      <PageHeader crumbs={<Crumbs trail={[{ href: "/templates", label: "Templates" }, { href: `/templates/${template.id}`, label: template.body.name }]} current={"Preview"} />} title="Preview" subtitle={`${template.body.name}, version ${template.versionNo}, as the customer receives it.`} />
       <SavedPreview
         pdfPath={`/templates/${template.id}/preview/pdf`}
         agreements={agreements}

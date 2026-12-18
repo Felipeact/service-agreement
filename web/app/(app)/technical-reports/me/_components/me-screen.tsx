@@ -2,8 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ChevronRight, Download, Glasses, LifeBuoy, LogOut, Share, Smartphone } from "lucide-react";
-import { initialsOf } from "@/lib/initials";
+import { PageHeader } from "@/components/shell/page-header";
 import { clearAllDrafts } from "@/lib/offline-draft";
 import { clearInterview } from "@/lib/offline-interview-store";
 import { clearSession } from "@/lib/assistant-session-store";
@@ -21,18 +20,16 @@ type Props = {
   signOut: () => Promise<void>;
 };
 
-const ROW = "flex min-h-[52px] w-full items-center gap-3 border-b border-hairline px-4 text-left text-[15px] font-medium text-ink last:border-0 active:bg-board";
+/** A row of the mockup's `.list-rows`, for a button or form row that the CSS does not draw by itself. */
+const ROW = "flex min-h-[52px] w-full items-center justify-between gap-3 border-0 border-t border-[var(--line)] bg-transparent px-5 text-left text-[14px] text-[var(--ink)] hover:bg-[var(--soft)] cursor-pointer";
 
-function RowIcon({ children }: { children: ReactNode }) {
-  return <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-control bg-action-tint text-action">{children}</span>;
-}
-
-function LinkRow({ href, icon, children }: { href: string; icon: ReactNode; children: ReactNode }) {
+function LinkRow({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} transitionTypes={["nav-forward"]} className={ROW}>
-      <RowIcon>{icon}</RowIcon>
-      <span className="flex-1">{children}</span>
-      <ChevronRight aria-hidden="true" className="size-5 text-ink-2" />
+    <Link href={href} transitionTypes={["nav-forward"]}>
+      <span>{children}</span>
+      <span aria-hidden="true" className="muted">
+        ›
+      </span>
     </Link>
   );
 }
@@ -59,57 +56,55 @@ export function MeScreen({ name, email, roleText, otherModules, officeLinks, sig
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-3.5">
-      <h1 className="text-headline-lg leading-9 font-medium tracking-[-0.02em] max-lg:sr-only">Me</h1>
-      <section aria-label="Signed in as" className="flex items-center gap-3 box p-4">
-        <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-action-tint text-body-md font-medium text-action-press">{initialsOf(email)}</span>
-        <span className="flex min-w-0 flex-col">
-          <span className="truncate text-[16px] font-bold text-ink">{name || email}</span>
-          <span className="truncate text-body-md text-ink-2">{roleText}</span>
-          {name && <span className="truncate text-label-sm text-ink-2">{email}</span>}
-        </span>
-      </section>
-
-      <nav aria-label="Me" className="overflow-hidden box">
-        <LinkRow href="/technical-reports/me/microphone" icon={<Glasses className="size-4" />}>Microphone and glasses</LinkRow>
-        <button type="button" onClick={() => setIsInstallOpen((was) => !was)} aria-expanded={isInstallOpen} aria-controls="me-install" className={ROW}>
-          <RowIcon><Smartphone className="size-4" /></RowIcon>
-          <span className="flex-1">Install on this phone</span>
-          <ChevronRight aria-hidden="true" className={`size-5 text-ink-2 transition-transform duration-150 motion-reduce:transition-none ${isInstallOpen ? "rotate-90" : ""}`} />
-        </button>
-        {isInstallOpen && (
-          <div id="me-install" className="border-b border-hairline bg-ground px-4 py-3 text-body-md text-ink-2">
-            {isAppInstalled ? (
-              <p>Field Reports is installed. You are using the app now.</p>
-            ) : install.way === "prompt" ? (
-              <button type="button" onClick={() => void install.install()} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 font-semibold text-surface active:bg-ink/85">
-                <Download aria-hidden="true" className="size-4" />Install Field Reports
-              </button>
-            ) : install.way === "ios" ? (
-              <p className="flex gap-2"><Share aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-action" /><span>In Safari, tap Share, then <span className="font-semibold text-ink">Add to Home Screen</span>. It then opens full screen, like an app.</span></p>
-            ) : (
-              <p>Open this page in Chrome on Android or Safari on iPhone, then use the browser menu to add it to your home screen.</p>
-            )}
-          </div>
-        )}
-        <LinkRow href="/technical-reports/me/help" icon={<LifeBuoy className="size-4" />}>Help</LinkRow>
-        {otherModules.map((module) => (
-          <Link key={module.id} href={module.href} className={ROW}>
-            <RowIcon><ChevronRight className="size-4" /></RowIcon>
-            <span className="flex-1">Switch to {module.name}</span>
-            <ChevronRight aria-hidden="true" className="size-5 text-ink-2" />
-          </Link>
-        ))}
-        {officeLinks.map((item) => (
-          <LinkRow key={item.href} href={item.href} icon={<ChevronRight className="size-4" />}>{item.label}</LinkRow>
-        ))}
-        <form action={signOut} onSubmit={handleSignOut}>
-          <button type="submit" className={`${ROW} text-danger`}>
-            <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-control bg-danger/10 text-danger"><LogOut className="size-4" /></span>
-            <span className="flex-1">Sign out</span>
+    <>
+      <PageHeader title="Me" subtitle={[name || email, roleText].filter(Boolean).join(" · ")} />
+      <nav aria-label="Me" className="box">
+        <div className="list-rows">
+          <LinkRow href="/technical-reports/me/microphone">Microphone and glasses</LinkRow>
+          <button type="button" onClick={() => setIsInstallOpen((was) => !was)} aria-expanded={isInstallOpen} aria-controls="me-install" className={ROW}>
+            <span>Install on this phone</span>
+            <span aria-hidden="true" className={`muted inline-block transition-transform duration-150 motion-reduce:transition-none ${isInstallOpen ? "rotate-90" : ""}`}>
+              ›
+            </span>
           </button>
-        </form>
+          {isInstallOpen && (
+            <div id="me-install" className="border-t border-[var(--line)] bg-[var(--soft)] px-5 py-3 text-[14px] text-[var(--ink2)]">
+              {isAppInstalled ? (
+                <p className="m-0">Field Reports is installed. You are using the app now.</p>
+              ) : install.way === "prompt" ? (
+                <button type="button" onClick={() => void install.install()} className="btn dark sm">
+                  Install Field Reports
+                </button>
+              ) : install.way === "ios" ? (
+                <p className="m-0">
+                  In Safari, tap Share, then <b>Add to Home Screen</b>. It then opens full screen, like an app.
+                </p>
+              ) : (
+                <p className="m-0">Open this page in Chrome on Android or Safari on iPhone, then use the browser menu to add it to your home screen.</p>
+              )}
+            </div>
+          )}
+          <LinkRow href="/technical-reports/me/help">Help</LinkRow>
+          {otherModules.map((module) => (
+            <Link key={module.id} href={module.href}>
+              <span>Switch to {module.name}</span>
+              <span aria-hidden="true" className="muted">
+                ›
+              </span>
+            </Link>
+          ))}
+          {officeLinks.map((item) => (
+            <LinkRow key={item.href} href={item.href}>
+              {item.label}
+            </LinkRow>
+          ))}
+          <form action={signOut} onSubmit={handleSignOut} className="contents">
+            <button type="submit" className={`${ROW} !text-[var(--bad)]`}>
+              <span>Sign out</span>
+            </button>
+          </form>
+        </div>
       </nav>
-    </div>
+    </>
   );
 }

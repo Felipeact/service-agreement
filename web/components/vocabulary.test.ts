@@ -50,7 +50,7 @@ const job = (patch: Partial<ImportJobView> = {}): ImportJobView => ({
 describe("staff screens, item words", () => {
   test("C2012: the Sites page names the item in its title, subtitle, note, column and empty cell", () => {
     const out = asStations(createElement(SitesListView, { rows: [siteRow({ equipment: [], assetCount: 0 }), siteRow({ id: "s2" })], customers, filter: {} }));
-    for (const text of ["Sites &amp; stations", "the stations on it", "No stations"]) expect(out).toContain(text);
+    for (const text of ["Sites &amp; stations", "stations</p>", "No stations"]) expect(out).toContain(text);
     expect(out).toContain(">Stations<");
     noEquipment(out);
     noEquipment(asStations(createElement(SitesListView, { rows: [], customers, filter: { q: "zzz" } })));
@@ -64,7 +64,7 @@ describe("staff screens, item words", () => {
     noEquipment(empty);
     const full = view([asset()]);
     expect(full).toContain("Search stations");
-    expect(full).toContain('placeholder="Search stations…"');
+    expect(full).toContain('placeholder="Search stations"');
     noEquipment(full);
     const none = view([asset()], "zzz");
     expect(none).toContain('No stations match "zzz"');

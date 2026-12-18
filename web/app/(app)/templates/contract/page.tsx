@@ -3,7 +3,7 @@ import { ContractWordingEditor } from "@/app/(app)/templates/_components/contrac
 import { LogoActionsProvider } from "@/app/(app)/templates/_components/logo-actions";
 import { currentLogoPath, saveLogoPath } from "@/app/logo-actions";
 import { prepareLogoUpload } from "@/app/logo-upload";
-import { PageHeader } from "@/components/shell/page-header";
+import { Crumbs, PageHeader } from "@/components/shell/page-header";
 import { contractRichFormFromBody } from "@/domain/contract/rich-form";
 import { loadContractWording } from "../_data-access/templates";
 import { saveContractWordingAction } from "./contract-actions";
@@ -20,7 +20,7 @@ export default async function ContractWordingPage() {
   return (
     <>
       <PageHeader
-        crumbs={<><a href="/templates">Templates</a><span>/</span><span>Contract wording</span></>}
+        crumbs={<Crumbs trail={[{ href: "/templates", label: "Templates" }]} current={"Contract wording"} />}
         title="Contract wording"
         subtitle={wording.own ? "Saving writes a new version. Contracts already made keep the wording they were made with." : "This is the standard wording. Saving makes it your own; contracts already made keep theirs."}
       />

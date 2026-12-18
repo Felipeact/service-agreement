@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import Link from "next/link";
+import { Fragment, type ReactNode } from "react";
 
 type PageHeaderProps = {
   title: string;
@@ -40,5 +41,23 @@ export function PageHeader({ title, badge, subtitle, controls, action, crumbs }:
         )}
       </div>
     </header>
+  );
+}
+
+/**
+ * The mockup's crumb trail (`crumbs`): each step a link and a slash, then where you are. Plain data in, so a server page can pass
+ * it without building the links itself.
+ */
+export function Crumbs({ trail, current }: { trail: { href: string; label: string }[]; current: string }) {
+  return (
+    <>
+      {trail.map((step) => (
+        <Fragment key={step.href}>
+          <Link href={step.href}>{step.label}</Link>
+          <span>/</span>
+        </Fragment>
+      ))}
+      <span>{current}</span>
+    </>
   );
 }

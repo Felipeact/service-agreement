@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/shell/page-header";
 import { EmptyPanel } from "@/components/ui/empty-panel";
-import { LinkButton } from "@/components/ui/link-button";
 import { SectionPanel } from "@/components/ui/section-panel";
 import { formatReportNumber } from "@/domain/technical-reports";
 import { redactReportAction, setRetentionYearsAction } from "../_actions/redact";
@@ -19,15 +18,15 @@ export default async function RetentionPage() {
   if (!data.enabled) return <ModuleOff />;
   if (data.due === null) {
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-6">
         <PageHeader title="Data retention" />
         <EmptyPanel title="Only owners and admins manage data retention" text="Ask an owner or admin of your company." />
       </div>
     );
   }
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title="Data retention" subtitle={`Sent reports older than your retention period (${data.years} ${data.years === 1 ? "year" : "years"}) that still hold a client contact's personal data.`} action={<LinkButton href="/technical-reports">Back to reports</LinkButton>} />
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Data retention" subtitle={`How long personal details are kept: ${data.years} ${data.years === 1 ? "year" : "years"} after a report is sent.`} />
       <SectionPanel id="retention-setting" title="Retention period" note="After this many years a sent report is listed here so you can remove its personal data. Ask your lawyer which period applies to you.">
         <RetentionSetting years={data.years} save={setRetentionYearsAction} />
       </SectionPanel>
