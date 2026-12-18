@@ -29,7 +29,7 @@ export function TradeList() {
                 onClick={() => handleToggle(trade.code)}
                 className="flex min-h-16 w-full items-center justify-between gap-4 py-4 text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-action"
               >
-                <span className={`text-headline-lg leading-none font-extrabold tracking-[-0.04em] transition-colors sm:text-[44px] lg:text-[56px] ${isOpen ? "text-ink" : "text-line-strong hover:text-ink-2"}`}>{trade.name}</span>
+                <span className={`text-headline-lg leading-none font-medium tracking-[-0.04em] transition-colors sm:text-[44px] lg:text-[56px] ${isOpen ? "text-ink" : "text-line-strong hover:text-ink-2"}`}>{trade.name}</span>
                 <span className={`shrink-0 rounded-full px-3 py-1 text-label-sm font-semibold ${trade.code === "other" ? "bg-board text-ink-2" : "bg-pill-completed text-pill-completed-ink"}`}>{trade.status}</span>
               </button>
             </h3>

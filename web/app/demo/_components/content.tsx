@@ -1,5 +1,5 @@
 import { DEMO_VIDEO_POSTER, DEMO_VIDEO_URL } from "@/components/site/content";
-import { ActionLink, Band, ClosingBand, GRID, Heading, PageOpening, SitePage, Wrap } from "@/components/site/sheet/blocks";
+import { ActionLink, Band, ClosingBand, Heading, PageOpening, SitePage, Wrap } from "@/components/site/sheet/blocks";
 import { DemoVideo } from "@/components/site/sheet/demo-video";
 import { LayDown } from "@/components/site/sheet/effects";
 import { StepCarousel } from "./step-carousel";
@@ -15,8 +15,8 @@ export function Content() {
         </ActionLink>
       </PageOpening>
       {DEMO_VIDEO_URL && (
-        <section aria-label="Walkthrough video" className={`bg-night text-surface ${GRID}`}>
-          <Wrap className="pb-16 lg:pb-24">
+        <section aria-label="Walkthrough video" >
+          <Wrap className="py-12 lg:py-16">
             <LayDown>
               <DemoVideo src={DEMO_VIDEO_URL} poster={DEMO_VIDEO_POSTER} length="1 min 12 s" />
             </LayDown>

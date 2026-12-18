@@ -26,7 +26,7 @@ export function Content() {
           <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-16 lg:px-8 lg:py-24">
             <Settle className="flex flex-col gap-5">
               <span className={`w-fit rounded-full px-3 py-1 text-body-md font-semibold ${trade.code === "other" ? "bg-board text-ink-2" : "bg-pill-completed text-pill-completed-ink"}`}>{trade.status}</span>
-              <InkFill id={`${trade.code}-title`} text={trade.name} className="text-[44px] leading-[0.95] font-extrabold tracking-[-0.045em] sm:text-[64px] lg:text-[80px]" />
+              <InkFill id={`${trade.code}-title`} text={trade.name} className="text-[44px] leading-[0.95] font-medium tracking-[-0.045em] sm:text-[64px] lg:text-[80px]" />
               <p className="max-w-[52ch] text-[17px] leading-relaxed text-ink-nav">{trade.blurb}</p>
             </Settle>
             <Settle className="flex flex-col gap-4 self-end" delay={0.15}>
