@@ -6,17 +6,11 @@ import type { AgreementListRow, MemberRole } from "@/application/ports";
 import { statusLabel, STATUS_FILTER_VALUES, type AgreementFilter, type StatusFilterValue } from "@/domain/agreement";
 import { followUpLabel, isClosedStage, pipelineStage, type PipelineStage } from "@/domain/pipeline";
 import { canWriteRecords } from "@/components/records/state";
+import { DataTable, type DataColumn } from "@/components/redesign/data-table";
 import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
 import { EmptyPanel } from "@/components/ui/empty-panel";
-import { DownloadIcon, FileTextIcon } from "lucide-react";
-import { Icon } from "@/components/ui/icons";
 import { Spot } from "@/components/ui/illustrations";
-import { LinkButton } from "@/components/ui/link-button";
-import { ListPanel, ROW_CLASSES } from "@/components/ui/list-panel";
-import { SearchInput } from "@/components/ui/search-input";
-import { StatCard } from "@/components/ui/stat-card";
-import { StatusPill } from "@/components/ui/status-pill";
 import { useItemWords } from "@/components/shell/item-words";
 import { itemText } from "@/domain/org-settings";
 import { formatCad } from "@/lib/money";
@@ -24,7 +18,8 @@ import { formatCad } from "@/lib/money";
 /** Agreements on one page of the list; the status tabs and the search still work across all of them. */
 export const PAGE_SIZE = 25;
 
-const COLUMNS = "md:grid-cols-[minmax(0,2.2fr)_minmax(0,1.5fr)_7.5rem_6.5rem_7.5rem_1.25rem]";
+/** The mockup's pill tone for each pipeline stage. */
+const PILL_TONE: Record<PipelineStage | "none", string> = { in_progress: "blue", sent: "violet", accepted: "warn", completed: "ok", refused: "bad", none: "gray" };
 
 const FILTER_LABELS: Record<StatusFilterValue, string> = {
   in_progress: "In progress",
@@ -90,15 +85,8 @@ export function AgreementsListView({ rows, filter, role, newAgreement: newAgreem
     const attention = row.status === "changes_requested" ? "Changes requested" : undefined;
     return Boolean(attention) || followUpLabel({ stage, ageDays: ageDays(row, now) }) !== null;
   };
-  const withCustomer = rows.filter((row) => stageOf(row) === "sent").length;
-  const needFollowUp = rows.filter(isStale).length;
-  const openCents = rows.reduce((sum, row) => {
-    const stage = stageOf(row);
-    return sum + (stage && !isClosedStage(stage) ? (row.annualCents ?? 0) : 0);
-  }, 0);
-  const activeCount = rows.filter((row) => row.status !== "withdrawn" && row.status !== "expired" && row.status !== "refused").length;
-  const acceptedCount = rows.filter((row) => row.status === "accepted").length;
-  const wonCents = rows.reduce((sum, row) => sum + (row.status === "accepted" && row.annualCents ? row.annualCents : 0), 0);
+  const liveRows = rows.filter((row) => row.status !== "withdrawn" && row.status !== "expired" && row.status !== "refused");
+  const liveCents = liveRows.reduce((sum, row) => sum + (row.annualCents ?? 0), 0);
 
   // The New agreement control is the dialog launcher the page supplies for writers; there is no page to link to.
   const canCreate = Boolean(role && canWriteRecords(role));
@@ -110,145 +98,136 @@ export function AgreementsListView({ rows, filter, role, newAgreement: newAgreem
     ...STATUS_FILTER_VALUES.map((value) => ({ key: value, label: FILTER_LABELS[value], href: agreementsHref(filter, value, filter.expiring), active: filter.status === value })),
   ];
 
+  const columns: DataColumn<AgreementListRow>[] = [
+    {
+      label: "Agreement",
+      cell: (row) => (
+        <>
+          <div className="t">{row.site}</div>
+          <div className="s">{`${row.number ?? "Draft"} · v${row.versionNo} · ${row.customer}`}</div>
+        </>
+      ),
+    },
+    {
+      label: "Stage",
+      cell: (row) => {
+        const stage = stageOf(row);
+        return <span className={`pill ${PILL_TONE[stage ?? "none"]}`}>{statusLabel(row.status)}</span>;
+      },
+    },
+    {
+      label: "Updated",
+      hideSmall: true,
+      cell: (row) => {
+        const days = ageDays(row, now);
+        return <span className={isStale(row) ? "s font-semibold text-[var(--bad)]" : "s"}>{days === 0 ? "today" : `${days} ${days === 1 ? "day" : "days"} ago`}</span>;
+      },
+    },
+    { label: "Ends", hideSmall: true, cell: (row) => <span className="s">{row.termEnd ?? "Not set"}</span> },
+    { label: "Per year", num: true, cell: (row) => (row.annualCents === null ? <span className="s">Unpriced</span> : formatCad(row.annualCents)) },
+  ];
+
+  const filters = (
+    <div className="flex flex-wrap items-center gap-2">
+      <nav aria-label="Filter by status" className="seg seg-links max-w-full overflow-x-auto [scrollbar-width:none]">
+        {segments.map((segment) => (
+          <Link key={segment.label} href={segment.href} aria-current={segment.active ? "true" : undefined}>
+            {segment.label}
+            {counts?.[segment.key] !== undefined && <span className="ml-1.5 text-[var(--ink3)]">{counts[segment.key]}</span>}
+          </Link>
+        ))}
+      </nav>
+      <Link href={agreementsHref(filter, filter.status, !filter.expiring)} aria-current={filter.expiring ? "true" : undefined} className={`btn sm ${filter.expiring ? "dark" : "white"}`}>
+        Expiring soon
+      </Link>
+      <label className="block w-full sm:w-[240px]">
+        <span className="sr-only">Search agreements</span>
+        <input
+          type="search"
+          className="in"
+          placeholder="Search agreements, sites, or customers"
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setPage(0);
+          }}
+        />
+      </label>
+    </div>
+  );
+
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Agreements" badge={<span className="inline-flex h-[22px] items-center rounded-full bg-action-tint px-2.5 text-label-sm font-semibold whitespace-nowrap text-action-press">{rows.length} total</span>} subtitle="Every agreement, whatever its status." action={
+    <>
+      <PageHeader
+        title="Agreements"
+        subtitle={`${liveRows.length} ${liveRows.length === 1 ? "agreement" : "agreements"}, ${formatCad(liveCents)}/yr`}
+        action={
           <>
             {rows.length > 0 && (
-              <LinkButton href={agreementsHref(filter, filter.status, filter.expiring).replace("/agreements", "/agreements/export")} prefetch={false} variant="secondary" download>
-                <DownloadIcon aria-hidden="true" className="size-4" />
+              <a href={agreementsHref(filter, filter.status, filter.expiring).replace("/agreements", "/agreements/export")} className="btn white sm" download>
                 Export CSV
-              </LinkButton>
+              </a>
             )}
             {newAgreement || undefined}
           </>
-        } />
+        }
+      />
 
-      <div className="stagger grid grid-cols-2 gap-3 xl:grid-cols-4 lg:gap-4">
-        <StatCard label="Active" value={String(activeCount)} note={`${withCustomer} pending reply`} />
-        <StatCard label="Annual value" value={formatCad(openCents)} note="ARR across live agreements" />
-        <StatCard label="Needs follow-up" value={String(needFollowUp)} note={needFollowUp === 0 ? "All on schedule" : "Changes asked or past SLA"} />
-        <StatCard label="Accepted per year" value={formatCad(wonCents)} note={`${acceptedCount} ${acceptedCount === 1 ? "agreement" : "agreements"}`} />
-      </div>
-
-      <div className="flex flex-col">
-      <div className={`flex flex-col gap-3 rounded-panel bg-surface ring-1 ring-ink/5 p-3 shadow-card sm:p-4 2xl:flex-row 2xl:items-center 2xl:justify-between ${hasList ? "rounded-b-none shadow-none" : ""}`}>
-        <nav aria-label="Filter by status" className="-mx-4 min-w-0 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
-          <div className="inline-flex gap-1">
-            {segments.map((segment) => (
-              <Link
-                key={segment.label}
-                href={segment.href}
-                aria-current={segment.active ? "true" : undefined}
-                className={`inline-flex h-11 shrink-0 items-center rounded-control px-3.5 text-body-md font-medium whitespace-nowrap transition-colors duration-150 lg:h-9 ${
-                  segment.active ? "bg-surface font-semibold text-ink shadow-card ring-1 ring-ink/5" : "text-ink-nav hover:bg-board hover:text-ink"
-                }`}
-              >
-                {segment.label}
-                {counts?.[segment.key] !== undefined && <span className={`ml-2 rounded-full px-1.5 text-label-sm ${segment.active ? "bg-blue-100 text-action-press" : "bg-board text-ink-2"}`}>{counts[segment.key]}</span>}
-              </Link>
-            ))}
-          </div>
-        </nav>
-        <div className="flex items-center gap-2.5">
-          <Link
-            href={agreementsHref(filter, filter.status, !filter.expiring)}
-            aria-current={filter.expiring ? "true" : undefined}
-            className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-control border px-3.5 text-body-md font-medium whitespace-nowrap transition-colors duration-150 lg:h-[34px] ${
-              filter.expiring ? "border-action bg-action-tint text-action" : "border-hairline bg-surface text-ink hover:bg-ground"
-            }`}
-          >
-            <Icon name="calendar" className="size-4" />
-            Expiring soon
-          </Link>
-          <SearchInput label="Search agreements" placeholder="Search agreements, sites, or customers…" value={query} onChange={(event) => { setQuery(event.target.value); setPage(0); }} className="min-w-0 flex-1 md:w-60 md:flex-none" />
-        </div>
-      </div>
-
-      {filter.siteId && (
-        <p className="flex flex-wrap items-center gap-2 text-body-md text-ink-2">
-          Showing one site.
-          <Link href={agreementsHref({ ...filter, siteId: undefined }, filter.status, filter.expiring)} className="inline-flex min-h-11 items-center font-medium text-action lg:min-h-0">
-            Show every site
-          </Link>
-        </p>
-      )}
-
-      {rows.length === 0 ? (
-        filtered ? (
-          <EmptyPanel title="No agreements match these filters." text="Try a different status, or clear the filters.">
-            <LinkButton href="/agreements">Clear filters</LinkButton>
-          </EmptyPanel>
-        ) : (
-          <EmptyPanel title="No agreements yet" text={itemText("Start with the customer's equipment list: add the customer and site, import the list, review the rows, then send a priced agreement.", words)} art={<Spot kind="clipboard" />}>
-            {newAgreement}
-          </EmptyPanel>
-        )
-      ) : shown.length === 0 ? (
-        <EmptyPanel title={`No agreements match "${query}"`}>
-          <Button onClick={() => setQuery("")}>Clear search</Button>
+      {rows.length === 0 && !filtered ? (
+        <EmptyPanel title="No agreements yet" text={itemText("Start with the customer's equipment list: add the customer and site, import the list, review the rows, then send a priced agreement.", words)} art={<Spot kind="clipboard" />}>
+          {newAgreement}
         </EmptyPanel>
       ) : (
-        <ListPanel
-          joined
-          columns={COLUMNS}
-          headings={["Agreement & Site", "Customer", "Stage / Status", <span key="value" className="block text-right">Annual Value</span>, "Term End / Age", ""]}
-          footer={
-            <span className="flex flex-wrap items-center justify-between gap-3">
-              <span>
-                Showing{" "}
-                <span className="font-semibold text-ink">{pages > 1 ? `${at * PAGE_SIZE + 1}-${at * PAGE_SIZE + shown.length}` : shown.length}</span> of{" "}
-                <span className="font-semibold text-ink">{needle ? matches.length : rows.length}</span> {(needle ? matches.length : rows.length) === 1 ? "agreement" : "agreements"}
-              </span>
-              {pages > 1 && (
-                <span className="flex items-center gap-2">
-                  <Button onClick={() => setPage(at - 1)} disabled={at === 0}>
-                    Previous
-                  </Button>
-                  <Button onClick={() => setPage(at + 1)} disabled={at >= pages - 1}>
-                    Next
-                  </Button>
-                </span>
+        <section aria-labelledby="agreements-all" className="box">
+          <header>
+            <div>
+              <h2 id="agreements-all">All agreements</h2>
+              {filter.siteId && (
+                <p>
+                  Showing one site.{" "}
+                  <Link href={agreementsHref({ ...filter, siteId: undefined }, filter.status, filter.expiring)} className="font-semibold text-[var(--ink)] hover:underline">
+                    Show every site
+                  </Link>
+                </p>
               )}
-            </span>
-          }
-        >
-          {shown.map((row) => {
-            const stage = stageOf(row);
-            const days = ageDays(row, now);
-            const stale = isStale(row);
-            return (
-              <li key={row.id}>
-                <Link href={`/agreements/${row.id}`} className={`grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-5 py-4 ${ROW_CLASSES} ${COLUMNS}`}>
-                  <span className="flex min-w-0 items-center gap-3">
-                    <span aria-hidden="true" className="hidden size-9 shrink-0 items-center justify-center rounded-control bg-board text-ink-2 md:inline-flex">
-                      <FileTextIcon className="size-4" />
-                    </span>
-                    <span className="flex min-w-0 flex-col">
-                      <span className="text-body-md font-semibold tracking-tight text-ink">{row.site}</span>
-                      <span className="text-label-sm text-ink-2">{`${row.number ?? "Draft"} · v${row.versionNo}`}</span>
-                    </span>
+            </div>
+            {filters}
+          </header>
+          {rows.length === 0 ? (
+            <div className="in-box flex flex-wrap items-center gap-3 text-[14px] text-[var(--ink3)]">
+              No agreements match these filters.
+              <Link href="/agreements" className="btn white sm">
+                Clear filters
+              </Link>
+            </div>
+          ) : shown.length === 0 ? (
+            <div className="in-box flex flex-wrap items-center gap-3 text-[14px] text-[var(--ink3)]">
+              {`No agreements match "${query}"`}
+              <Button onClick={() => setQuery("")}>Clear search</Button>
+            </div>
+          ) : (
+            <>
+              <DataTable label="Agreements" columns={columns} rows={shown} rowKey={(row) => row.id} href={(row) => `/agreements/${row.id}`} />
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] px-5 py-3 text-[13px] text-[var(--ink3)]">
+                <span>
+                  Showing <b className="text-[var(--ink)]">{pages > 1 ? `${at * PAGE_SIZE + 1}-${at * PAGE_SIZE + shown.length}` : shown.length}</b> of{" "}
+                  <b className="text-[var(--ink)]">{needle ? matches.length : rows.length}</b> {(needle ? matches.length : rows.length) === 1 ? "agreement" : "agreements"}
+                </span>
+                {pages > 1 && (
+                  <span className="flex items-center gap-2">
+                    <Button onClick={() => setPage(at - 1)} disabled={at === 0}>
+                      Previous
+                    </Button>
+                    <Button onClick={() => setPage(at + 1)} disabled={at >= pages - 1}>
+                      Next
+                    </Button>
                   </span>
-                  <span className="col-span-2 min-w-0 text-body-md text-ink-2 md:col-span-1">{row.customer}</span>
-                  <span className="col-span-2 flex flex-wrap items-center gap-x-2 gap-y-1 md:col-span-1">
-                    {stage ? <StatusPill stage={stage} label={statusLabel(row.status)} filled /> : <StatusPill tone="neutral" label={statusLabel(row.status)} />}
-                  </span>
-                  <span className="font-semibold tabular-nums text-ink md:text-right">{row.annualCents === null ? <span className="font-normal text-ink-2">Unpriced</span> : `${formatCad(row.annualCents)}/yr`}</span>
-                  <span title={`Updated ${days} ${days === 1 ? "day" : "days"} ago`} className="flex flex-col text-label-sm">
-                    <span className="text-ink">{row.termEnd ? `Ends ${row.termEnd}` : <span className="italic text-ink-2">Unspecified</span>}</span>
-                    <span className={`inline-flex items-center gap-1 ${stale ? "font-semibold text-danger" : "text-ink-2"}`}>
-                      <Icon name="clock" className="size-3.5" />
-                      {days === 0 ? "today" : `${days} ${days === 1 ? "day" : "days"} ago`}
-                    </span>
-                  </span>
-                  <Icon name="chevron" className="hidden size-4 text-ink-2 md:block" />
-                </Link>
-              </li>
-            );
-          })}
-        </ListPanel>
+                )}
+              </div>
+            </>
+          )}
+        </section>
       )}
-      </div>
-    </div>
+    </>
   );
 }

@@ -127,13 +127,15 @@ export function TemplateThumb({ body }: { body: AgreementTemplateBody }) {
   const accent = ACCENT_BAR[doc.theme?.accent ?? "company"];
   const shown = layout.slice(0, MAX_ITEMS);
   return (
-    <div aria-hidden="true" data-template-thumb className="flex h-36 flex-col gap-2.5 overflow-hidden rounded-card border border-hairline bg-ground p-3.5 shadow-inner">
-      <span className={`h-[3px] w-full rounded-full ${accent}`} />
-      <span className="h-[6px] w-3/4 rounded-full bg-ink" />
-      <div className="flex flex-col gap-2">
-        {shown.map((item, at) => (
-          <Item key={at} item={item} accent={accent} />
-        ))}
+    <div aria-hidden="true" data-template-thumb className="thumb-frame">
+      <div className="paper">
+        <span className={`h-[3px] w-full shrink-0 rounded-full ${accent}`} />
+        <span className="h-[5px] w-1/2 shrink-0 rounded-full bg-[var(--soft2)]" />
+        <div className="flex flex-col gap-2">
+          {shown.map((item, at) => (
+            <Item key={at} item={item} accent={accent} />
+          ))}
+        </div>
       </div>
     </div>
   );

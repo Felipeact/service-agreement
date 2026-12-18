@@ -43,16 +43,16 @@ const html = (rows: SiteListRow[], filter: SiteFilter = {}) => renderToStaticMar
 describe("sites list view", () => {
   test("C1372: a row links the site, the customer and shows the asset count", () => {
     const out = html([row()]);
-    expect(out).toMatch(/<a[^>]*href="\/sites\/s1"[^>]*>Harbourview Towers<\/a>/);
+    expect(out).toMatch(/<a class="row-link" href="\/sites\/s1"><div class="t">Harbourview Towers<\/div>/);
     expect(out).toMatch(/<a[^>]*href="\/customers\/c1"[^>]*>Harbourview Strata<\/a>/);
     expect(out).toContain("2150 Harbour Lane");
-    expect(out).toContain("3 assets");
-    expect(out).toContain("No live agreement");
+    expect(out).toContain('<div class="t">3</div><div class="s">RTU ×3</div>');
+    expect(out).toContain('<span class="s">None</span>');
   });
 
   test("C1372: asset counts of 1 and 0 are singular and zero", () => {
-    expect(html([row({ assetCount: 1 })])).toContain("1 asset<");
-    expect(html([row({ assetCount: 0, equipment: [] })])).toContain("0 assets");
+    expect(html([row({ assetCount: 1 })])).toContain('<div class="t">1</div>');
+    expect(html([row({ assetCount: 0, equipment: [] })])).toContain('<div class="t">0</div>');
   });
 
   test("C1372: a null address renders no placeholder text", () => {
@@ -64,18 +64,15 @@ describe("sites list view", () => {
     expect(out).toMatch(/<a[^>]*href="\/agreements\/ag1"[^>]*>AG-1001<\/a>/);
     expect(out).toContain("Sent to customer");
     // the segmented control also names "No live agreement", so look at the rows only
-    expect(out.slice(out.search(/<ul class="[^"]*divide-y/))).not.toContain("No live agreement");
+    expect(out.slice(out.indexOf("<tbody>"))).not.toContain('<span class="s">None</span>');
   });
 
   const types = (n: number) => Array.from({ length: n }, (_, i) => ({ code: `T${i + 1}`, count: n - i }));
 
   test("C1373: up to 3 types show as code and count, a fourth collapses to +1 more", () => {
     const four = html([row({ equipment: types(4) })]);
-    expect(four).toContain("T1 ×4");
-    expect(four).toContain("T2 ×3");
-    expect(four).toContain("T3 ×2");
+    expect(four).toContain("T1 ×4 · T2 ×3 · T3 ×2 · +1 more");
     expect(four).not.toContain("T4");
-    expect(four).toContain("+1 more");
   });
 
   test("C1373: three types show no more, none shows No equipment", () => {
@@ -89,7 +86,7 @@ describe("sites list view", () => {
     const out = html([row()], { q: "tower", customerId: CUSTOMER });
     const segments = [...out.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*>([^<]*)<\/button>/g)].map((m) => [m[2], m[1]]);
     expect(segments).toEqual([["All", "true"], ["With a live agreement", "false"], ["No live agreement", "false"]]);
-    expect(out).toMatch(/<label[^>]*for="customer"[^>]*>Customer<\/label>/);
+    expect(out).toMatch(/<label[^>]*><span class="sr-only">Customer<\/span><select id="customer"/);
     expect(out).toContain("All customers");
     expect(out).toMatch(new RegExp(`<option value="${CUSTOMER}" selected="">Harbourview Strata</option>`));
     expect(out).toContain("Bayside Bakery");
@@ -132,16 +129,15 @@ describe("sites list view", () => {
     expect(out).not.toContain("No sites yet");
   });
 
-  test("C1372: a null address leaves out the address line, so only the asset count is secondary text", () => {
-    const secondary = (out: string) => out.match(/text-label-sm text-ink-2/g)?.length ?? 0;
-    const rowOnly = (out: string) => out.slice(out.search(/<ul class="[^"]*divide-y/));
-    expect(secondary(rowOnly(html([row()])))).toBe(2);
-    expect(secondary(rowOnly(html([row({ address: null })])))).toBe(1);
+  test("C1372: a null address leaves out the address line, so only the equipment line is secondary text", () => {
+    const secondary = (out: string) => out.slice(out.indexOf("<tbody>")).match(/<div class="s">/g)?.length ?? 0;
+    expect(secondary(html([row()]))).toBe(2);
+    expect(secondary(html([row({ address: null })]))).toBe(1);
   });
 
   test("C1372: the status label is the text of its own pill", () => {
     const out = html([row({ liveAgreement: { id: "ag1", number: "AG-1001", status: "draft" } })]);
-    expect(out).toMatch(/<span[^>]*title="In progress"[^>]*>(<span[^>]*><\/span>)?In progress<\/span>/);
+    expect(out).toContain(`<span class="pill blue">In progress</span>`);
   });
 
   test("C1384: Clear filters keeps show=inactive while inactive sites are shown", () => {

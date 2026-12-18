@@ -36,8 +36,8 @@ const SEVEN: ImportHistoryRow[] = [
 
 const SITES = [{ id: SITE, name: "Tower A", customer: "Harbourview Strata" }];
 const render = (rows: ImportHistoryRow[], filter = {}) => renderToStaticMarkup(createElement(ImportHistoryView, { rows, sites: SITES, filter }));
-/** The markup of one row: the list item that names the file. */
-const item = (html: string, id: string) => html.split("<li").find((part) => part.includes(`${id}.csv`)) ?? "";
+/** The markup of one row: the table row that names the file. */
+const item = (html: string, id: string) => html.split("<tr").find((part) => part.includes(`${id}.csv`)) ?? "";
 
 describe("ImportHistoryView", () => {
   test.each([

@@ -28,30 +28,11 @@ type Props = {
 export function TemplateGrid({ templates, canWrite, canUse, now, actions, dialog, contractWording }: Props) {
   const [open, setOpen] = useState(false);
   const [versionId, setVersionId] = useState<string | undefined>();
-  const [kind, setKind] = useState<"agreement" | "contract">("agreement");
-  const tabs = [
-    { key: "agreement" as const, label: "Agreement" },
-    ...(contractWording ? [{ key: "contract" as const, label: "Contract wording" }] : []),
-  ];
   return (
     <>
-      <div role="tablist" aria-label="Template kind" className="relative -mx-1 mb-4 flex gap-1 overflow-x-auto px-1">
-        {tabs.map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            role="tab"
-            aria-selected={kind === tab.key}
-            onClick={() => setKind(tab.key)}
-            className={`inline-flex h-11 shrink-0 items-center rounded-control px-3 text-body-md font-semibold transition-colors lg:h-9 ${kind === tab.key ? "bg-surface text-ink shadow-card ring-1 ring-ink/5" : "text-ink-nav hover:bg-board hover:text-ink"}`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-      <ul aria-label="Templates" className="stagger grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <ul aria-label="Templates" className="tiles m-0 list-none p-0">
         {templates.map((template) => (
-            <li key={template.id} className={kind === "agreement" ? undefined : "hidden"}>
+            <li key={template.id}>
               <TemplateCard
                 template={template}
                 canWrite={canWrite}
@@ -66,7 +47,7 @@ export function TemplateGrid({ templates, canWrite, canUse, now, actions, dialog
             </li>
           ))}
         {contractWording && (
-          <li className={kind === "contract" ? undefined : "hidden"}>
+          <li>
             <ContractWordingCard own={contractWording.own} canWrite={canWrite} />
           </li>
         )}

@@ -57,8 +57,7 @@ describe("agreements list", () => {
 
   test("C1353: a withdrawn agreement is listed with its own label", () => {
     const html = list([row({ status: "withdrawn" })]);
-    expect(html).toMatch(/data-tone="neutral"[^>]*>Withdrawn</);
-    expect(html).not.toContain("data-stage-dot");
+    expect(html).toContain('<span class="pill gray">Withdrawn</span>');
   });
 
   test("C1354: with no agreements and no filter it says No agreements yet", () => {
@@ -93,29 +92,21 @@ describe("agreements list", () => {
     expect(html).not.toContain("Show every site");
   });
 
-  test("the four cards count the rows: all, with the customer, needing follow-up and the open value", () => {
-    const now = new Date("2026-10-31T00:00:00Z");
+  test("the head counts the live agreements and what they are worth a year", () => {
     const rows = [
-      row({ id: "a", status: "sent", annualCents: 100000, updatedAt: "2026-10-01T00:00:00Z" }),
-      row({ id: "b", status: "sent", annualCents: 200000, updatedAt: "2026-10-30T00:00:00Z" }),
-      row({ id: "c", status: "changes_requested", annualCents: 50000, updatedAt: "2026-10-30T00:00:00Z" }),
-      row({ id: "d", status: "accepted", annualCents: 400000, updatedAt: "2026-10-30T00:00:00Z" }),
+      row({ id: "a", status: "sent", annualCents: 100000 }),
+      row({ id: "b", status: "accepted", annualCents: 400000 }),
+      row({ id: "c", status: "withdrawn", annualCents: 900000 }),
     ];
-    const html = renderToStaticMarkup(createElement(AgreementsListView, { rows, filter: {}, role: "estimator", now }));
-    const card = (label: string) => new RegExp(`${label}</small>[\\s\\S]*?<b>([^<]*)<`).exec(html)?.[1];
-    expect(card("Active")).toBe("4");
-    expect(card("Accepted per year")).toBeDefined();
-    expect(card("Needs follow-up")).toBe("2"); // the sent one that sat 30 days, and the changes request
-    expect(card("Annual value")).toBe("$7,500"); // every open stage: 1,000 + 2,000 + 500 + 4,000
-    expect(card("Accepted per year")).toBe("$4,000");
+    expect(list(rows)).toContain('<p class="sub">2 agreements, $5,000/yr</p>');
   });
 
   test("a row's age turns red once the agreement has sat past its stage's limit", () => {
     const now = new Date("2026-10-31T00:00:00Z");
     const stale = renderToStaticMarkup(createElement(AgreementsListView, { rows: [row({ status: "sent", updatedAt: "2026-10-01T00:00:00Z" })], filter: {}, role: "estimator", now }));
     const fresh = renderToStaticMarkup(createElement(AgreementsListView, { rows: [row({ status: "sent", updatedAt: "2026-10-30T00:00:00Z" })], filter: {}, role: "estimator", now }));
-    expect(stale).toMatch(/font-semibold text-danger[^>]*>(?:<svg[\s\S]*?<\/svg>)30 days ago</);
-    expect(fresh).not.toMatch(/text-danger/);
+    expect(stale).toContain('<span class="s font-semibold text-[var(--bad)]">30 days ago</span>');
+    expect(fresh).not.toContain("text-[var(--bad)]");
     expect(fresh).toContain("1 day ago<");
   });
 

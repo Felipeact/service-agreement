@@ -2,17 +2,13 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { ImportHistoryRow } from "@/application/ports";
 import { IMPORT_STATUS_FILTERS, type ImportFilter } from "@/domain/imports";
+import { DataTable, type DataColumn } from "@/components/redesign/data-table";
 import { PageHeader } from "@/components/shell/page-header";
-import { Button } from "@/components/ui/button";
 import { EmptyPanel } from "@/components/ui/empty-panel";
 import { Spot } from "@/components/ui/illustrations";
 import { FilterChips, type Chip } from "@/components/ui/list-panel";
-import { Select } from "@/components/ui/select";
-import { StatusPill } from "@/components/ui/status-pill";
 import { DEFAULT_ITEM_WORDS, itemText, type ItemWords } from "@/domain/org-settings";
 import { ATTENTION, date, outcomeLine, REVIEWABLE, STATUS_LABELS } from "@/components/imports/job-list";
-
-const LINK = "inline-flex min-h-11 items-center text-action hover:underline lg:min-h-0";
 
 const FILTER_LABELS: Record<(typeof IMPORT_STATUS_FILTERS)[number], string> = {
   attention: "Needs attention",
@@ -51,95 +47,117 @@ export function ImportHistoryView({ rows, sites, filter, banner, words = DEFAULT
     ...IMPORT_STATUS_FILTERS.map((status): Chip => ({ label: FILTER_LABELS[status], href: importsHref(filter, status), active: filter.status === status })),
   ];
 
-  return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Imports" subtitle="Every list you have brought in, and how much of it we recognized." />
-
-      {banner}
-
-      <div className="flex flex-col gap-3 rounded-panel bg-surface ring-1 ring-ink/5 p-3 shadow-card">
+  const columns: DataColumn<ImportHistoryRow>[] = [
+    {
+      label: "File",
+      cell: (job) => (
+        <>
+          <div className="t break-all">{job.originalName}</div>
+          <div className="s">{`${job.uploadedBy ?? "Former member"} · ${date.format(job.createdAt)}`}</div>
+        </>
+      ),
+    },
+    {
+      label: "Site",
+      hideSmall: true,
+      cell: (job) => (
+        <>
+          <Link href={`/sites/${job.site.id}`} className="hover:underline">
+            {job.site.name}
+          </Link>
+          <div className="s">
+            <Link href={`/customers/${job.customer.id}`} className="hover:underline">
+              {job.customer.name}
+            </Link>
+          </div>
+        </>
+      ),
+    },
+    {
+      label: "Status",
+      cell: (job) => <span className={`pill ${ATTENTION.has(job.status) ? "warn" : job.status === "committed" ? "ok" : "gray"}`}>{STATUS_LABELS[job.status]}</span>,
+    },
+    {
+      label: "Rows",
+      num: true,
+      cell: (job) => {
+        const found = job.extraction?.status === "extracted" ? job.extraction : null;
+        if (!found) {
+          const line = outcomeLine(job);
+          return <span className="s">{line ? itemText(line, words) : "Not read yet"}</span>;
+        }
+        const recognized = Math.max(0, found.rows - found.unmatched);
+        return (
+          <>
+            <div className="t">{found.rows}</div>
+            <div className="s">{`${recognized} recognized · ${found.unmatched} flagged`}</div>
+          </>
+        );
+      },
+    },
+  ];
+  const filters = (
+    <div className="flex flex-wrap items-center gap-2">
       <FilterChips label="Filter by status" chips={chips} />
-
-      <form method="get" action="/imports" className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end">
+      <form method="get" action="/imports" className="flex flex-wrap items-center gap-2">
         {filter.status && <input type="hidden" name="status" value={filter.status} />}
-        <Select id="site" name="site" label="Site" defaultValue={filter.siteId ?? ""} className="md:w-72">
-          <option value="">All sites</option>
-          {sites.map((site) => (
-            <option key={site.id} value={site.id}>
-              {`${site.customer} · ${site.name}`}
-            </option>
-          ))}
-        </Select>
-        <Button type="submit">Apply filters</Button>
+        <label className="block">
+          <span className="sr-only">Site</span>
+          <select id="site" name="site" className="in" defaultValue={filter.siteId ?? ""}>
+            <option value="">All sites</option>
+            {sites.map((site) => (
+              <option key={site.id} value={site.id}>
+                {`${site.customer} · ${site.name}`}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" className="btn white sm">
+          Apply filters
+        </button>
         {filtered && (
-          <Link href="/imports" className={`${LINK} text-body-md font-medium`}>
+          <Link href="/imports" className="btn white sm">
             Clear filters
           </Link>
         )}
       </form>
-      </div>
-
-      {rows.length === 0 ? (
-        filtered ? (
-          <EmptyPanel title="No imports match these filters." text="Try a different status or site, or clear the filters." />
-        ) : (
-          <EmptyPanel title="No imports yet" text={itemText("Equipment lists you upload to a site appear here.", words)} art={<Spot kind="sheet" />}>
-            <Link href="/sites" className={`${LINK} text-body-md font-medium`}>
-              {`Go to Sites & ${words.plural}`}
-            </Link>
-          </EmptyPanel>
-        )
-      ) : (
-        <ul className="stagger grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {rows.map((job) => {
-            const found0 = outcomeLine(job);
-            const line = found0 && itemText(found0, words);
-            const found = job.extraction?.status === "extracted" ? job.extraction : null;
-            const recognized = found ? Math.max(0, found.rows - found.unmatched) : 0;
-            const percent = found && found.rows > 0 ? Math.round((recognized / found.rows) * 100) : 0;
-            const link = REVIEWABLE.has(job.status)
-              ? { href: `/imports/${job.id}`, label: "Review rows" }
-              : { href: `/sites/${job.site.id}/import`, label: "Open on site" };
-            return (
-              <li key={job.id} className="flex flex-col gap-3 rounded-panel bg-surface ring-1 ring-ink/5 p-5 shadow-card">
-                <div className="flex items-start gap-2">
-                  <div className="mr-auto min-w-0">
-                    <Link href={link.href} aria-label={`${link.label}: ${job.originalName}`} className="flex min-h-11 max-w-full items-center truncate text-[15px] font-semibold text-ink hover:text-action lg:min-h-0">
-                      {job.originalName}
-                    </Link>
-                    <p className="flex min-w-0 items-center gap-x-1 overflow-hidden text-label-sm whitespace-nowrap text-ink-2">
-                      <Link href={`/sites/${job.site.id}`} className={LINK}>
-                        {job.site.name}
-                      </Link>
-                      <span aria-hidden="true">·</span>
-                      <Link href={`/customers/${job.customer.id}`} className={LINK}>
-                        {job.customer.name}
-                      </Link>
-                      <span aria-hidden="true">·</span>
-                      <span className="truncate">{`${job.uploadedBy ?? "Former member"} · ${date.format(job.createdAt)}`}</span>
-                    </p>
-                  </div>
-                  <StatusPill {...(ATTENTION.has(job.status) ? { tone: "attention" as const } : job.status === "committed" ? { stage: "completed" as const, filled: true } : { tone: "neutral" as const })} label={STATUS_LABELS[job.status]} />
-                </div>
-                {found ? (
-                  <div>
-                    <div className="flex justify-between text-label-sm text-ink-nav">
-                      <span>Recognition</span>
-                      <span className="font-semibold">{`${recognized} of ${found.rows} rows`}</span>
-                    </div>
-                    <span role="img" aria-label={`${percent}% of rows recognized`} className="mt-1.5 block h-2 overflow-hidden rounded-full bg-board">
-                      <span className="block h-full rounded-full bg-stage-completed" style={{ width: `${percent}%` }} />
-                    </span>
-                    <p className="sr-only">{`${recognized} recognized · ${found.unmatched} flagged`}</p>
-                  </div>
-                ) : (
-                  <p className="text-body-md text-ink-2">{line ?? "Not read yet"}</p>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
     </div>
+  );
+
+  return (
+    <>
+      <PageHeader title="Imports" subtitle={`${rows.length} ${rows.length === 1 ? "import" : "imports"}${filtered ? " in this view" : ""}`} />
+
+      {banner}
+
+      {rows.length === 0 && !filtered ? (
+        <EmptyPanel title="No imports yet" text={itemText("Equipment lists you upload to a site appear here.", words)} art={<Spot kind="sheet" />}>
+          <Link href="/sites" className="btn white sm">
+            {`Go to Sites & ${words.plural}`}
+          </Link>
+        </EmptyPanel>
+      ) : (
+        <section aria-labelledby="imports-recent" className="box">
+          <header>
+            <div>
+              <h2 id="imports-recent">Recent imports</h2>
+            </div>
+            {filters}
+          </header>
+          {rows.length === 0 ? (
+            <p className="in-box text-[14px] text-[var(--ink3)]">No imports match these filters. Try a different status or site, or clear the filters.</p>
+          ) : (
+            <DataTable
+              label="Imports"
+              columns={columns}
+              rows={rows}
+              rowKey={(job) => job.id}
+              href={(job) => (REVIEWABLE.has(job.status) ? `/imports/${job.id}` : `/sites/${job.site.id}/import`)}
+              linkLabel={(job) => `${REVIEWABLE.has(job.status) ? "Review rows" : "Open on site"}: ${job.originalName}`}
+            />
+          )}
+        </section>
+      )}
+    </>
   );
 }

@@ -344,3 +344,16 @@
 .rd .seg a[aria-current] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
 .rd .in[aria-invalid=true] { box-shadow: inset 0 0 0 2px var(--bad); }
 .rd .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* A DataTable row is one link (SP-41): the first cell's link stretches over the whole row. */
+.rd .tbl tbody tr { position: relative; }
+.rd .tbl tbody tr:not(.linked) { cursor: default; }
+.rd .tbl a.row-link { display: block; text-decoration: none; color: inherit; }
+.rd .tbl a.row-link::after { content: ""; position: absolute; inset: 0; }
+.rd .tbl a.row-link:focus-visible { outline: none; }
+.rd .tbl tbody tr:has(a.row-link:focus-visible) { box-shadow: inset 0 0 0 2px var(--ink); }
+.rd .tbl td a:not(.row-link), .rd .tbl td button { position: relative; z-index: 1; }
+
+/* A template tile's picture (SP-41): the mockup's gradient frame with a white page rising from its foot. */
+.rd .thumb-frame { height: 120px; border-radius: 12px; background: linear-gradient(115deg, var(--g1), var(--g2) 60%, var(--g3)); margin-bottom: 8px; position: relative; overflow: hidden; }
+.rd .thumb-frame > .paper { position: absolute; inset: 16px 24px 0; background: #fff; border-radius: 6px 6px 0 0; padding: 10px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }

@@ -70,7 +70,8 @@ describe("the Templates page", () => {
 });
 
 describe("the Contract wording card", () => {
-  const link = (html: string) => html.match(/<a[^>]*href="\/templates\/contract"[^>]*>([^<]*)</);
+  /** The editor link on the card itself; the page head also links to the wording. */
+  const link = (html: string) => html.slice(html.indexOf("<ul")).match(/<a[^>]*href="\/templates\/contract"[^>]*>([^<]*)</);
 
   test("[C36] the card is one more cell of the same grid, below the templates, saying Standard contract wording with Customize for an owner", () => {
     const html = render("owner", { contractWording: { own: false } });
