@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDownIcon, CreditCardIcon, LogOutIcon, SettingsIcon, UsersIcon } from "lucide-react";
+import { CreditCardIcon, LogOutIcon, SettingsIcon, UsersIcon } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { initialsOf } from "@/lib/initials";
 import { clearAllDrafts } from "@/lib/offline-draft";
@@ -15,23 +15,11 @@ const ITEM = "flex min-h-9 cursor-pointer items-center gap-2 rounded-control px-
  * Members, Billing for a member who manages the plan, and Sign out.
  */
 export function UserMenu({ email, role, orgName, canManageBilling, signOut }: { email: string; role?: string; orgName: string; canManageBilling: boolean; signOut: () => Promise<void> }) {
-  const name = email.split("@")[0];
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          aria-label={`Account menu for ${email}`}
-          className="group flex items-center gap-2.5 rounded-control border-l border-hairline py-1 pr-1 pl-3 text-left transition-colors duration-150 hover:bg-board"
-        >
-          <span aria-hidden="true" className="inline-flex size-8 items-center justify-center rounded-full bg-action text-label-sm font-semibold text-surface shadow-card">
-            {initialsOf(email)}
-          </span>
-          <span className="flex flex-col leading-tight">
-            <span className="max-w-[180px] truncate text-label-sm font-semibold text-ink group-hover:text-action">{name}</span>
-            <span className="text-label-sm text-ink-2">{roleLabel(role) ?? "Workspace"}</span>
-          </span>
-          <ChevronDownIcon aria-hidden="true" className="size-4 text-ink-2" />
+        <button type="button" className="avatar" aria-label={`Account menu for ${email}`}>
+          {initialsOf(email)}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60 rounded-panel bg-surface ring-1 ring-ink/5 p-1 shadow-lift">

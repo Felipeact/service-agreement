@@ -10,27 +10,35 @@ type PageHeaderProps = {
   controls?: ReactNode;
   /** The single primary action. */
   action?: ReactNode;
-  /** A greeting-sized title, for the page a member lands on. */
+  /** The trail above the title on a nested page, e.g. Customers / Northgate Properties. */
+  crumbs?: ReactNode;
+  /** Kept for callers; the mockup gives every page the same title size. */
   large?: boolean;
 };
 
-/** Title (and its one-line standing) on the left, controls and one primary action on the right; stacks on mobile. */
-export function PageHeader({ title, badge, subtitle, controls, action, large = false }: PageHeaderProps) {
+/**
+ * The page head from the approved redesign mockup (docs/redesign-mockup, `head`): the gradient hairline on top, the title
+ * and its one-line standing on the left, the actions on the right.
+ */
+export function PageHeader({ title, badge, subtitle, controls, action, crumbs }: PageHeaderProps) {
   return (
-    <header className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end md:gap-2.5">
-      <div className="flex flex-col gap-2 md:mr-auto">
-        <div className="flex items-center gap-2.5">
-          <h1 className={`leading-none font-medium tracking-[-0.035em] ${large ? "text-[36px] lg:text-[52px]" : "text-[32px] lg:text-[44px]"}`}>{title}</h1>
-          {badge}
+    <header className="phead">
+      {crumbs && <div className="crumbs">{crumbs}</div>}
+      <div className="row">
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1>{title}</h1>
+            {badge}
+          </div>
+          {subtitle && <p className="sub">{subtitle}</p>}
         </div>
-        {subtitle && <p className="text-[15px] text-ink-2 lg:text-[17px]">{subtitle}</p>}
+        {(controls || action) && (
+          <div className="acts">
+            {controls}
+            {action}
+          </div>
+        )}
       </div>
-      {(controls || action) && (
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-          {controls}
-          {action}
-        </div>
-      )}
     </header>
   );
 }

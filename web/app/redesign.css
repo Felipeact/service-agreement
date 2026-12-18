@@ -315,3 +315,24 @@
 @media (prefers-reduced-motion: reduce) { .rd, .rd *, .rd *::before, .rd *::after { animation: none !important; transition: none !important; } }
 .rd .topbar .search .st { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 640px) { .rd .topbar .search { flex: 0 0 44px; width: 44px; min-height: 44px; padding: 0; justify-content: center; } .rd .topbar .search .st, .rd .topbar .search .k { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+
+/* The signed-in app's page frame (SP-41). The mockup puts the head in .phead and the rest in .pbody; the app's pages render
+   their head first and their sections after it inside one <main>, so the body's padding and gap are given to those sections. */
+.rd main.app-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-content: start; padding: 0 40px 48px; }
+.rd main.app-page .phead { margin: 0 -40px; }
+.rd main.app-page:not(:has(.phead)) { padding-top: 32px; }
+@media (max-width: 640px) {
+  .rd main.app-page { gap: 16px; padding: 0 16px 96px; }
+  .rd main.app-page .phead { margin: 0 -16px; }
+  .rd main.app-page:not(:has(.phead)) { padding-top: 16px; }
+}
+.rd .side button.it { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 0 10px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 14.5px; font-weight: 500; color: var(--ink2); cursor: pointer; text-align: left; }
+.rd .side button.it:hover { background: rgba(3,7,18,.04); color: var(--ink); }
+.rd .side button.it svg { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rd .topbar button.ask, .rd .topbar button.avatar { border: 0; cursor: pointer; font: inherit; }
+.rd .topbar button.ask { font-size: 14px; font-weight: 600; color: var(--ink); }
+.rd .topbar button.avatar { font-size: 13px; font-weight: 600; color: #fff; }
+.rd .frozen { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--warnbg); color: var(--warn); font-size: 14px; font-weight: 500; }
+.rd .frozen p { margin: 0; }
+.rd .frozen a { font-weight: 600; color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; }
+.rd .board { position: relative; } /* keeps screen-reader-only text inside the board scroller */
