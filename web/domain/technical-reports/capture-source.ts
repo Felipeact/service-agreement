@@ -5,7 +5,7 @@
  * Pure: no browser, no clock.
  */
 
-/** What kind of thing the sound or the picture comes from. `companion` is reserved for a native glasses app (not built). */
+/** What kind of thing the sound or the picture comes from. `companion` is the native glasses app (SP-6), through web/lib/companion-bridge.ts. */
 export type CaptureSourceKind = "phone" | "headset" | "glasses" | "companion";
 
 /** A microphone the technician can pick, as the browser names it. An empty label means the browser has not shown names yet. */

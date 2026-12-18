@@ -2,12 +2,15 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Glasses } from "lucide-react";
+import { Camera, Glasses } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TextInput } from "@/components/ui/text-input";
 import type { ReportPhoto } from "@/application/ports";
 import { LIMITS } from "@/domain/technical-reports";
+import { glassesStatusText } from "@/domain/technical-reports/companion";
+import { companionPhotoSource } from "@/lib/companion-bridge";
 import { reencodeToJpeg } from "@/lib/reencode-image";
+import { useCompanion } from "@/lib/use-companion";
 import type { PhotoState } from "../_actions/photos";
 
 export type PhotoActions = {
@@ -17,7 +20,10 @@ export type PhotoActions = {
 
 type Props = { reportId: string; unitId: string; unitIndex: number; photos: ReportPhoto[]; actions: PhotoActions };
 
-/** The photos of one saved unit of a draft: add from the camera or the library, caption, remove. The browser strips each photo's metadata first. */
+/**
+ * The photos of one saved unit of a draft: add from the camera or the library, caption, remove. The browser strips each photo's
+ * metadata first. Inside the companion glasses app (SP-6) there is also Take with glasses, one photo straight from the glasses' camera.
+ */
 export function PhotoStrip({ reportId, unitId, unitIndex, photos, actions }: Props) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
@@ -27,19 +33,34 @@ export function PhotoStrip({ reportId, unitId, unitIndex, photos, actions }: Pro
   const [message, setMessage] = useState<string | null>(null);
   const [isWorking, startWorking] = useTransition();
   const isFull = photos.length >= LIMITS.photosPerUnit;
+  const companion = useCompanion();
+  const isGlassesConnected = companion.status.glasses === "connected";
 
   /**
    * Adds the picked photos one by one, up to the unit's limit. Each is re-encoded first, which drops location data, so a photo from a
    * pair of glasses is handled exactly like one from the phone.
    */
   const handlePick = (files: FileList | null) => {
-    const picked = Array.from(files ?? []).slice(0, Math.max(0, LIMITS.photosPerUnit - photos.length));
-    const isOverLimit = (files?.length ?? 0) > picked.length;
+    const all = Array.from(files ?? []);
     if (input.current) input.current.value = "";
     if (glassesInput.current) glassesInput.current.value = "";
-    if (picked.length === 0) return;
+    addPhotos(async () => all);
+  };
+
+  /** Gets the photos (from a picker or the glasses), then re-encodes and uploads what still fits on the unit. */
+  const addPhotos = (getPhotos: () => Promise<Blob[]>) => {
     setMessage(null);
     startWorking(async () => {
+      let all: Blob[];
+      try {
+        all = await getPhotos();
+      } catch (err) {
+        setMessage(err instanceof Error ? err.message : "The photo could not be taken.");
+        return;
+      }
+      const picked = all.slice(0, Math.max(0, LIMITS.photosPerUnit - photos.length));
+      const isOverLimit = all.length > picked.length;
+      if (picked.length === 0) return;
       let added = 0;
       for (const file of picked) {
         try {
@@ -60,6 +81,12 @@ export function PhotoStrip({ reportId, unitId, unitIndex, photos, actions }: Pro
       if (added > 0) { setCaption(""); router.refresh(); }
       if (isOverLimit && added === picked.length) setMessage(`Only ${picked.length} more photo${picked.length === 1 ? "" : "s"} fit on this unit; the rest were left out.`);
     });
+  };
+
+  const handleTakeWithGlasses = () => {
+    const bridge = companion.bridge;
+    if (!bridge) return;
+    addPhotos(() => companionPhotoSource(bridge).pick());
   };
 
   const handleFromGlasses = () => {
@@ -102,10 +129,26 @@ export function PhotoStrip({ reportId, unitId, unitIndex, photos, actions }: Pro
         <Button type="button" onClick={() => input.current?.click()} disabled={isWorking || isFull}>
           {isWorking ? "Working…" : isFull ? "Photo limit reached" : "Add a photo"}
         </Button>
+        {companion.bridge && (
+          <Button type="button" variant="secondary" onClick={handleTakeWithGlasses} disabled={isWorking || isFull || !isGlassesConnected} aria-describedby={`u${unitIndex}-glasses-status`}>
+            <Camera className="size-4" aria-hidden="true" />Take with glasses
+          </Button>
+        )}
         <Button type="button" variant="ghost" onClick={handleFromGlasses} disabled={isWorking || isFull} aria-describedby={isGlassesHintOpen ? `u${unitIndex}-glasses-hint` : undefined}>
           <Glasses className="size-4" aria-hidden="true" />From your glasses
         </Button>
       </div>
+      {companion.bridge && (
+        <p id={`u${unitIndex}-glasses-status`} className="text-label-sm text-ink-2">
+          {glassesStatusText(companion.status.glasses, companion.status.deviceName)}
+          {!isGlassesConnected && (
+            <>
+              {" · "}
+              <button type="button" className="min-h-11 font-medium text-ink underline underline-offset-2" onClick={() => companion.bridge?.connect()}>Connect glasses</button>
+            </>
+          )}
+        </p>
+      )}
       {isGlassesHintOpen && (
         <p id={`u${unitIndex}-glasses-hint`} className="text-label-sm text-ink-2">
           Photos taken with the glasses&apos; button are saved to this phone&apos;s photo library by the Meta AI app (if they are not there yet, import them in the Meta AI app first). Pick one or several; each is copied without its location before it is added.
