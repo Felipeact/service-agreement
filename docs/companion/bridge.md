@@ -40,10 +40,13 @@ App to page:
 
 The page waits 20 s for a photo. It re-encodes every photo before upload, so location data is dropped as for phone photos.
 
-## Not built yet
+## Native apps
 
-- The native apps themselves (web view host, DAT registration and camera session, the port above). They could not be compiled in
-  the cloud environment (Android SDK host blocked, iOS needs a Mac). Before release: a Meta verified developer account
-  (`APPLICATION_ID`, `CLIENT_TOKEN`; `0` in Developer Mode), real Ray-Ban Meta glasses, App Store, Play and Meta review.
-- Using `nameplate` from the assistant, and photos taken on the glasses alone (`photo` without `id`): the bridge receives them, no
-  screen uses them yet.
+Written 2026-12-18 in [companion/](../../companion/README.md) (Android: Kotlin, DAT 1.2.0; iOS: SwiftUI, XcodeGen). Not compiled yet:
+the cloud environment cannot build Android or iOS, so the first build is on Felipe's machine. Before release: a Meta verified developer
+account (`APPLICATION_ID`, `CLIENT_TOKEN`; `0` in Developer Mode), real Ray-Ban Meta glasses, App Store, Play and Meta review.
+
+## Not used yet
+
+- `nameplate` from the assistant, and photos taken on the glasses alone (`photo` without `id`): the bridge receives them, no screen
+  uses them yet. The iOS app ignores unrequested photos.
