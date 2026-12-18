@@ -336,3 +336,11 @@
 .rd .frozen p { margin: 0; }
 .rd .frozen a { font-weight: 600; color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; }
 .rd .board { position: relative; } /* keeps screen-reader-only text inside the board scroller */
+/* The app's lists in the mockup's table look (SP-41): a ListPanel's column header reads like `.tbl th`, and filter links sit in `.seg`. */
+.rd .list-box .list-head { min-height: 40px; padding: 0 20px; border-bottom: 1px solid var(--line); font: 600 11px var(--font-rd-mono), "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .1em; color: var(--ink3); }
+.rd .seg.seg-links { flex-wrap: nowrap; }
+.rd .seg a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--ink2); text-decoration: none; white-space: nowrap; }
+@media (pointer: coarse) { .rd .seg a { min-height: 44px; } }
+.rd .seg a[aria-current] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+.rd .in[aria-invalid=true] { box-shadow: inset 0 0 0 2px var(--bad); }
+.rd .btn:disabled { opacity: .5; cursor: not-allowed; }

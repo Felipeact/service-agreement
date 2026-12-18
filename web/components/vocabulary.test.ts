@@ -122,10 +122,10 @@ describe("staff screens, item words", () => {
     expect(typed).toContain("match “equipment”.");
   });
 
-  test("C2019: the Pipeline subtitle and its recent imports block name the item", () => {
+  test("C2019: the empty Pipeline and its recent imports block name the item", () => {
     const imports: ImportHistoryRow[] = [{ ...job(), site: { id: "s1", name: "Harbourview Towers" }, customer: { id: "c1", name: "Harbourview Strata" } }];
     const out = asStations(createElement(PipelineView, { cards: [], imports }));
-    expect(out).toContain("from stations intake to signed contract");
+    expect(out).toContain("import the station list");
     expect(out).toContain("Recent imports");
     noEquipment(out);
   });

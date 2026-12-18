@@ -102,7 +102,7 @@ describe("agreements list", () => {
       row({ id: "d", status: "accepted", annualCents: 400000, updatedAt: "2026-10-30T00:00:00Z" }),
     ];
     const html = renderToStaticMarkup(createElement(AgreementsListView, { rows, filter: {}, role: "estimator", now }));
-    const card = (label: string) => new RegExp(`${label}</p>[\\s\\S]*?text-\\[32px\\][^>]*>([^<]*)<`).exec(html)?.[1];
+    const card = (label: string) => new RegExp(`${label}</small>[\\s\\S]*?<b>([^<]*)<`).exec(html)?.[1];
     expect(card("Active")).toBe("4");
     expect(card("Accepted per year")).toBeDefined();
     expect(card("Needs follow-up")).toBe("2"); // the sent one that sat 30 days, and the changes request

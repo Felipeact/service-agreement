@@ -19,21 +19,21 @@ type StatCardProps = {
 };
 
 /**
- * An overview stat card in the redesign (SP-38): 20px padding, a faint ring, 24px radius, the figure large and medium weight.
- * Presentational only; the page computes the figure.
+ * A figure tile from the approved redesign mockup (`.tile`): the label small, the figure large and medium weight, one line
+ * under it. Presentational only; the page computes the figure.
  */
 export function StatCard({ label, value, unit, note, indicator, className }: StatCardProps) {
   return (
-    <div data-slot="stat-card" className={cn("flex flex-col gap-1.5 rounded-panel bg-surface p-5 shadow-card ring-1 ring-ink/5", className)}>
-      <p className="text-body-md font-medium text-ink-2">{label}</p>
+    <div data-slot="stat-card" className={cn("tile", className)}>
+      <small>{label}</small>
       <div className="flex items-end justify-between gap-2">
-        <p className="text-[32px] leading-10 font-medium tracking-[-0.03em] text-ink lg:text-[36px]">
+        <b>
           {value}
-          {unit && <span className="ml-1.5 text-label-sm font-medium text-ink-2">{unit}</span>}
-        </p>
+          {unit && <span className="ml-1.5 text-[13px] font-medium text-[var(--ink3)]">{unit}</span>}
+        </b>
         {indicator}
       </div>
-      {note && <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 border-t border-hairline pt-2 text-label-sm leading-[18px] text-ink-2">{note}</p>}
+      {note && <span className="d flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">{note}</span>}
     </div>
   );
 }

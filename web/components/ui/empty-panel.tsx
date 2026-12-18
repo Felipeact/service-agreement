@@ -10,14 +10,14 @@ type EmptyPanelProps = {
   children?: ReactNode;
 };
 
-/** The white, hairline-bordered panel every list shows when it has nothing to list: the shadcn `Empty`, in the Field Protocol card. */
+/** What a list shows when it has nothing to list: the approved mockup's white `.box` with its centred `.empty` text. */
 export function EmptyPanel({ title, text, art, children }: EmptyPanelProps) {
   return (
-    <Empty className="flex-none gap-3 rounded-panel bg-surface px-4 py-12 shadow-card ring-1 ring-ink/5">
-      {art && <EmptyMedia className="mb-0 text-ink-2">{art}</EmptyMedia>}
+    <Empty className="box empty flex-none gap-3">
+      {art && <EmptyMedia className="mb-0 text-[var(--ink3)]">{art}</EmptyMedia>}
       <EmptyHeader className="max-w-none gap-1">
-        <EmptyTitle className="text-[15px] font-semibold tracking-tight text-ink">{title}</EmptyTitle>
-        {text && <EmptyDescription className="text-body-md text-ink-2">{text}</EmptyDescription>}
+        <EmptyTitle className="text-[17px] font-semibold tracking-[-0.01em] text-[var(--ink)]">{title}</EmptyTitle>
+        {text && <EmptyDescription className="text-[14px] text-[var(--ink2)]">{text}</EmptyDescription>}
       </EmptyHeader>
       {children}
     </Empty>
