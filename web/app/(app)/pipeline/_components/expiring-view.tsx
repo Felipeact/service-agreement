@@ -34,7 +34,7 @@ export function ExpiringView({ rows, today }: { rows: ExpiringAgreement[]; today
       </div>
 
       {rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-1 rounded-panel bg-surface ring-1 ring-ink/5 px-4 py-12 text-center shadow-card">
+        <div className="flex flex-col items-center gap-1 box px-4 py-12 text-center shadow-card">
           <p className="text-body-md font-semibold">No agreements end in the next {EXPIRING_WINDOW_DAYS} days.</p>
         </div>
       ) : (

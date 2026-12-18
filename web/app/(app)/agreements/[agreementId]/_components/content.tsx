@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DownloadIcon, EyeIcon } from "lucide-react";
+import { PageHeader } from "@/components/shell/page-header";
 import type { AgreementDetail, LinkEmailView, MemberRole } from "@/application/ports";
 import type { PipelineStage } from "@/domain/pipeline";
 import { canWriteRecords } from "@/components/records/state";
@@ -94,14 +94,8 @@ const date = new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "
 
 const link = "inline-flex min-h-11 items-center font-medium text-action hover:underline lg:min-h-0";
 
-/** The stage pill of the approved design, in the stage's own pill colours. */
-const PILL: Record<PipelineStage, string> = {
-  in_progress: "border-pill-in-progress-border bg-pill-in-progress text-pill-in-progress-ink",
-  sent: "border-pill-sent-border bg-pill-sent text-pill-sent-ink",
-  accepted: "border-pill-accepted-border bg-pill-accepted text-pill-accepted-ink",
-  completed: "border-pill-completed-border bg-pill-completed text-pill-completed-ink",
-  refused: "border-pill-refused-border bg-pill-refused text-pill-refused-ink",
-};
+/** The mockup's pill tone for each stage. */
+const PILL: Record<PipelineStage, string> = { in_progress: "blue", sent: "violet", accepted: "warn", completed: "ok", refused: "bad" };
 
 /** Whether the link email went out (outbox-dispatch AC 30); no notification yet reads as pending. */
 function deliveryLine(email: LinkEmailView | null): string {
@@ -181,55 +175,59 @@ export function AgreementView({
 
   return (
     <ReviewProvider actions={lineActions ? review : undefined}>
-      <div className="flex flex-col gap-6">
-        <header className="flex flex-col gap-4">
-          <Link href="/agreements" className="inline-flex min-h-11 w-fit items-center text-body-md font-semibold text-action hover:underline lg:min-h-8">
-            Agreements
-          </Link>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="flex flex-col gap-1">
-              <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-[32px] leading-none font-medium tracking-[-0.035em] sm:text-[44px]">{agreement.number}</h1>
-                <span className={`rounded-full border px-2.5 py-0.5 text-label-sm font-semibold ${agreement.stage ? PILL[agreement.stage] : "border-hairline bg-board text-ink-2"}`}>{label}</span>
-              </div>
-              <p className="text-[15px] text-ink-nav">
-                <Link href={`/customers/${agreement.customer.id}`} className={link}>
-                  {agreement.customer.name}
-                </Link>
-                , {agreement.site.name}
-                {agreement.renews && (
-                  <>
-                    {", "}
-                    <Link href={`/agreements/${agreement.renews.id}`} className={link}>
-                      Renewal of {agreement.renews.number}
-                    </Link>
-                  </>
-                )}
-                {agreement.renewedBy && (
-                  <>
-                    {", "}
-                    <Link href={`/agreements/${agreement.renewedBy.id}`} className={link}>
-                      Renewed by {agreement.renewedBy.number}
-                    </Link>
-                  </>
-                )}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
+      <>
+        <PageHeader
+          crumbs={
+            <>
+              <Link href="/agreements">Agreements</Link>
+              <span>/</span>
+              <span>{agreement.number}</span>
+            </>
+          }
+          title={agreement.site.name}
+          subtitle={
+            <>
+              {agreement.number} ·{" "}
+              <Link href={`/customers/${agreement.customer.id}`} className="hover:underline">
+                {agreement.customer.name}
+              </Link>
+              {` · version ${shown.versionNo}`}
+              {agreement.renews && (
+                <>
+                  {" · "}
+                  <Link href={`/agreements/${agreement.renews.id}`} className="hover:underline">
+                    Renewal of {agreement.renews.number}
+                  </Link>
+                </>
+              )}
+              {agreement.renewedBy && (
+                <>
+                  {" · "}
+                  <Link href={`/agreements/${agreement.renewedBy.id}`} className="hover:underline">
+                    Renewed by {agreement.renewedBy.number}
+                  </Link>
+                </>
+              )}
+            </>
+          }
+          action={
+            <>
+              <span className={`pill ${agreement.stage ? PILL[agreement.stage] : "gray"} self-center`}>{label}</span>
               <a href="#preview" className={secondaryButton}>
-                <EyeIcon className="size-4" aria-hidden="true" /> Preview
+                Preview
               </a>
               {/* A file download, not a page: a plain anchor so the browser saves it. */}
               <a href={`/agreements/${agreement.id}/pdf?version=${shown.versionNo}`} className={secondaryButton}>
-                <DownloadIcon className="size-4" aria-hidden="true" /> PDF
+                PDF
               </a>
               <ReviewButton />
               {canRevise && <ReviseControl nextVersion={latest + 1} action={writer.revise} />}
               {canWithdraw && !isDraftView && <WithdrawControl number={agreement.number} action={writer.withdraw} />}
-            </div>
-          </div>
+            </>
+          }
+        />
           {!isDraftView && (
-            <div className="flex flex-col gap-1 text-body-md text-ink-2">
+            <div className="flex flex-col gap-1 text-[14px] text-[var(--ink2)]">
               <p>{shown.current ? `Version ${shown.versionNo}. ${label}, read-only` : `Version ${shown.versionNo} of ${latest}, read-only`}</p>
               {agreement.status === "sent" && shown.current && (
                 <>
@@ -249,7 +247,6 @@ export function AgreementView({
               )}
             </div>
           )}
-        </header>
 
         <FactsStrip
           facts={[
@@ -277,8 +274,8 @@ export function AgreementView({
           <GenerateContractControl signer={agreement.signer ?? null} term={agreement.term} annualCents={shown.annualCents} action={writer.generate} />
         )}
 
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="flex min-w-0 flex-col gap-5">
+        <div className="split items-start">
+          <div className="flex min-w-0 flex-col gap-6">
             {agreement.compare && <VersionCompare fromNo={agreement.compare.versionNo} toNo={shown.versionNo} from={agreement.compare.lines} to={shown.lines} words={words} />}
 
             {skippedCodes.length > 0 && (
@@ -341,7 +338,7 @@ export function AgreementView({
             />
           </div>
 
-          <aside aria-label="Send and history" className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-20">
+          <aside aria-label="Send and history" className="flex min-w-0 flex-col gap-6 min-[1100px]:sticky min-[1100px]:top-20">
             {lineActions && readiness && (
               <BeforeYouSend number={agreement.number} items={readiness} term={agreement.term} recipient={recipient ?? null} words={words} saveTerm={lineActions.saveTerm} send={lineActions.send} />
             )}
@@ -367,7 +364,7 @@ export function AgreementView({
             )}
           </aside>
         </div>
-      </div>
+      </>
     </ReviewProvider>
   );
 }

@@ -23,7 +23,7 @@ export function EmailAgain({ reportId, clientEmail, email }: Props) {
   };
 
   return (
-    <details open className="rounded-panel bg-surface ring-1 ring-ink/5 p-4">
+    <details open className="box p-4">
       <summary className="min-h-11 cursor-pointer content-center font-semibold">Email to client</summary>
       <div className="mt-3 flex flex-col gap-3">
         <TextInput id="email-again-to" label="Send to" type="text" inputMode="email" autoCapitalize="none" spellCheck={false} value={recipients} onChange={(event) => setRecipients(event.target.value)} />

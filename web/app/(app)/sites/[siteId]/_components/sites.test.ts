@@ -47,18 +47,18 @@ describe("SiteRegisterView", () => {
     expect(view([asset()]).replace(/<!-- -->/g, "")).toContain("1 asset");
   });
 
-  test("C136: the rendered view shows each group heading with its count", () => {
+  test("C136: the rendered view names each row's type under its tag, in the groups' order", () => {
     const out = view([asset(), asset(), asset({ typeCode: "RTU", typeName: "Rooftop unit" })]);
-    expect(out).toMatch(/BOILER - Boiler<span[^>]*>2</);
-    expect(out).toMatch(/RTU - Rooftop unit<span[^>]*>1</);
-    expect(out.indexOf("BOILER - Boiler")).toBeLessThan(out.indexOf("RTU - Rooftop unit"));
+    expect(out.match(/<div class="s">Boiler<\/div>/g)).toHaveLength(2);
+    expect(out).toContain('<div class="s">Rooftop unit</div>');
+    expect(out.indexOf('<div class="s">Boiler</div>')).toBeLessThan(out.indexOf('<div class="s">Rooftop unit</div>'));
   });
 
   test("C138: a row shows unit, model, location and source; gaps are dashes", () => {
     const out = view([asset()]);
     for (const text of ["B-1", "Condensing boiler, 1,000 MBH", "Mechanical room P1", "Manual"]) expect(out).toContain(text);
     expect(view([asset({ source: "import" })])).toContain("Imported");
-    expect(view([asset({ typeModel: null })])).toMatch(/<span[^>]*>-<\/span>/);
+    expect(view([asset({ typeModel: null })])).toContain('<td class="hide-s">-</td>');
   });
 
   test("C140: a search with no match shows the message and Clear search", () => {
@@ -123,7 +123,7 @@ const siteAs = (role: MemberRole, assets: AssetView[]) => html(createElement(Sit
 
 describe("record write controls on the site register", () => {
   test("C316: a writer sees Edit site", () => {
-    expect(siteAs("estimator", [])).toMatch(/<a[^>]*href="\/sites\/s1\/edit"[^>]*>Edit site<\/a>/);
+    expect(siteAs("estimator", [])).toMatch(/<a[^>]*href="\/sites\/s1\/edit"[^>]*>Edit<\/a>/);
   });
 
   test("C322: a writer sees Add asset in the header, and Edit on each asset row", () => {
@@ -189,13 +189,13 @@ describe("the site's agreement", () => {
   });
 
   test.each<[SiteView["liveAgreement"] & object, string]>([
-    [{ id: "g1", number: "AG-1048", status: "draft" }, "AG-1048 · In progress"],
-    [{ id: "g1", number: "AG-1048", status: "sent" }, "AG-1048 · Sent to customer"],
-    [{ id: "g1", number: "AG-1048", status: "changes_requested" }, "AG-1048 · In progress"],
+    [{ id: "g1", number: "AG-1048", status: "draft" }, "In progress"],
+    [{ id: "g1", number: "AG-1048", status: "sent" }, "Sent to customer"],
+    [{ id: "g1", number: "AG-1048", status: "changes_requested" }, "In progress"],
   ])("C702: a live %o shows every member the link %j and no New agreement", (live, text) => {
     for (const role of ["estimator", "viewer"] as const) {
       const out = render(role, live);
-      expect(out, role).toMatch(new RegExp(`<a[^>]*href="/agreements/g1"[^>]*>${text}</a>`));
+      expect(out, role).toContain(`<a class="tile" href="/agreements/g1"><small>Live agreement</small><b>AG-1048</b><span class="d">${text}</span></a>`);
       expect(out, role).not.toContain("New agreement");
     }
   });
@@ -244,7 +244,7 @@ describe("inactive sites and removed assets", () => {
     const out = html(createElement(SiteRegisterView, { site: { ...site(assets()), active: false }, role: "estimator", newAgreement }));
     expect(out).toContain(">Inactive<");
     for (const text of ["New agreement", "Add asset", "Import equipment list"]) expect(out, text).not.toContain(text);
-    expect(out).toContain("Edit site");
+    expect(out).toMatch(/href="\/sites\/s1\/edit"[^>]*>Edit</);
   });
 });
 

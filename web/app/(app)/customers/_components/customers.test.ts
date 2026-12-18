@@ -125,7 +125,7 @@ describe("CustomerDetailView", () => {
         sites: [{ id: "s1", name: "Harbourview Towers", address: "2150 Harbour Lane, North Vancouver, BC", contactName: "Dana Whitfield", assetCount: 5, active: true }],
       }),
     );
-    expect(out).toMatch(/<a[^>]*href="\/sites\/s1"[^>]*>Harbourview Towers</);
+    expect(out).toMatch(/<a[^>]*href="\/sites\/s1"[^>]*><span><b>Harbourview Towers</);
     expect(out).toContain("2150 Harbour Lane, North Vancouver, BC");
     expect(out).toContain("Dana Whitfield");
     expect(out).toContain("5 assets");
@@ -180,7 +180,7 @@ describe("record write controls on the customer screens", () => {
   });
 
   test("C306: a writer sees Edit linking to the customer's edit page", () => {
-    expect(detailAs("estimator")).toMatch(/<a[^>]*href="\/customers\/c1\/edit"[^>]*>Edit customer<\/a>/);
+    expect(detailAs("estimator")).toMatch(/<a[^>]*href="\/customers\/c1\/edit"[^>]*>Edit<\/a>/);
   });
 
   test("C308: a writer sees Add contact, and Edit on each contact row", () => {
@@ -206,8 +206,8 @@ describe("record write controls on the customer screens", () => {
 
   test("touch targets: an agreement row link is at least 44px tall and a contact's Edit link at least 44px wide below lg", () => {
     const out = detailAs("estimator");
-    const row = /<a\b[^>]*\bdata-agreement-row\b[^>]*>/.exec(out)?.[0] ?? "";
-    expect(row).toMatch(/class="[^"]*\bmin-h-11\b/);
+    // a `.list-rows` link is 52px tall in the mockup's CSS
+    expect(out).toMatch(/<div class="list-rows"><a[^>]*data-agreement-row/);
     const edit = /<a\b[^>]*href="\/contacts\/ct1\/edit"[^>]*>/.exec(out)?.[0] ?? "";
     expect(edit).toMatch(/class="[^"]*\bmin-w-11\b/);
   });
@@ -215,7 +215,7 @@ describe("record write controls on the customer screens", () => {
   test("C348: a writer still sees every contact, site and agreement row", () => {
     const out = detailAs("estimator");
     expect(out).toContain("dana@example.com");
-    expect(out).toMatch(/<a[^>]*href="\/sites\/s1"[^>]*>Tower A</);
+    expect(out).toMatch(/<a[^>]*href="\/sites\/s1"[^>]*><span><b>Tower A</);
     expect(out).toContain("1 Main St");
     expect(out).toContain("AG-1 · v1");
     expect(out).toContain("$1,200/yr");

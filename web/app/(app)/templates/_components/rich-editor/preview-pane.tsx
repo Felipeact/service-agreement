@@ -66,7 +66,7 @@ export function PreviewPane<V>({ values, endpoint, agreements, fileName, frameTi
 
   return (
     <section aria-label="Preview" className="flex min-w-0 flex-col gap-3">
-      <div className="flex flex-wrap items-end justify-between gap-3 rounded-panel bg-surface ring-1 ring-ink/5 px-4 py-3 shadow-card">
+      <div className="flex flex-wrap items-end justify-between gap-3 box px-4 py-3 shadow-card">
         <label className="flex min-w-0 flex-1 basis-64 flex-col gap-1 text-body-md font-medium text-ink">
           Show it with
           <select value={source} onChange={(event) => setSource(event.target.value)} className="min-h-11 w-full rounded-control border border-hairline bg-surface px-2 text-body-md lg:min-h-9">

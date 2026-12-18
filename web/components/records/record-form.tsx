@@ -1,20 +1,43 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { PageHeader } from "@/components/shell/page-header";
 import { EmptyPanel } from "@/components/ui/empty-panel";
 import { RECORD_MESSAGES } from "./state";
 
 /** The page around a record form; a member who may not write gets the reason instead of the form. */
-export function RecordPage({ title, canWrite, children, back }: { title: string; canWrite: boolean; children: ReactNode; back?: { href: string; label: string } }) {
+export function RecordPage({
+  title,
+  subtitle,
+  canWrite,
+  children,
+  back,
+  trail,
+}: {
+  title: string;
+  /** One line under the title, e.g. the customer the new site belongs to. */
+  subtitle?: string;
+  canWrite: boolean;
+  children: ReactNode;
+  /** A single crumb back; `trail` names the whole path instead. */
+  back?: { href: string; label: string };
+  /** The crumbs above the title, outermost first, as in the mockup: Customers / Northgate Properties / Edit. */
+  trail?: { href: string; label: string }[];
+}) {
+  const crumbs = trail ?? (back ? [back] : []);
   return (
     <>
       <PageHeader
         title={title}
+        subtitle={subtitle}
         crumbs={
-          back ? (
+          crumbs.length > 0 ? (
             <>
-              <Link href={back.href}>{back.label}</Link>
-              <span>/</span>
+              {crumbs.map((crumb) => (
+                <Fragment key={crumb.href}>
+                  <Link href={crumb.href}>{crumb.label}</Link>
+                  <span>/</span>
+                </Fragment>
+              ))}
               <span>{title}</span>
             </>
           ) : undefined
