@@ -60,7 +60,7 @@ export const isMissingTable = (error: Pick<PostgrestError, "code">): boolean => 
  * The ids of the archived reports the caller can read (SP-19). Before the archive migration is applied, or if the read fails, nothing
  * is archived and the list still shows: archiving only hides reports, so failing open never exposes anything.
  */
-async function archivedIds(client: Client): Promise<Set<string>> {
+export async function archivedIds(client: Client): Promise<Set<string>> {
   const { data, error } = await client.from("technical_report_archives").select("report_id").limit(5000);
   if (error) {
     if (!isMissingTable(error)) console.error(`Reading archived reports failed: ${error.code} ${error.message}`);

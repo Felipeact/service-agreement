@@ -7,6 +7,7 @@ import {
   buildReportExport,
   canReport,
   STATUS_LABELS,
+  reportStage,
   canTransition,
   checklistFromScope,
   draftFromPrefill,
@@ -237,6 +238,11 @@ describe("who may do what", () => {
     expect(canReport("technician", "email_client", true)).toBe(false);
     expect(canReport("owner", "email_client", false)).toBe(true);
     expect(canReport("admin", "email_client", false)).toBe(true);
+  });
+
+  test("reportStage names the app's two states: a draft, or finished for every other status (SP-27)", () => {
+    expect(reportStage("draft")).toBe("draft");
+    for (const status of ["sent", "awaiting_confirmation", "signed_on_site", "confirmed"] as const) expect(reportStage(status)).toBe("finished");
   });
 
   test("reports are not signed: every older status reads as Finished (SP-20)", () => {

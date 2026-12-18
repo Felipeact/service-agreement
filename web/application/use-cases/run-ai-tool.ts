@@ -1,5 +1,5 @@
 import type { TechnicalReportReader, TechnicalReportLifecycle, TechnicalReportSearch } from "@/application/ports";
-import { TECHNICAL_REPORTS_MODULE, buildReportExport, canReport, formatReportNumber, hasModule, type ReportRole } from "@/domain/technical-reports";
+import { TECHNICAL_REPORTS_MODULE, buildReportExport, canReport, formatReportNumber, hasModule, reportStage, type ReportRole } from "@/domain/technical-reports";
 import type { AgreementReader, AgreementSearch, AgreementStore, AssetStore, ContactStore, CustomerDirectory, CustomerSearch, CustomerStore, RecordSearch, ReportReader, SiteRegister, SiteStore, ToolAudit } from "@/application/ports";
 import { normalized } from "@/domain/imports";
 import { validateAsset, validateContact, validateCustomer, validateSite } from "@/domain/records";
@@ -151,15 +151,16 @@ export function makeRunAiTool(deps: Deps) {
       case "search_technical_reports": {
         const gate = await technicalReportsGate(caller);
         if (gate) return gate;
-        const { rows, hasMore } = await deps.technicalReportSearch.search({ query: call.query, status: call.status }, { limit: call.limit, offset: call.offset });
-        return { ok: true, data: { count: rows.length, ...paging(call.offset, rows.length, hasMore), reports: rows.map((row) => ({ id: row.id, number: formatReportNumber(row.number), version: row.version, status: row.status, type: row.kind, client: row.clientName, site: row.siteAddress, workDate: row.workDate, technician: row.authorName, units: row.unitCount })) } };
+        const { rows, hasMore } = await deps.technicalReportSearch.search({ query: call.query, status: call.status, includeArchived: call.includeArchived }, { limit: call.limit, offset: call.offset });
+        // The app's two states (SP-27): the older signing statuses never leave the database.
+        return { ok: true, data: { count: rows.length, ...paging(call.offset, rows.length, hasMore), reports: rows.map((row) => ({ id: row.id, number: formatReportNumber(row.number), version: row.version, status: reportStage(row.status), archived: row.archived === true, type: row.kind, client: row.clientName, site: row.siteAddress, workDate: row.workDate, technician: row.authorName, units: row.unitCount })) } };
       }
       case "get_technical_report": {
         const gate = await technicalReportsGate(caller);
         if (gate) return gate;
         const report = await deps.technicalReports.get(call.reportId);
         if (!report || !canReport(caller.role as ReportRole, "view", report.authorId === caller.userId)) return { ok: false, error: "No report with that id." };
-        if (report.status === "draft") return { ok: false, error: "That report is still a draft; only a sent report can be read." };
+        if (report.status === "draft") return { ok: false, error: "That report is still a draft; only a finished report can be read." };
         if (!(await deps.technicalReports.logExport(report.id))) return UNAVAILABLE;
         return { ok: true, data: buildReportExport(report) };
       }

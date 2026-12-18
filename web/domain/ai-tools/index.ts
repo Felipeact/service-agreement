@@ -7,6 +7,7 @@
 import { STATUS_FILTER_VALUES, type StatusFilterValue } from "../agreement/list-filter";
 import { isUuid } from "../imports";
 import { isIsoDate } from "../reports";
+import { REPORT_STAGES, type ReportStage } from "../technical-reports";
 
 export type ToolAccess = "read" | "write";
 
@@ -118,18 +119,24 @@ export const AI_TOOLS: readonly ToolDefinition[] = [
   {
     name: "search_technical_reports",
     title: "Search field reports",
-    description: "List field reports (service reports written by technicians), newest work first, with number, status, client, site, work date and technician. Needs the Field Reports module. Owners and admins see all; a technician sees only their own. No prices. When hasMore is true, call again with offset set to nextOffset for the next page.",
+    description: "List field reports (service reports written by technicians), newest work first, with number, status (draft or finished), whether it is archived, client, site, work date and technician. Archived reports are left out unless include_archived is true. Needs the Field Reports module. Owners and admins see all; a technician sees only their own. No prices. When hasMore is true, call again with offset set to nextOffset for the next page.",
     access: "read",
     inputSchema: {
       type: "object",
-      properties: { status: { type: "string", enum: ["draft", "sent", "awaiting_confirmation", "signed_on_site", "confirmed"], description: "Only reports in this state." }, query: queryProperty("Part of a report number, client or site."), limit: limitProperty, offset: offsetProperty },
+      properties: {
+        status: { type: "string", enum: [...REPORT_STAGES], description: "Only drafts, or only finished reports." },
+        include_archived: { type: "boolean", description: "Also list finished reports that were archived. Default false." },
+        query: queryProperty("Part of a report number, client or site."),
+        limit: limitProperty,
+        offset: offsetProperty,
+      },
       additionalProperties: false,
     },
   },
   {
     name: "get_technical_report",
     title: "Get field report",
-    description: "One field report that was sent, in the stable export format (schema 1): client, site, units with their checklist results, description, recommended work and sign-off. Needs the Field Reports module. A draft is not available.",
+    description: "One finished field report, archived or not, in the stable export format (schema 1): client, site, units with their checklist results, description, recommended work and sign-off. Needs the Field Reports module. A draft is not available.",
     access: "read",
     inputSchema: { type: "object", properties: { report_id: idProperty("The report's id from search_technical_reports.") }, required: ["report_id"], additionalProperties: false },
   },
@@ -229,7 +236,7 @@ export type ToolCall =
   | { tool: "get_agreement"; agreementId: string }
   | { tool: "get_expiring_agreements"; withinDays: ExpiryWindow }
   | { tool: "get_revenue_summary"; from?: string; to?: string }
-  | { tool: "search_technical_reports"; status?: string; query: string; limit: number; offset: number }
+  | { tool: "search_technical_reports"; status?: ReportStage; includeArchived: boolean; query: string; limit: number; offset: number }
   | { tool: "get_technical_report"; reportId: string }
   | { tool: "create_customer"; name: string; contactName: string | null; contactEmail: string | null; contactPhone: string | null }
   | { tool: "create_site"; customerId: string; name: string; address: string | null }
@@ -355,12 +362,13 @@ export function parseToolCall(name: string, args: unknown): ParsedCall {
       if (count === null) return fail(`limit must be a whole number from 1 to ${MAX_RESULTS}.`);
       const skip = offset();
       if (skip === null) return fail(OFFSET_ERROR);
-      let status: string | undefined;
+      let status: ReportStage | undefined;
       if (input.status !== undefined) {
-        if (typeof input.status !== "string" || !["draft", "sent", "awaiting_confirmation", "signed_on_site", "confirmed"].includes(input.status)) return fail("status must be one of: draft, sent, awaiting_confirmation, signed_on_site, confirmed.");
-        status = input.status;
+        if (typeof input.status !== "string" || !(REPORT_STAGES as readonly string[]).includes(input.status)) return fail(`status must be one of: ${REPORT_STAGES.join(", ")}.`);
+        status = input.status as ReportStage;
       }
-      return { ok: true, call: { tool: "search_technical_reports", status, query: query ?? "", limit: count, offset: skip } };
+      if (input.include_archived !== undefined && typeof input.include_archived !== "boolean") return fail("include_archived must be true or false.");
+      return { ok: true, call: { tool: "search_technical_reports", status, includeArchived: input.include_archived === true, query: query ?? "", limit: count, offset: skip } };
     }
     case "get_technical_report": {
       const reportId = id("report_id");

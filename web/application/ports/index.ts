@@ -1573,7 +1573,7 @@ export type ReportSummary = {
   workDate: string;
   authorName: string;
   unitCount: number;
-  /** Put away by the office or its technician (SP-19). Missing (the API search, or before the archive migration) reads as false. */
+  /** Put away by the office or its technician (SP-19). Missing (before the archive migration) reads as false. */
   archived?: boolean;
 };
 
@@ -1596,7 +1596,8 @@ export type SaveReportResult = { ok: true; id: string } | { ok: false; reason: R
 /** The reports the signed-in person may read. The database filters by role; a technician gets only their own. */
 /** The field-report search the tools use: filtered, ordered and paged by the database, which still decides who reads which report. */
 export interface TechnicalReportSearch {
-  search(filter: { query: string; status?: string }, page: PageRequest): Promise<Page<ReportSummary>>;
+  /** `status` is the app's state (draft or finished); archived reports come back only with `includeArchived`, each row saying whether it is. */
+  search(filter: { query: string; status?: import("@/domain/technical-reports").ReportStage; includeArchived: boolean }, page: PageRequest): Promise<Page<ReportSummary>>;
 }
 
 export interface TechnicalReportReader {
