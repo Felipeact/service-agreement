@@ -27,7 +27,7 @@ describe("the app frame from the approved redesign mockup (SP-41)", () => {
     expect(aside).toContain("<b>Blue Heron Mechanical</b><small>Team plan</small>");
     const labels = [...aside.matchAll(/<a class="it"[^>]*>(?:<svg[\s\S]*?<\/svg>)([^<]*)/g)].map((m) => m[1]);
     expect(labels).toEqual(["Pipeline", "Agreements", "Templates", "Customers", "Sites &amp; equipment", "Imports", "Reports", "Settings", "Members", "Billing"]);
-    expect(aside).toMatch(/<a class="it" href="\/pipeline" aria-current="page"/);
+    expect(aside).toContain(`<a class="it" aria-current="page" href="/pipeline">`);
     expect(aside).toContain("<b>23 / 60</b>");
     expect(aside).toMatch(/<button type="submit" class="it">[\s\S]*Sign out<\/button>/);
   });
