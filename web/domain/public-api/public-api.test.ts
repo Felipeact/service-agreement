@@ -28,6 +28,13 @@ describe("public API routes", () => {
     expect(resolveRoute("POST", "/me", {}, {})).toMatchObject({ ok: false, status: 405 });
     expect(resolveRoute("POST", "/agreements", {}, [1])).toMatchObject({ ok: false, status: 400 });
   });
+  it("lists field reports by draft or finished and reads include_archived as a boolean (SP-27)", () => {
+    expect(resolveRoute("GET", "/technical-reports", { status: "finished", include_archived: "true" }, undefined)).toMatchObject({ tool: "search_technical_reports", args: { status: "finished", include_archived: true } });
+    const listing = (openApiDocument("https://app.example").paths as Record<string, { get?: { parameters?: { name: string; schema?: { enum?: string[] } }[] } }>)["/technical-reports"]?.get;
+    const names = (listing?.parameters ?? []).map((parameter) => parameter.name);
+    expect(names).toEqual(expect.arrayContaining(["status", "include_archived"]));
+    expect(listing?.parameters?.find((parameter) => parameter.name === "status")?.schema?.enum).toEqual(["draft", "finished"]);
+  });
   it("marks write routes as writes", () => {
     expect(resolveRoute("POST", "/agreements", {}, { site_id: ID })).toMatchObject({ access: "write" });
   });

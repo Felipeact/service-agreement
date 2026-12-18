@@ -44,6 +44,11 @@ describe("parseToolCall", () => {
 
   test("checks the status filter, the expiry window and the date range", () => {
     expect(parseToolCall("search_agreements", { status: "nonsense" }).ok).toBe(false);
+    // Field reports are draft or finished (SP-27); the older signing statuses are refused, archived ones are left out by default.
+    expect(parseToolCall("search_technical_reports", { status: "finished" })).toEqual({ ok: true, call: { tool: "search_technical_reports", status: "finished", includeArchived: false, query: "", limit: 10, offset: 0 } });
+    expect(parseToolCall("search_technical_reports", { status: "draft", include_archived: true })).toMatchObject({ ok: true, call: { status: "draft", includeArchived: true } });
+    for (const status of ["sent", "awaiting_confirmation", "signed_on_site", "confirmed"]) expect(parseToolCall("search_technical_reports", { status })).toEqual({ ok: false, error: "status must be one of: draft, finished." });
+    expect(parseToolCall("search_technical_reports", { include_archived: "yes" }).ok).toBe(false);
     expect(parseToolCall("search_agreements", { status: "sent", expiring_soon: "yes" }).ok).toBe(false);
     expect(parseToolCall("get_expiring_agreements", { within_days: 45 }).ok).toBe(false);
     expect(parseToolCall("get_expiring_agreements", {})).toEqual({ ok: true, call: { tool: "get_expiring_agreements", withinDays: 90 } });

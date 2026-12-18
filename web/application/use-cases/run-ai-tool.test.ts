@@ -135,12 +135,18 @@ describe("searches run in the database", () => {
     expect(result).toMatchObject({ ok: true, data: { count: 1, hasMore: true, nextOffset: 5, agreements: [{ id: "a1", number: "AG-1" }] } });
   });
 
-  test("search_technical_reports filters by status in the database and offers the next page", async () => {
+  test("search_technical_reports passes draft or finished and the archive choice, and answers the app's two states (SP-27)", async () => {
     const { tools, technicalReportSearch } = setup();
     const owner: ToolCaller = { ...reader, role: "owner" };
-    const result = await tools.runTool("search_technical_reports", { status: "confirmed", query: "tide", limit: 1 }, owner);
-    expect(technicalReportSearch.search).toHaveBeenCalledWith({ query: "tide", status: "confirmed" }, { limit: 1, offset: 0 });
-    expect(result).toMatchObject({ ok: true, data: { count: 1, hasMore: true, nextOffset: 1, reports: [{ number: "TR-0007" }] } });
+    const result = await tools.runTool("search_technical_reports", { status: "finished", query: "tide", limit: 1 }, owner);
+    expect(technicalReportSearch.search).toHaveBeenCalledWith({ query: "tide", status: "finished", includeArchived: false }, { limit: 1, offset: 0 });
+    // The stored status is the older "confirmed"; the tool says finished, as the app does.
+    expect(result).toMatchObject({ ok: true, data: { count: 1, hasMore: true, nextOffset: 1, reports: [{ number: "TR-0007", status: "finished", archived: false }] } });
+    technicalReportSearch.search.mockResolvedValueOnce({ rows: [{ ...reportRow, status: "sent", archived: true }] as never, hasMore: false });
+    const archived = await tools.runTool("search_technical_reports", { include_archived: true }, owner);
+    expect(technicalReportSearch.search).toHaveBeenLastCalledWith({ query: "", status: undefined, includeArchived: true }, { limit: 10, offset: 0 });
+    expect(archived).toMatchObject({ ok: true, data: { reports: [{ status: "finished", archived: true }] } });
+    expect((await tools.runTool("search_technical_reports", { status: "confirmed" }, owner)).ok).toBe(false);
   });
 
   test("a negative or huge offset is refused before anything runs", async () => {

@@ -36,6 +36,13 @@ export const STATUS_LABELS: Record<ReportStatus, string> = {
   confirmed: "Finished",
 };
 
+/** The two states the app, the API and the tools name (SP-20, SP-27): a report is a draft or finished. */
+export const REPORT_STAGES = ["draft", "finished"] as const;
+export type ReportStage = (typeof REPORT_STAGES)[number];
+
+/** A draft stays a draft; every other stored status (sent, and the older signing ones) is finished. */
+export const reportStage = (status: ReportStatus): ReportStage => (status === "draft" ? "draft" : "finished");
+
 /** How the client signs off when the report is sent. */
 export const SIGNOFF_MODES = ["on_site", "link", "none"] as const;
 export type SignoffMode = (typeof SIGNOFF_MODES)[number];
