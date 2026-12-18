@@ -28,7 +28,7 @@ export function Content() {
                   <StepNumber n={step.n} />
                   <span className="rounded-full bg-board px-3 py-1 text-body-md font-semibold text-ink-nav">{step.who}</span>
                 </div>
-                <h2 className="text-[32px] leading-[1.02] font-extrabold tracking-[-0.04em] sm:text-[44px]">
+                <h2 className="text-[32px] leading-[1.02] font-medium tracking-[-0.04em] sm:text-[44px]">
                   <span className="sr-only">Step {step.n}: </span>
                   {step.title}
                 </h2>

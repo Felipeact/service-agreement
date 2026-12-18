@@ -66,7 +66,7 @@ export function Orb({ state, size, level }: { state: HaloState; size: "xs" | "sm
 
 export function Tile({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
   return (
-    <div className="flex items-start gap-3 rounded-card border border-hairline bg-surface p-3">
+    <div className="flex items-start gap-3 rounded-card bg-surface ring-1 ring-ink/5 p-3">
       <span className="mt-0.5 shrink-0 text-action">{icon}</span>
       <div><p className="text-body-md font-semibold">{title}</p><p className="text-label-sm text-ink-2">{text}</p></div>
     </div>
@@ -92,7 +92,7 @@ export function ChecklistRow({ item }: { item: AssistantItem }) {
   const result = item.result ? RESULT[item.result]! : { label: "Not yet", tone: "grey" as const };
   const dot = item.result === "done" ? "border-pill-completed-border bg-pill-completed text-pill-completed-ink" : item.result === "needs_work" ? "border-pill-sent-border bg-pill-sent text-pill-sent-ink" : "border-dashed border-field bg-surface";
   return (
-    <li className="flex min-h-11 items-center gap-2.5 rounded-card border border-hairline bg-surface px-3 text-body-md">
+    <li className="flex min-h-11 items-center gap-2.5 rounded-card bg-surface ring-1 ring-ink/5 px-3 text-body-md">
       <span aria-hidden="true" className={`grid size-[22px] shrink-0 place-items-center rounded-full border ${dot}`}>
         {item.result === "done" && <Check className="size-3" strokeWidth={3} />}
         {item.result === "needs_work" && <TriangleAlert className="size-3" strokeWidth={3} />}

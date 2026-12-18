@@ -27,7 +27,7 @@ export function SearchInput({ label, shortcut, className = "", ...props }: Searc
         type="search"
         aria-label={label}
         aria-keyshortcuts={shortcut}
-        className={`h-11 w-full rounded-control border pr-3 pl-8 text-body-md transition-colors duration-150 lg:h-[34px] ${TONE.field} ${shortcut ? "lg:pr-9" : ""}`}
+        className={`h-11 w-full rounded-full border pr-3 pl-8 text-body-md transition-colors duration-150 lg:h-[34px] ${TONE.field} ${shortcut ? "lg:pr-9" : ""}`}
         {...props}
       />
       {shortcut && (

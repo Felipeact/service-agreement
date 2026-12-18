@@ -189,7 +189,7 @@ export function AgreementView({
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-col gap-1">
               <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-[30px] leading-none font-extrabold tracking-tight sm:text-[34px]">{agreement.number}</h1>
+                <h1 className="text-[32px] leading-none font-medium tracking-[-0.035em] sm:text-[44px]">{agreement.number}</h1>
                 <span className={`rounded-full border px-2.5 py-0.5 text-label-sm font-semibold ${agreement.stage ? PILL[agreement.stage] : "border-hairline bg-board text-ink-2"}`}>{label}</span>
               </div>
               <p className="text-[15px] text-ink-nav">

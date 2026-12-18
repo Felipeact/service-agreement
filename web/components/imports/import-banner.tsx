@@ -52,7 +52,7 @@ export function ImportBanner(props: Omit<ComponentProps<typeof NewAgreementDialo
           <p className="text-[15px] font-bold">{itemText("Start from the customer's equipment list", words)}</p>
           <p className="text-body-md text-ink-nav">Drop an Excel, CSV, Word or PDF file and we write the service lines.</p>
         </div>
-        <span className="inline-flex h-11 shrink-0 items-center justify-center rounded-control bg-action px-4 text-body-md font-semibold text-surface shadow-md shadow-action/20 lg:h-10">
+        <span className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-ink px-4 text-body-md font-semibold text-surface shadow-md shadow-action/20 lg:h-10">
           Choose file
         </span>
         <input

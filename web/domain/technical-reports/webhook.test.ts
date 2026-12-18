@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { confirmedMessage, isAcceptedStatus, isPrivateAddress, testMessage, validateWebhookUrl, webhookReportNumber, WEBHOOK_MAX_ATTEMPTS } from "./webhook";
+import { WEBHOOK_EVENTS, isAcceptedStatus, reportMessage, webhookEventOf, isPrivateAddress, testMessage, validateWebhookUrl, webhookReportNumber, WEBHOOK_MAX_ATTEMPTS } from "./webhook";
 
 describe("validateWebhookUrl", () => {
   test("accepts a public https address and keeps its path and query", () => {
@@ -40,20 +40,27 @@ describe("isPrivateAddress", () => {
 });
 
 describe("messages", () => {
-  const report = { id: "r1", number: 7, version: 2, status: "confirmed", confirmedAt: "2026-12-12T10:00:00Z" };
+  const report = { id: "r1", number: 7, version: 2, status: "sent", finishedAt: "2026-12-12T10:00:00Z", confirmedAt: null };
 
-  test("a confirmed report carries identifiers and the API address, and nothing about the client", () => {
-    const message = confirmedMessage("d1", 3, report, "https://app.example.com/");
+  test("a report message carries the event, identifiers and the API address, and nothing about the client", () => {
+    const message = reportMessage({ deliveryId: "d1", attempt: 3, event: "report.emailed", occurredAt: "2026-12-12T11:30:00Z", report, apiBase: "https://app.example.com/" });
     expect(message).toEqual({
-      id: "d1", type: "report.confirmed", attempt: 3,
-      data: { reportId: "r1", reportNumber: "TR-0007", version: 2, status: "confirmed", confirmedAt: "2026-12-12T10:00:00Z", readUrl: "https://app.example.com/api/v1/technical-reports/r1" },
+      id: "d1", type: "report.emailed", attempt: 3,
+      data: { reportId: "r1", reportNumber: "TR-0007", version: 2, status: "sent", occurredAt: "2026-12-12T11:30:00Z", finishedAt: "2026-12-12T10:00:00Z", confirmedAt: null, readUrl: "https://app.example.com/api/v1/technical-reports/r1" },
     });
-    expect(Object.keys(message.data).sort()).toEqual(["confirmedAt", "readUrl", "reportId", "reportNumber", "status", "version"]);
+    expect(Object.keys(message.data).sort()).toEqual(["confirmedAt", "finishedAt", "occurredAt", "readUrl", "reportId", "reportNumber", "status", "version"]);
+  });
+
+  test("SP-28: the events are finished, emailed and the old confirmed; anything unknown reads as confirmed", () => {
+    expect([...WEBHOOK_EVENTS]).toEqual(["report.finished", "report.emailed", "report.confirmed"]);
+    for (const event of WEBHOOK_EVENTS) expect(webhookEventOf(event)).toBe(event);
+    expect(webhookEventOf(undefined)).toBe("report.confirmed");
+    expect(webhookEventOf("report.deleted")).toBe("report.confirmed");
   });
 
   test("the test message says it is a test", () => {
     expect(testMessage().type).toBe("webhook.test");
-    expect(JSON.stringify(testMessage())).toContain("No report was confirmed");
+    expect(JSON.stringify(testMessage())).toContain("It is not about a report");
   });
 
   test("numbers, accepted statuses and the number of tries", () => {

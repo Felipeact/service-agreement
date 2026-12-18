@@ -79,7 +79,7 @@ export function NewReportChoice() {
               }`}
             >
               <span className="flex items-center gap-3">
-                <span aria-hidden="true" className={`grid size-12 shrink-0 place-items-center rounded-full ${choice.isMain ? "bg-action text-surface" : "bg-action-tint text-action"}`}>
+                <span aria-hidden="true" className={`grid size-12 shrink-0 place-items-center rounded-full ${choice.isMain ? "bg-ink text-surface" : "bg-ground text-ink ring-1 ring-ink/5"}`}>
                   {choice.icon}
                 </span>
                 <span className="flex flex-col">
@@ -95,7 +95,7 @@ export function NewReportChoice() {
                   <li key={point} className="flex gap-2"><span aria-hidden="true" className="mt-[7px] size-1 shrink-0 rounded-full bg-ink-2" />{point}</li>
                 ))}
               </ul>
-              <span className={`mt-auto inline-flex min-h-11 items-center justify-center rounded-control px-4 text-body-md font-semibold ${choice.isMain ? "bg-action text-surface group-hover:bg-action-hover" : "border border-field text-ink"}`}>
+              <span className={`mt-auto inline-flex min-h-11 items-center justify-center rounded-full px-4 text-body-md font-semibold ${choice.isMain ? "bg-ink text-surface group-hover:bg-ink/85" : "text-ink ring-1 ring-ink/15 ring-inset"}`}>
                 {choice.href === NEW_REPORT_ROUTES.typing ? "Open the form" : "Start talking"}
               </span>
             </Link>

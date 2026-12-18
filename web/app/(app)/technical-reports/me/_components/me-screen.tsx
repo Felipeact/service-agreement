@@ -60,9 +60,9 @@ export function MeScreen({ name, email, roleText, otherModules, officeLinks, sig
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-3.5">
-      <h1 className="text-headline-lg leading-9 font-extrabold tracking-[-0.02em] max-lg:sr-only">Me</h1>
-      <section aria-label="Signed in as" className="flex items-center gap-3 rounded-panel border border-hairline bg-surface p-4">
-        <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-action-tint text-body-md font-extrabold text-action-press">{initialsOf(email)}</span>
+      <h1 className="text-headline-lg leading-9 font-medium tracking-[-0.02em] max-lg:sr-only">Me</h1>
+      <section aria-label="Signed in as" className="flex items-center gap-3 rounded-panel bg-surface ring-1 ring-ink/5 p-4">
+        <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-action-tint text-body-md font-medium text-action-press">{initialsOf(email)}</span>
         <span className="flex min-w-0 flex-col">
           <span className="truncate text-[16px] font-bold text-ink">{name || email}</span>
           <span className="truncate text-body-md text-ink-2">{roleText}</span>
@@ -70,7 +70,7 @@ export function MeScreen({ name, email, roleText, otherModules, officeLinks, sig
         </span>
       </section>
 
-      <nav aria-label="Me" className="overflow-hidden rounded-panel border border-hairline bg-surface">
+      <nav aria-label="Me" className="overflow-hidden rounded-panel bg-surface ring-1 ring-ink/5">
         <LinkRow href="/technical-reports/me/microphone" icon={<Glasses className="size-4" />}>Microphone and glasses</LinkRow>
         <button type="button" onClick={() => setIsInstallOpen((was) => !was)} aria-expanded={isInstallOpen} aria-controls="me-install" className={ROW}>
           <RowIcon><Smartphone className="size-4" /></RowIcon>
@@ -82,7 +82,7 @@ export function MeScreen({ name, email, roleText, otherModules, officeLinks, sig
             {isAppInstalled ? (
               <p>Field Reports is installed. You are using the app now.</p>
             ) : install.way === "prompt" ? (
-              <button type="button" onClick={() => void install.install()} className="inline-flex min-h-11 items-center gap-2 rounded-control bg-action px-4 font-semibold text-surface active:bg-action-press">
+              <button type="button" onClick={() => void install.install()} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 font-semibold text-surface active:bg-ink/85">
                 <Download aria-hidden="true" className="size-4" />Install Field Reports
               </button>
             ) : install.way === "ios" ? (

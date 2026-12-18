@@ -26,7 +26,7 @@ export default async function HelpPage() {
       <div className="mx-auto flex w-full max-w-xl flex-col gap-3.5">
         <div className="max-lg:hidden"><PageHeader title="Help" /></div>
         {ANSWERS.map((item) => (
-          <section key={item.question} className="rounded-panel border border-hairline bg-surface p-4">
+          <section key={item.question} className="rounded-panel bg-surface ring-1 ring-ink/5 p-4">
             <h2 className="text-[15px] font-bold text-ink">{item.question}</h2>
             <p className="mt-1 text-body-md text-ink-2">{item.answer}</p>
           </section>

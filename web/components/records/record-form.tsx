@@ -58,7 +58,7 @@ type RecordFormProps = {
 /** The fields in a framed card, the failure alert under them, then a footer bar with Cancel and Save. Presentational: the caller owns the state. */
 export function RecordForm({ action, onSubmit, status, pending, submitLabel, cancelHref, children }: RecordFormProps) {
   return (
-    <form action={action} onSubmit={onSubmit} noValidate className="flex flex-col rounded-panel border border-hairline bg-surface shadow-card">
+    <form action={action} onSubmit={onSubmit} noValidate className="flex flex-col rounded-panel bg-surface ring-1 ring-ink/5 shadow-card">
       <div className="flex flex-col gap-4 p-4 sm:p-6">
         {children}
         <FormAlert status={status} />

@@ -225,7 +225,7 @@ export function ReportEditor({ reportId, initial, save, contracts, tidy, dictate
     <form onSubmit={handleSave} onKeyDown={handleKeyDown} className="flex flex-col gap-4" noValidate>
       <StepHeader current={step} onGo={(index) => { if (index <= step) goTo(index); else void handleNext(); }} />
       {found && (
-        <div role="status" className="flex flex-col gap-3 rounded-card border border-hairline bg-surface p-4">
+        <div role="status" className="flex flex-col gap-3 rounded-card bg-surface ring-1 ring-ink/5 p-4">
           <p className="text-body-md font-medium">
             {found.kind === "conflict"
               ? "This report was changed since you started editing it on this phone. Choose which version to keep."

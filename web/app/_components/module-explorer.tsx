@@ -34,7 +34,7 @@ export function ModuleExplorer() {
         <TabsContent key={module.key} value={module.key} className="min-w-0 bg-ground p-5 sm:p-8 lg:p-10">
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }} className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             <div className="flex flex-col gap-4">
-              <h3 className="text-[24px] leading-tight font-extrabold tracking-[-0.03em] text-ink sm:text-headline-lg">{module.title}</h3>
+              <h3 className="text-[24px] leading-tight font-medium tracking-[-0.03em] text-ink sm:text-headline-lg">{module.title}</h3>
               <p className="max-w-[52ch] text-[15px] leading-relaxed text-ink-nav">{module.text}</p>
               <ul className="flex flex-col gap-2 border-t border-hairline pt-4">
                 {module.points.map((point) => (

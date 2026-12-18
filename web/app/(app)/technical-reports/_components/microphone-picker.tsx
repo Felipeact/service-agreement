@@ -24,7 +24,7 @@ const PHONE_DEFAULT = "";
 export function MicrophonePicker({ sources, value, onChange, onFind, isFinding }: Props) {
   if (!hasChoice(sources)) {
     return (
-      <div className="flex flex-col gap-2 rounded-card border border-hairline bg-surface p-3">
+      <div className="flex flex-col gap-2 rounded-card bg-surface ring-1 ring-ink/5 p-3">
         <div className="flex items-start gap-3">
           <Glasses className="mt-0.5 size-5 shrink-0 text-action" aria-hidden="true" />
           <div>
@@ -38,7 +38,7 @@ export function MicrophonePicker({ sources, value, onChange, onFind, isFinding }
   }
   const isSavedThere = value !== null && sources.some((source) => source.id === value);
   return (
-    <div className="flex flex-col gap-1.5 rounded-card border border-hairline bg-surface p-3">
+    <div className="flex flex-col gap-1.5 rounded-card bg-surface ring-1 ring-ink/5 p-3">
       <Select id="assistant-microphone" label="Listen through" value={isSavedThere ? value : PHONE_DEFAULT} onChange={(event) => onChange(event.target.value === PHONE_DEFAULT ? null : event.target.value)}>
         <option value={PHONE_DEFAULT}>This phone (default)</option>
         {sources.filter((source) => source.kind !== "phone").map((source) => <option key={source.id} value={source.id}>{sourceName(source)}</option>)}

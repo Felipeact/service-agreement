@@ -45,7 +45,7 @@ export function BeforeYouSend({ number, items, term, recipient, words = DEFAULT_
   }
 
   return (
-    <section aria-label="Before you send" className="flex flex-col gap-3 rounded-panel border border-hairline bg-surface p-5 shadow-card">
+    <section aria-label="Before you send" className="flex flex-col gap-3 rounded-panel bg-surface ring-1 ring-ink/5 p-5 shadow-card">
       <h2 className="text-[17px] font-bold tracking-tight">Before you send</h2>
       <ul className="flex flex-col gap-2.5">
         {items.map((item) => (

@@ -58,10 +58,10 @@ function MonthCards({ reports, today }: { reports: ReportSummary[]; today: strin
     <ul aria-label="This month" className="grid grid-cols-3 gap-3 max-lg:hidden">
       {cards.map(({ label, value, href, icon: Icon, tone }) => (
         <li key={label}>
-          <Link href={href} className="flex h-full items-start justify-between gap-2 rounded-card border border-hairline bg-surface p-4 shadow-card transition-colors hover:border-line-strong">
+          <Link href={href} className="flex h-full items-start justify-between gap-2 rounded-card bg-surface ring-1 ring-ink/5 p-4 shadow-card transition-colors hover:border-line-strong">
             <span className="flex flex-col">
               <span className="text-label-sm font-medium text-ink-2">{label}</span>
-              <span className="text-headline-lg leading-9 font-extrabold tabular-nums">{value}</span>
+              <span className="text-headline-lg leading-9 font-medium tabular-nums">{value}</span>
             </span>
             <span aria-hidden="true" className={`grid size-10 shrink-0 place-items-center rounded-control ${tone}`}><Icon className="size-5" /></span>
           </Link>

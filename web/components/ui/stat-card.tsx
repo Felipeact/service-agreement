@@ -19,15 +19,15 @@ type StatCardProps = {
 };
 
 /**
- * An overview stat card (docs/DESIGN.md "Service Pact Summary Cards"): 16px padding, 1px hairline, 16px radius.
+ * An overview stat card in the redesign (SP-38): 20px padding, a faint ring, 24px radius, the figure large and medium weight.
  * Presentational only; the page computes the figure.
  */
 export function StatCard({ label, value, unit, note, indicator, className }: StatCardProps) {
   return (
-    <div data-slot="stat-card" className={cn("flex flex-col gap-1 rounded-panel border border-hairline bg-surface p-4 shadow-card", className)}>
+    <div data-slot="stat-card" className={cn("flex flex-col gap-1.5 rounded-panel bg-surface p-5 shadow-card ring-1 ring-ink/5", className)}>
       <p className="text-body-md font-medium text-ink-2">{label}</p>
       <div className="flex items-end justify-between gap-2">
-        <p className="text-[26px] leading-9 font-bold tracking-tight text-ink">
+        <p className="text-[32px] leading-10 font-medium tracking-[-0.03em] text-ink lg:text-[36px]">
           {value}
           {unit && <span className="ml-1.5 text-label-sm font-medium text-ink-2">{unit}</span>}
         </p>

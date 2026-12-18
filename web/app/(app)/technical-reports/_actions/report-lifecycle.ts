@@ -42,7 +42,8 @@ const MAX_EMAIL_PDF_BYTES = 9_500_000;
 
 /**
  * Emails a sent report's PDF to the typed addresses. The PDF is the stored record (drawn and kept on first use). The key makes a
- * double tap one email.
+ * double tap one email. Once the provider accepts it, the audit trail records the email, which queues the company's
+ * `report.emailed` webhook (SP-28); a failure to record it is logged and never undoes the email.
  */
 async function emailReport(container: Awaited<ReturnType<typeof getContainer>>, id: string, to: string[], company: string, replyTo: string | undefined): Promise<keyof typeof EMAIL_MESSAGES> {
   const report = await container.getReport(id);
@@ -63,7 +64,9 @@ async function emailReport(container: Awaited<ReturnType<typeof getContainer>>, 
       idempotencyKey: `report-email-${id}-${to.map((address) => address.toLowerCase()).sort().join(",")}`.slice(0, 250),
     }),
   );
-  return sent.ok ? "sent" : "email_failed";
+  if (!sent.ok) return "email_failed";
+  await container.logReportEmailed(id);
+  return "sent";
 }
 
 /**

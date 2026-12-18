@@ -85,7 +85,7 @@ export function InstallAppBanner() {
 
   if (way === "none") return null;
   return (
-    <section aria-label="Install the app" className="flex items-start gap-3 rounded-card border border-hairline bg-surface p-3 shadow-card sm:items-center">
+    <section aria-label="Install the app" className="flex items-start gap-3 rounded-card bg-surface ring-1 ring-ink/5 p-3 shadow-card sm:items-center">
       <Image src="/pwa/icon-192.png" alt="" width={44} height={44} className="size-11 shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1">
         <p className="text-body-md font-semibold">Put Field Reports on your home screen</p>

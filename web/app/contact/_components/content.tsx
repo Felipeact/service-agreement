@@ -24,7 +24,7 @@ export function Content() {
             </StaggerList>
           </div>
           <div className="flex h-fit flex-col gap-3 rounded-panel border border-hairline bg-ground p-8">
-            <h2 className="text-[22px] font-extrabold tracking-[-0.03em]">Already a member?</h2>
+            <h2 className="text-[22px] font-medium tracking-[-0.03em]">Already a member?</h2>
             <p className="text-[15px] leading-relaxed text-ink-nav">Sign in from the top of any page. A sign-in link is emailed to you, so there is no password to remember.</p>
             <ActionLink href="/login" tone="outline">
               Go to the sign-in page

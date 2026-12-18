@@ -21,17 +21,17 @@ type SectionPanelProps = {
  */
 export function SectionPanel({ id, title, note, action, children, flush = false, className }: SectionPanelProps) {
   return (
-    <section aria-labelledby={id} className={cn("rounded-panel border border-hairline bg-surface shadow-card", className)}>
-      <div className="flex flex-wrap items-center gap-2 border-b border-hairline px-4 py-3 sm:px-5">
+    <section aria-labelledby={id} className={cn("rounded-panel bg-surface shadow-card ring-1 ring-ink/5", className)}>
+      <div className="flex flex-wrap items-center gap-2 border-b border-hairline px-5 py-4 sm:px-6">
         <div className="mr-auto min-w-0">
-          <h2 id={id} className="text-[15px] font-semibold tracking-tight">
+          <h2 id={id} className="text-[17px] font-medium tracking-[-0.01em]">
             {title}
           </h2>
           {note && <p className="text-label-sm text-ink-2">{note}</p>}
         </div>
         {action}
       </div>
-      <div className={flush ? "" : "p-4 sm:p-5"}>{children}</div>
+      <div className={flush ? "" : "p-5 sm:p-6"}>{children}</div>
     </section>
   );
 }

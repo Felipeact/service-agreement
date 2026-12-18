@@ -167,7 +167,7 @@ export function RichDocumentEditor<V extends RichValues>(props: Props<V>) {
   return (
     <RichEditorEnvProvider value={envValue}>
       <form onSubmit={submit} noValidate className="flex min-w-0 flex-col gap-4">
-        <div className="z-20 overflow-hidden rounded-panel border border-hairline bg-surface shadow-card">
+        <div className="z-20 overflow-hidden rounded-panel bg-surface ring-1 ring-ink/5 shadow-card">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
             <Link href={cancelHref} className="inline-flex min-h-11 items-center gap-1 rounded-control px-1.5 text-body-md font-medium text-ink-2 hover:text-ink lg:min-h-8">
               <span aria-hidden="true">←</span> Templates
@@ -245,7 +245,7 @@ export function RichDocumentEditor<V extends RichValues>(props: Props<V>) {
 
         {notices}
         {(messages.length > 0 || warnings.length > 0) && (
-          <section aria-label="Before you save" className="flex flex-col gap-1 rounded-panel border border-hairline bg-surface px-4 py-3 shadow-card">
+          <section aria-label="Before you save" className="flex flex-col gap-1 rounded-panel bg-surface ring-1 ring-ink/5 px-4 py-3 shadow-card">
             <h2 className="text-body-md font-semibold">Before you save</h2>
             <ul className="flex flex-col gap-1 text-body-md">
               {messages.map((message) => (
@@ -339,7 +339,7 @@ export function RichDocumentEditor<V extends RichValues>(props: Props<V>) {
         </div>
 
         {mode === "edit" && (
-          <footer className="sticky bottom-0 z-20 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-panel border border-hairline bg-surface px-4 py-2 text-label-sm text-ink-2 shadow-card">
+          <footer className="sticky bottom-0 z-20 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-panel bg-surface ring-1 ring-ink/5 px-4 py-2 text-label-sm text-ink-2 shadow-card">
             <span>{words} words</span>
             <span>{(counted.match(/"type":"variable"/g) ?? []).length} fields</span>
             <span>{(JSON.stringify(values.content).match(/"type":"section"/g) ?? []).length} live sections</span>

@@ -130,7 +130,7 @@ export function ReviewView({ review, types, siteAssets, show, page, actions, agr
       )}
 
       {rows.length === 0 ? (
-        <p className="rounded-panel border border-hairline bg-surface shadow-card px-4 py-8 text-center text-body-md text-ink-2">{`No ${words.plural} ${itemVerb(words, "was", "were")} found in this file.`}</p>
+        <p className="rounded-panel bg-surface ring-1 ring-ink/5 shadow-card px-4 py-8 text-center text-body-md text-ink-2">{`No ${words.plural} ${itemVerb(words, "was", "were")} found in this file.`}</p>
       ) : (
         <>
           {writer && (
@@ -160,7 +160,7 @@ export function ReviewView({ review, types, siteAssets, show, page, actions, agr
                     key={key}
                     href={hrefFor(job.id, key, undefined, agreementId)}
                     aria-current={show === key ? "page" : undefined}
-                    className={`inline-flex h-11 items-center rounded-control px-3 text-body-md font-semibold lg:h-9 ${show === key ? "bg-action-tint text-action-press" : "text-ink-nav hover:bg-board hover:text-ink"}`}
+                    className={`inline-flex h-11 items-center rounded-control px-3 text-body-md font-semibold lg:h-9 ${show === key ? "bg-surface text-ink shadow-card ring-1 ring-ink/5" : "text-ink-nav hover:bg-board hover:text-ink"}`}
                   >
                     {label}
                   </Link>

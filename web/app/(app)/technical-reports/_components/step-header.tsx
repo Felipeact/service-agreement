@@ -18,13 +18,13 @@ export function StepHeader({ current, onGo }: { current: number; onGo: (index: n
               aria-label={`Step ${index + 1} of ${STEPS.length}: ${item.label}`}
               className="group flex h-11 w-full items-center outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             >
-              <span className={`h-1.5 w-full rounded-full transition-colors ${index <= current ? "bg-action" : "bg-hairline group-hover:bg-line-strong"}`} />
+              <span className={`h-1.5 w-full rounded-full transition-colors ${index <= current ? "bg-radiant" : "bg-hairline group-hover:bg-line-strong"}`} />
             </button>
           </li>
         ))}
       </ol>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[20px] font-extrabold tracking-tight lg:text-[17px] lg:font-semibold">{step.title}</h2>
+        <h2 className="text-[20px] font-medium tracking-tight lg:text-[17px] lg:font-semibold">{step.title}</h2>
         <p className="shrink-0 text-body-md text-ink-2">Step {current + 1} of {STEPS.length}</p>
       </div>
     </header>

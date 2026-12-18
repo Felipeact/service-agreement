@@ -18,7 +18,7 @@ type SigningViewProps = {
 
 function Message({ children }: { children: ReactNode }) {
   return (
-    <div role="status" className="flex flex-col gap-1 rounded-panel border border-hairline bg-surface shadow-card px-4 py-3 text-body-md font-medium text-ink">
+    <div role="status" className="flex flex-col gap-1 rounded-panel bg-surface ring-1 ring-ink/5 shadow-card px-4 py-3 text-body-md font-medium text-ink">
       {children}
     </div>
   );

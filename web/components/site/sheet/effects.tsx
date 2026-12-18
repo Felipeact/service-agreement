@@ -166,7 +166,7 @@ export function StepNumber({ n }: { n: number }) {
   return (
     <motion.span
       aria-hidden="true"
-      className="text-[64px] leading-none font-extrabold tracking-[-0.05em] tabular-nums sm:text-[88px]"
+      className="text-[64px] leading-none font-medium tracking-[-0.05em] tabular-nums sm:text-[88px]"
       initial={{ color: "#cbd5e1" }}
       whileInView={{ color: "#2563eb" }}
       viewport={{ amount: 0.9, margin: "-30% 0px -30% 0px" }}

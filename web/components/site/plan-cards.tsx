@@ -54,12 +54,12 @@ function PlanCard({ plan, interval }: CardProps) {
           <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-4 border ${tone.icon}`}>
             <span className="material-symbols-outlined text-lg" aria-hidden="true">{ICON[plan.key]}</span>
           </div>
-          <h3 className={`text-xl font-extrabold tracking-tight ${tone.name}`}>{plan.name}</h3>
+          <h3 className={`text-xl font-semibold tracking-tight ${tone.name}`}>{plan.name}</h3>
           <p className={`text-xs mt-2 leading-relaxed ${tone.blurb}`}>{BLURB[plan.key]}</p>
         </div>
         <div className={`pb-5 border-b ${tone.rule}`}>
           <div className="flex items-baseline gap-1">
-            <span className={`text-4xl font-extrabold font-mono ${tone.price}`}>{priceOf(plan.key, interval)}</span>
+            <span className={`text-4xl font-semibold font-mono ${tone.price}`}>{priceOf(plan.key, interval)}</span>
             <span className={`text-xs font-mono uppercase tracking-wider font-semibold ml-1 ${tone.unit}`}>CAD / mo</span>
           </div>
           <p className={`text-label-sm mt-1 font-mono ${tone.note}`}>{billedNote(plan.key, interval)}</p>
@@ -119,7 +119,7 @@ export function PlanComparison() {
         <caption className="sr-only">What each plan includes</caption>
         <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold">
           <tr className="divide-x divide-slate-200">
-            <th scope="col" className="p-5 w-2/5 text-sm font-extrabold text-slate-900">Plan</th>
+            <th scope="col" className="p-5 w-2/5 text-sm font-semibold text-slate-900">Plan</th>
             {PLANS.map((plan) => (
               <th key={plan.key} scope="col" className="p-5 w-1/5 text-center text-sm font-bold text-slate-900">
                 {plan.name}

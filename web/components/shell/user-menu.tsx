@@ -34,7 +34,7 @@ export function UserMenu({ email, role, orgName, canManageBilling, signOut }: { 
           <ChevronDownIcon aria-hidden="true" className="size-4 text-ink-2" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60 rounded-panel border border-hairline bg-surface p-1 shadow-lift">
+      <DropdownMenuContent align="end" className="w-60 rounded-panel bg-surface ring-1 ring-ink/5 p-1 shadow-lift">
         <DropdownMenuLabel className="flex flex-col gap-0.5 px-2 py-2 font-normal">
           <span className="truncate text-body-md font-semibold text-ink">{email}</span>
           <span className="truncate text-label-sm text-ink-2">{`${roleLabel(role) ?? "Member"} · ${orgName}`}</span>

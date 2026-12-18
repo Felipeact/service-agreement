@@ -38,7 +38,7 @@ export function TemplateCard({ template, canWrite, canUse, now, actions, onUse }
   const description = body.description || (system ? SYSTEM_DESCRIPTION : "");
   const small = "h-11 lg:h-8";
   return (
-    <article data-template={id} className="flex h-full flex-col gap-4 rounded-panel border border-hairline bg-surface p-5 shadow-card">
+    <article data-template={id} className="flex h-full flex-col gap-4 rounded-panel bg-surface ring-1 ring-ink/5 p-5 shadow-card">
       <TemplateThumb body={body} />
       <div>
         <div className="flex items-center gap-2">

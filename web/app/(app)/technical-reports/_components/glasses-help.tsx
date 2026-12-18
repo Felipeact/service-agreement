@@ -3,7 +3,7 @@ import { ASSISTANT_NAME } from "@/domain/technical-reports/assistant";
 /** What a technician should know before using smart glasses with the assistant: people nearby, where glasses photos go, and keeping the app open. */
 export function GlassesHelp({ canKeepScreenOn }: { canKeepScreenOn: boolean }) {
   return (
-    <details className="rounded-card border border-hairline bg-surface p-3 text-[13px]">
+    <details className="rounded-card bg-surface ring-1 ring-ink/5 p-3 text-[13px]">
       <summary className="flex min-h-11 cursor-pointer items-center font-semibold">Using smart glasses</summary>
       <ul className="mt-1 flex list-disc flex-col gap-1.5 pl-5 text-ink-2">
         <li>Glasses work here as a headset: you talk and hear {ASSISTANT_NAME} through them, and the phone does the work. Ray-Ban Meta, Oakley Meta, Android XR glasses and any Bluetooth headset work the same way.</li>
