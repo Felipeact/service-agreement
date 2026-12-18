@@ -98,7 +98,7 @@ export function SitesListView({ rows, customers, filter }: Props) {
                 aria-pressed={segment === item.value}
                 onClick={() => setSegment(item.value)}
                 className={`inline-flex h-11 shrink-0 items-center rounded-control px-3.5 text-body-md font-medium whitespace-nowrap transition-colors duration-150 lg:h-9 ${
-                  segment === item.value ? "bg-action-tint font-semibold text-action-press" : "text-ink-nav hover:bg-board hover:text-ink"
+                  segment === item.value ? "bg-surface font-semibold text-ink shadow-card ring-1 ring-ink/5" : "text-ink-nav hover:bg-board hover:text-ink"
                 }`}
               >
                 {item.label}

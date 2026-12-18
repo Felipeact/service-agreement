@@ -107,10 +107,10 @@
   --text-headline-lg: 28px;
   --text-headline-lg--line-height: 36px;
 
-  /* The public site's softer geometry (DESIGN.md "Shapes"): buttons, inputs and menus 8px, cards 12px, panels, columns and modals 16px. */
+  /* Geometry (redesign, SP-38): inputs and menus 8px, cards 16px, panels, columns and modals 24px; buttons are pills. */
   --radius-control: 8px;
-  --radius-card: 12px;
-  --radius-panel: 16px;
+  --radius-card: 16px;
+  --radius-panel: 24px;
   /* The redesign's large frames (SP-37): the gradient hero, dark bands and the footer sit in 32px-radius frames inset 8px. */
   --radius-frame: 2rem;
 

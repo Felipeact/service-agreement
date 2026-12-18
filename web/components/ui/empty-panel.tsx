@@ -13,7 +13,7 @@ type EmptyPanelProps = {
 /** The white, hairline-bordered panel every list shows when it has nothing to list: the shadcn `Empty`, in the Field Protocol card. */
 export function EmptyPanel({ title, text, art, children }: EmptyPanelProps) {
   return (
-    <Empty className="flex-none gap-3 rounded-panel border border-solid border-hairline bg-surface px-4 py-12 shadow-card">
+    <Empty className="flex-none gap-3 rounded-panel bg-surface px-4 py-12 shadow-card ring-1 ring-ink/5">
       {art && <EmptyMedia className="mb-0 text-ink-2">{art}</EmptyMedia>}
       <EmptyHeader className="max-w-none gap-1">
         <EmptyTitle className="text-[15px] font-semibold tracking-tight text-ink">{title}</EmptyTitle>

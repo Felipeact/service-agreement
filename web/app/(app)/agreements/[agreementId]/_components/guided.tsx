@@ -54,7 +54,7 @@ export function FactsStrip({ facts }: { facts: Fact[] }) {
       {facts.map((fact) => (
         <div key={fact.label} className="flex flex-col gap-0.5 px-5 py-4">
           <dt className="text-body-md text-ink-2">{fact.label}</dt>
-          <dd className={`text-[22px] leading-tight font-extrabold tabular-nums tracking-tight ${fact.isOpen ? "text-amber-700" : ""}`}>{fact.value}</dd>
+          <dd className={`text-[26px] leading-tight font-medium tabular-nums tracking-[-0.02em] ${fact.isOpen ? "text-amber-700" : ""}`}>{fact.value}</dd>
           <dd className={`text-label-sm ${fact.isOpen ? "font-medium text-amber-700" : "text-ink-2"}`}>{fact.note}</dd>
         </div>
       ))}

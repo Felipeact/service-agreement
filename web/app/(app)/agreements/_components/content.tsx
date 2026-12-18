@@ -141,7 +141,7 @@ export function AgreementsListView({ rows, filter, role, newAgreement: newAgreem
                 href={segment.href}
                 aria-current={segment.active ? "true" : undefined}
                 className={`inline-flex h-11 shrink-0 items-center rounded-control px-3.5 text-body-md font-medium whitespace-nowrap transition-colors duration-150 lg:h-9 ${
-                  segment.active ? "bg-action-tint font-semibold text-action-press" : "text-ink-nav hover:bg-board hover:text-ink"
+                  segment.active ? "bg-surface font-semibold text-ink shadow-card ring-1 ring-ink/5" : "text-ink-nav hover:bg-board hover:text-ink"
                 }`}
               >
                 {segment.label}

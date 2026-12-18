@@ -158,7 +158,7 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
             collapsed ? "-translate-x-6 opacity-0 duration-150" : "translate-x-0 opacity-100 duration-300"
           }`}
         >
-        <div className="flex h-full flex-col gap-3 rounded-panel border border-hairline bg-surface p-3 shadow-card">
+        <div className="flex h-full flex-col gap-3 rounded-panel bg-surface p-3 shadow-card ring-1 ring-ink/5">
           <WorkspaceCard orgName={orgName} planName={plan?.planName} modules={modules} />
           <form method="get" action="/search" role="search">
             <SearchInput ref={searchRef} label="Search" name="q" placeholder="Search" maxLength={SEARCH_MAX} />
@@ -169,15 +169,16 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
       </aside>
 
       <div className="relative isolate min-w-0">
-        {/* The public hero's soft blue and cyan wash and faint grid, behind the top of every page. */}
+        {/* A faint wash of the public site's gradient behind the top of every page (SP-38). */}
         <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] overflow-hidden ${isFieldReports ? "max-lg:hidden" : ""}`}>
-          <div className="absolute -top-40 left-[6%] size-[440px] rounded-full bg-action/10 blur-[100px]" />
-          <div className="absolute -top-32 right-[8%] size-[400px] rounded-full bg-cyan-400/10 blur-[110px]" />
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(15,23,42,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.03)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_80%_80%_at_50%_0%,#000_35%,transparent_100%)]" />
+          <div className="absolute -top-48 left-[4%] size-[460px] rounded-full bg-radiant-1/50 blur-[110px]" />
+          <div className="absolute -top-40 left-[38%] size-[420px] rounded-full bg-radiant-2/15 blur-[110px]" />
+          <div className="absolute -top-40 right-[4%] size-[420px] rounded-full bg-radiant-3/10 blur-[110px]" />
         </div>
 
         {screen && <FieldTopBar screen={screen} />}
         <div className={`sticky top-0 z-30 flex h-16 items-center gap-2 ${screen ? "max-lg:hidden" : ""} border-b border-hairline bg-surface/80 px-3 backdrop-blur-md sm:px-6 lg:border-0 lg:bg-ground/70 lg:px-8`}>
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-radiant opacity-70" />
           <Link href={current.href} aria-label={current.id === "service-pacts" ? "Service Pacts, Pipeline" : current.name} className="flex min-h-11 items-center gap-2 lg:hidden">
             <ModuleMark module={current} className="size-8" />
             <span className="text-[17px] font-bold tracking-tight">{current.id === "service-pacts" ? PRODUCT_NAME : current.name}</span>
@@ -193,9 +194,9 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
             <PanelLeftIcon aria-hidden="true" className="size-[18px]" />
           </button>
           <form method="get" action={searchAction} role="search" className="relative hidden w-full max-w-md flex-1 lg:block">
-            <SearchIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-ink-2" />
-            <input ref={topSearchRef} type="search" name="q" maxLength={SEARCH_MAX} aria-label="Search" aria-keyshortcuts="Control+K Meta+K" placeholder={isFieldReports ? "Search reports by client, site or number" : "Search customers, sites, agreements"} className="h-10 w-full rounded-control border border-field bg-surface pr-12 pl-8 text-body-md text-ink" />
-            <kbd aria-hidden="true" className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded-[4px] border border-hairline bg-ground px-1.5 text-label-sm text-ink-2">⌘K</kbd>
+            <SearchIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-ink-2" />
+            <input ref={topSearchRef} type="search" name="q" maxLength={SEARCH_MAX} aria-label="Search" aria-keyshortcuts="Control+K Meta+K" placeholder={isFieldReports ? "Search reports by client, site or number" : "Search customers, sites, agreements"} className="h-10 w-full rounded-full border border-field bg-surface pr-12 pl-9 text-body-md text-ink" />
+            <kbd aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded-[4px] border border-hairline bg-ground px-1.5 text-label-sm text-ink-2">⌘K</kbd>
           </form>
           <div className="ml-auto flex items-center gap-1">
             {askAi}
