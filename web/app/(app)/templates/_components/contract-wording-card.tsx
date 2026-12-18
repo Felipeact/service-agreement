@@ -7,7 +7,7 @@ import { LinkButton } from "@/components/ui/link-button";
  */
 export function ContractWordingCard({ own, canWrite }: { own: boolean; canWrite: boolean }) {
   return (
-    <article aria-label="Contract wording" className="flex h-full flex-col gap-3 rounded-panel border border-hairline bg-surface p-5 shadow-card">
+    <article aria-label="Contract wording" className="flex h-full flex-col gap-3 rounded-panel bg-surface ring-1 ring-ink/5 p-5 shadow-card">
       <span aria-hidden="true" className="inline-flex size-10 shrink-0 items-center justify-center rounded-control bg-action-tint text-action">
         <Icon name="file" className="size-5" />
       </span>

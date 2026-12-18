@@ -108,7 +108,7 @@ export function ContractView({ contract, agreement, signing }: ContractViewProps
         </p>
       </SectionPanel>
 
-      <section aria-label="Service lines" className="overflow-hidden rounded-panel border border-hairline bg-surface shadow-card">
+      <section aria-label="Service lines" className="overflow-hidden rounded-panel bg-surface ring-1 ring-ink/5 shadow-card">
         <h2 className="border-b border-hairline px-4 py-3 text-[15px] font-semibold tracking-tight">Service lines</h2>
         {shown.lines.length === 0 ? (
           <p className="px-4 py-6 text-center text-body-md text-ink-2">No service lines.</p>

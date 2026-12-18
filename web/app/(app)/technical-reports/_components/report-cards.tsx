@@ -41,7 +41,7 @@ export function ReportCards({ groups, shelf }: { groups: DayGroup<ReportSummary>
                     href={`/technical-reports/${report.id}`}
                     transitionTypes={["nav-forward"]}
                     aria-label={`${number}, ${report.clientName}, ${STATUS_LABELS[report.status]}`}
-                    className="flex min-h-[72px] items-center gap-3 rounded-panel border border-hairline bg-surface p-3.5 shadow-card transition-transform duration-100 active:scale-[0.98] active:bg-board motion-reduce:transition-none"
+                    className="flex min-h-[72px] items-center gap-3 rounded-panel bg-surface ring-1 ring-ink/5 p-3.5 shadow-card transition-transform duration-100 active:scale-[0.98] active:bg-board motion-reduce:transition-none"
                   >
                     <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-control ${look.tone}`}><Mark className="size-5" /></span>
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">

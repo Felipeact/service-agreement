@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { CheckIcon, CircleIcon } from "lucide-react";
 
-const panel = "rounded-panel border border-hairline bg-surface shadow-card";
+const panel = "rounded-panel bg-surface ring-1 ring-ink/5 shadow-card";
 
 /**
  * A section of the agreement page. On a draft it carries the tick its item has in "Before you send" (`isDone`), and an open

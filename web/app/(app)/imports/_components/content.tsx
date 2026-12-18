@@ -57,7 +57,7 @@ export function ImportHistoryView({ rows, sites, filter, banner, words = DEFAULT
 
       {banner}
 
-      <div className="flex flex-col gap-3 rounded-panel border border-hairline bg-surface p-3 shadow-card">
+      <div className="flex flex-col gap-3 rounded-panel bg-surface ring-1 ring-ink/5 p-3 shadow-card">
       <FilterChips label="Filter by status" chips={chips} />
 
       <form method="get" action="/imports" className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end">
@@ -101,7 +101,7 @@ export function ImportHistoryView({ rows, sites, filter, banner, words = DEFAULT
               ? { href: `/imports/${job.id}`, label: "Review rows" }
               : { href: `/sites/${job.site.id}/import`, label: "Open on site" };
             return (
-              <li key={job.id} className="flex flex-col gap-3 rounded-panel border border-hairline bg-surface p-5 shadow-card">
+              <li key={job.id} className="flex flex-col gap-3 rounded-panel bg-surface ring-1 ring-ink/5 p-5 shadow-card">
                 <div className="flex items-start gap-2">
                   <div className="mr-auto min-w-0">
                     <Link href={link.href} aria-label={`${link.label}: ${job.originalName}`} className="flex min-h-11 max-w-full items-center truncate text-[15px] font-semibold text-ink hover:text-action lg:min-h-0">

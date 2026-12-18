@@ -314,7 +314,7 @@ export function NewAgreementDialog({ customers, sites, actions, templates, initi
         onClose={reset}
         onCancel={(event) => (busy || thinking) && event.preventDefault()}
         onClick={(event) => event.target === dialogRef.current && !busy && !thinking && close()}
-        className="m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-panel border border-hairline bg-surface p-0 text-ink shadow-panel backdrop:bg-ink/40 backdrop:backdrop-blur-sm"
+        className="m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-panel bg-surface ring-1 ring-ink/5 p-0 text-ink shadow-panel backdrop:bg-ink/40 backdrop:backdrop-blur-sm"
       >
         <form onSubmit={submit} noValidate inert={thinking} className="flex max-h-[calc(100dvh-1.5rem)] flex-col">
           <header className="flex items-start gap-3 border-b border-hairline px-5 py-4">

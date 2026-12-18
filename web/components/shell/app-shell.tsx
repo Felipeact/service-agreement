@@ -209,7 +209,7 @@ export function AppShell({ children, orgName, email, signOut, followUps = 0, new
               <UserMenu email={email} role={role} orgName={orgName} canManageBilling={Boolean(plan?.canManage)} signOut={signOut} />
             </span>
             <MobileMenu>
-              <div className="menu-pop absolute right-0 z-40 mt-2 flex max-h-[calc(100dvh-5rem)] w-72 flex-col overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-panel border border-hairline bg-surface p-2 shadow-float">
+              <div className="menu-pop absolute right-0 z-40 mt-2 flex max-h-[calc(100dvh-5rem)] w-72 flex-col overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-panel bg-surface ring-1 ring-ink/5 p-2 shadow-float">
                 {modules.length > 1 && (
                   <div className="mb-2 flex flex-col gap-0.5 border-b border-hairline pb-2">
                     <p className="px-3 py-1 text-label-sm font-semibold text-ink-2">Your modules</p>

@@ -81,7 +81,7 @@ const Empty = ({ children }: { children: ReactNode }) => <p className="rounded-c
 
 function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 rounded-panel border border-hairline bg-surface p-4 shadow-card">
+    <div className="flex min-w-0 flex-col gap-1 rounded-panel bg-surface ring-1 ring-ink/5 p-4 shadow-card">
       <dt className="text-body-md font-medium text-ink-2">{label}</dt>
       <dd className="text-headline-lg leading-9 font-semibold tracking-tight break-words tabular-nums">{value}</dd>
       {note && <dd className="border-t border-hairline pt-2 text-label-sm text-ink-2">{note}</dd>}
@@ -296,7 +296,7 @@ export function ReportsView({ range, notice, empty, headline, funnel, aging, los
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Reports" subtitle={`${range.from} to ${range.to}`} />
-      <form method="get" action="/reports" className="flex flex-col gap-3 rounded-panel border border-hairline bg-surface p-4 shadow-card sm:flex-row sm:items-end">
+      <form method="get" action="/reports" className="flex flex-col gap-3 rounded-panel bg-surface ring-1 ring-ink/5 p-4 shadow-card sm:flex-row sm:items-end">
         <TextInput id="rep-from" name="from" type="date" label="From" defaultValue={range.from} required className="sm:w-44" />
         <TextInput id="rep-to" name="to" type="date" label="To" defaultValue={range.to} required className="sm:w-44" />
         <Button type="submit" variant="primary">

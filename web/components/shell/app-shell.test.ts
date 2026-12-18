@@ -70,7 +70,7 @@ describe("Field Reports as an app below 1024px (SP-10)", () => {
     const me = render("/technical-reports/me");
     const tabs = me.slice(me.indexOf('<nav aria-label="App"'));
     expect(tag(tabs, /<a [^>]*aria-current="page"[^>]*>/)).toContain('href="/technical-reports/me"');
-    expect(me).toMatch(/text-\[30px\][^>]*>Me</);
+    expect(me).toMatch(/text-\[32px\][^>]*>Me</);
   });
 
   test("a report and the typed form are full screen: a back arrow, no tab bar", () => {

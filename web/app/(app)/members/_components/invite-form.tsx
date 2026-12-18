@@ -34,7 +34,7 @@ export function InviteFields({
 }) {
   const failed = state.status !== "idle" && state.status !== "sent";
   return (
-    <form action={formAction} onSubmit={onSubmit} noValidate className="flex flex-col gap-4 rounded-panel border border-hairline bg-surface p-5 shadow-card sm:p-6">
+    <form action={formAction} onSubmit={onSubmit} noValidate className="flex flex-col gap-4 rounded-panel bg-surface ring-1 ring-ink/5 p-5 shadow-card sm:p-6">
       <div className="flex items-center gap-3">
         <span aria-hidden="true" className="inline-flex size-10 shrink-0 items-center justify-center rounded-control bg-action-tint text-action">
           <Icon name="plus" />

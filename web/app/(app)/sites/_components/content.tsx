@@ -88,7 +88,7 @@ export function SitesListView({ rows, customers, filter }: Props) {
       <PageHeader title={`Sites & ${words.plural}`} subtitle={`Every site you maintain, the ${words.plural} on it, and the agreement that covers it.`} />
 
       <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 rounded-panel border border-hairline bg-surface p-3 shadow-card lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-panel bg-surface ring-1 ring-ink/5 p-3 shadow-card lg:flex-row lg:items-center lg:justify-between">
         <nav aria-label="Filter by agreement" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:px-0">
           <div className="inline-flex gap-1">
             {SEGMENTS.map((item) => (

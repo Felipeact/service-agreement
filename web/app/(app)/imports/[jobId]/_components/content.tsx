@@ -130,7 +130,7 @@ export function ReviewView({ review, types, siteAssets, show, page, actions, agr
       )}
 
       {rows.length === 0 ? (
-        <p className="rounded-panel border border-hairline bg-surface shadow-card px-4 py-8 text-center text-body-md text-ink-2">{`No ${words.plural} ${itemVerb(words, "was", "were")} found in this file.`}</p>
+        <p className="rounded-panel bg-surface ring-1 ring-ink/5 shadow-card px-4 py-8 text-center text-body-md text-ink-2">{`No ${words.plural} ${itemVerb(words, "was", "were")} found in this file.`}</p>
       ) : (
         <>
           {writer && (

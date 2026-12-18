@@ -22,7 +22,7 @@ type WorkspaceCardProps = {
 export function ModuleMark({ module, className }: { module: AppModule; className: string }) {
   if (module.id === "service-pacts") return <ProductMark className={`${className} rounded-xl shadow-md shadow-action/20`} />;
   return (
-    <span aria-hidden="true" className={`${className} inline-flex shrink-0 items-center justify-center rounded-xl bg-surface text-ink shadow-card ring-1 ring-ink/5 ring-1 ring-blue-100`}>
+    <span aria-hidden="true" className={`${className} inline-flex shrink-0 items-center justify-center rounded-xl bg-surface text-ink shadow-card ring-1 ring-ink/5`}>
       <ClipboardCheckIcon className="size-[55%]" />
     </span>
   );

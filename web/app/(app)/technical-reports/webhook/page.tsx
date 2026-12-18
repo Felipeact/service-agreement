@@ -70,7 +70,7 @@ export default async function WebhookPage() {
       <PageHeader title="Webhook" subtitle="Tell another system when a report is finished or emailed to the client." />
 
       <section aria-label="Webhook status" className="grid gap-3 sm:grid-cols-3">
-        <div className="flex flex-col gap-1 rounded-card border border-hairline bg-surface p-4">
+        <div className="flex flex-col gap-1 rounded-card bg-surface ring-1 ring-ink/5 p-4">
           <span className="text-label-sm text-ink-2">Status</span>
           <span className="flex items-center gap-2 text-[15px] font-semibold">
             <span aria-hidden="true" className={`size-2 rounded-full ${url ? "bg-pill-completed-ink" : "bg-line-strong"}`} />
@@ -78,12 +78,12 @@ export default async function WebhookPage() {
           </span>
           <span className="truncate text-label-sm text-ink-2" title={url ?? undefined}>{url ?? "Add an address below to start."}</span>
         </div>
-        <div className="flex flex-col gap-1 rounded-card border border-hairline bg-surface p-4">
+        <div className="flex flex-col gap-1 rounded-card bg-surface ring-1 ring-ink/5 p-4">
           <span className="text-label-sm text-ink-2">Last message</span>
           <span className="text-[15px] font-semibold">{latest ? OUTCOME[latest.outcome].label : "None yet"}</span>
           <span className="text-label-sm text-ink-2">{latest ? stamp.format(new Date(latest.createdAt)) : "Sent when a report is finished."}</span>
         </div>
-        <div className="flex flex-col gap-1 rounded-card border border-hairline bg-surface p-4">
+        <div className="flex flex-col gap-1 rounded-card bg-surface ring-1 ring-ink/5 p-4">
           <span className="text-label-sm text-ink-2">Latest {deliveries.length} {deliveries.length === 1 ? "message" : "messages"}</span>
           <span className="text-[15px] font-semibold tabular-nums">{delivered} delivered{failed > 0 ? `, ${failed} failed` : ""}</span>
           <span className="text-label-sm text-ink-2">A failed message was tried 6 times.</span>

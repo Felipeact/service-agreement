@@ -37,7 +37,7 @@ export const TOOL =
   "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-control px-2 text-label-sm font-semibold text-ink hover:bg-board focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action disabled:pointer-events-none disabled:opacity-35 aria-pressed:bg-action-tint aria-pressed:text-action data-[state=open]:bg-board lg:min-h-8 lg:min-w-8";
 const SELECT =
   "min-h-11 shrink-0 rounded-control border border-hairline bg-surface px-2 text-label-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-action lg:min-h-8";
-const PANEL = "z-50 rounded-panel border border-hairline bg-surface p-3 shadow-card";
+const PANEL = "z-50 rounded-panel bg-surface ring-1 ring-ink/5 p-3 shadow-card";
 
 /** The colours offered for text, highlight and cells: the theme colours, ink and greys, then soft fills. */
 export const TEXT_COLOURS = ["#111827", "#4b5563", "#9ca3af", ...Object.values(THEME_ACCENTS), "#15803d", "#b91c1c"];

@@ -132,7 +132,7 @@ export function AgreementsListView({ rows, filter, role, newAgreement: newAgreem
       </div>
 
       <div className="flex flex-col">
-      <div className={`flex flex-col gap-3 rounded-panel border border-hairline bg-surface p-3 shadow-card sm:p-4 2xl:flex-row 2xl:items-center 2xl:justify-between ${hasList ? "rounded-b-none shadow-none" : ""}`}>
+      <div className={`flex flex-col gap-3 rounded-panel bg-surface ring-1 ring-ink/5 p-3 shadow-card sm:p-4 2xl:flex-row 2xl:items-center 2xl:justify-between ${hasList ? "rounded-b-none shadow-none" : ""}`}>
         <nav aria-label="Filter by status" className="-mx-4 min-w-0 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
           <div className="inline-flex gap-1">
             {segments.map((segment) => (
