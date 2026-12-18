@@ -4,7 +4,7 @@ import { LinkButton } from "@/components/ui/link-button";
 import { SiteFooter } from "@/components/site/sheet/blocks";
 import { SiteHeader } from "@/components/site/sheet/header";
 import { DraftingCursor, RisingHeading } from "@/components/site/sheet/effects";
-import { MotionRoot } from "@/components/site/sheet/motion";
+import { MotionRoot, OpeningTitle } from "@/components/site/sheet/motion";
 import { FACTS } from "./home-copy";
 import { ModuleExplorer } from "./module-explorer";
 import { SitePlanDrawing } from "./site-plan-drawing";
@@ -29,9 +29,7 @@ export function Content({ interval = "month" }: { interval?: BillingInterval }) 
         <DraftingCursor />
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pt-14 pb-20 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:px-8 lg:pt-20 lg:pb-28">
           <div className="flex flex-col gap-6">
-            <h1 className="text-[44px] leading-[0.95] font-extrabold tracking-[-0.045em] sm:text-[64px] xl:text-[76px]">
-              Walk the roof once. Sell the whole year.
-            </h1>
+            <OpeningTitle text="Walk the roof once. Sell the whole year." className="text-[44px] leading-[0.95] font-extrabold tracking-[-0.045em] sm:text-[64px] xl:text-[76px]" />
             <p className="max-w-[46ch] text-[17px] leading-relaxed text-night-ink">
               Turn your customer&apos;s equipment list into a priced maintenance agreement, send it for review, get it signed and let it renew. Built for heating and cooling, plumbing and electrical contractors.
             </p>
