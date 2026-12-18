@@ -34,6 +34,9 @@ function column(html: string, stage: string) {
   return html.slice(start, end === -1 ? undefined : end);
 }
 
+/** A card's attention lines are a list in the attention colour (pipeline card redesign), not a pill. */
+const attentionLine = (label: string) => new RegExp(`<ul class="[^"]*text-attention-fg[^"]*">(?:<li>[^<]*</li>)*<li>${label}</li>`);
+
 describe("PipelineView", () => {
   test("C112: a column header shows its count and its annual total", () => {
     const html = render([card({ id: "a", annualCents: 1428050 }), card({ id: "b", annualCents: 2160000 })]);
@@ -71,8 +74,8 @@ describe("PipelineView", () => {
 
   test("C117: an attention label renders as an attention pill", () => {
     const html = render([card({ attention: "Changes requested" }), card({ id: "b", stage: "accepted", attention: "Awaiting countersignature" })]);
-    expect(html).toMatch(/data-tone="attention"[^>]*>Changes requested</);
-    expect(html).toMatch(/data-tone="attention"[^>]*>Awaiting countersignature</);
+    expect(html).toMatch(attentionLine("Changes requested"));
+    expect(html).toMatch(attentionLine("Awaiting countersignature"));
   });
 
   test("C118: with no agreements it shows the empty panel and no disabled New agreement", () => {
@@ -160,13 +163,13 @@ describe("PipelineView: follow-up", () => {
 
   test("a card that has sat too long says what to chase, and a fresh one says nothing", () => {
     const html = render(stuck());
-    expect(html).toMatch(/data-tone="attention"[^>]*>No reply in 9 days</);
-    expect(html).toMatch(/data-tone="attention"[^>]*>No reply in 30 days</);
+    expect(html).toMatch(attentionLine("No reply in 9 days"));
+    expect(html).toMatch(attentionLine("No reply in 30 days"));
     expect(html).not.toContain("No reply in 2 days");
   });
 
   test("a closed card never asks for a follow-up, however old", () => {
-    expect(column(render(stuck()), "completed")).not.toContain('data-tone="attention"');
+    expect(column(render(stuck()), "completed")).not.toContain("text-attention-fg");
   });
 
   test("an open column lists the longest-waiting deal first", () => {
