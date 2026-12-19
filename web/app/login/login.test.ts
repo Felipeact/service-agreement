@@ -116,7 +116,8 @@ describe("login page", () => {
     const html = await renderHtml({ confirm: "abc" });
     expect(html).toContain('data-purpose="other-browser-note"');
     expect(text(html)).toContain("type the 6-digit code from the email there");
-    expect(text(html)).toContain("The code then stops working.");
+    expect(text(html)).toContain("a mail app often opens links in its own browser");
+    expect(text(html)).toContain("the code then stops working.");
     expect(text(submitButton(html))).toBe("Sign in in this browser");
     expect(html).toMatch(/<input[^>]*name="token_hash"[^>]*value="abc"/);
   });
