@@ -74,7 +74,7 @@ export function CustomerDetailView({
 
       <div className="tiles">
         <StatCard label="Signed per year" value={formatCad(signedCents)} note={`${priced.length} ${priced.length === 1 ? "agreement" : "agreements"}`} />
-        <StatCard label="Sites" value={String(activeSites.length)} note={`${assets} ${assets === 1 ? "piece" : "pieces"} of equipment`} />
+        <StatCard label="Sites" value={String(activeSites.length)} note={`${assets} ${assets === 1 ? "asset" : "assets"}`} />
         <StatCard label="Open" value={formatCad(openCents)} note="In progress and sent" />
       </div>
 

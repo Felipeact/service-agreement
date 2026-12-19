@@ -21,7 +21,7 @@ type Props = {
 };
 
 /** A row of the mockup's `.list-rows`, for a button or form row that the CSS does not draw by itself. */
-const ROW = "flex min-h-[52px] w-full items-center justify-between gap-3 border-0 border-t border-[var(--line)] bg-transparent px-5 text-left text-[14px] text-[var(--ink)] hover:bg-[var(--soft)] cursor-pointer";
+const ROW = "flex min-h-[52px] w-full items-center justify-between gap-3 border-0 border-t border-[var(--line)] bg-transparent px-5 text-left [font-family:inherit] !text-[14px] text-[var(--ink)] hover:bg-[var(--soft)] cursor-pointer";
 
 function LinkRow({ href, children }: { href: string; children: ReactNode }) {
   return (

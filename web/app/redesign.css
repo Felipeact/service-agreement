@@ -292,9 +292,9 @@
 @media (max-width: 600px) { .rd .hbar { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; } .rd .hbar .tr { grid-column: 1 / -1; order: 3; } }
 .rd .note { font-size: 12px; color: var(--ink3); }
 .rd .list-rows { display: grid; }
-.rd .list-rows a, .rd .list-rows div.r { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--line); text-decoration: none; font-size: 14px; min-height: 52px; }
-.rd .list-rows > :first-child { border-top: 0; }
-.rd .list-rows a:hover { background: var(--soft); }
+.rd .list-rows > a, .rd .list-rows > li > a, .rd .list-rows > div.r { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--line); text-decoration: none; font-size: 14px; min-height: 52px; }
+.rd .list-rows > :first-child, .rd .list-rows > li:first-child > * { border-top: 0; }
+.rd .list-rows > a:hover, .rd .list-rows > li > a:hover { background: var(--soft); }
 
 /* Field Reports on a phone: app tab bar */
 .rd .tabbar { display: none; }
