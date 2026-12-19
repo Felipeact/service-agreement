@@ -60,6 +60,16 @@ describe("agreements list", () => {
     expect(html).toContain('<span class="pill gray">Withdrawn</span>');
   });
 
+  test("SP-44: an accepted agreement whose contract is signed reads Completed, as on the board and the tabs", () => {
+    const html = list([row({ status: "accepted", stage: "completed" })]);
+    expect(html).toContain('<span class="pill ok">Completed</span>');
+    expect(html).not.toContain("awaiting signature");
+  });
+
+  test("SP-44: an accepted agreement still waiting on its contract keeps its own label", () => {
+    expect(list([row({ status: "accepted", stage: "accepted" })])).toContain('<span class="pill warn">Accepted, awaiting signature</span>');
+  });
+
   test("C1354: with no agreements and no filter it says No agreements yet", () => {
     const html = list([]);
     expect(html).toContain("No agreements yet");

@@ -388,3 +388,16 @@
 
 /* A choice tile's icon (SP-41): the mockup's gradient square. */
 .rd .tile .gicon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: linear-gradient(115deg, var(--g1), var(--g2) 60%, var(--g3)); color: #030712; }
+
+/* Spacing between the app's cards and sections (SP-44). (app)/template.tsx wraps every page in div.page-enter, which made it
+   the only child of main.app-page: main's gap never reached the sections and they sat edge to edge. The wrapper now lays its
+   children out with main's own gap at every width (so phone and tablet frames keep whatever gap they set on main), and on
+   desktop the gaps between cards are a step wider than the mockup's first cut. */
+.rd main.app-page > .page-enter { display: grid; grid-template-columns: minmax(0, 1fr); gap: inherit; align-content: start; min-width: 0; }
+@media (min-width: 1024px) {
+  .rd main.app-page { gap: 32px; }
+  .rd .tiles, .rd .board { gap: 16px; }
+  .rd .col { gap: 10px; }
+  .rd .filters { gap: 12px; }
+  .rd .split { gap: 32px; }
+}
