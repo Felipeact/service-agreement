@@ -60,11 +60,13 @@ describe("Field Reports in the shell", () => {
   const technician = (pathname: string, search = "") =>
     shell({ role: "technician", newReport: createElement("span", null, "New"), technical: { enabled: true, technicianOnly: true } }, pathname, search);
 
-  test("the reports list gets the floating tab bar (Reports, +, Me) with Reports current", () => {
+  const tabBar = (out: string) => out.slice(out.lastIndexOf("<nav", out.indexOf("field-tab-bar")), out.indexOf("</nav>", out.indexOf("field-tab-bar")));
+
+  test("the reports list gets the app's tab bar (Reports, +, Me) with Reports current", () => {
     const out = technician("/technical-reports");
     expect(out).toContain("data-field-app");
     expect(out).toContain('class="app fr"');
-    const tabs = out.slice(out.indexOf('<nav class="tabbar"'), out.indexOf("</nav>", out.indexOf('<nav class="tabbar"')));
+    const tabs = tabBar(out);
     expect(tabs).toContain(">Reports</a>");
     expect(tabs).toContain('aria-label="New report"');
     expect(tabs).toContain(">Me</a>");
@@ -73,13 +75,24 @@ describe("Field Reports in the shell", () => {
 
   test("Me is its own tab", () => {
     const me = technician("/technical-reports/me");
-    const tabs = me.slice(me.indexOf('<nav class="tabbar"'));
+    const tabs = tabBar(me);
     expect(tag(tabs, /<a [^>]*aria-current="page"[^>]*>/)).toContain('href="/technical-reports/me"');
   });
 
   test("a report and the typed form are full screen: no tab bar", () => {
-    expect(technician("/technical-reports/0d6c3f5e-9a51-4c51-8e6b-6f2f3b1b0a11")).not.toContain('class="tabbar"');
-    expect(technician("/technical-reports/new", "by=typing")).not.toContain('class="tabbar"');
+    expect(technician("/technical-reports/0d6c3f5e-9a51-4c51-8e6b-6f2f3b1b0a11")).not.toContain("field-tab-bar");
+    expect(technician("/technical-reports/new", "by=typing")).not.toContain("field-tab-bar");
+  });
+
+  test("the app bar has a large title on a tab and a back arrow on a report (SP-21)", () => {
+    const list = technician("/technical-reports");
+    const listBar = list.slice(list.indexOf("field-top-bar"), list.indexOf('class="topbar"'));
+    expect(listBar).toContain(">Reports</p>");
+    expect(listBar).toContain('aria-label="Search reports"');
+    const report = technician("/technical-reports/0d6c3f5e-9a51-4c51-8e6b-6f2f3b1b0a11");
+    const reportBar = report.slice(report.indexOf("field-top-bar"), report.indexOf('class="topbar"'));
+    expect(reportBar).toContain('href="/technical-reports"');
+    expect(reportBar).toContain(">Report</p>");
   });
 
   test("the Field Reports menu follows the mockup: Reports, New report, Hands free, Me", () => {
@@ -91,6 +104,7 @@ describe("Field Reports in the shell", () => {
 
   test("Service Pacts has no tab bar", () => {
     expect(html).not.toContain("data-field-app");
-    expect(html).not.toContain('class="tabbar"');
+    expect(html).not.toContain("field-tab-bar");
+    expect(html).not.toContain("field-top-bar");
   });
 });

@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { AppIcon } from "@/components/redesign/app-icons";
 import { AppSide, fieldReportsFoot, fieldReportsMenu, servicePactsFoot, servicePactsNav } from "@/components/redesign/app-side";
 import type { ItemWords } from "@/domain/org-settings";
 import { activeModule, availableModules, fieldReportsAccess } from "./modules";
 import { fieldScreen } from "./field-app";
+import { FieldTabBar, FieldTopBar } from "./field-app-bars";
 import { ItemWordsProvider } from "./item-words";
 import type { TechnicalNav } from "./nav-items";
 import type { PlanQuotaFigure } from "./plan-quota";
@@ -49,7 +49,8 @@ type AppShellProps = {
 /**
  * The signed-in app's frame from the approved redesign mockup (docs/redesign-mockup, `appShell`): the sidebar on the soft
  * ground, and the white panel with the top bar (search, Ask AI, the account avatar) holding the page. Below 1024px the sidebar
- * moves into a drawer behind the menu button, and Field Reports gets the floating tab bar.
+ * moves into a drawer behind the menu button. Inside Field Reports a phone or tablet gets the app instead (SP-21): an app bar with a large
+ * title or a back arrow, the tab bar with the New report sheet, and no web top bar or framed panel.
  */
 export function AppShell({ children, orgName, email, signOut, askAi, words, frozen, reports, technical, role, plan, counts, newReport }: AppShellProps) {
   const pathname = usePathname() ?? "/";
@@ -96,6 +97,7 @@ export function AppShell({ children, orgName, email, signOut, askAi, words, froz
         </aside>
         <div className="main">
           <div className="panel">
+            {screen && <FieldTopBar screen={screen} />}
             <div className="topbar">
               <button className="app-menu" type="button" aria-label="Open menu" aria-expanded={isDrawerOpen} aria-controls="app-drawer" onClick={() => setDrawerOn(pathname)}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -125,30 +127,12 @@ export function AppShell({ children, orgName, email, signOut, askAi, words, froz
                 {frozen.canRenew && <Link href="/settings/billing">Renew subscription</Link>}
               </div>
             )}
-            <main id="main-content" tabIndex={-1} className="rd-live app-page">
+            <main id="main-content" tabIndex={-1} className="rd-live app-page" data-field-tab={screen?.tab ? "" : undefined}>
               {words ? <ItemWordsProvider words={words}>{children}</ItemWordsProvider> : children}
             </main>
           </div>
         </div>
-        {screen?.showTabs && (
-          <nav className="tabbar" aria-label="Field Reports">
-            <Link href="/technical-reports" aria-current={screen.tab === "reports" ? "page" : undefined}>
-              <AppIcon name="list" width={22} height={22} fill="none" stroke="currentColor" strokeWidth={1.8} />
-              Reports
-            </Link>
-            {newReport ? (
-              <Link className="plus" href="/technical-reports/new" aria-label="New report" aria-current={screen.tab === "new" ? "page" : undefined}>
-                +
-              </Link>
-            ) : (
-              <span aria-hidden="true" />
-            )}
-            <Link href="/technical-reports/me" aria-current={screen.tab === "me" ? "page" : undefined}>
-              <AppIcon name="user" width={22} height={22} fill="none" stroke="currentColor" strokeWidth={1.8} />
-              Me
-            </Link>
-          </nav>
-        )}
+        {screen && <FieldTabBar screen={screen} canCreate={Boolean(newReport)} />}
       </div>
       <div id="app-drawer" className={`drawer${isDrawerOpen ? " open" : ""}`} onClick={(event) => event.target === event.currentTarget && setDrawerOn(null)}>
         {isDrawerOpen && (
