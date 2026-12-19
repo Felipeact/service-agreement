@@ -299,13 +299,38 @@
 .rd .list-rows > :first-child, .rd .list-rows > li:first-child > * { border-top: 0; }
 .rd .list-rows > a:hover, .rd .list-rows > li > a:hover { background: var(--soft); }
 
-/* Field Reports on a phone: app tab bar */
-.rd .tabbar { display: none; }
+/* Field Reports on a phone or tablet feels like an app (SP-21, approved mockup). Below 1024px only, inside the module only (.fr):
+   no web top bar or framed panel, screens edge to edge on the soft ground, grouped lists, page heads without crumbs, and the
+   tab screens take their large title from the app bar. The app bar, tab bar and sheet are components/shell/field-app-bars.tsx. */
 @media (max-width: 1023px) {
-  .rd .fr .tabbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 30; padding: 8px 20px calc(8px + env(safe-area-inset-bottom)); border-radius: 24px; background: rgba(255,255,255,.9); backdrop-filter: blur(12px); box-shadow: 0 0 0 1px var(--line), 0 20px 40px -10px rgba(3,7,18,.25); }
-  .rd .fr .tabbar a { display: grid; justify-items: center; gap: 2px; font-size: 11px; font-weight: 600; text-decoration: none; color: var(--ink3); min-height: 44px; }
-  .rd .fr .tabbar a[aria-current] { color: var(--ink); }
-  .rd .fr .tabbar .plus { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; font-size: 28px; text-decoration: none; margin-top: -24px; box-shadow: 0 10px 20px -6px rgba(3,7,18,.5); }
+  .rd .fr { background: #f9fafb; }
+  .rd .fr .main { padding: 0; }
+  .rd .fr .panel { background: transparent; border-radius: 0; box-shadow: none; min-height: 100dvh; overflow: visible; }
+  .rd .fr .topbar { display: none; }
+  .rd .fr main.app-page { gap: 16px; padding: 8px max(16px, env(safe-area-inset-right)) calc(112px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .rd .fr main.app-page[data-field-tab] > .phead, .rd .fr main.app-page[data-field-tab] > * > .phead { display: none; }
+  .rd .fr main.app-page .phead { margin: 0; padding: 8px 4px 0; }
+  .rd .fr .phead::before, .rd .fr .crumbs { display: none; }
+  .rd .fr .phead h1 { font-size: 28px; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; }
+  .rd .fr .phead .sub { font-size: 15px; margin-top: 2px; }
+  .rd .fr .box { border-radius: 16px; box-shadow: 0 0 0 1px rgba(3,7,18,.06); }
+  .rd .fr .box > header { padding: 14px 16px; }
+  .rd .fr .tiles { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px; }
+  .rd .fr .tiles .tile { flex: 0 0 auto; min-width: 136px; padding: 12px 14px; border-radius: 16px; background: #fff; }
+  .rd .fr .tiles .tile b { font-size: 24px; }
+  .rd .fr .seg { background: #eceef1; border-radius: 12px; padding: 3px; }
+  .rd .fr .seg a { border-radius: 9px; }
+  .rd .fr .btn { transition: transform .1s; }
+  .rd .fr .btn:active, .rd .fr a.tile:active { transform: scale(.97); }
+  /* The tablet keeps phone rhythm in a readable column. */
+  .rd .fr main.app-page > * { width: 100%; max-width: 640px; margin-inline: auto; }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .rd .fr .box, .rd .fr .field-group { animation: fr-rise .4s cubic-bezier(.2,.8,.2,1) backwards; }
+  .rd .fr .field-group:nth-of-type(2) { animation-delay: .06s; }
+  .rd .fr .field-group:nth-of-type(3) { animation-delay: .12s; }
+  .rd .fr .field-group:nth-of-type(n+4) { animation-delay: .18s; }
+  @keyframes fr-rise { from { opacity: 0; transform: translateY(10px); } }
 }
 .rd .orb { width: min(320px, 70vw); aspect-ratio: 1; border-radius: 50%; margin: 24px auto; background: radial-gradient(circle at 35% 30%, #fff 0%, var(--g1) 20%, var(--g2) 55%, var(--g3) 100%); box-shadow: 0 30px 80px -20px var(--g3); }
 @media (prefers-reduced-motion: no-preference) { .rd .orb { animation: breathe 4s ease-in-out infinite; } @keyframes breathe { 50% { transform: scale(1.04); filter: saturate(1.2); } } }

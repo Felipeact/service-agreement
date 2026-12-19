@@ -5,6 +5,7 @@ import { EmptyPanel } from "@/components/ui/empty-panel";
 import { KIND_LABELS } from "@/domain/technical-reports";
 import { DESKTOP_TABS, REPORTS_PER_PAGE, TAB_LABELS, authorsOf, filterQuery, filterReports, monthTotals, pageOf, tabCounts, type ReportFilter } from "@/domain/technical-reports/list";
 import { ReportTable } from "./report-table";
+import { ReportRows } from "./report-rows";
 import { ReportFilters, type ActiveFilter } from "./report-filters";
 import { InstallAppBanner } from "@/components/shell/install-app";
 import { PhoneLeftovers } from "./phone-leftovers";
@@ -95,7 +96,7 @@ type ListProps = {
 
 /**
  * The reports the member may read: this month's totals, status tabs with counts, search, type, technician and date filters, and a
- * table of 25 a page that becomes stacked cards on a phone. Owners and admins also export the list as CSV and download PDFs, one or a
+ * table of 25 a page; on a phone or tablet the page is grouped rows by work day instead (SP-21). Owners and admins also export the list as CSV and download PDFs, one or a
  * zip of the ones they tick. Technicians see only their own reports, so they get no technician filter and no exports.
  */
 export function ReportListView({ reports, filter, canCreate, canManage = false, today }: ListProps) {
@@ -157,7 +158,12 @@ export function ReportListView({ reports, filter, canCreate, canManage = false, 
           </Link>
         </EmptyPanel>
       ) : (
-        <ReportTable reports={current.rows} canExport={canManage} />
+        <>
+          <div className="max-lg:hidden">
+            <ReportTable reports={current.rows} canExport={canManage} />
+          </div>
+          <ReportRows reports={current.rows} today={today} />
+        </>
       )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <p className="m-0 text-[13px] text-[var(--ink3)] sm:mr-auto">

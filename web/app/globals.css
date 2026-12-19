@@ -398,30 +398,45 @@ html {
   animation: none;
 }
 
-/* Deeper into the app slides in from the right, back slides in from the left, like a native stack. Phones and tablets only. */
+/* Screen changes on phones and tablets, like a native app (SP-21 mockup). Deeper into the app (`nav-forward`) the new screen slides in
+   from the right edge over the old one, which drifts left and dims; back (`nav-back`) runs it the other way. A tab (`nav-tab`) is a
+   quick fade; a new report (`nav-up`) rises from the bottom. Desktop and reduced motion get none. */
 @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
   ::view-transition-old(.nav-forward) {
-    --slide-offset: -48px;
-    animation: 140ms ease-in both screen-fade reverse, 320ms cubic-bezier(0.16, 1, 0.3, 1) both screen-slide reverse;
+    animation: 380ms cubic-bezier(0.2, 0.85, 0.25, 1) both screen-under-out;
   }
   ::view-transition-new(.nav-forward) {
-    --slide-offset: 48px;
-    animation: 200ms ease-out 100ms both screen-fade, 320ms cubic-bezier(0.16, 1, 0.3, 1) both screen-slide;
+    animation: 380ms cubic-bezier(0.2, 0.85, 0.25, 1) both screen-push-in;
   }
   ::view-transition-old(.nav-back) {
-    --slide-offset: 48px;
-    animation: 140ms ease-in both screen-fade reverse, 320ms cubic-bezier(0.16, 1, 0.3, 1) both screen-slide reverse;
+    animation: 340ms cubic-bezier(0.2, 0.85, 0.25, 1) both screen-push-out;
+    z-index: 2;
   }
   ::view-transition-new(.nav-back) {
-    --slide-offset: -48px;
-    animation: 200ms ease-out 100ms both screen-fade, 320ms cubic-bezier(0.16, 1, 0.3, 1) both screen-slide;
+    animation: 340ms cubic-bezier(0.2, 0.85, 0.25, 1) both screen-under-in;
+  }
+  ::view-transition-old(.nav-tab) {
+    animation: 120ms ease-in both screen-fade reverse;
+  }
+  ::view-transition-new(.nav-tab) {
+    animation: 220ms ease-out 60ms both screen-tab-in;
+  }
+  ::view-transition-old(.nav-up) {
+    animation: 420ms ease-out both screen-fade reverse;
+  }
+  ::view-transition-new(.nav-up) {
+    animation: 420ms cubic-bezier(0.2, 0.85, 0.25, 1) both screen-cover-in;
   }
 }
 @media (min-width: 1024px), (prefers-reduced-motion: reduce) {
   ::view-transition-old(.nav-forward),
   ::view-transition-new(.nav-forward),
   ::view-transition-old(.nav-back),
-  ::view-transition-new(.nav-back) {
+  ::view-transition-new(.nav-back),
+  ::view-transition-old(.nav-tab),
+  ::view-transition-new(.nav-tab),
+  ::view-transition-old(.nav-up),
+  ::view-transition-new(.nav-up) {
     animation: none;
   }
 }
@@ -433,12 +448,191 @@ html {
     opacity: 1;
   }
 }
-@keyframes screen-slide {
+@keyframes screen-push-in {
   from {
-    translate: var(--slide-offset);
+    translate: 100% 0;
+    box-shadow: -20px 0 40px rgb(3 7 18 / 0.15);
+  }
+}
+@keyframes screen-push-out {
+  to {
+    translate: 100% 0;
+  }
+}
+@keyframes screen-under-out {
+  to {
+    translate: -28% 0;
+    filter: brightness(0.92);
+  }
+}
+@keyframes screen-under-in {
+  from {
+    translate: -28% 0;
+    filter: brightness(0.92);
+  }
+}
+@keyframes screen-tab-in {
+  from {
+    opacity: 0;
+    scale: 0.985;
+  }
+}
+@keyframes screen-cover-in {
+  from {
+    translate: 0 100%;
+  }
+}
+
+/* The New report sheet springs up from the bottom (SP-21); the overlay behind it fades. */
+@media (prefers-reduced-motion: no-preference) {
+  .field-sheet[data-state="open"] {
+    animation: field-sheet-up 450ms cubic-bezier(0.2, 0.85, 0.25, 1);
+  }
+  @media (max-width: 1023px) {
+    .pacts-screen {
+      animation: screen-cover-in 420ms cubic-bezier(0.2, 0.85, 0.25, 1);
+    }
+    /* A screen's pinned actions rise into place just after the screen arrives. */
+    .field-action-bar {
+      animation: screen-cover-in 320ms cubic-bezier(0.2, 0.85, 0.25, 1) 180ms backwards;
+    }
+  }
+}
+@keyframes field-sheet-up {
+  0% {
+    translate: 0 100%;
+  }
+  70% {
+    translate: 0 -6px;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+/* Pacts' hands-full screen is night (SP-21): the shared pieces on it turn light. */
+.pacts-night header {
+  border-color: rgb(255 255 255 / 0.1);
+}
+.pacts-night header h1,
+.pacts-night header :is(a, button) {
+  color: #fff;
+}
+.pacts-night header :is(a, button):hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+/* Pacts' ball (SP-21, components in pacts-ball.tsx): the site's gradient swirls inside a shape that slowly changes; `--level` (0 to
+   1, fed from the voice) swells it. Listening breathes, speaking pulses faster with rings going out, thinking turns quickly and draws in,
+   stand by goes grey and still. Reduced motion keeps the ball, still. */
+.pacts-ball {
+  --level: 0;
+}
+.pacts-ball .blob {
+  position: absolute;
+  inset: 8%;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 calc(60px + var(--level) * 60px) rgb(176 96 255 / calc(0.35 + var(--level) * 0.3));
+  scale: calc(0.94 + var(--level) * 0.12);
+  transition: filter 400ms, box-shadow 200ms;
+}
+.pacts-ball.is-small .blob {
+  inset: 0;
+  box-shadow: 0 0 12px rgb(176 96 255 / 0.4);
+}
+.pacts-ball .swirl {
+  position: absolute;
+  inset: -30%;
+  background: conic-gradient(from 0deg, #fff1be, #ee87cb, #b060ff, #6d8bff, #ee87cb, #fff1be);
+  filter: blur(14px);
+}
+.pacts-ball.is-small .swirl {
+  filter: blur(4px);
+}
+.pacts-ball .shine {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0) 45%);
+}
+.pacts-ball .ring {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  border: 2px solid rgb(238 135 203 / 0.55);
+  opacity: 0;
+}
+.pacts-ball.is-small .ring {
+  display: none;
+}
+.pacts-ball[data-state="standby"] .blob {
+  filter: grayscale(0.85) brightness(0.7);
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pacts-ball .blob {
+    animation: ball-morph 6s ease-in-out infinite;
+  }
+  .pacts-ball .swirl {
+    animation: ball-spin 7s linear infinite;
+  }
+  .pacts-ball[data-state="listening"] .ring,
+  .pacts-ball[data-state="speaking"] .ring {
+    animation: ball-ripple 2.4s ease-out infinite;
+  }
+  .pacts-ball .ring + .ring {
+    animation-delay: 1.2s;
+  }
+  .pacts-ball[data-state="speaking"] .blob {
+    animation-duration: 3s;
+  }
+  .pacts-ball[data-state="speaking"] .swirl {
+    animation-duration: 3s;
+  }
+  .pacts-ball[data-state="speaking"] .ring {
+    animation-duration: 1.4s;
+  }
+  .pacts-ball[data-state="speaking"] .ring + .ring {
+    animation-delay: 0.7s;
+  }
+  .pacts-ball[data-state="thinking"] .swirl {
+    animation-duration: 1.6s;
+  }
+  .pacts-ball[data-state="thinking"] .blob {
+    inset: 16%;
+  }
+  .pacts-ball[data-state="standby"] :is(.blob, .swirl) {
+    animation-play-state: paused;
+  }
+}
+@keyframes ball-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes ball-morph {
+  0%,
+  100% {
+    border-radius: 50% 50% 50% 50%;
+  }
+  25% {
+    border-radius: 58% 42% 55% 45%;
+  }
+  50% {
+    border-radius: 45% 55% 42% 58%;
+  }
+  75% {
+    border-radius: 52% 48% 60% 40%;
+  }
+}
+@keyframes ball-ripple {
+  from {
+    scale: 0.9;
+    opacity: 0.7;
   }
   to {
-    translate: 0;
+    scale: 1.7;
+    opacity: 0;
   }
 }
 
