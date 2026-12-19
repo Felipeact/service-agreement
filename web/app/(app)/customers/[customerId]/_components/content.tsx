@@ -153,7 +153,7 @@ export function CustomerDetailView({
           }
         >
           {customer.contacts.length === 0 ? (
-            <p className="in-box text-[14px] text-[var(--ink3)]">No contacts yet</p>
+            <p className="m-0 px-5 py-4 text-[14px] text-[var(--ink3)]">No contacts yet</p>
           ) : (
             <div className="list-rows">
               {customer.contacts.map((contact) => (
