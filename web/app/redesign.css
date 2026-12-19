@@ -22,8 +22,11 @@
 .rd, .rd * { box-sizing: border-box; min-width: 0; }
 .rd { scroll-padding-top: 80px; }
 .rd { margin: 0; background: #fff; color: var(--ink); font: 16px/1.6 var(--font-inter), Inter, system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
-.rd a { color: inherit; }
-.rd button, .rd input, .rd select, .rd textarea { font: inherit; color: inherit; }
+/* In the base layer, so Tailwind colour utilities on buttons and links (bg-ink text-surface) still win. */
+@layer base {
+  .rd a { color: inherit; }
+  .rd button, .rd input, .rd select, .rd textarea { font: inherit; color: inherit; }
+}
 .rd :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .rd .wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
 @media (max-width: 640px) { .rd .wrap { padding: 0 16px; } }
