@@ -16,8 +16,8 @@ export const metadata: Metadata = {
  */
 export async function LoginFormForRequest({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
   const { error, confirm } = await searchParams;
-  if (typeof confirm === "string" && confirm) return <ConfirmLinkFields tokenHash={confirm} />;
   const pendingEmail = await readPendingEmail();
+  if (typeof confirm === "string" && confirm) return <ConfirmLinkFields tokenHash={confirm} askedHere={pendingEmail !== null} />;
   return <LoginForm key={pendingEmail ?? ""} linkInvalid={error === "link_invalid"} pendingEmail={pendingEmail} />;
 }
 

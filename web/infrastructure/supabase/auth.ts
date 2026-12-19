@@ -28,7 +28,10 @@ export function supabaseAuthGateway(client: Client): AuthGateway {
     async verifyEmailLink(tokenHash) {
       try {
         const { error } = await client.auth.verifyOtp({ token_hash: tokenHash, type: "email" });
-        return error ? { ok: false, code: "invalid_link" } : { ok: true };
+        if (!error) return { ok: true };
+        // Logged, so a link that keeps failing shows why in the server log (SP-43). Never the token.
+        console.error(`Sign-in link refused: ${error.code ?? error.status} ${error.message}`);
+        return { ok: false, code: "invalid_link" };
       } catch (cause) {
         console.error(`Sign-in link verification failed: ${describeCause(cause)}`);
         return { ok: false, code: "invalid_link" };

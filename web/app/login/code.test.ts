@@ -5,11 +5,12 @@ import { CodeFields } from "./code-fields";
 import type { CodeState } from "./state";
 
 const verifySignInCode = vi.fn();
+const verifyEmailLink = vi.fn();
 const acceptInvitations = vi.fn(async () => 1);
 const redirect = vi.fn((path: string) => {
   throw new Error(`NEXT_REDIRECT ${path}`);
 });
-vi.mock("@/composition", () => ({ getContainer: vi.fn(async () => ({ verifySignInCode, acceptInvitations, requestSignInLink })) }));
+vi.mock("@/composition", () => ({ getContainer: vi.fn(async () => ({ verifySignInCode, verifyEmailLink, acceptInvitations, requestSignInLink })) }));
 const rememberPendingEmail = vi.fn<(email: string) => Promise<void>>(async () => undefined);
 const forgetPendingEmail = vi.fn(async () => undefined);
 vi.mock("./pending-email", () => ({ rememberPendingEmail: (email: string) => rememberPendingEmail(email), forgetPendingEmail: () => forgetPendingEmail() }));
@@ -115,5 +116,37 @@ describe("remembering the address the email went to (SP-9)", () => {
     expect(plain).not.toContain("Use a different email");
     const offered = renderToStaticMarkup(createElement(CodeFields, { email: "tech@example.com", state: { status: "idle" }, pending: false, chooseAnotherEmail: async () => undefined }));
     expect(text(offered)).toContain("Not tech@example.com? Use a different email");
+  });
+});
+
+describe("the email link's Sign in button (SP-43)", () => {
+  const linkForm = (tokenHash: string, type = "email") => {
+    const data = new FormData();
+    data.set("token_hash", tokenHash);
+    data.set("type", type);
+    return data;
+  };
+
+  test("verifies the token, forgets the remembered address, accepts invitations and goes home, like the code", async () => {
+    const { confirmSignInLinkAction } = await import("./actions");
+    verifyEmailLink.mockResolvedValueOnce({ ok: true });
+    await expect(confirmSignInLinkAction(linkForm("hash"))).rejects.toThrow("NEXT_REDIRECT /pipeline");
+    expect(verifyEmailLink).toHaveBeenCalledWith("hash");
+    expect(forgetPendingEmail).toHaveBeenCalled();
+    expect(acceptInvitations).toHaveBeenCalled();
+  });
+
+  test("a refused token returns to sign in with the expired notice and keeps the remembered address", async () => {
+    const { confirmSignInLinkAction } = await import("./actions");
+    verifyEmailLink.mockResolvedValueOnce({ ok: false, code: "invalid_link" });
+    await expect(confirmSignInLinkAction(linkForm("hash"))).rejects.toThrow("NEXT_REDIRECT /login?error=link_invalid");
+    expect(forgetPendingEmail).not.toHaveBeenCalled();
+  });
+
+  test("a missing token or another type is refused without asking Supabase", async () => {
+    const { confirmSignInLinkAction } = await import("./actions");
+    await expect(confirmSignInLinkAction(linkForm(""))).rejects.toThrow("NEXT_REDIRECT /login?error=link_invalid");
+    await expect(confirmSignInLinkAction(linkForm("hash", "signup"))).rejects.toThrow("NEXT_REDIRECT /login?error=link_invalid");
+    expect(verifyEmailLink).not.toHaveBeenCalled();
   });
 });
