@@ -1,7 +1,8 @@
+import { confirmSignInLinkAction } from "./actions";
 
 /**
  * What the email's link opens (`/auth/confirm` sends it to `/login?confirm=<token_hash>`): one button that finishes signing in on
- * this device. A plain form post, so it works before scripts load and in any in-app browser. The token is spent only when the
+ * this device. A server action form, the same way the code signs in (SP-43); it still posts without scripts, in any in-app browser. The token is spent only when the
  * button is pressed, never when the link is opened, so a mail scanner that opens links first cannot spend it (SP-9).
  *
  * `askedHere` is false when this browser did not ask for the email (it holds no remembered address): a mail app that opens links in
@@ -11,7 +12,7 @@
  */
 export function ConfirmLinkFields({ tokenHash, askedHere = true }: { tokenHash: string; askedHere?: boolean }) {
   return (
-    <form method="post" action="/auth/confirm" data-purpose="confirm-link-form" style={{ display: "grid", gap: "16px" }}>
+    <form action={confirmSignInLinkAction} data-purpose="confirm-link-form" style={{ display: "grid", gap: "16px" }}>
       <input type="hidden" name="token_hash" value={tokenHash} />
       <input type="hidden" name="type" value="email" />
       {askedHere ? (

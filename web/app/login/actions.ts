@@ -42,3 +42,18 @@ export async function verifySignInCodeAction(_previous: CodeState, formData: For
   await acceptInvitationsAfterSignIn(acceptInvitations);
   redirect(HOME_PATH);
 }
+
+/**
+ * The Sign in button on the email link's page (`/login?confirm=...`). It signs in exactly the way the code does, in a server
+ * action that then redirects home: on the owner's phone the code signed in and stayed signed in while the link's plain form post to
+ * `/auth/confirm` came back to sign in (SP-43). A link that cannot be verified returns to `/login` with the expired notice.
+ */
+export async function confirmSignInLinkAction(formData: FormData): Promise<void> {
+  const tokenHash = field(formData, "token_hash");
+  const { verifyEmailLink, acceptInvitations } = await getContainer();
+  const result = tokenHash && field(formData, "type") === "email" ? await verifyEmailLink(tokenHash) : { ok: false as const };
+  if (!result.ok) redirect("/login?error=link_invalid");
+  await forgetPendingEmail();
+  await acceptInvitationsAfterSignIn(acceptInvitations);
+  redirect(HOME_PATH);
+}

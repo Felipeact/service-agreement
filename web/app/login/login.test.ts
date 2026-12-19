@@ -93,11 +93,9 @@ describe("login page", () => {
     expect(await renderHtml({})).not.toContain('data-purpose="sign-in-code-form"');
   });
 
-  test("SP-9: the email's link shows only a Sign in button that posts the token to /auth/confirm", async () => {
+  test("SP-9/SP-43: the email's link shows only a Sign in button whose form carries the token to the sign-in action", async () => {
     const html = await renderHtml({ confirm: "abc" });
-    const form = html.match(/<form[^>]*>/)?.[0] ?? "";
-    expect(form).toContain('method="post"');
-    expect(form).toContain('action="/auth/confirm"');
+    expect(html).toContain('data-purpose="confirm-link-form"');
     expect(html).toMatch(/<input[^>]*name="token_hash"[^>]*value="abc"/);
     expect(html).toMatch(/<input[^>]*name="type"[^>]*value="email"/);
     expect(text(html)).toContain("Sign in");
