@@ -325,6 +325,66 @@
   /* The tablet keeps phone rhythm in a readable column. */
   .rd .fr main.app-page > * { width: 100%; max-width: 640px; margin-inline: auto; }
 }
+/* Service Pacts on a phone or tablet (SP-22, approved mockup): the same app frame as Field Reports. No web top bar or framed panel,
+   screens edge to edge on the soft ground, page heads without crumbs or the gradient hairline, and on the tab screens the app bar
+   carries the title, so the page head keeps only its line and its actions. The bars are components/shell/sp-app-bars.tsx. */
+@media (max-width: 1023px) {
+  .rd .sp { background: #f9fafb; }
+  .rd .sp .main { padding: 0; }
+  .rd .sp .panel { background: transparent; border-radius: 0; box-shadow: none; min-height: 100dvh; overflow: visible; }
+  .rd .sp .topbar { display: none; }
+  .rd .sp main.app-page { gap: 16px; padding: 8px max(16px, env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .rd .sp main.app-page[data-app-tabs] { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+  .rd .sp main.app-page .phead { margin: 0; padding: 8px 4px 0; }
+  .rd .sp .phead::before, .rd .sp .crumbs { display: none; }
+  .rd .sp .phead h1 { font-size: 28px; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; }
+  .rd .sp .phead .sub { font-size: 15px; margin-top: 2px; }
+  .rd .sp main.app-page[data-field-tab] .phead h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .rd .sp main.app-page[data-field-tab] .phead:not(:has(.sub, .acts)) { display: none; }
+  .rd .sp .box { border-radius: 16px; box-shadow: 0 0 0 1px rgba(3,7,18,.06); }
+  .rd .sp .seg { background: #eceef1; border-radius: 12px; padding: 3px; }
+  .rd .sp .btn { transition: transform .1s; }
+  .rd .sp .btn:active { transform: scale(.97); }
+  .rd .sp main.app-page > * { width: 100%; max-width: 960px; margin-inline: auto; }
+  /* The tab bar's +: the New agreement launcher's button drawn as the round black button, its words kept for screen readers. */
+  .rd .sp .tiles { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px; }
+  .rd .sp .tiles .tile { flex: 0 0 auto; min-width: 150px; padding: 12px 14px; border-radius: 16px; background: #fff; }
+  .rd .sp .tiles .tile b { font-size: 24px; }
+  .rd .sp-plus > button { width: 56px; height: 56px; min-height: 56px; padding: 0; border-radius: 50%; background: #030712; color: #fff; font-size: 0; gap: 0; box-shadow: 0 8px 20px -6px rgba(3,7,18,.5); }
+  .rd .sp-plus > button svg { width: 26px; height: 26px; stroke-width: 2.6; }
+  .rd .sp-plus > button:active { transform: scale(.9); }
+  /* Its dialog opens as a bottom sheet with a grab handle, as in the mockup. */
+  dialog.new-agreement-sheet[open] { margin: auto 0 0; width: 100%; max-width: none; max-height: 92dvh; border-radius: 24px 24px 0 0; padding-bottom: env(safe-area-inset-bottom); animation: sp-sheet .42s cubic-bezier(.2,1.1,.3,1); }
+  dialog.new-agreement-sheet[open] > form { max-height: 92dvh; }
+  dialog.new-agreement-sheet[open]::before { content: ""; display: block; width: 40px; height: 5px; border-radius: 3px; background: #d1d5db; margin: 8px auto 0; }
+  @keyframes sp-sheet { from { transform: translateY(100%); } }
+}
+/* Pipeline on a phone or tablet (SP-22): stage chips over one stage's cards (app/(app)/pipeline/_components/phone-stages.tsx). */
+.rd .phone-stages { display: none; }
+@media (max-width: 1023px) { .rd .phone-stages { display: flex; } }
+.rd .phone-stages { gap: 8px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 2px 16px; }
+.rd .phone-stages button { flex: none; scroll-snap-align: start; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px rgba(3,7,18,.1); font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.rd .phone-stages button span { color: var(--ink2); font-weight: 500; }
+.rd .phone-stages button[aria-pressed=true] { background: var(--ink); color: #fff; box-shadow: none; }
+.rd .phone-stages button[aria-pressed=true] span { color: rgba(255,255,255,.75); }
+@media (max-width: 1023px) {
+  .rd [data-board][data-phone-stage] { display: block; overflow: visible; padding: 0; }
+  .rd [data-board][data-phone-stage] > .col { background: transparent; padding: 0; gap: 10px; }
+  .rd [data-board][data-phone-stage] > .col > header { display: none; }
+  .rd [data-board][data-phone-stage="in_progress"] > .col:not([data-column="in_progress"]),
+  .rd [data-board][data-phone-stage="sent"] > .col:not([data-column="sent"]),
+  .rd [data-board][data-phone-stage="accepted"] > .col:not([data-column="accepted"]),
+  .rd [data-board][data-phone-stage="completed"] > .col:not([data-column="completed"]),
+  .rd [data-board][data-phone-stage="refused"] > .col:not([data-column="refused"]),
+  .rd [data-board][data-phone-stage="expiring"] > .col:not([data-column="expiring"]) { display: none; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  /* On a tablet the sheet is a centred card rising from the foot, not full width. */
+  dialog.new-agreement-sheet[open] { max-width: 560px; margin-inline: auto; }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .rd .sp .box { animation: fr-rise .4s cubic-bezier(.2,.8,.2,1) backwards; }
+}
 @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
   .rd .fr .box, .rd .fr .field-group { animation: fr-rise .4s cubic-bezier(.2,.8,.2,1) backwards; }
   .rd .fr .field-group:nth-of-type(2) { animation-delay: .06s; }
