@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import type { AgreementListRow, MemberRole } from "@/application/ports";
 import { statusLabel, STATUS_FILTER_VALUES, type AgreementFilter, type StatusFilterValue } from "@/domain/agreement";
-import { followUpLabel, isClosedStage, pipelineStage, type PipelineStage } from "@/domain/pipeline";
+import { followUpLabel, isClosedStage, pipelineStage, STAGE_LABELS, type PipelineStage } from "@/domain/pipeline";
 import { canWriteRecords } from "@/components/records/state";
 import { DataTable, type DataColumn } from "@/components/redesign/data-table";
 import { PageHeader } from "@/components/shell/page-header";
@@ -78,7 +78,14 @@ export function AgreementsListView({ rows, filter, role, newAgreement: newAgreem
   const at = Math.min(page, pages - 1);
   const shown = matches.slice(at * PAGE_SIZE, (at + 1) * PAGE_SIZE);
 
-  const stageOf = (row: AgreementListRow): PipelineStage | null => pipelineStage(row.status);
+  // An accepted agreement's stage also counts its contract (signed is Completed, declined is Refused), as the board and the
+  // status tabs do; the row's `stage` carries that.
+  const stageOf = (row: AgreementListRow): PipelineStage | null => (row.status === "accepted" ? row.stage : pipelineStage(row.status));
+  /** The agreement's own status, unless its contract moved it to another stage. */
+  const stageText = (row: AgreementListRow): string => {
+    const stage = stageOf(row);
+    return stage && stage !== pipelineStage(row.status) ? STAGE_LABELS[stage] : statusLabel(row.status);
+  };
   const isStale = (row: AgreementListRow) => {
     const stage = stageOf(row);
     if (!stage || isClosedStage(stage)) return false;
@@ -112,7 +119,7 @@ export function AgreementsListView({ rows, filter, role, newAgreement: newAgreem
       label: "Stage",
       cell: (row) => {
         const stage = stageOf(row);
-        return <span className={`pill ${PILL_TONE[stage ?? "none"]}`}>{statusLabel(row.status)}</span>;
+        return <span className={`pill ${PILL_TONE[stage ?? "none"]}`}>{stageText(row)}</span>;
       },
     },
     {
