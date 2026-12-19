@@ -46,7 +46,7 @@ export function NewReportChoice() {
 
   return (
     <div className="flex flex-col gap-6">
-      <ul className="tiles m-0 list-none p-0" aria-label="Ways to write the report">
+      <ul className="tiles tile-grid m-0 list-none p-0" aria-label="Ways to write the report">
         {CHOICES.map((choice) => (
           <li key={choice.title} className="contents">
             <Link href={choice.href} className="tile gap-2.5">

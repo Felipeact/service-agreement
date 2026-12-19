@@ -27,13 +27,15 @@ export function RecentImports({ jobs }: { jobs: ImportHistoryRow[] }) {
           const shownLine = line && itemText(line, words);
           const href = REVIEWABLE.has(job.status) ? `/imports/${job.id}` : `/sites/${job.site.id}/import`;
           return (
-            <li key={job.id} data-import={job.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5">
+            <li key={job.id} data-import={job.id} className="flex flex-col items-start gap-1 py-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-4 lg:py-2.5">
               <Link href={href} className="inline-flex min-h-11 items-center font-semibold break-all text-ink hover:text-action lg:min-h-0">
                 {job.originalName}
               </Link>
               <span className="text-ink-2">{`${job.site.name} · ${job.customer.name}`}</span>
-              {shownLine && <span className="ml-auto text-label-sm text-ink-2">{shownLine}</span>}
-              <StatusPill tone={ATTENTION.has(job.status) ? "attention" : "neutral"} label={STATUS_LABELS[job.status]} />
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1 lg:ml-auto">
+                {shownLine && <span className="text-label-sm text-ink-2">{shownLine}</span>}
+                <StatusPill tone={ATTENTION.has(job.status) ? "attention" : "neutral"} label={STATUS_LABELS[job.status]} />
+              </span>
             </li>
           );
         })}
