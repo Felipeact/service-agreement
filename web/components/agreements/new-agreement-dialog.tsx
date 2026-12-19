@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
 import type { AssetTypeOption, SiteOption } from "@/application/ports";
 import type { AddEquipmentState } from "@/app/(app)/new-agreement-actions";
 import { Button } from "@/components/ui/button";
@@ -85,6 +85,8 @@ export function NewAgreementDialog({ customers, sites, actions, templates, initi
   const router = useRouter();
   const pathname = usePathname();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  // The tab bar's + on a phone holds a second launcher beside the page's own button, so the title id is unique per dialog.
+  const titleId = useId();
   const offered = [...(templates ?? [])].sort((a, b) => a.name.localeCompare(b.name));
   const startingTemplate = offered.some((template) => template.versionId === initialTemplateVersionId) ? (initialTemplateVersionId as string) : STANDARD_CHOICE;
   const [template, setTemplate] = useState(startingTemplate);
@@ -310,16 +312,16 @@ export function NewAgreementDialog({ customers, sites, actions, templates, initi
       )}
       <dialog
         ref={dialogRef}
-        aria-labelledby="new-agreement-title"
+        aria-labelledby={titleId}
         onClose={reset}
         onCancel={(event) => (busy || thinking) && event.preventDefault()}
         onClick={(event) => event.target === dialogRef.current && !busy && !thinking && close()}
-        className="m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-2rem)] max-w-lg overflow-hidden box p-0 text-ink shadow-panel backdrop:bg-ink/40 backdrop:backdrop-blur-sm"
+        className="new-agreement-sheet m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-2rem)] max-w-lg overflow-hidden box p-0 text-ink shadow-panel backdrop:bg-ink/40 backdrop:backdrop-blur-sm"
       >
         <form onSubmit={submit} noValidate inert={thinking} className="flex max-h-[calc(100dvh-1.5rem)] flex-col">
           <header className="flex items-start gap-3 border-b border-hairline px-5 py-4">
             <div className="mr-auto">
-              <h2 id="new-agreement-title" className="text-[17px] font-bold tracking-tight">
+              <h2 id={titleId} className="text-[17px] font-bold tracking-tight">
                 New agreement
               </h2>
               <p className="text-body-md text-ink-2">Pick the customer and site, then bring in what is on site.</p>

@@ -347,8 +347,8 @@ dialog[open]::backdrop {
 }
 
 /*
- * Field Reports as an app on phones and tablets (SP-10). Only below 1024px and only inside the module ([data-field-app] on the
- * shell), so the office desktop and Service Pacts keep behaving like a web app.
+ * The signed-in app as an app on phones and tablets: Field Reports (SP-10) and Service Pacts (SP-22). Only below 1024px
+ * ([data-phone-app] on the shell), so the office desktop keeps behaving like a web app.
  */
 /* With viewport-fit=cover (the signed-in layout), a phone on its side keeps every page clear of the notch. */
 html {
@@ -356,23 +356,23 @@ html {
 }
 
 @media (max-width: 1023px) {
-  html:has([data-field-app]) {
+  html:has([data-phone-app]) {
     /* No rubber-band bounce or pull-to-refresh on the shell; lists still scroll. */
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
   }
-  [data-field-app] {
+  [data-phone-app] {
     /* Taps act at once: no double-tap zoom delay. */
     touch-action: manipulation;
     -webkit-touch-callout: none;
   }
   /* Buttons, links and tabs are controls, not text to select; what the technician wrote stays selectable. */
-  [data-field-app] :is(button, a, nav, [role="tab"], label) {
+  [data-phone-app] :is(button, a, nav, [role="tab"], label) {
     -webkit-user-select: none;
     user-select: none;
   }
   /* iPhone zooms the page into any field with text under 16px; 16px keeps the screen still while typing. */
-  [data-field-app] :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+  [data-phone-app] :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
     font-size: 16px;
   }
 }

@@ -45,7 +45,7 @@ describe("the app frame from the approved redesign mockup (SP-41)", () => {
   });
 
   test("the page sits in the white panel's main region, after the top bar", () => {
-    expect(html).toMatch(/<main id="main-content" tabindex="-1" class="rd-live app-page"><p>body<\/p><\/main>/);
+    expect(html).toMatch(/<main id="main-content" tabindex="-1" class="rd-live app-page"[^>]*><p>body<\/p><\/main>/);
     expect(html.indexOf('class="topbar"')).toBeLessThan(html.indexOf("<main"));
   });
 
@@ -102,9 +102,42 @@ describe("Field Reports in the shell", () => {
     expect(labels).toEqual(["Reports", "New report", "Hands free", "Me"]);
   });
 
-  test("Service Pacts has no tab bar", () => {
+  test("Service Pacts has its own app bars, not Field Reports' (SP-22)", () => {
     expect(html).not.toContain("data-field-app");
-    expect(html).not.toContain("field-tab-bar");
-    expect(html).not.toContain("field-top-bar");
+    expect(html).toContain("data-phone-app");
+    expect(html).not.toContain('aria-label="New report"');
+  });
+});
+
+describe("Service Pacts as an app on a phone (SP-22)", () => {
+  const office = (pathname: string, newAgreement?: ReturnType<typeof createElement>) => shell({ role: "owner", newAgreement }, pathname);
+  const tabBar = (out: string) => out.slice(out.lastIndexOf("<nav", out.indexOf("sp-tab-bar")), out.indexOf("</nav>", out.indexOf("sp-tab-bar")));
+
+  test("Pipeline gets the tab bar (Pipeline, Agreements, +, Customers, More) with Pipeline current and a large title", () => {
+    const out = office("/pipeline", createElement("button", { type: "button" }, "New agreement"));
+    const tabs = tabBar(out);
+    expect([...tabs.matchAll(/<\/svg>([^<]+)<\/a>/g)].map((m) => m[1])).toEqual(["Pipeline", "Agreements", "Customers", "More"]);
+    expect(tag(tabs, /<a [^>]*aria-current="page"[^>]*>/)).toContain('href="/pipeline"');
+    expect(tabs).toContain('<li class="sp-plus flex justify-center"><button type="button">New agreement</button></li>');
+    expect(out).toContain(">Pipeline</p>");
+  });
+
+  test("a viewer gets no + on the tab bar", () => {
+    expect(tabBar(office("/customers"))).toContain('<span class="block w-14"></span>');
+  });
+
+  test("an agreement is full screen: a back arrow, no tab bar", () => {
+    const out = office("/agreements/0d6c3f5e-9a51-4c51-8e6b-6f2f3b1b0a11");
+    expect(out).not.toContain("sp-tab-bar");
+    const bar = out.slice(out.indexOf("field-top-bar"), out.indexOf('class="topbar"'));
+    expect(bar).toContain('href="/agreements"');
+    expect(bar).toContain(">Agreement</p>");
+  });
+
+  test("Templates keeps the tab bar and goes back to More", () => {
+    const out = office("/templates");
+    expect(out).toContain("sp-tab-bar");
+    const bar = out.slice(out.indexOf("field-top-bar"), out.indexOf('class="topbar"'));
+    expect(bar).toContain('href="/more"');
   });
 });
