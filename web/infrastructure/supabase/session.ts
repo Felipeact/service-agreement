@@ -30,6 +30,7 @@ export const SIGNED_IN_SECTIONS = [
   "customers",
   "imports",
   "members",
+  "more",
   "pipeline",
   "reports",
   "search",

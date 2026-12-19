@@ -9,6 +9,9 @@ import { activeModule, availableModules, fieldReportsAccess } from "./modules";
 import { fieldScreen } from "./field-app";
 import { FieldTabBar, FieldTopBar } from "./field-app-bars";
 import { ItemWordsProvider } from "./item-words";
+import { ShellMenuProvider } from "./shell-menu";
+import { servicePactsScreen } from "./sp-app";
+import { ServicePactsTabBar, ServicePactsTopBar, type BackStep } from "./sp-app-bars";
 import type { TechnicalNav } from "./nav-items";
 import type { PlanQuotaFigure } from "./plan-quota";
 import { UserMenu } from "./user-menu";
@@ -22,7 +25,7 @@ type AppShellProps = {
   signOut: () => Promise<void>;
   /** Agreements that need the estimator. The mockup's top bar has no bell; the Pipeline page shows the figure. */
   followUps?: number;
-  /** Kept for the callers; the mockup puts New agreement in the page header (Pipeline, Agreements), not the top bar. */
+  /** The New agreement launcher, for writers: on a phone or tablet it is the tab bar's round + (SP-22). On a computer the page headers (Pipeline, Agreements) carry it. */
   newAgreement?: ReactNode;
   /** The New report action: the tab bar's round + and the sidebar's New report link stand for it in the mockup. */
   newReport?: ReactNode;
@@ -50,9 +53,10 @@ type AppShellProps = {
  * The signed-in app's frame from the approved redesign mockup (docs/redesign-mockup, `appShell`): the sidebar on the soft
  * ground, and the white panel with the top bar (search, Ask AI, the account avatar) holding the page. Below 1024px the sidebar
  * moves into a drawer behind the menu button. Inside Field Reports a phone or tablet gets the app instead (SP-21): an app bar with a large
- * title or a back arrow, the tab bar with the New report sheet, and no web top bar or framed panel.
+ * title or a back arrow, the tab bar with the New report sheet, and no web top bar or framed panel. Service Pacts does the same on a
+ * phone or tablet (SP-22): Pipeline, Agreements, the New agreement +, Customers and More on the tab bar.
  */
-export function AppShell({ children, orgName, email, signOut, askAi, words, frozen, reports, technical, role, plan, counts, newReport }: AppShellProps) {
+export function AppShell({ children, orgName, email, signOut, askAi, words, frozen, reports, technical, role, plan, counts, newReport, newAgreement }: AppShellProps) {
   const pathname = usePathname() ?? "/";
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -60,6 +64,8 @@ export function AppShell({ children, orgName, email, signOut, askAi, words, froz
   const current = activeModule(pathname, modules);
   const isFieldReports = current.id === "field-reports";
   const screen = isFieldReports ? fieldScreen(pathname, searchParams.get("by"), searchParams.get("view")) : null;
+  const spScreen = isFieldReports ? null : servicePactsScreen(pathname, words);
+  const back = useBackStep(pathname, spScreen);
   const access = fieldReportsAccess(role);
   const items = isFieldReports ? fieldReportsMenu(access) : servicePactsNav(words, reports);
   const foot = isFieldReports ? fieldReportsFoot(access) : servicePactsFoot(Boolean(plan?.canManage));
@@ -86,7 +92,7 @@ export function AppShell({ children, orgName, email, signOut, askAi, words, froz
   );
 
   return (
-    <div className="rd" data-app-shell="" data-field-app={isFieldReports ? "" : undefined}>
+    <div className="rd" data-app-shell="" data-phone-app="" data-field-app={isFieldReports ? "" : undefined}>
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2.5 focus:text-white">
         Skip to main content
       </a>
@@ -98,6 +104,7 @@ export function AppShell({ children, orgName, email, signOut, askAi, words, froz
         <div className="main">
           <div className="panel">
             {screen && <FieldTopBar screen={screen} />}
+            {spScreen && <ServicePactsTopBar screen={spScreen} back={back} />}
             <div className="topbar">
               <button className="app-menu" type="button" aria-label="Open menu" aria-expanded={isDrawerOpen} aria-controls="app-drawer" onClick={() => setDrawerOn(pathname)}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -127,12 +134,15 @@ export function AppShell({ children, orgName, email, signOut, askAi, words, froz
                 {frozen.canRenew && <Link href="/settings/billing">Renew subscription</Link>}
               </div>
             )}
-            <main id="main-content" tabIndex={-1} className="rd-live app-page" data-field-tab={screen?.tab ? "" : undefined}>
-              {words ? <ItemWordsProvider words={words}>{children}</ItemWordsProvider> : children}
+            <main id="main-content" tabIndex={-1} className="rd-live app-page" data-field-tab={screen?.tab || spScreen?.tab ? "" : undefined} data-app-tabs={screen?.showTabs || spScreen?.showTabs ? "" : undefined}>
+              <ShellMenuProvider menu={{ orgName, email, role, items, foot, modules, current, signOut }}>
+                {words ? <ItemWordsProvider words={words}>{children}</ItemWordsProvider> : children}
+              </ShellMenuProvider>
             </main>
           </div>
         </div>
         {screen && <FieldTabBar screen={screen} canCreate={Boolean(newReport)} />}
+        {spScreen && <ServicePactsTabBar screen={spScreen} newAgreement={newAgreement} />}
       </div>
       <div id="app-drawer" className={`drawer${isDrawerOpen ? " open" : ""}`} onClick={(event) => event.target === event.currentTarget && setDrawerOn(null)}>
         {isDrawerOpen && (
@@ -145,4 +155,20 @@ export function AppShell({ children, orgName, email, signOut, askAi, words, froz
       </div>
     </div>
   );
+}
+
+/**
+ * The back arrow of a Service Pacts screen. A record that several screens open (an agreement from Pipeline, Agreements or a customer)
+ * goes back to the screen the person came from, named by that screen's title; with no earlier screen (a fresh tab, a link from an
+ * email) it goes to its list.
+ */
+function useBackStep(pathname: string, screen: ReturnType<typeof servicePactsScreen> | null): BackStep | null {
+  type Seen = { path: string; title: string };
+  const [trail, setTrail] = useState<{ previous: Seen | null; shown: Seen | null }>({ previous: null, shown: null });
+  // Moving to another screen remembers the one before it (React's "adjust state while rendering" pattern).
+  if (screen && trail.shown?.path !== pathname) setTrail({ previous: trail.shown, shown: { path: pathname, title: screen.title } });
+  if (!screen?.back) return null;
+  const came = trail.shown?.path === pathname ? trail.previous : trail.shown;
+  if (screen.back.fromHistory && came && came.path !== pathname) return { href: came.path, label: came.title };
+  return { href: screen.back.href, label: screen.back.label };
 }

@@ -18,6 +18,7 @@ import { KanbanColumn } from "./kanban-column";
 import { pipelineStats } from "@/lib/pipeline-stats";
 import { PipelineSummary } from "./pipeline-summary";
 import { RecentImports } from "./recent-imports";
+import { firstPhoneStage, PhoneStages, type PhoneStage } from "./phone-stages";
 
 /** The age filter's choices: an agreement that has sat this many days in its stage or longer. */
 const AGE_CHOICES = [
@@ -73,6 +74,10 @@ export function PipelineView({ cards, title = "Pipeline", canCreate = false, new
   const byStage = (stage: PipelineStage) => sortForColumn(stage, shown.filter((card) => card.stage === stage));
   const empty = cards.length === 0 && expiring.length === 0;
   const subtitle = empty ? undefined : `${stats.followUpCount} need follow-up · ${formatCad(stats.openCents)}/yr open`;
+  const phoneStages: PhoneStage[] = [...PIPELINE_STAGES, "expiring"];
+  const stageCounts = Object.fromEntries(phoneStages.map((stage) => [stage, stage === "expiring" ? expiring.length : byStage(stage).length])) as Record<PhoneStage, number>;
+  const [pickedStage, setPickedStage] = useState<PhoneStage | null>(null);
+  const phoneStage = pickedStage ?? firstPhoneStage(phoneStages, stageCounts);
 
   // j and k step through the cards on screen, Enter (a card is a link) opens the one in focus.
   useEffect(() => {
@@ -163,12 +168,15 @@ export function PipelineView({ cards, title = "Pipeline", canCreate = false, new
                 </Button>
               </EmptyPanel>
             ) : (
-              <div data-board className="board" style={{ gridTemplateColumns: "repeat(6, minmax(220px, 1fr))" }}>
+              <>
+              <PhoneStages stages={phoneStages} counts={stageCounts} current={phoneStage} onPick={setPickedStage} />
+              <div data-board data-phone-stage={phoneStage} className="board" style={{ gridTemplateColumns: "repeat(6, minmax(220px, 1fr))" }}>
                 {PIPELINE_STAGES.map((stage) => (
                   <KanbanColumn key={stage} stage={stage} cards={byStage(stage)} />
                 ))}
                 <ExpiringColumn rows={expiring} today={today} />
               </div>
+              </>
             )}
           </section>
         </>
