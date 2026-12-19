@@ -292,9 +292,9 @@
 @media (max-width: 600px) { .rd .hbar { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; } .rd .hbar .tr { grid-column: 1 / -1; order: 3; } }
 .rd .note { font-size: 12px; color: var(--ink3); }
 .rd .list-rows { display: grid; }
-.rd .list-rows a, .rd .list-rows div.r { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--line); text-decoration: none; font-size: 14px; min-height: 52px; }
-.rd .list-rows > :first-child { border-top: 0; }
-.rd .list-rows a:hover { background: var(--soft); }
+.rd .list-rows > a, .rd .list-rows > li > a, .rd .list-rows > div.r { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--line); text-decoration: none; font-size: 14px; min-height: 52px; }
+.rd .list-rows > :first-child, .rd .list-rows > li:first-child > * { border-top: 0; }
+.rd .list-rows > a:hover, .rd .list-rows > li > a:hover { background: var(--soft); }
 
 /* Field Reports on a phone: app tab bar */
 .rd .tabbar { display: none; }
@@ -315,3 +315,48 @@
 @media (prefers-reduced-motion: reduce) { .rd, .rd *, .rd *::before, .rd *::after { animation: none !important; transition: none !important; } }
 .rd .topbar .search .st { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 640px) { .rd .topbar .search { flex: 0 0 44px; width: 44px; min-height: 44px; padding: 0; justify-content: center; } .rd .topbar .search .st, .rd .topbar .search .k { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+
+/* The signed-in app's page frame (SP-41). The mockup puts the head in .phead and the rest in .pbody; the app's pages render
+   their head first and their sections after it inside one <main>, so the body's padding and gap are given to those sections. */
+.rd main.app-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-content: start; padding: 0 40px 48px; }
+.rd main.app-page .phead { margin: 0 -40px; }
+.rd main.app-page:not(:has(.phead)) { padding-top: 32px; }
+@media (max-width: 640px) {
+  .rd main.app-page { gap: 16px; padding: 0 16px 96px; }
+  .rd main.app-page .phead { margin: 0 -16px; }
+  .rd main.app-page:not(:has(.phead)) { padding-top: 16px; }
+}
+.rd .side button.it { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 0 10px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 14.5px; font-weight: 500; color: var(--ink2); cursor: pointer; text-align: left; }
+.rd .side button.it:hover { background: rgba(3,7,18,.04); color: var(--ink); }
+.rd .side button.it svg { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rd .topbar button.ask, .rd .topbar button.avatar { border: 0; cursor: pointer; font: inherit; }
+.rd .topbar button.ask { font-size: 14px; font-weight: 600; color: var(--ink); }
+.rd .topbar button.avatar { font-size: 13px; font-weight: 600; color: #fff; }
+.rd .frozen { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--warnbg); color: var(--warn); font-size: 14px; font-weight: 500; }
+.rd .frozen p { margin: 0; }
+.rd .frozen a { font-weight: 600; color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; }
+.rd .board { position: relative; } /* keeps screen-reader-only text inside the board scroller */
+/* The app's lists in the mockup's table look (SP-41): a ListPanel's column header reads like `.tbl th`, and filter links sit in `.seg`. */
+.rd .list-box .list-head { min-height: 40px; padding: 0 20px; border-bottom: 1px solid var(--line); font: 600 11px var(--font-rd-mono), "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .1em; color: var(--ink3); }
+.rd .seg.seg-links { flex-wrap: nowrap; }
+.rd .seg a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--ink2); text-decoration: none; white-space: nowrap; }
+@media (pointer: coarse) { .rd .seg a { min-height: 44px; } }
+.rd .seg a[aria-current] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+.rd .in[aria-invalid=true] { box-shadow: inset 0 0 0 2px var(--bad); }
+.rd .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* A DataTable row is one link (SP-41): the first cell's link stretches over the whole row. */
+.rd .tbl tbody tr { position: relative; }
+.rd .tbl tbody tr:not(.linked) { cursor: default; }
+.rd .tbl a.row-link { display: block; text-decoration: none; color: inherit; }
+.rd .tbl a.row-link::after { content: ""; position: absolute; inset: 0; }
+.rd .tbl a.row-link:focus-visible { outline: none; }
+.rd .tbl tbody tr:has(a.row-link:focus-visible) { box-shadow: inset 0 0 0 2px var(--ink); }
+.rd .tbl td a:not(.row-link), .rd .tbl td button { position: relative; z-index: 1; }
+
+/* A template tile's picture (SP-41): the mockup's gradient frame with a white page rising from its foot. */
+.rd .thumb-frame { height: 120px; border-radius: 12px; background: linear-gradient(115deg, var(--g1), var(--g2) 60%, var(--g3)); margin-bottom: 8px; position: relative; overflow: hidden; }
+.rd .thumb-frame > .paper { position: absolute; inset: 16px 24px 0; background: #fff; border-radius: 6px 6px 0 0; padding: 10px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+
+/* A choice tile's icon (SP-41): the mockup's gradient square. */
+.rd .tile .gicon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: linear-gradient(115deg, var(--g1), var(--g2) 60%, var(--g3)); color: #030712; }

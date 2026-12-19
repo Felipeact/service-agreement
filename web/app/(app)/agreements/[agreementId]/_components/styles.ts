@@ -1,11 +1,9 @@
-/** The class strings of the approved agreement-page design (the /concepts/agreement preview, 2026-11-23), shared by its parts. */
-export const panel = "rounded-panel border border-hairline bg-surface shadow-card";
-export const secondaryButton =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-hairline bg-surface px-3.5 text-[14px] font-semibold hover:bg-board disabled:cursor-not-allowed disabled:opacity-60 lg:min-h-9";
-export const primaryButton =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-action px-4 text-[14px] font-semibold text-surface hover:bg-action-hover disabled:cursor-not-allowed disabled:bg-board disabled:text-ink-2 lg:min-h-9";
-export const linkButton = "inline-flex min-h-11 items-center text-[14px] font-semibold text-action hover:underline lg:min-h-8";
-export const field = "min-h-11 rounded-control border border-hairline bg-surface px-3 text-[14px] focus:border-action focus:outline-none lg:min-h-9";
+/** The class strings of the agreement page, from the approved redesign mockup (SP-41): `.box` panels, `.btn` pills and `.in` fields. */
+export const panel = "box";
+export const secondaryButton = "btn white sm";
+export const primaryButton = "btn dark sm";
+export const linkButton = "inline-flex min-h-11 items-center text-[14px] font-semibold text-[var(--ink)] underline-offset-4 hover:underline lg:min-h-8";
+export const field = "in";
 
 /** "Mar, Jun, Sep, Dec" or "Every month". */
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

@@ -3,7 +3,7 @@ import { TemplateEditor } from "@/app/(app)/templates/_components/template-edito
 import { LogoActionsProvider } from "@/app/(app)/templates/_components/logo-actions";
 import { currentLogoPath, saveLogoPath } from "@/app/logo-actions";
 import { prepareLogoUpload } from "@/app/logo-upload";
-import { PageHeader } from "@/components/shell/page-header";
+import { Crumbs, PageHeader } from "@/components/shell/page-header";
 import { richFormFromBody } from "@/domain/agreement/rich-form";
 import { loadTemplateToEdit } from "../_data-access/templates";
 import { saveAgreementTemplateAction } from "../template-actions";
@@ -18,8 +18,8 @@ export async function EditTemplateForRequest({ templateId }: { templateId: strin
   const { template, types, env } = await loadTemplateToEdit(templateId);
 
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title="Edit template" subtitle={`Saving writes version ${template.versionNo + 1}. Agreements already sent keep the version they used.`} />
+    <>
+      <PageHeader crumbs={<Crumbs trail={[{ href: "/templates", label: "Templates" }]} current={template.body.name} />} title={template.body.name} subtitle={`Saving writes version ${template.versionNo + 1}. Agreements already sent keep the version they used.`} />
       <LogoActionsProvider actions={{ current: currentLogoPath, save: saveLogoPath, prepare: prepareLogoUpload }}>
       <TemplateEditor
         templateId={template.id}
@@ -30,7 +30,7 @@ export async function EditTemplateForRequest({ templateId }: { templateId: strin
         converted={template.body.schema !== 3}
       />
       </LogoActionsProvider>
-    </div>
+    </>
   );
 }
 

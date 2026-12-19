@@ -55,7 +55,7 @@ export default async function WebhookPage() {
   if (!data.enabled) return <ModuleOff />;
   if (data.state === null) {
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-6">
         <PageHeader title="Webhook" />
         <EmptyPanel title="Only owners and admins manage the webhook" text="Ask an owner or admin of your company." />
       </div>
@@ -66,27 +66,26 @@ export default async function WebhookPage() {
   const failed = deliveries.filter((delivery) => delivery.outcome === "failed").length;
   const latest = deliveries[0];
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title="Webhook" subtitle="Tell another system when a report is finished or emailed to the client." />
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Webhook" subtitle="Tell another system when a report is finished or emailed." />
 
-      <section aria-label="Webhook status" className="grid gap-3 sm:grid-cols-3">
-        <div className="flex flex-col gap-1 rounded-card bg-surface ring-1 ring-ink/5 p-4">
-          <span className="text-label-sm text-ink-2">Status</span>
-          <span className="flex items-center gap-2 text-[15px] font-semibold">
-            <span aria-hidden="true" className={`size-2 rounded-full ${url ? "bg-pill-completed-ink" : "bg-line-strong"}`} />
-            {url ? "On" : "Not set up"}
+      <section aria-label="Webhook status" className="tiles">
+        <div className="tile">
+          <small>Status</small>
+          <b>{url ? "On" : "Not set up"}</b>
+          <span className="d truncate" title={url ?? undefined}>
+            {url ?? "Add an address below to start."}
           </span>
-          <span className="truncate text-label-sm text-ink-2" title={url ?? undefined}>{url ?? "Add an address below to start."}</span>
         </div>
-        <div className="flex flex-col gap-1 rounded-card bg-surface ring-1 ring-ink/5 p-4">
-          <span className="text-label-sm text-ink-2">Last message</span>
-          <span className="text-[15px] font-semibold">{latest ? OUTCOME[latest.outcome].label : "None yet"}</span>
-          <span className="text-label-sm text-ink-2">{latest ? stamp.format(new Date(latest.createdAt)) : "Sent when a report is finished."}</span>
+        <div className="tile">
+          <small>Last message</small>
+          <b>{latest ? OUTCOME[latest.outcome].label : "None yet"}</b>
+          <span className="d">{latest ? stamp.format(new Date(latest.createdAt)) : "Sent when a report is finished."}</span>
         </div>
-        <div className="flex flex-col gap-1 rounded-card bg-surface ring-1 ring-ink/5 p-4">
-          <span className="text-label-sm text-ink-2">Latest {deliveries.length} {deliveries.length === 1 ? "message" : "messages"}</span>
-          <span className="text-[15px] font-semibold tabular-nums">{delivered} delivered{failed > 0 ? `, ${failed} failed` : ""}</span>
-          <span className="text-label-sm text-ink-2">A failed message was tried 6 times.</span>
+        <div className="tile">
+          <small>Delivered</small>
+          <b className="tabular-nums">{delivered}</b>
+          <span className="d">{`Latest ${deliveries.length} ${deliveries.length === 1 ? "message" : "messages"}${failed > 0 ? `, ${failed} failed` : ""}. A failed message was tried 6 times.`}</span>
         </div>
       </section>
 

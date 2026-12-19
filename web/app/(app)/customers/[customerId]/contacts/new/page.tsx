@@ -9,10 +9,10 @@ export const metadata: Metadata = { title: "New contact" };
 
 export default async function NewContactPage({ params }: PageProps<"/customers/[customerId]/contacts/new">) {
   const { customerId } = await params;
-  const { role } = await loadCustomer(customerId);
+  const { role, customer } = await loadCustomer(customerId);
 
   return (
-    <RecordPage title="New contact" canWrite={canWriteRecords(role)}>
+    <RecordPage title="New contact" subtitle={customer.name} trail={[{ href: "/customers", label: "Customers" }, { href: `/customers/${customerId}`, label: customer.name }]} canWrite={canWriteRecords(role)}>
       <ContactForm
         initial={{ name: "", email: "", phone: "" }}
         submitLabel="Add contact"

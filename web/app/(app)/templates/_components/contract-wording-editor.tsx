@@ -13,7 +13,7 @@ import { WORDING_MESSAGES, type ImportContractWordingState, type SaveContractWor
 /** The Word-style editor is large (ProseMirror and its extensions): it loads in the browser only, after the page. */
 const RichDocumentEditor = dynamic(() => import("./rich-editor/rich-document-editor").then((module) => module.RichDocumentEditor), {
   ssr: false,
-  loading: () => <div aria-busy="true" aria-label="Loading the editor" className="h-[70dvh] animate-pulse rounded-panel bg-surface ring-1 ring-ink/5 shadow-card motion-reduce:animate-none" />,
+  loading: () => <div aria-busy="true" aria-label="Loading the editor" className="h-[70dvh] animate-pulse box motion-reduce:animate-none" />,
 }) as typeof import("./rich-editor/rich-document-editor").RichDocumentEditor;
 
 type Props = {

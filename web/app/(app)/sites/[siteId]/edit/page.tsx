@@ -13,7 +13,7 @@ export default async function EditSitePage({ params }: PageProps<"/sites/[siteId
   const { role, site, customer } = await loadSiteToEdit(siteId);
 
   return (
-    <RecordPage title="Edit site" canWrite={canWriteRecords(role)}>
+    <RecordPage title="Edit site" trail={[{ href: "/sites", label: "Sites" }, { href: `/sites/${siteId}`, label: site.name }]} canWrite={canWriteRecords(role)}>
       <SiteForm
         initial={{ name: site.name, address: site.address ?? "", siteContactId: site.siteContactId ?? "", approverContactId: site.approverContactId ?? "" }}
         contacts={customer.contacts}

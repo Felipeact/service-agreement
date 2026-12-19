@@ -23,7 +23,7 @@ type SectionLook = { title?: string; showFrequency?: boolean; uppercase?: boolea
 
 const date = new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "America/Vancouver" });
 
-const panel = "overflow-hidden rounded-panel bg-surface ring-1 ring-ink/5 shadow-card";
+const panel = "overflow-hidden box";
 const heading = "border-b border-hairline px-4 py-3 text-[15px] font-semibold tracking-tight";
 const note = "px-4 py-6 text-center text-body-md text-ink-2";
 

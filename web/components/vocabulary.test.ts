@@ -50,7 +50,7 @@ const job = (patch: Partial<ImportJobView> = {}): ImportJobView => ({
 describe("staff screens, item words", () => {
   test("C2012: the Sites page names the item in its title, subtitle, note, column and empty cell", () => {
     const out = asStations(createElement(SitesListView, { rows: [siteRow({ equipment: [], assetCount: 0 }), siteRow({ id: "s2" })], customers, filter: {} }));
-    for (const text of ["Sites &amp; stations", "the stations on it", "No stations"]) expect(out).toContain(text);
+    for (const text of ["Sites &amp; stations", "stations</p>", "No stations"]) expect(out).toContain(text);
     expect(out).toContain(">Stations<");
     noEquipment(out);
     noEquipment(asStations(createElement(SitesListView, { rows: [], customers, filter: { q: "zzz" } })));
@@ -64,7 +64,7 @@ describe("staff screens, item words", () => {
     noEquipment(empty);
     const full = view([asset()]);
     expect(full).toContain("Search stations");
-    expect(full).toContain('placeholder="Search stations…"');
+    expect(full).toContain('placeholder="Search stations"');
     noEquipment(full);
     const none = view([asset()], "zzz");
     expect(none).toContain('No stations match "zzz"');
@@ -122,10 +122,10 @@ describe("staff screens, item words", () => {
     expect(typed).toContain("match “equipment”.");
   });
 
-  test("C2019: the Pipeline subtitle and its recent imports block name the item", () => {
+  test("C2019: the empty Pipeline and its recent imports block name the item", () => {
     const imports: ImportHistoryRow[] = [{ ...job(), site: { id: "s1", name: "Harbourview Towers" }, customer: { id: "c1", name: "Harbourview Strata" } }];
     const out = asStations(createElement(PipelineView, { cards: [], imports }));
-    expect(out).toContain("from stations intake to signed contract");
+    expect(out).toContain("import the station list");
     expect(out).toContain("Recent imports");
     noEquipment(out);
   });

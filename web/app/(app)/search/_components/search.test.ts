@@ -94,14 +94,10 @@ describe("search results", () => {
     expect(html).toMatch(/<button[^>]*type="submit"[^>]*>Search<\/button>/);
   });
 
-  test("C1591: the page field and button are 44 px tall below 1024 px and 40 px (38 px for the button) from there up", () => {
+  test("C1591: the page field and button are the mockup's `.in` and `.btn` (44 px on touch, from the redesign CSS)", () => {
     const html = render("", null);
-    const input = html.match(/<input[^>]*>/)?.[0] ?? "";
-    const button = html.match(/<button[^>]*>/)?.[0] ?? "";
-    // The field is still the legacy 34px control until the inputs move to shadcn; the button is Field Protocol's 38px standard.
-    for (const [element, desktopClass] of [[input, "lg:h-10"], [button, "lg:h-[38px]"]] as const) {
-      expect(element, element).toMatch(/class="(?:[^"]*\s)?h-11(?:\s[^"]*)?"/);
-      expect(element, element).toContain(desktopClass);
-    }
+    expect(html.match(/<input[^>]*>/)?.[0]).toContain('class="in"');
+    expect(html.match(/<button[^>]*>/)?.[0]).toContain('class="btn dark sm"');
   });
+
 });

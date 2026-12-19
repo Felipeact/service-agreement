@@ -1,23 +1,50 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { PageHeader } from "@/components/shell/page-header";
-import { Button } from "@/components/ui/button";
 import { EmptyPanel } from "@/components/ui/empty-panel";
-import { LinkButton } from "@/components/ui/link-button";
 import { RECORD_MESSAGES } from "./state";
 
 /** The page around a record form; a member who may not write gets the reason instead of the form. */
-export function RecordPage({ title, canWrite, children, back }: { title: string; canWrite: boolean; children: ReactNode; back?: { href: string; label: string } }) {
+export function RecordPage({
+  title,
+  subtitle,
+  canWrite,
+  children,
+  back,
+  trail,
+}: {
+  title: string;
+  /** One line under the title, e.g. the customer the new site belongs to. */
+  subtitle?: string;
+  canWrite: boolean;
+  children: ReactNode;
+  /** A single crumb back; `trail` names the whole path instead. */
+  back?: { href: string; label: string };
+  /** The crumbs above the title, outermost first, as in the mockup: Customers / Northgate Properties / Edit. */
+  trail?: { href: string; label: string }[];
+}) {
+  const crumbs = trail ?? (back ? [back] : []);
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
-      {back && (
-        <Link href={back.href} className="inline-flex min-h-11 w-fit items-center gap-1 text-body-md font-semibold text-action hover:underline lg:min-h-8">
-          <span aria-hidden="true">←</span> {back.label}
-        </Link>
-      )}
-      <PageHeader title={title} />
-      {canWrite ? children : <EmptyPanel title={RECORD_MESSAGES.noAccess} />}
-    </div>
+    <>
+      <PageHeader
+        title={title}
+        subtitle={subtitle}
+        crumbs={
+          crumbs.length > 0 ? (
+            <>
+              {crumbs.map((crumb) => (
+                <Fragment key={crumb.href}>
+                  <Link href={crumb.href}>{crumb.label}</Link>
+                  <span>/</span>
+                </Fragment>
+              ))}
+              <span>{title}</span>
+            </>
+          ) : undefined
+        }
+      />
+      <div className="max-w-3xl">{canWrite ? children : <EmptyPanel title={RECORD_MESSAGES.noAccess} />}</div>
+    </>
   );
 }
 
@@ -58,16 +85,18 @@ type RecordFormProps = {
 /** The fields in a framed card, the failure alert under them, then a footer bar with Cancel and Save. Presentational: the caller owns the state. */
 export function RecordForm({ action, onSubmit, status, pending, submitLabel, cancelHref, children }: RecordFormProps) {
   return (
-    <form action={action} onSubmit={onSubmit} noValidate className="flex flex-col rounded-panel bg-surface ring-1 ring-ink/5 shadow-card">
-      <div className="flex flex-col gap-4 p-4 sm:p-6">
+    <form action={action} onSubmit={onSubmit} noValidate className="box in-box">
+      <div className="flex flex-col gap-[18px]">
         {children}
         <FormAlert status={status} />
       </div>
-      <div className="flex flex-col-reverse gap-2 rounded-b-panel border-t border-hairline bg-ground/60 p-4 sm:flex-row sm:justify-end sm:px-6">
-        <LinkButton href={cancelHref}>Cancel</LinkButton>
-        <Button type="submit" variant="primary" disabled={pending}>
+      <div className="mt-6 flex flex-wrap gap-2">
+        <button className="btn dark" type="submit" disabled={pending}>
           {pending ? "Saving…" : submitLabel}
-        </Button>
+        </button>
+        <Link className="btn white" href={cancelHref}>
+          Cancel
+        </Link>
       </div>
     </form>
   );

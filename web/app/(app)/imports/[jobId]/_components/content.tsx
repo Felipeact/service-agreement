@@ -102,24 +102,34 @@ export function ReviewView({ review, types, siteAssets, show, page, actions, agr
   });
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-6">
-        <Link href="/imports" className="inline-flex min-h-11 items-center gap-1 text-body-md font-semibold text-action hover:underline lg:min-h-8">
-          <span aria-hidden="true">←</span> Imports
-        </Link>
-        <PageHeader title={job.originalName} badge={<StatusPill tone="neutral" label={open ? "Extracted" : "Added to site"} />} subtitle={job.siteName} />
-      </div>
+    <>
+      <PageHeader
+        crumbs={
+          <>
+            <Link href="/imports">Imports</Link>
+            <span>/</span>
+            <span>{job.originalName}</span>
+          </>
+        }
+        title={job.originalName}
+        badge={<span className={`pill ${open ? "warn" : "ok"}`}>{open ? "Extracted" : "Added to site"}</span>}
+        subtitle={open ? `Check the rows AI was unsure of, then add them to ${job.siteName}.` : `Added to ${job.siteName}.`}
+        action={
+          agreementId ? (
+            <Link href={`/agreements/${agreementId}`} className="btn dark sm">
+              {job.committed ? "Continue to the agreement" : "Skip to the agreement"}
+            </Link>
+          ) : undefined
+        }
+      />
 
       {agreementId && (
-        <section aria-label="Your agreement" className="flex flex-col gap-2 rounded-panel bg-action-tint px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-body-md text-ink">
+        <section aria-label="Your agreement" className="box in-box flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <p className="m-0 text-[14px] text-[var(--ink2)]">
             {job.committed
               ? `The ${words.plural} ${itemVerb(words, "is", "are")} on the site. Your agreement is ready to build.`
               : `This list is for the agreement you just started. Check the rows and add them to ${job.siteName}: the service lines are built from them and the agreement opens.`}
           </p>
-          <Link href={`/agreements/${agreementId}`} className="inline-flex min-h-11 shrink-0 items-center font-semibold text-action lg:min-h-0">
-            {job.committed ? "Continue to the agreement" : "Skip to the agreement"}
-          </Link>
         </section>
       )}
 
@@ -130,7 +140,7 @@ export function ReviewView({ review, types, siteAssets, show, page, actions, agr
       )}
 
       {rows.length === 0 ? (
-        <p className="rounded-panel bg-surface ring-1 ring-ink/5 shadow-card px-4 py-8 text-center text-body-md text-ink-2">{`No ${words.plural} ${itemVerb(words, "was", "were")} found in this file.`}</p>
+        <p className="box px-4 py-8 text-center text-body-md text-ink-2">{`No ${words.plural} ${itemVerb(words, "was", "were")} found in this file.`}</p>
       ) : (
         <>
           {writer && (
@@ -234,6 +244,6 @@ export function ReviewView({ review, types, siteAssets, show, page, actions, agr
             )}
         </>
       )}
-    </div>
+    </>
   );
 }

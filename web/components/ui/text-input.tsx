@@ -14,7 +14,7 @@ export function TextInput({ id, label, error, className = "", ...props }: TextIn
   const errorId = `${id}-error`;
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label htmlFor={id} className="text-body-md font-medium text-ink">
+      <label htmlFor={id} className="text-[14px] font-semibold text-ink">
         {label}
       </label>
       <Input id={id} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined} {...props} />

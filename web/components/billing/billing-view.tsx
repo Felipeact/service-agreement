@@ -1,5 +1,4 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { PageHeader } from "@/components/shell/page-header";
 import type { BillingLoad } from "@/application/use-cases";
 import { canChangeBilling, isEnded, cardLine, dateLine, formatDay, invoiceRows, statusLabel, type BillingOverview } from "@/domain/billing/overview";
@@ -64,49 +63,41 @@ function Invoices({ invoices }: { invoices: BillingOverview["invoices"] }) {
   );
 }
 
-function UsageRow({ label, figure }: { label: string; figure: UsageFigure }) {
+function UsageTile({ label, figure }: { label: string; figure: UsageFigure }) {
   const share = figure.limit ? Math.min(100, Math.round((figure.used / figure.limit) * 100)) : 0;
   return (
-    <div className="flex flex-col gap-1.5 text-body-md">
-      <div className="flex flex-wrap items-center justify-between gap-x-4">
-        <dt className="font-medium">{label}</dt>
-        <dd className="flex items-center gap-2 font-semibold">
-          {figure.limit === null ? `${figure.used}` : `${figure.used} of ${figure.limit}`}
-          {remaining(figure) !== null && !isFull(figure) && <span className="font-normal text-ink-2">{`${remaining(figure)} left`}</span>}
-          {isFull(figure) && <span className="rounded-control bg-board px-2 py-0.5 text-label-sm font-semibold text-danger">Full</span>}
-        </dd>
-      </div>
+    <div className="tile">
+      <dt className="text-[13px] text-[var(--ink3)]">{label}</dt>
+      <dd className="m-0 text-[34px] leading-[1.1] font-medium tabular-nums tracking-[-0.03em]">{figure.limit === null ? `${figure.used}` : `${figure.used} of ${figure.limit}`}</dd>
+      <dd className="m-0 flex items-center gap-2 text-[13px] text-[var(--ink2)]">
+        {isFull(figure) ? <span className="pill bad">Full</span> : remaining(figure) !== null ? `${remaining(figure)} left` : "No limit"}
+      </dd>
       {figure.limit !== null && (
-        <div role="progressbar" aria-label={`${label} used`} aria-valuemin={0} aria-valuemax={figure.limit} aria-valuenow={figure.used} className="h-2 overflow-hidden rounded-full bg-board">
-          <div className={`h-full rounded-full ${isFull(figure) ? "bg-danger" : "bg-action"}`} style={{ width: `${share}%` }} />
+        <div role="progressbar" aria-label={`${label} used`} aria-valuemin={0} aria-valuemax={figure.limit} aria-valuenow={figure.used} className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--soft2)]">
+          <div className={`h-full rounded-full ${isFull(figure) ? "bg-[var(--bad)]" : "bg-[var(--ink)]"}`} style={{ width: `${share}%` }} />
         </div>
       )}
     </div>
   );
 }
 
-/** Live agreements and this month's AI imports against the plan (plan-limits S3); `null` is a failed read. */
+/** Live agreements and this month's AI imports against the plan (plan-limits S3), as the mockup's tiles; `null` is a failed read. */
 function Usage({ usage }: { usage: OrgUsage | null }) {
+  if (usage === null) return <p className="box in-box m-0 text-[14px] text-[var(--ink3)]">Usage unavailable</p>;
   return (
-    <SectionPanel id="billing-usage" title="Usage" className="h-full">
-      {usage === null ? (
-        <p className="text-body-md text-ink-2">Usage unavailable</p>
-      ) : (
-        <div className="flex flex-col gap-4">
-          <dl className="flex flex-col gap-4">
-            <UsageRow label="Live agreements" figure={usage.liveAgreements} />
-            <UsageRow label="AI imports this month" figure={usage.aiImports} />
-            {usage.aiTokens && (
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-body-md">
-                <dt className="font-medium">AI reading used this month</dt>
-                <dd className="font-semibold">{formatTokens(usage.aiTokens)}</dd>
-              </div>
-            )}
-          </dl>
-          <p className="text-label-sm text-ink-2">{`The AI import count resets on ${formatResetDate(usage.resetsOn)}.`}</p>
-        </div>
-      )}
-    </SectionPanel>
+    <section aria-label="Usage" className="flex flex-col gap-2">
+      <dl className="tiles m-0">
+        <UsageTile label="Live agreements" figure={usage.liveAgreements} />
+        <UsageTile label="AI imports this month" figure={usage.aiImports} />
+        {usage.aiTokens && (
+          <div className="tile">
+            <dt className="text-[13px] text-[var(--ink3)]">AI reading used this month</dt>
+            <dd className="m-0 text-[34px] leading-[1.1] font-medium tabular-nums tracking-[-0.03em]">{formatTokens(usage.aiTokens)}</dd>
+          </div>
+        )}
+      </dl>
+      <p className="m-0 text-[13px] text-[var(--ink3)]">{`The AI import count resets on ${formatResetDate(usage.resetsOn)}.`}</p>
+    </section>
   );
 }
 
@@ -117,7 +108,10 @@ function Ready({ plan, overview, usage, publishableKey, actions }: { plan: strin
   const endDate = formatDay(overview.endsAt ?? overview.periodEnd ?? overview.trialEnd ?? 0);
   return (
     <>
-      <SectionPanel id="billing-plan" title="Plan" note={[statusLabel(overview.status), line].filter(Boolean).join(" · ")}>
+      {usage !== undefined && <Usage usage={usage} />}
+      <div className="split items-start">
+      <div className="grid gap-6">
+      <SectionPanel id="billing-plan" title="Your plan" note={[statusLabel(overview.status), line].filter(Boolean).join(" · ")}>
         <div className="flex flex-col gap-4">
           <span className="sr-only">{plan}</span>
           {isEnded(overview.status) && actions?.renew && (
@@ -141,9 +135,7 @@ function Ready({ plan, overview, usage, publishableKey, actions }: { plan: strin
           )}
         </div>
       </SectionPanel>
-      <div className="grid gap-6 lg:grid-cols-2">
-        {usage !== undefined && <Usage usage={usage} />}
-        <SectionPanel id="billing-card" title="Payment method" className="h-full">
+        <SectionPanel id="billing-card" title="Payment method">
           <div className="flex flex-col gap-3">
             <p className="text-body-md font-semibold">{cardLine(overview.card)}</p>
             {mayChange && <CardUpdate publishableKey={publishableKey} actions={actions} />}
@@ -153,6 +145,7 @@ function Ready({ plan, overview, usage, publishableKey, actions }: { plan: strin
       <SectionPanel id="billing-invoices" title="Invoices" flush>
         <Invoices invoices={overview.invoices} />
       </SectionPanel>
+      </div>
       {mayChange && (
         <div className="flex justify-end">
           <SubscriptionControls ending={ending} endDate={endDate} actions={actions} />
@@ -165,24 +158,31 @@ function Ready({ plan, overview, usage, publishableKey, actions }: { plan: strin
 /** The in-app billing page body (billing-page S1 to S3): plan, card and invoices for an owner or admin. */
 export function BillingView({ state, usage, publishableKey, actions }: Props) {
   return (
-    <div className="flex w-full max-w-5xl flex-col gap-6">
-      <Link href="/settings" className="inline-flex min-h-11 w-fit items-center gap-1 text-body-md font-semibold text-action hover:underline lg:min-h-8">
-        ← Settings
-      </Link>
-      <PageHeader title="Billing" subtitle="Your plan, your card and your invoices." />
+    <>
+      <PageHeader
+        crumbs={
+          <>
+            <Link href="/settings">Settings</Link>
+            <span>/</span>
+            <span>Billing</span>
+          </>
+        }
+        title="Billing"
+        subtitle={state.kind === "ready" ? [state.plan, statusLabel(state.overview.status)].filter(Boolean).join(" plan · ") : "Your plan, your card and your invoices."}
+      />
       {state.kind === "ready" && <Ready plan={state.plan} overview={state.overview} usage={usage} publishableKey={publishableKey} actions={actions} />}
-      {state.kind === "no_subscription" && <p className="rounded-control bg-board px-4 py-3 text-body-md text-ink-2">This workspace has no subscription</p>}
-      {state.kind === "not_configured" && <p className="rounded-control bg-board px-4 py-3 text-body-md text-ink-2">Billing isn&apos;t available yet</p>}
+      {state.kind === "no_subscription" && <p className="box in-box m-0 text-[14px] text-[var(--ink2)]">This workspace has no subscription</p>}
+      {state.kind === "not_configured" && <p className="box in-box m-0 text-[14px] text-[var(--ink2)]">Billing isn&apos;t available yet</p>}
       {state.kind === "error" && (
         <div className="flex flex-col items-start gap-2">
           <p role="alert" className="text-body-md font-medium text-danger">
             We couldn&apos;t load billing. Try again.
           </p>
-          <Link href="/settings/billing" className="inline-flex h-11 items-center rounded-control border border-hairline bg-surface px-4 text-body-md font-semibold text-ink hover:bg-ground lg:h-[34px]">
+          <Link href="/settings/billing" className="btn white sm">
             Try again
           </Link>
         </div>
       )}
-    </div>
+    </>
   );
 }

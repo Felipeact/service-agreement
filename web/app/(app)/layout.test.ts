@@ -57,24 +57,12 @@ describe("(app) layout", () => {
 
   const owner: CurrentMember = { status: "member", userId: "u1", email: "owner@example.com", orgId: "o1", orgName: "Service Pacts", role: "owner" };
 
-  test("the bell links to the follow-ups with their count", async () => {
-    currentMember.mockResolvedValue(owner);
-    pipelineBoard.mockResolvedValue([
-      { stage: "sent", ageDays: 12 }, // sat past the Sent limit
-      { stage: "in_progress", ageDays: 1, attention: "Changes requested" },
-      { stage: "sent", ageDays: 1 }, // fresh
-      { stage: "completed", ageDays: 90 }, // closed, never due
-    ]);
-    const html = await renderLayout();
-    expect(html).toMatch(/<a(?=[^>]*href="\/pipeline\?followups=1")(?=[^>]*aria-label="2 agreements need follow-up")[^>]*>/);
-  });
-
   test("a board that cannot be read leaves the shell up with no count", async () => {
     currentMember.mockResolvedValue(owner);
     pipelineBoard.mockRejectedValue(new Error("down"));
     const html = await renderLayout();
     expect(html).toContain("page body");
-    expect(html).toContain("Follow-ups: none due");
+    expect(html).not.toContain("need follow-up");
   });
 
   test("C19: a user with no membership sees No workspace yet, a Sign out button and no navigation", async () => {
@@ -153,22 +141,22 @@ describe("(app) layout, plan card and counts", () => {
     const html = await renderLayout();
 
     expect(loadBillingUsage).toHaveBeenCalledWith({ orgId: "o1", role: "owner" });
-    expect(html).toContain("Agreements made");
+    expect(html).toContain("Live agreements");
     expect(html).toContain("4 / 50");
-    expect(html).toMatch(/<a[^>]*href="\/settings\/billing"[^>]*>Manage<\/a>/);
+    expect(html).toMatch(/<a class="it" href="\/settings\/billing">[\s\S]*?Billing<\/a>/);
   });
 
   test("a member the usage reader returns nothing for sees no plan card", async () => {
     currentMember.mockResolvedValue(owner);
     loadBillingUsage.mockResolvedValue(null);
 
-    expect(await renderLayout()).not.toContain("Agreements made");
+    expect(await renderLayout()).not.toContain('class="quota"');
   });
 
   test("a plan with no live-agreement limit shows no card, and a failed read leaves the shell up", async () => {
     currentMember.mockResolvedValue(owner);
     loadBillingUsage.mockResolvedValue({ plan: "pro", liveAgreements: { used: 4, limit: null }, aiImports: { used: 0, limit: null }, resetsOn: "2027-12-01" });
-    expect(await renderLayout()).not.toContain("Agreements made");
+    expect(await renderLayout()).not.toContain('class="quota"');
 
     loadBillingUsage.mockRejectedValue(new Error("down"));
     expect(await renderLayout()).toContain("page body");
@@ -181,11 +169,11 @@ describe("(app) layout, plan card and counts", () => {
     expect(await renderLayout()).toContain('aria-label="Pipeline, 3"');
   });
 
-  test("the account row shows the role and the avatar initials", async () => {
+  test("the top bar's avatar shows the member's initials and names their account", async () => {
     currentMember.mockResolvedValue(owner);
     const html = await renderLayout();
 
-    expect(html).toContain("Owner");
+    expect(html).toContain('aria-label="Account menu for owner@example.com"');
     expect(html).toContain(">OW<");
   });
 });

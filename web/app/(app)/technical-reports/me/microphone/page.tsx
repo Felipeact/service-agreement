@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/shell/page-header";
+import { Crumbs, PageHeader } from "@/components/shell/page-header";
 import { ScreenTransition } from "@/components/shell/screen-transition";
 import { ModuleOff } from "../../_components/list-view";
 import { reportContext } from "../../_data-access/reports";
@@ -13,8 +13,12 @@ export default async function MicrophonePage() {
   if (!enabled) return <ModuleOff />;
   return (
     <ScreenTransition>
-      <div className="flex flex-col gap-4">
-        <div className="max-lg:hidden"><PageHeader title="Microphone and glasses" /></div>
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          crumbs={<Crumbs trail={[{ href: "/technical-reports/me", label: "Me" }]} current={"Microphone"} />}
+          title="Microphone and glasses"
+          subtitle="Which microphone Pacts listens to"
+        />
         <MicrophoneSettings />
       </div>
     </ScreenTransition>

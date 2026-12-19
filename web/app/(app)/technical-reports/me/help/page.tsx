@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/shell/page-header";
+import { Crumbs, PageHeader } from "@/components/shell/page-header";
 import { ScreenTransition } from "@/components/shell/screen-transition";
 import { ASSISTANT_NAME } from "@/domain/technical-reports/assistant";
 import { ModuleOff } from "../../_components/list-view";
@@ -23,14 +23,19 @@ export default async function HelpPage() {
   if (!enabled) return <ModuleOff />;
   return (
     <ScreenTransition>
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-3.5">
-        <div className="max-lg:hidden"><PageHeader title="Help" /></div>
-        {ANSWERS.map((item) => (
-          <section key={item.question} className="rounded-panel bg-surface ring-1 ring-ink/5 p-4">
-            <h2 className="text-[15px] font-bold text-ink">{item.question}</h2>
-            <p className="mt-1 text-body-md text-ink-2">{item.answer}</p>
-          </section>
-        ))}
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          crumbs={<Crumbs trail={[{ href: "/technical-reports/me", label: "Me" }]} current={"Help"} />}
+          title="Help"
+        />
+        <div className="faq">
+          {ANSWERS.map((item, index) => (
+            <details key={item.question} open={index === 0}>
+              <summary>{item.question}</summary>
+              <p>{item.answer}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </ScreenTransition>
   );

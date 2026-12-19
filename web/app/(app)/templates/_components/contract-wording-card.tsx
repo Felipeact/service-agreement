@@ -1,4 +1,3 @@
-import { Icon } from "@/components/ui/icons";
 import { LinkButton } from "@/components/ui/link-button";
 
 /**
@@ -7,17 +6,17 @@ import { LinkButton } from "@/components/ui/link-button";
  */
 export function ContractWordingCard({ own, canWrite }: { own: boolean; canWrite: boolean }) {
   return (
-    <article aria-label="Contract wording" className="flex h-full flex-col gap-3 rounded-panel bg-surface ring-1 ring-ink/5 p-5 shadow-card">
-      <span aria-hidden="true" className="inline-flex size-10 shrink-0 items-center justify-center rounded-control bg-action-tint text-action">
-        <Icon name="file" className="size-5" />
-      </span>
-      <div className="flex flex-col gap-1">
-        <h3 className="font-display text-body-lg leading-snug font-semibold tracking-tight">Contract wording</h3>
-        <p className="line-clamp-2 min-h-[2.9em] text-body-md text-ink-2">The terms, schedules and signature blocks on the contract a customer signs after accepting an agreement.</p>
+    <article aria-label="Contract wording" className="tile h-full">
+      <div aria-hidden="true" className="thumb-frame">
+        <div className="paper">
+          <span className="h-[5px] w-1/2 rounded-full bg-[var(--soft2)]" />
+          <span className="h-[5px] w-4/5 rounded-full bg-[var(--soft2)]" />
+        </div>
       </div>
-      <hr className="border-hairline" />
-      <span className="text-label-sm font-semibold text-ink">{own ? "Your contract wording" : "Standard contract wording"}</span>
-      <div className="mt-auto flex flex-wrap gap-2">
+      <h3 className="m-0 text-[18px] leading-snug font-semibold">Contract wording</h3>
+      <p className="d m-0 line-clamp-2">The terms, schedules and signature blocks on the contract a customer signs after accepting an agreement.</p>
+      <span className="d">{own ? "Your contract wording" : "Standard contract wording"}</span>
+      <div className="mt-auto flex flex-wrap gap-2 pt-3">
         <LinkButton href="/templates/contract/preview" aria-label="Preview contract wording" className="flex-1">
           Preview
         </LinkButton>

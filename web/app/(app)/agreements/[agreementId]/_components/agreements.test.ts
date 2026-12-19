@@ -86,8 +86,9 @@ describe("the agreement view", () => {
   test("C713: number, stage, customer and site links, version, lines and the total", () => {
     const html = view(agreement());
     const out = text(html);
-    expect(html).toContain(">AG-1052</h1>");
-    expect(html).toMatch(/<span class="rounded-full[^"]*">In progress<\/span>/);
+    expect(html).toContain("<h1>Harbourview Towers</h1>");
+    expect(html).toContain("<span>AG-1052</span>");
+    expect(html).toContain('<span class="pill blue self-center">In progress</span>');
     expect(html).toMatch(/<a[^>]*href="\/customers\/c1"[^>]*>Harbourview Strata<\/a>/);
     expect(out).toContain("Harbourview Towers");
     for (const piece of ["Preventive maintenance visit", "Filter changes", "$892.50", "$150", "$3,570", "$300"]) expect(out, piece).toContain(piece);

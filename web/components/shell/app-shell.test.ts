@@ -3,88 +3,94 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 
 const navigation = vi.hoisted(() => ({ pathname: "/pipeline", search: "" }));
-vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname, useSearchParams: () => new URLSearchParams(navigation.search) }));
+vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname, useSearchParams: () => new URLSearchParams(navigation.search), useRouter: () => ({ push: () => {} }) }));
 
 const { AppShell } = await import("./app-shell");
 
-const html = renderToStaticMarkup(
-  createElement(AppShell, { orgName: "Org", email: "u@x.test", signOut: async () => {} } as ComponentProps<typeof AppShell>, createElement("p", null, "body")),
-);
-
+const shell = (props: Partial<ComponentProps<typeof AppShell>> = {}, pathname = "/pipeline", search = "") => {
+  navigation.pathname = pathname;
+  navigation.search = search;
+  const out = renderToStaticMarkup(
+    createElement(AppShell, { orgName: "Blue Heron Mechanical", email: "felipe@x.test", signOut: async () => {}, ...props } as ComponentProps<typeof AppShell>, createElement("p", null, "body")),
+  );
+  navigation.pathname = "/pipeline";
+  navigation.search = "";
+  return out;
+};
+const html = shell({ plan: { planName: "Team", used: 23, limit: 60, canManage: true }, reports: true });
 const tag = (source: string, pattern: RegExp) => source.match(pattern)?.[0] ?? "";
 const aside = html.slice(html.indexOf("<aside"), html.indexOf("</aside>"));
 
-describe("shell search entries", () => {
-  test("C1589: the sidebar holds a GET form to /search with a search input named q, named Search", () => {
-    const form = tag(aside, /<form[^>]*>/);
-    expect(form).toContain('method="get"');
-    expect(form).toContain('action="/search"');
-    const input = tag(aside, /<input[^>]*>/);
-    expect(input).toContain('type="search"');
-    expect(input).toContain('name="q"');
-    expect(input).toContain('aria-label="Search"');
+describe("the app frame from the approved redesign mockup (SP-41)", () => {
+  test("the sidebar holds the workspace card, the menu in the mockup's order, the quota, the foot links and Sign out", () => {
+    expect(aside).toContain('<span class="mark" aria-hidden="true">BH</span>');
+    expect(aside).toContain("<b>Blue Heron Mechanical</b><small>Team plan</small>");
+    const labels = [...aside.matchAll(/<a class="it"[^>]*>(?:<svg[\s\S]*?<\/svg>)([^<]*)/g)].map((m) => m[1]);
+    expect(labels).toEqual(["Pipeline", "Agreements", "Templates", "Customers", "Sites &amp; equipment", "Imports", "Reports", "Settings", "Members", "Billing"]);
+    expect(aside).toContain(`<a class="it" aria-current="page" href="/pipeline">`);
+    expect(aside).toContain("<b>23 / 60</b>");
+    expect(aside).toMatch(/<button type="submit" class="it">[\s\S]*Sign out<\/button>/);
   });
 
-  test("C1590: the top bar links to /search as Search with a 44 px square, and the sidebar is hidden below 1024 px", () => {
-    const link = tag(html, /<a [^>]*href="\/search"[^>]*>/);
+  test("the top bar links to search with ⌘K, then Ask AI and the account avatar", () => {
+    const link = tag(html, /<a class="search"[^>]*>/);
+    expect(link).toContain('href="/search"');
     expect(link).toContain('aria-label="Search"');
-    expect(link).toMatch(/class="(?:[^"]*\s)?size-11(?:\s[^"]*)?"/);
-    expect(html.indexOf(link)).toBeGreaterThan(html.indexOf("</aside>"));
-    expect(link).toMatch(/class="(?:[^"]*\s)?lg:hidden(?:\s[^"]*)?"/);
-    expect(tag(html, /<aside[^>]*>/)).toMatch(/class="[^"]*\bhidden\b[^"]*\blg:block\b/);
+    expect(html).toContain('<button type="button" class="avatar" aria-label="Account menu for felipe@x.test"');
   });
 
-  test("C1591: the sidebar field is 44 px tall below 1024 px and 34 px from there up", () => {
-    const input = tag(aside, /<input[^>]*>/);
-    expect(input).toMatch(/class="(?:[^"]*\s)?h-11(?:\s[^"]*)?"/);
-    expect(input).toMatch(/class="(?:[^"]*\s)?lg:h-\[34px\](?:\s[^"]*)?"/);
+  test("below 1024px the menu button opens the same sidebar in a drawer", () => {
+    expect(html).toMatch(/<button class="app-menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="app-drawer"/);
+    expect(html).toContain('id="app-drawer"');
+  });
+
+  test("the page sits in the white panel's main region, after the top bar", () => {
+    expect(html).toMatch(/<main id="main-content" tabindex="-1" class="rd-live app-page"><p>body<\/p><\/main>/);
+    expect(html.indexOf('class="topbar"')).toBeLessThan(html.indexOf("<main"));
+  });
+
+  test("Billing and the quota show only for a member who manages the plan", () => {
+    const viewer = shell({ plan: { planName: "Team", used: 2, limit: 15, canManage: false } });
+    expect(viewer).not.toContain('href="/settings/billing"');
+    expect(viewer).toContain('class="quota"');
   });
 });
 
-describe("Field Reports as an app below 1024px (SP-10)", () => {
-  const render = (pathname: string, search = "") => {
-    navigation.pathname = pathname;
-    navigation.search = search;
-    const out = renderToStaticMarkup(
-      createElement(AppShell, { orgName: "Org", email: "u@x.test", signOut: async () => {}, role: "technician", newReport: createElement("span", null, "New"), technical: { enabled: true, technicianOnly: true } } as unknown as ComponentProps<typeof AppShell>, createElement("p", null, "body")),
-    );
-    navigation.pathname = "/pipeline";
-    navigation.search = "";
-    return out;
-  };
+describe("Field Reports in the shell", () => {
+  const technician = (pathname: string, search = "") =>
+    shell({ role: "technician", newReport: createElement("span", null, "New"), technical: { enabled: true, technicianOnly: true } }, pathname, search);
 
-  test("the reports list gets the app's top bar and the tab bar (Reports, New report, Me); the web top bar steps aside below 1024px", () => {
-    const out = render("/technical-reports");
+  test("the reports list gets the floating tab bar (Reports, +, Me) with Reports current", () => {
+    const out = technician("/technical-reports");
     expect(out).toContain("data-field-app");
-    const tabs = out.slice(out.indexOf('<nav aria-label="App"'), out.indexOf("</nav>", out.indexOf('<nav aria-label="App"')));
-    expect(tabs).toMatch(/class="[^"]*\blg:hidden\b/);
-    expect(tabs).toContain(">Reports<");
+    expect(out).toContain('class="app fr"');
+    const tabs = out.slice(out.indexOf('<nav class="tabbar"'), out.indexOf("</nav>", out.indexOf('<nav class="tabbar"')));
+    expect(tabs).toContain(">Reports</a>");
     expect(tabs).toContain('aria-label="New report"');
-    expect(tabs).toContain(">Me<");
-    expect(tag(out, /<a [^>]*aria-current="page"[^>]*>/)).toContain('href="/technical-reports"');
-    expect(out).toMatch(/class="[^"]*field-top-bar[^"]*lg:hidden/);
-    expect(out).toMatch(/sticky top-0 z-30 flex h-16 items-center gap-2 max-lg:hidden/);
+    expect(tabs).toContain(">Me</a>");
+    expect(tag(tabs, /<a [^>]*aria-current="page"[^>]*>/)).toContain('href="/technical-reports"');
   });
 
-  test("Me is its own tab screen with a large title, as in the approved mockup", () => {
-    const me = render("/technical-reports/me");
-    const tabs = me.slice(me.indexOf('<nav aria-label="App"'));
+  test("Me is its own tab", () => {
+    const me = technician("/technical-reports/me");
+    const tabs = me.slice(me.indexOf('<nav class="tabbar"'));
     expect(tag(tabs, /<a [^>]*aria-current="page"[^>]*>/)).toContain('href="/technical-reports/me"');
-    expect(me).toMatch(/text-\[32px\][^>]*>Me</);
   });
 
-  test("a report and the typed form are full screen: a back arrow, no tab bar", () => {
-    const report = render("/technical-reports/0d6c3f5e-9a51-4c51-8e6b-6f2f3b1b0a11");
-    expect(report).not.toContain('aria-label="App"');
-    expect(report).toContain('aria-label="Back to Reports"');
-    const typing = render("/technical-reports/new", "by=typing");
-    expect(typing).not.toContain('aria-label="App"');
-    expect(typing).toContain('href="/technical-reports/new"');
+  test("a report and the typed form are full screen: no tab bar", () => {
+    expect(technician("/technical-reports/0d6c3f5e-9a51-4c51-8e6b-6f2f3b1b0a11")).not.toContain('class="tabbar"');
+    expect(technician("/technical-reports/new", "by=typing")).not.toContain('class="tabbar"');
   });
 
-  test("Service Pacts keeps the web shell: no tab bar, no app top bar", () => {
+  test("the Field Reports menu follows the mockup: Reports, New report, Hands free, Me", () => {
+    const out = technician("/technical-reports");
+    const side = out.slice(out.indexOf("<aside"), out.indexOf("</aside>"));
+    const labels = [...side.matchAll(/<a class="it"[^>]*>(?:<svg[\s\S]*?<\/svg>)([^<]*)/g)].map((m) => m[1]);
+    expect(labels).toEqual(["Reports", "New report", "Hands free", "Me"]);
+  });
+
+  test("Service Pacts has no tab bar", () => {
     expect(html).not.toContain("data-field-app");
-    expect(html).not.toContain('aria-label="App"');
-    expect(html).not.toContain("field-top-bar");
+    expect(html).not.toContain('class="tabbar"');
   });
 });

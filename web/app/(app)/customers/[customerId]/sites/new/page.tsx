@@ -12,7 +12,7 @@ export default async function NewSitePage({ params }: PageProps<"/customers/[cus
   const { role, customer } = await loadCustomer(customerId);
 
   return (
-    <RecordPage title="New site" canWrite={canWriteRecords(role)}>
+    <RecordPage title="New site" subtitle={customer.name} trail={[{ href: "/customers", label: "Customers" }, { href: `/customers/${customerId}`, label: customer.name }]} canWrite={canWriteRecords(role)}>
       <SiteForm
         initial={{ name: "", address: "", siteContactId: "", approverContactId: "" }}
         contacts={customer.contacts}

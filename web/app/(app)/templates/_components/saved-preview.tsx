@@ -26,7 +26,7 @@ export function SavedPreview({ pdfPath, agreements, agreementId, editHref, frame
   const src = agreementId ? `${pdfPath}?agreement=${encodeURIComponent(agreementId)}` : pdfPath;
   return (
     <section aria-label="Preview" className="flex min-w-0 flex-col gap-3">
-      <div className="flex flex-wrap items-end justify-between gap-3 rounded-panel bg-surface ring-1 ring-ink/5 px-4 py-3 shadow-card">
+      <div className="flex flex-wrap items-end justify-between gap-3 box px-4 py-3 shadow-card">
         <label className="flex min-w-0 flex-1 basis-64 flex-col gap-1 text-body-md font-medium text-ink">
           Show it with
           <select
