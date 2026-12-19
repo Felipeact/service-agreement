@@ -1,7 +1,7 @@
 import type { ReactNode, RefObject } from "react";
 import Link from "next/link";
 import { Camera, Check, ChevronLeft, Eye, Hand, Info, Mic, MicOff, Sparkles, TriangleAlert } from "lucide-react";
-import { AssistantHalo, type HaloState } from "./assistant-halo";
+import { PactsBall, type BallState } from "./pacts-ball";
 import { Button } from "@/components/ui/button";
 import { ASSISTANT_NAME, type AssistantItem, type Nameplate } from "@/domain/technical-reports/assistant";
 
@@ -11,12 +11,13 @@ import { ASSISTANT_NAME, type AssistantItem, type Nameplate } from "@/domain/tec
  */
 
 /** The phone-width card every assistant screen sits in. `overlay` draws over it, for the nameplate sheet. */
-export function Screen({ children, overlay, tone = "plain" }: { children: ReactNode; overlay?: ReactNode; tone?: "plain" | "blue" }) {
-  // The hands-full screen sits on the halo's soft blue, so the points glow; every other screen stays white.
-  const ground = tone === "blue" ? "bg-[linear-gradient(180deg,#eef4ff_0%,#dbe7ff_55%,#c7d9ff_100%)]" : "bg-surface";
+export function Screen({ children, overlay, tone = "plain" }: { children: ReactNode; overlay?: ReactNode; tone?: "plain" | "night" }) {
+  // The hands-full screen is night, so the ball glows (SP-21 mockup); every other screen stays white. On a phone the screen rises
+  // from the bottom like a native full-screen view (globals.css, `.pacts-screen`).
+  const ground = tone === "night" ? "pacts-night bg-[#0b0f19] text-white" : "bg-surface";
   return (
     // On a desktop it is a phone-sized panel; in the app on a phone or tablet it is the whole screen, with its own top bar (SP-10 mockup).
-    <div className={`relative mx-auto flex h-[min(780px,calc(100svh-7rem))] min-h-[600px] w-full max-w-[420px] flex-col overflow-hidden rounded-panel border border-hairline shadow-md max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:h-auto max-lg:min-h-0 max-lg:max-w-none max-lg:rounded-none max-lg:border-0 max-lg:pt-[env(safe-area-inset-top)] max-lg:pb-[env(safe-area-inset-bottom)] max-lg:shadow-none ${ground}`}>
+    <div className={`pacts-screen relative mx-auto flex h-[min(780px,calc(100svh-7rem))] min-h-[600px] w-full max-w-[420px] flex-col overflow-hidden rounded-panel border border-hairline shadow-md max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:h-auto max-lg:min-h-0 max-lg:max-w-none max-lg:rounded-none max-lg:border-0 max-lg:pt-[env(safe-area-inset-top)] max-lg:pb-[env(safe-area-inset-bottom)] max-lg:shadow-none ${ground}`}>
       {children}
       {overlay}
     </div>
@@ -53,15 +54,16 @@ export const RecBadge = ({ isCameraOn }: { isCameraOn: boolean }) => (
   <Pill tone="red"><span aria-hidden="true" className="mr-1.5 size-1.5 animate-pulse rounded-full bg-danger" />{isCameraOn ? "Mic and camera on" : "Mic on"}</Pill>
 );
 
-const ORB_LABEL = { idle: `${ASSISTANT_NAME} is ready`, listening: `${ASSISTANT_NAME} is listening`, thinking: `${ASSISTANT_NAME} is thinking`, speaking: `${ASSISTANT_NAME} is speaking` } as const;
+const ORB_LABEL = { standby: `${ASSISTANT_NAME} is standing by`, idle: `${ASSISTANT_NAME} is ready`, listening: `${ASSISTANT_NAME} is listening`, thinking: `${ASSISTANT_NAME} is thinking`, speaking: `${ASSISTANT_NAME} is speaking` } as const;
 
 /**
- * Pacts' picture: the particle halo (concept C). It listens (moves with the technician's voice when `level` is given), thinks (draws
- * in and turns) and speaks (pulses). `lg` for the hands-full screen, `sm` beside a heading, `xs` inline with a status line.
+ * Pacts' picture: the gradient ball (SP-21). It listens (swells with the technician's voice when `level` is given), thinks (turns
+ * quickly), speaks (pulses with rings) and stands by (grey and still). `lg` for the hands-full screen, `sm` beside a heading, `xs`
+ * inline with a status line.
  */
-export function Orb({ state, size, level }: { state: HaloState; size: "xs" | "sm" | "md" | "lg"; level?: RefObject<number | null> }) {
-  const box = size === "lg" ? "size-64" : size === "md" ? "size-44" : size === "sm" ? "size-16" : "size-10";
-  return <AssistantHalo state={state} level={level} label={ORB_LABEL[state]} className={box} />;
+export function Orb({ state, size, level }: { state: BallState; size: "xs" | "sm" | "md" | "lg"; level?: RefObject<number | null> }) {
+  const box = size === "lg" ? "size-56" : size === "md" ? "size-40" : size === "sm" ? "size-14" : "size-9";
+  return <PactsBall state={state} level={level} label={ORB_LABEL[state]} className={`${box} ${size === "xs" || size === "sm" ? "is-small" : ""}`} />;
 }
 
 export function Tile({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {

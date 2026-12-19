@@ -6,7 +6,7 @@ import { KIND_LABELS, checklistProgress, formatReportNumber } from "@/domain/tec
 const workDay = new Intl.DateTimeFormat("en-CA", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 /**
- * A draft on a phone, as in the approved mockup (SP-10): what it holds at a glance, with Edit and Finish report pinned at the bottom.
+ * A draft on a phone, as in the approved mockups (SP-10, SP-21): what it holds at a glance, with Edit and Finish report pinned at the bottom.
  * The editor and the send panel each open on their own screen (`?view=edit`, `?view=send`). Presentational; desktop keeps the editor.
  */
 export function DraftSummary({ report, photos }: { report: ReportRecord; photos: ReportPhoto[] }) {
@@ -22,19 +22,19 @@ export function DraftSummary({ report, photos }: { report: ReportRecord; photos:
   const meta = [report.siteAddress, workDay.format(new Date(`${report.workDate}T00:00:00Z`)), KIND_LABELS[report.kind]].filter(Boolean).join(" · ");
   return (
     <div className="flex flex-col gap-3.5 pb-24">
-      <section aria-label="Report" className="flex flex-col gap-1.5 box p-4">
+      <section aria-label="Report" className="flex flex-col gap-1 px-1 pt-1">
         <span className="flex items-center gap-2">
-          <span className="rounded-full bg-action-tint px-2 py-1 text-label-sm leading-4 font-semibold text-action-press">Draft</span>
-          <span className="text-label-sm font-semibold text-ink-2">{formatReportNumber(report.number)}</span>
+          <span className="rounded-full bg-[#fffbeb] px-2.5 py-0.5 text-[12px] font-semibold text-[#b45309]">Draft</span>
+          <span className="text-[13px] font-semibold text-ink-2">{formatReportNumber(report.number)}</span>
         </span>
-        <h1 className="text-[20px] leading-tight font-medium tracking-tight">{report.clientName}</h1>
-        <p className="text-body-md text-ink-2">{meta}</p>
+        <h1 className="mt-1.5 text-[28px] leading-[1.15] font-semibold tracking-[-0.03em]">{report.clientName}</h1>
+        <p className="text-[15px] text-ink-2">{meta}</p>
       </section>
-      <dl className="overflow-hidden box">
+      <dl className="overflow-hidden box field-group">
         {rows.map((row) => (
-          <div key={row.label} className="flex justify-between gap-3 border-b border-hairline px-4 py-3.5 text-[15px] last:border-0">
+          <div key={row.label} className="flex min-h-12 items-center justify-between gap-3 px-4 text-[15px] relative [&+div]:before:absolute [&+div]:before:top-0 [&+div]:before:right-0 [&+div]:before:left-4 [&+div]:before:h-px [&+div]:before:bg-ink/[.08] [&+div]:before:content-['']">
             <dt className="text-ink-2">{row.label}</dt>
-            <dd className="text-right font-bold">{row.value}</dd>
+            <dd className="text-right font-semibold">{row.value}</dd>
           </div>
         ))}
       </dl>
@@ -68,9 +68,9 @@ export function DraftSummary({ report, photos }: { report: ReportRecord; photos:
           <ul className="list-disc pl-5 text-ink-2">{report.recommendedWork.map((line, index) => <li key={index}>{line}</li>)}</ul>
         </section>
       )}
-      <div className="fixed inset-x-0 bottom-0 z-20 flex gap-2.5 border-t border-hairline bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md">
-        <Link href={`/technical-reports/${report.id}?view=edit`} transitionTypes={["nav-forward"]} className="inline-flex h-[52px] flex-1 items-center justify-center rounded-[14px] border border-hairline bg-surface text-[16px] font-semibold text-ink active:bg-board">Edit</Link>
-        <Link href={`/technical-reports/${report.id}?view=send`} transitionTypes={["nav-forward"]} className="inline-flex h-[52px] flex-[1.4] items-center justify-center rounded-full bg-ink text-[16px] font-semibold text-surface shadow-[inset_0_2px_rgba(255,255,255,0.15)] active:bg-ink/85">Finish report</Link>
+      <div className="field-action-bar fixed inset-x-0 bottom-0 z-20 grid grid-cols-[1fr_2fr] gap-2.5 bg-[#f9fafb]/90 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-1px_0_rgba(3,7,18,.08)] backdrop-blur-xl">
+        <Link href={`/technical-reports/${report.id}?view=edit`} transitionTypes={["nav-forward"]} className="inline-flex h-[52px] items-center justify-center rounded-full bg-surface text-[16px] font-semibold text-ink ring-1 ring-ink/[.12] transition-transform active:scale-[0.97] motion-reduce:transition-none">Edit</Link>
+        <Link href={`/technical-reports/${report.id}?view=send`} transitionTypes={["nav-forward"]} className="inline-flex h-[52px] items-center justify-center rounded-full bg-ink text-[16px] font-semibold text-surface transition-transform active:scale-[0.97] motion-reduce:transition-none">Finish report</Link>
       </div>
     </div>
   );

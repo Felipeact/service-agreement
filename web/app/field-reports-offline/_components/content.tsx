@@ -339,7 +339,7 @@ export function OfflineInterview() {
 
   const status = phase === "asking" ? `${ASSISTANT_NAME} is asking…` : phase === "recording" ? "Recording. Go quiet to finish." : phase === "photo" ? "Take a photo, or skip it." : "Choose one.";
   return (
-    <Screen tone="blue">
+    <Screen>
       <ScreenHeader title={question?.unit !== null && question?.unit !== undefined ? `Unit ${question.unit + 1}` : OFFLINE_TITLE} badge={badge} back={{ onClick: handlePause, label: "Pause" }} />
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-y-auto px-5 text-center">
         <Orb state={phase === "recording" ? "listening" : phase === "asking" ? "speaking" : "idle"} size="lg" level={level} />

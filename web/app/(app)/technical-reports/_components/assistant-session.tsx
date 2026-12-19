@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Camera } from "lucide-react";
+import { Camera, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LinkButton } from "@/components/ui/link-button";
 import { CameraPanel, ChecklistRow, Dock, DockIcon, DockIcons, Note, Orb, PlateSheet, Pill, ProposedBlock, RecBadge, Screen, ScreenHeader, Shutter } from "./assistant-views";
@@ -886,7 +886,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     </div>
   ) : null;
 
-  const orbState = phase === "listening" || phase === "thinking" || phase === "speaking" ? phase : "idle";
+  const orbState = isStandby ? "standby" : phase === "listening" || phase === "thinking" || phase === "speaking" ? phase : "idle";
   const rec = <RecBadge isCameraOn={isCameraOn} />;
   const unit = draft.units[draft.units.length - 1];
   const unitLabel = unit ? [unit.tag || unit.type, draft.clientName].filter(Boolean).join(", ") : draft.clientName;
@@ -898,31 +898,33 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
   const sheet = plate ? <PlateSheet plate={plate} onUse={handleUsePlate} onRetake={() => { setPlate(null); void handleReadPlate(); }} onDismiss={() => setPlate(null)} /> : undefined;
   const alert = isStruggling ? fallback : notice ? <p role="alert" className="text-body-md font-medium text-danger">{notice}</p> : null;
 
-  // Hands full: the orb, what it said, and big buttons. For when the technician cannot touch the phone.
+  // Hands full: the ball, what was said, and three big buttons, on night (SP-21 mockup). For when the technician cannot touch the phone.
   if (isHandsFull && isLive) {
     return (
-      <Screen overlay={sheet} tone="blue">
-        <ScreenHeader title="Hands full" back={{ onClick: () => setIsHandsFull(false), label: "Back to camera view" }} badge={rec} />
-        {isCameraOn && <video ref={video} muted playsInline className="absolute right-3 top-[68px] z-[5] h-[106px] w-20 rounded-card border-2 border-surface bg-night object-cover shadow-md" aria-label="What the assistant can see" />}
-        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2.5 overflow-y-auto px-5 text-center">
+      <Screen overlay={sheet} tone="night">
+        <ScreenHeader title={ASSISTANT_NAME} back={{ onClick: () => setIsHandsFull(false), label: "Back to camera view" }} badge={rec} />
+        {isCameraOn && <video ref={video} muted playsInline className="absolute right-3 top-[68px] z-[5] h-[106px] w-20 rounded-card border-2 border-white/20 bg-night object-cover shadow-md" aria-label="What the assistant can see" />}
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-y-auto px-6 text-center">
           <Orb state={orbState} size="lg" level={voiceLevel} />
-          <p role="status" aria-live="polite" className="text-body-md text-ink-2">{statusText}{remainingMinutes !== null ? ` · ${remainingMinutes} min left after this` : ""}</p>
+          <p role="status" aria-live="polite" className="pt-2 text-body-md font-semibold text-white/75">{statusText}{remainingMinutes !== null ? ` · ${remainingMinutes} min left after this` : ""}</p>
           {micPill}
-          <p className="text-label-sm text-ink-2">{canKeepScreenOn ? "Keep this app open. The screen stays on, so the phone can go in your pocket." : "Keep this app open and the screen on, or I stop listening."}</p>
-          {heard !== "" ? <p className="text-body-md italic text-ink-2">{heard}</p> : null}
-          {lastAssistantLine && <p className="text-[22px] font-semibold leading-[30px] tracking-tight">{lastAssistantLine}</p>}
+          {heard !== "" ? <p className="text-[20px] leading-7 text-white/85 italic">{heard}</p> : lastTechnicianLine ? <p className="text-[20px] leading-7"><span className="sr-only">You said: </span>&ldquo;{lastTechnicianLine}&rdquo;</p> : null}
+          {lastAssistantLine && <p className="text-[17px] leading-6 text-white/75">{lastAssistantLine}</p>}
           {alert}
           <div className="flex flex-wrap justify-center gap-1.5">
             {counts.done > 0 && <Pill tone="green">{counts.done} done</Pill>}
             {counts.needsWork > 0 && <Pill tone="amber">{counts.needsWork} needs work</Pill>}
             {keptUnits.length > 0 && <Pill tone="blue">{keptUnits.length} photo{keptUnits.length === 1 ? "" : "s"}</Pill>}
           </div>
+          <p className="text-label-sm text-white/60">{canKeepScreenOn ? "Keep this app open. The screen stays on, so the phone can go in your pocket." : "Keep this app open and the screen on, or I stop listening."}</p>
         </div>
-        <Dock>
-          {standbyButton}
-          <Button type="button" variant="primary" className="h-14 flex-1 text-body-lg" onClick={() => setIsHandsFull(false)}><Camera className="size-5" />Camera view</Button>
-          <Button type="button" className="h-14 text-body-lg" onClick={handleEnd}>End session</Button>
-        </Dock>
+        <footer className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 pt-2 pb-6">
+          <button type="button" aria-label="Camera view" onClick={() => setIsHandsFull(false)} className="grid size-[60px] place-items-center justify-self-start rounded-full bg-white/12 text-white transition-transform active:scale-95 motion-reduce:transition-none"><Camera aria-hidden="true" className="size-6" /></button>
+          <button type="button" aria-label={isStandby ? "Wake up" : "Stand by"} aria-pressed={isStandby} onClick={() => setStandby(!isStandby)} className="grid size-[84px] place-items-center rounded-full bg-white text-ink transition-transform active:scale-95 motion-reduce:transition-none">
+            {isStandby ? <Play aria-hidden="true" className="size-8 fill-current" /> : <Pause aria-hidden="true" className="size-8 fill-current" />}
+          </button>
+          <button type="button" onClick={handleEnd} className="min-h-[60px] justify-self-end rounded-full bg-white/12 px-5 text-body-md font-semibold text-white transition-transform active:scale-95 motion-reduce:transition-none">Done</button>
+        </footer>
       </Screen>
     );
   }
