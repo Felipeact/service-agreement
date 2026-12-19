@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import type { UseFormRegister } from "react-hook-form";
+import { useInstalledApp } from "./installed-app";
 import type { LoginState } from "./state";
 
 type Notice = { title: string; detail?: string };
@@ -33,6 +34,7 @@ type LoginFieldsProps = {
  */
 export function LoginFields({ state, pending, linkInvalid, action, onSubmit, register }: LoginFieldsProps) {
   const [dismissed, setDismissed] = useState(false);
+  const installedApp = useInstalledApp();
   const notice = NOTICES[state.status] ?? (state.status === "idle" && linkInvalid ? LINK_EXPIRED : undefined);
   const email = state.status === "idle" ? "" : state.email;
   return (
@@ -64,7 +66,9 @@ export function LoginFields({ state, pending, linkInvalid, action, onSubmit, reg
       )}
       {state.status === "sent" && (
         <p className="note ok" role="status" style={{ margin: 0, padding: "12px 14px", borderRadius: "14px", background: "var(--okbg)", color: "var(--ok)", fontSize: "14px" }}>
-          Sign-in email sent! Open the link on this device, or type the code from the email below.
+          {installedApp
+            ? "Sign-in email sent! Type the code from the email below. The email's link opens in Safari and signs in there, not in this app."
+            : "Sign-in email sent! Open the link on this device, or type the code from the email below."}
         </p>
       )}
     </>

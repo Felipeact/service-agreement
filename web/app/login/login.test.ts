@@ -93,15 +93,30 @@ describe("login page", () => {
     expect(await renderHtml({})).not.toContain('data-purpose="sign-in-code-form"');
   });
 
-  test("SP-9: the email's link shows only a Sign in button that posts the token to /auth/confirm", async () => {
+  test("SP-9/SP-43: the email's link shows only a Sign in button whose form carries the token to the sign-in action", async () => {
     const html = await renderHtml({ confirm: "abc" });
-    const form = html.match(/<form[^>]*>/)?.[0] ?? "";
-    expect(form).toContain('method="post"');
-    expect(form).toContain('action="/auth/confirm"');
+    expect(html).toContain('data-purpose="confirm-link-form"');
     expect(html).toMatch(/<input[^>]*name="token_hash"[^>]*value="abc"/);
     expect(html).toMatch(/<input[^>]*name="type"[^>]*value="email"/);
     expect(text(html)).toContain("Sign in");
     expect(html).not.toContain('data-purpose="sign-in-form"');
-    expect(readPendingEmail).not.toHaveBeenCalled();
+  });
+
+  test("SP-43: a link opened in the browser that asked for it signs in without a warning", async () => {
+    readPendingEmail.mockResolvedValueOnce("tech@example.com");
+    const html = await renderHtml({ confirm: "abc" });
+    expect(html).not.toContain('data-purpose="other-browser-note"');
+    expect(submitButton(html)).toMatch(/>\s*Sign in\s*</);
+  });
+
+  test("SP-43: a link opened in another browser says the app needs the code, and that signing in here spends it", async () => {
+    readPendingEmail.mockResolvedValueOnce(null);
+    const html = await renderHtml({ confirm: "abc" });
+    expect(html).toContain('data-purpose="other-browser-note"');
+    expect(text(html)).toContain("type the 6-digit code from the email there");
+    expect(text(html)).toContain("a mail app often opens links in its own browser");
+    expect(text(html)).toContain("the code then stops working.");
+    expect(text(submitButton(html))).toBe("Sign in in this browser");
+    expect(html).toMatch(/<input[^>]*name="token_hash"[^>]*value="abc"/);
   });
 });
