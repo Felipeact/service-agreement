@@ -102,6 +102,22 @@ describe("login page", () => {
     expect(html).toMatch(/<input[^>]*name="type"[^>]*value="email"/);
     expect(text(html)).toContain("Sign in");
     expect(html).not.toContain('data-purpose="sign-in-form"');
-    expect(readPendingEmail).not.toHaveBeenCalled();
+  });
+
+  test("SP-43: a link opened in the browser that asked for it signs in without a warning", async () => {
+    readPendingEmail.mockResolvedValueOnce("tech@example.com");
+    const html = await renderHtml({ confirm: "abc" });
+    expect(html).not.toContain('data-purpose="other-browser-note"');
+    expect(submitButton(html)).toMatch(/>\s*Sign in\s*</);
+  });
+
+  test("SP-43: a link opened in another browser says the app needs the code, and that signing in here spends it", async () => {
+    readPendingEmail.mockResolvedValueOnce(null);
+    const html = await renderHtml({ confirm: "abc" });
+    expect(html).toContain('data-purpose="other-browser-note"');
+    expect(text(html)).toContain("type the 6-digit code from the email there");
+    expect(text(html)).toContain("The code then stops working.");
+    expect(text(submitButton(html))).toBe("Sign in in this browser");
+    expect(html).toMatch(/<input[^>]*name="token_hash"[^>]*value="abc"/);
   });
 });

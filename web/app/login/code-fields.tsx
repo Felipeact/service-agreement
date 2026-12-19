@@ -2,6 +2,7 @@
 
 import type { FormEvent } from "react";
 import type { UseFormRegister } from "react-hook-form";
+import { useInstalledApp } from "./installed-app";
 import type { CodeState } from "./state";
 
 const CODE_NOTICES: Record<Exclude<CodeState["status"], "idle">, string> = {
@@ -29,6 +30,7 @@ type CodeFieldsProps = {
  */
 export function CodeFields({ email, state, pending, action, onSubmit, register, chooseAnotherEmail }: CodeFieldsProps) {
   const notice = state.status === "idle" ? undefined : CODE_NOTICES[state.status];
+  const installedApp = useInstalledApp();
   return (
     <>
       <form action={action} onSubmit={onSubmit} noValidate data-purpose="sign-in-code-form" style={{ display: "grid", gap: "12px" }}>
@@ -38,7 +40,7 @@ export function CodeFields({ email, state, pending, action, onSubmit, register, 
           <input className="in" id="sign-in-code" type="text" autoComplete="one-time-code" inputMode="numeric" maxLength={14} placeholder="123456" style={{ letterSpacing: ".3em" }} {...(register ? register("code") : { name: "code" })} aria-describedby="sign-in-code-help" aria-invalid={notice ? true : undefined} />
         </label>
         <p className="muted" id="sign-in-code-help" style={{ margin: 0, fontSize: "14px" }}>
-          Use this if the link opens in another browser or app.
+          {installedApp ? "In this app, sign in with the code. Don't tap the link: it signs in Safari instead and the code stops working." : "Use this if the link opens in another browser or app."}
         </p>
         {notice && (
           <p role="alert" data-purpose="code-alert" style={{ margin: 0, padding: "12px 14px", borderRadius: "14px", background: "var(--warnbg)", color: "var(--warn)", fontSize: "14px" }}>

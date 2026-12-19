@@ -3,15 +3,27 @@
  * What the email's link opens (`/auth/confirm` sends it to `/login?confirm=<token_hash>`): one button that finishes signing in on
  * this device. A plain form post, so it works before scripts load and in any in-app browser. The token is spent only when the
  * button is pressed, never when the link is opened, so a mail scanner that opens links first cannot spend it (SP-9).
+ *
+ * `askedHere` is false when this browser did not ask for the email (it holds no remembered address). On iPhone that is the usual case
+ * for the installed Field Reports app: it keeps its own sign-in apart from Safari, and the link always opens in Safari or the mail
+ * app's browser. Pressing Sign in here would sign in this browser only and spend the code in the same email, so the app was left on
+ * sign in with a dead code: a loop (SP-43). The page says so first, and the button says which browser it signs in.
  */
-export function ConfirmLinkFields({ tokenHash }: { tokenHash: string }) {
+export function ConfirmLinkFields({ tokenHash, askedHere = true }: { tokenHash: string; askedHere?: boolean }) {
   return (
     <form method="post" action="/auth/confirm" data-purpose="confirm-link-form" style={{ display: "grid", gap: "16px" }}>
       <input type="hidden" name="token_hash" value={tokenHash} />
       <input type="hidden" name="type" value="email" />
-      <p className="muted" style={{ margin: 0 }}>Press Sign in to finish signing in on this device.</p>
+      {askedHere ? (
+        <p className="muted" style={{ margin: 0 }}>Press Sign in to finish signing in on this device.</p>
+      ) : (
+        <div role="note" data-purpose="other-browser-note" style={{ display: "grid", gap: "8px", padding: "12px 14px", borderRadius: "14px", background: "var(--warnbg)", color: "var(--warn)", fontSize: "14px" }}>
+          <b style={{ fontWeight: 600 }}>Asked from the Field Reports app?</b>
+          <span>Go back to the app and type the 6-digit code from the email there. This link opened in another browser, and signing in here signs in this browser only. The code then stops working.</span>
+        </div>
+      )}
       <button className="btn dark" type="submit">
-        Sign in
+        {askedHere ? "Sign in" : "Sign in in this browser"}
       </button>
     </form>
   );
