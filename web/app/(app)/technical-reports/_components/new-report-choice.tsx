@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Camera, Hand, Keyboard, Mic, RotateCcw } from "lucide-react";
+import { Camera, Keyboard, Mic } from "lucide-react";
 import { ASSISTANT_NAME } from "@/domain/technical-reports/assistant";
 import { NEW_REPORT_ROUTES, OFFLINE_CATCH_UP_HREF, usePhoneLeftovers } from "@/lib/pwa/field-routes";
 
@@ -13,7 +13,7 @@ type Choice = { href: string; icon: ReactNode; title: string; text: string; poin
 const CHOICES: Choice[] = [
   {
     href: NEW_REPORT_ROUTES.handsFree,
-    icon: <Hand className="size-6" />,
+    icon: <Mic className="size-[22px]" />,
     title: "Hands free",
     text: `Talk the job through with ${ASSISTANT_NAME}. Big buttons, the phone can stay in your pocket.`,
     points: ["One question at a time", `Say "Stand by" to pause`, "You check the draft before saving"],
@@ -21,14 +21,14 @@ const CHOICES: Choice[] = [
   },
   {
     href: NEW_REPORT_ROUTES.camera,
-    icon: <Camera className="size-6" />,
+    icon: <Camera className="size-[22px]" />,
     title: "Talk and show",
     text: "Talk it through with the camera ready to read nameplates and keep photos.",
     points: ["Reads the model and serial from one picture", "Photos are added after you save"],
   },
   {
     href: NEW_REPORT_ROUTES.typing,
-    icon: <Keyboard className="size-6" />,
+    icon: <Keyboard className="size-[22px]" />,
     title: "Type it",
     text: "Fill in the report yourself, or start from the client's contract.",
     points: ["Checklist filled from the contract", "Works with no signal; it uploads later"],
@@ -45,72 +45,64 @@ export function NewReportChoice() {
   const hasOfflineAnswers = leftovers.offlineAnswers;
 
   return (
-    <div className="flex flex-col gap-4">
-      {hasOfflineAnswers && (
-        <div role="region" aria-label="Answers recorded offline" className="flex flex-col gap-3 rounded-card border border-action-glow bg-action-tint p-4 sm:flex-row sm:items-center">
-          <RotateCcw aria-hidden="true" className="size-5 shrink-0 text-action" />
-          <p className="flex-1 text-body-md">
-            <span className="font-semibold">You recorded a report with no signal.</span> {ASSISTANT_NAME} can fill it in now.
-          </p>
-          <ChoiceLink href={OFFLINE_CATCH_UP_HREF}>Fill in the report</ChoiceLink>
-        </div>
-      )}
-
-      {(unsaved.typed || unsaved.talked) && (
-        <div role="region" aria-label="Unsaved work on this phone" className="flex flex-col gap-3 rounded-card border border-action-glow bg-action-tint p-4 sm:flex-row sm:items-center">
-          <RotateCcw aria-hidden="true" className="size-5 shrink-0 text-action" />
-          <p className="flex-1 text-body-md">
-            <span className="font-semibold">You have a report you didn&apos;t save.</span> It was kept on this phone.
-          </p>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            {unsaved.talked && <ChoiceLink href={NEW_REPORT_ROUTES.camera}>Resume the conversation</ChoiceLink>}
-            {unsaved.typed && <ChoiceLink href={NEW_REPORT_ROUTES.typing}>Continue typing</ChoiceLink>}
-          </div>
-        </div>
-      )}
-
-      <ul className="grid gap-3 md:grid-cols-3" aria-label="Ways to write the report">
+    <div className="flex flex-col gap-6">
+      <ul className="tiles m-0 list-none p-0" aria-label="Ways to write the report">
         {CHOICES.map((choice) => (
-          <li key={choice.title} className="flex">
-            <Link
-              href={choice.href}
-              className={`group flex w-full flex-col gap-3 rounded-panel border p-5 outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action ${
-                choice.isMain ? "border-action bg-surface shadow-card hover:bg-action-tint" : "border-hairline bg-surface hover:border-line-strong hover:bg-ground"
-              }`}
-            >
-              <span className="flex items-center gap-3">
-                <span aria-hidden="true" className={`grid size-12 shrink-0 place-items-center rounded-full ${choice.isMain ? "bg-ink text-surface" : "bg-ground text-ink ring-1 ring-ink/5"}`}>
-                  {choice.icon}
-                </span>
-                <span className="flex flex-col">
-                  <span className="text-[17px] font-bold tracking-tight text-ink">{choice.title}</span>
-                  {choice.href !== NEW_REPORT_ROUTES.typing && (
-                    <span className="inline-flex items-center gap-1 text-label-sm text-ink-2"><Mic aria-hidden="true" className="size-3" />Voice, with {ASSISTANT_NAME}</span>
-                  )}
-                </span>
+          <li key={choice.title} className="contents">
+            <Link href={choice.href} className="tile gap-2.5">
+              <span aria-hidden="true" className="gicon">
+                {choice.icon}
               </span>
-              <span className="text-body-md leading-5 text-ink-nav">{choice.text}</span>
-              <ul className="flex flex-col gap-1 text-body-md text-ink-2">
-                {choice.points.map((point) => (
-                  <li key={point} className="flex gap-2"><span aria-hidden="true" className="mt-[7px] size-1 shrink-0 rounded-full bg-ink-2" />{point}</li>
-                ))}
-              </ul>
-              <span className={`mt-auto inline-flex min-h-11 items-center justify-center rounded-full px-4 text-body-md font-semibold ${choice.isMain ? "bg-ink text-surface group-hover:bg-ink/85" : "text-ink ring-1 ring-ink/15 ring-inset"}`}>
-                {choice.href === NEW_REPORT_ROUTES.typing ? "Open the form" : "Start talking"}
-              </span>
+              <b className="!text-[22px]">{choice.title}</b>
+              <span className="d">{choice.text}</span>
             </Link>
           </li>
         ))}
       </ul>
-      <p className="text-body-md text-ink-2">Whichever you pick, nothing is finished until you check the report and finish it yourself. The voice options use your 20 minutes of assistant time a day.</p>
-    </div>
-  );
-}
 
-function ChoiceLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <Link href={href} className="inline-flex min-h-11 items-center justify-center rounded-control border border-field bg-surface px-4 text-body-md font-semibold text-ink hover:bg-ground">
-      {children}
-    </Link>
+      {(hasOfflineAnswers || unsaved.typed || unsaved.talked) && (
+        <section aria-labelledby="on-this-phone" className="box">
+          <header>
+            <div>
+              <h2 id="on-this-phone">On this phone</h2>
+              <p>Not sent yet</p>
+            </div>
+          </header>
+          <div className="list-rows">
+            {hasOfflineAnswers && (
+              <Link href={OFFLINE_CATCH_UP_HREF} aria-label="Answers recorded offline: fill in the report">
+                <span>
+                  <b>You recorded a report with no signal.</b>
+                  <br />
+                  <span className="muted">{ASSISTANT_NAME} can fill it in now.</span>
+                </span>
+                <span className="muted whitespace-nowrap">Fill in the report</span>
+              </Link>
+            )}
+            {unsaved.talked && (
+              <Link href={NEW_REPORT_ROUTES.camera}>
+                <span>
+                  <b>A conversation you didn&apos;t save</b>
+                  <br />
+                  <span className="muted">It was kept on this phone.</span>
+                </span>
+                <span className="muted whitespace-nowrap">Resume the conversation</span>
+              </Link>
+            )}
+            {unsaved.typed && (
+              <Link href={NEW_REPORT_ROUTES.typing}>
+                <span>
+                  <b>A typed report you didn&apos;t save</b>
+                  <br />
+                  <span className="muted">It was kept on this phone.</span>
+                </span>
+                <span className="muted whitespace-nowrap">Continue typing</span>
+              </Link>
+            )}
+          </div>
+        </section>
+      )}
+      <p className="m-0 text-[14px] text-[var(--ink2)]">Whichever you pick, nothing is finished until you check the report and finish it yourself. The voice options use your 20 minutes of assistant time a day.</p>
+    </div>
   );
 }

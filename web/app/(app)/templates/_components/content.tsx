@@ -1,8 +1,7 @@
 import type { AgreementTemplateSummary, MemberRole } from "@/application/ports";
-import { ItemText } from "@/components/shell/item-words";
+import Link from "next/link";
 import { PageHeader } from "@/components/shell/page-header";
 import { EmptyPanel } from "@/components/ui/empty-panel";
-import { Icon } from "@/components/ui/icons";
 import { LinkButton } from "@/components/ui/link-button";
 import { canUseTemplates, canWriteTemplates, LOAD_ERROR } from "./state";
 import type { TemplateCardActions } from "./template-card";
@@ -25,17 +24,23 @@ export function TemplatesView({ templates, role, now, actions, dialog, contractW
   const canWrite = canWriteTemplates(role);
   const canUse = canUseTemplates(role);
   return (
-    <div className="flex flex-col gap-6">
+    <>
       <PageHeader
-        title="Agreement templates"
-        subtitle={<ItemText>Layouts your estimators start from. Customers see your logo and colour on every one.</ItemText>}
+        title="Templates"
+        subtitle="The wording and layout your agreements start from."
         action={
-          canWrite && (
-            <LinkButton href="/templates/new" variant="primary">
-              <Icon name="plus" className="size-4" />
-              New template
-            </LinkButton>
-          )
+          <>
+            {contractWording && (
+              <Link href={canWrite ? "/templates/contract" : "/templates/contract/preview"} className="btn white sm">
+                Contract wording
+              </Link>
+            )}
+            {canWrite && (
+              <Link href="/templates/new" className="btn dark sm">
+                New template
+              </Link>
+            )}
+          </>
         }
       />
 
@@ -48,6 +53,6 @@ export function TemplatesView({ templates, role, now, actions, dialog, contractW
       ) : (
         <TemplateGrid templates={templates} canWrite={canWrite} canUse={canUse} now={now} actions={actions} dialog={dialog} contractWording={contractWording} />
       )}
-    </div>
+    </>
   );
 }

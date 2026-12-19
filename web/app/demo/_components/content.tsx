@@ -1,33 +1,69 @@
-import { DEMO_VIDEO_POSTER, DEMO_VIDEO_URL } from "@/components/site/content";
-import { ActionLink, Band, ClosingBand, Heading, PageOpening, SitePage, Wrap } from "@/components/site/sheet/blocks";
-import { DemoVideo } from "@/components/site/sheet/demo-video";
-import { LayDown } from "@/components/site/sheet/effects";
-import { StepCarousel } from "./step-carousel";
+import { DemoPlayer } from "@/components/redesign/demo-player";
+import { RedesignPage, SiteFooter } from "@/components/redesign/chrome";
+import { SiteNav } from "@/components/redesign/site-nav";
+import { Words } from "@/components/redesign/words";
 
-/** The demo page (`/demo`): the recorded walkthrough on the opening's Night sheet, then the six steps to click through at your own pace. */
+/** Built straight from the approved redesign mockup (docs/redesign-mockup, page "demo"): same layout, classes and copy. */
 export function Content() {
   return (
-    <SitePage>
-      <PageOpening title="See a deal move from the list to the signature" text="Watch the walkthrough, then step through each part yourself. Everything you see is sample data.">
-        <ActionLink href="/register">Try it with your own list</ActionLink>
-        <ActionLink href="#steps" tone="ghost">
-          Step through it
-        </ActionLink>
-      </PageOpening>
-      {DEMO_VIDEO_URL && (
-        <section aria-label="Walkthrough video" >
-          <Wrap className="py-12 lg:py-16">
-            <LayDown>
-              <DemoVideo src={DEMO_VIDEO_URL} poster={DEMO_VIDEO_POSTER} length="1 min 12 s" />
-            </LayDown>
-          </Wrap>
-        </section>
-      )}
-      <Band tone="ground" id="steps" label="The six steps">
-        <Heading title="Or take it one step at a time" text="Each step shows the screen it happens on. Nothing moves until you choose the next one." />
-        <StepCarousel />
-      </Band>
-      <ClosingBand title="Bring a real list next." text="Import the next list a customer sends you and price the year from it." />
-    </SitePage>
+    <RedesignPage>
+      <main>
+      <div className="frame">
+        <SiteNav />
+        <div className="wrap hero">
+          <p className="eyebrow rise">
+            Demo
+          </p>
+          <Words as="h1" className="h-page words" text="See a deal move from the list to the signature." />
+          <p className="lead rise" style={{ "--d": ".3s" }}>
+            A 72-second walkthrough of a real workspace with sample data.
+          </p>
+        </div>
+      </div>
+      <section className="pub">
+        <div className="wrap">
+          <div className="shot rise">
+            <DemoPlayer />
+          </div>
+          <div className="steps" style={{ marginTop: "48px" }}>
+            <div className="step">
+              <span className="n">
+                0:00
+              </span>
+              <h3>
+                Import
+              </h3>
+              <p>
+                {"Drop in the customer's list."}
+              </p>
+            </div>
+            <div className="step">
+              <span className="n">
+                0:24
+              </span>
+              <h3>
+                Build
+              </h3>
+              <p>
+                A priced agreement, not a blank page.
+              </p>
+            </div>
+            <div className="step">
+              <span className="n">
+                0:48
+              </span>
+              <h3>
+                Send
+              </h3>
+              <p>
+                An email with a review link.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      </main>
+      <SiteFooter cta="Bring the next equipment list you're quoting." />
+    </RedesignPage>
   );
 }

@@ -28,47 +28,44 @@ type Props = {
   };
 };
 
-/** A role as a small pill; the owner stands out in Action Tint, every other role is neutral. */
+const ROLE_TONE: Record<MemberRole, string> = { owner: "violet", admin: "blue", estimator: "blue", technician: "gray", viewer: "gray" };
+
+/** A role as the mockup's pill: the owner violet, office roles blue, the rest gray. */
 function RolePill({ role }: { role: MemberRole }) {
   return (
-    <span
-      data-role={role}
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-label-sm leading-4 font-semibold ${role === "owner" ? "bg-action-tint text-action" : "bg-board text-ink-2"}`}
-    >
+    <span data-role={role} className={`pill ${ROLE_TONE[role] ?? "gray"}`}>
       {ROLE_LABELS[role]}
     </span>
   );
 }
 
-/** A round tile with the first two letters of an email, standing in for a photo. */
+/** The mockup's dark round avatar with the first two letters of an email, standing in for a photo. */
 function Avatar({ email, icon }: { email: string; icon?: IconName }) {
   return (
-    <span aria-hidden="true" className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-action-tint font-display text-body-md font-bold text-action-press">
-      {icon ? <Icon name={icon} className="size-[18px]" /> : email.slice(0, 2).toUpperCase()}
+    <span aria-hidden="true" className="avatar !size-8 !text-[12px]">
+      {icon ? <Icon name={icon} className="size-4" /> : email.slice(0, 2).toUpperCase()}
     </span>
   );
 }
 
 /** A panel of rows, each a person or an invitation, on the Card shadow. */
 function Rows({ children }: { children: ReactNode }) {
-  return <ul className="flex flex-col divide-y divide-hairline">{children}</ul>;
+  return <ul className="flex flex-col divide-y divide-[var(--line)]">{children}</ul>;
 }
 
 /** The Members page body: who is in the org, and for owners and admins the invitations and every control (members-page S1-S4). */
 export function MembersView({ members, invitations, currentUserId, role, orgName, now, actions }: Props) {
   const manage = canManageMembers(role);
   return (
-    <div className="flex max-w-4xl flex-col gap-6">
-      <PageHeader title="Members" subtitle={`Everyone with access to ${orgName}, and what each of them can do.`} />
+    <>
+      <PageHeader title="Members" subtitle={`${members.length} ${members.length === 1 ? "member" : "members"} in ${orgName}`} />
 
-      {manage && <InviteForm action={actions.invite} />}
-
-      <SectionPanel id="members-people" title={`People in ${orgName}`} flush>
+      <SectionPanel id="members-people" title="Team" flush>
         <Rows>
           {members.map((member) => {
             const own = member.userId === currentUserId;
             return (
-              <li key={member.userId} data-member={member.userId} className="flex flex-col gap-3 px-5 py-4 text-body-md">
+              <li key={member.userId} data-member={member.userId} className="flex flex-col gap-3 px-5 py-[14px] text-[14px]">
                 <div className="flex items-center gap-3">
                   <Avatar email={member.email} />
                   <div className="flex min-w-0 flex-1 flex-col">
@@ -76,13 +73,13 @@ export function MembersView({ members, invitations, currentUserId, role, orgName
                       <span className="min-w-0 font-semibold break-all">{member.email}</span>
                       {own && <StatusPill tone="neutral" label="You" />}
                     </span>
-                    <span className="text-label-sm text-ink-2">{`Joined ${date.format(member.joinedAt)}`}</span>
+                    <span className="text-[13px] text-[var(--ink3)]">{`Joined ${date.format(member.joinedAt)}`}</span>
                   </div>
                   <RolePill role={member.role} />
                 </div>
                 {manage && !own && (
-                  <details className="group border-t border-hairline pt-1">
-                    <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 text-body-md font-medium text-action lg:min-h-9 [&::-webkit-details-marker]:hidden">
+                  <details className="group border-t border-[var(--line)] pt-1">
+                    <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 text-[14px] font-semibold text-[var(--ink)] lg:min-h-9 [&::-webkit-details-marker]:hidden">
                       Manage
                       <Icon name="chevron" className="size-3.5 transition-transform duration-150 group-open:rotate-90" />
                     </summary>
@@ -98,6 +95,8 @@ export function MembersView({ members, invitations, currentUserId, role, orgName
         </Rows>
       </SectionPanel>
 
+      {manage && <InviteForm action={actions.invite} />}
+
       {manage && invitations && (
         <SectionPanel id="members-pending" title="Pending invitations" flush>
           {invitations.length === 0 ? (
@@ -105,7 +104,7 @@ export function MembersView({ members, invitations, currentUserId, role, orgName
           ) : (
             <Rows>
               {invitations.map((invitation) => (
-                <li key={invitation.id} data-invitation={invitation.id} className="flex flex-col gap-3 px-5 py-4 text-body-md">
+                <li key={invitation.id} data-invitation={invitation.id} className="flex flex-col gap-3 px-5 py-[14px] text-[14px]">
                   <div className="flex items-center gap-3">
                     <Avatar email={invitation.email} icon="mail" />
                     <div className="flex min-w-0 flex-1 flex-col">
@@ -128,6 +127,6 @@ export function MembersView({ members, invitations, currentUserId, role, orgName
           )}
         </SectionPanel>
       )}
-    </div>
+    </>
   );
 }

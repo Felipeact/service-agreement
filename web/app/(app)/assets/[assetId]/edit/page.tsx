@@ -13,7 +13,7 @@ export default async function EditAssetPage({ params }: PageProps<"/assets/[asse
   const { role, asset, types, name, replacements } = await loadAssetToEdit(assetId);
 
   return (
-    <RecordPage title="Edit asset" canWrite={canWriteRecords(role)}>
+    <RecordPage title="Edit asset" trail={[{ href: "/sites", label: "Sites" }, { href: `/sites/${asset.siteId}`, label: "Site" }]} canWrite={canWriteRecords(role)}>
       <AssetForm
         initial={{ assetTypeId: asset.assetTypeId, unitNo: asset.unitNo ?? "", typeModel: asset.typeModel ?? "", location: asset.location ?? "" }}
         types={types}

@@ -27,16 +27,20 @@ const REFUSALS = [
 const renderFields = (state: PricingState, pending = false, initialPlan?: PlanKey) =>
   renderToStaticMarkup(createElement(RegisterFields, { state, pending, initialPlan }));
 const inputs = (html: string, type: string) => [...html.matchAll(/<input([^>]*)\/?>/g)].filter((m) => m[1].includes(`type="${type}"`)).map((m) => m[1]);
-/** The plan radios only: the monthly/annual switch is a radio group of its own (name="interval"). */
-const planRadios = (html: string) => inputs(html, "radio").filter((attrs) => attrs.includes('name="plan"'));
 const value = (attrs: string) => attrs.match(/value="([^"]+)"/)?.[1];
+/** The plan the form posts: the mockup's Starter/Team/Business buttons set one hidden field named plan. */
+const chosenPlan = (html: string) => inputs(html, "hidden").filter((attrs) => attrs.includes('name="plan"')).map(value);
+/** The plan buttons and which one is pressed. */
+const planButtons = (html: string) => [...html.matchAll(/<button type="button" aria-pressed="(true|false)">([^<]*)<\/button>/g)].map((m) => ({ pressed: m[1] === "true", label: m[2] }));
+/** The one submit button, whatever comes before it. */
+const submitButton = (html: string) => [...html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].filter((m) => m[1].includes('type="submit"'));
 
 describe("the register page", () => {
   test("the trades are picked here: a page title, a form and the trades question", () => {
     expect(metadata.title).toBe("Register");
     const text = textOf(renderToStaticMarkup(createElement(RegisterPage, { searchParams: Promise.resolve({}) } as never)));
-    expect(text).toContain("What does your business do?");
-    expect(text).toContain("Create your workspace.");
+    expect(text).toContain("Create your account");
+    expect(text).toContain("Your trades");
   });
 });
 
@@ -47,30 +51,31 @@ describe("the form", () => {
     for (const attrs of boxes) expect(attrs).toContain('name="trade"');
     expect(boxes.filter((attrs) => attrs.includes("checked")).map(value)).toEqual(["hvac"]);
     const labels = [...renderFields(IDLE).matchAll(/<label[^>]*>(?:(?!<\/label>)[\s\S])*?type="checkbox"[\s\S]*?<\/label>/g)].map((m) => textOf(m[0]));
-    expect(labels).toEqual(["hvac Heating and cooling Popular", "plumbing Plumbing & Hydronics", "bolt Electrical Systems", "handyman Refrigeration / Other"]);
+    expect(labels).toEqual(["Heating and cooling", "Plumbing", "Electrical", "Another trade"]);
   });
 
-  test("three plan radios named plan, in order, with Team chosen by default", () => {
-    const radios = planRadios(renderFields(IDLE));
-    expect(radios.map(value)).toEqual(["starter", "team", "business"]);
-    expect(radios.filter((attrs) => attrs.includes("checked")).map(value)).toEqual(["team"]);
-    for (const attrs of radios) expect(attrs).toContain('name="plan"');
+  test("three plan buttons, in order, with Team pressed and posted by default", () => {
+    const html = renderFields(IDLE);
+    expect(planButtons(html)).toEqual([
+      { pressed: false, label: "Starter" },
+      { pressed: true, label: "Team" },
+      { pressed: false, label: "Business" },
+    ]);
+    expect(chosenPlan(html)).toEqual(["team"]);
   });
 
   test.each(["starter", "team", "business"] as const)("the plan carried from the pricing page (%s) starts chosen", (plan) => {
-    const radios = planRadios(renderFields(IDLE, false, plan));
-    expect(radios.filter((attrs) => attrs.includes("checked")).map(value)).toEqual([plan]);
+    expect(chosenPlan(renderFields(IDLE, false, plan))).toEqual([plan]);
   });
 
-  test("one submit button reads 'Continue to secure checkout'", () => {
-    const buttons = [...renderFields(IDLE).matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)];
+  test("one submit button reads 'Continue to payment'", () => {
+    const buttons = submitButton(renderFields(IDLE));
     expect(buttons).toHaveLength(1);
-    expect(buttons[0][1]).toContain('type="submit"');
-    expect(textOf(buttons[0][2])).toBe("Continue to secure checkout arrow_forward");
+    expect(textOf(buttons[0][2])).toBe("Continue to payment");
   });
 
   test("while pending the button is disabled and reads Starting…", () => {
-    const [button] = [...renderFields(IDLE, true).matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)];
+    const [button] = submitButton(renderFields(IDLE, true));
     expect(button[1]).toMatch(/\sdisabled=""/);
     expect(textOf(button[2])).toContain("Starting…");
   });
@@ -107,12 +112,12 @@ const TYPED = { plan: "team", email: "owner@shop.ca", company: "Shop Ltd", phone
 const attrsOf = (html: string, name: string) => html.match(new RegExp(`<input([^>]*name="${name}"[^>]*)/?>`))?.[1] ?? "";
 
 describe("the contact fields (register-seats)", () => {
-  test("C2600: email, company, phone, trades, plan, seats and the button come in that order, with the right names, types and autocomplete", () => {
+  test("C2600: plan, company, email, phone, trades, seats and the button come in that order (the redesign mockup's), with the right names, types and autocomplete", () => {
     const html = renderFields(IDLE);
-    const order = ["email", "company", "phone", "trade", "plan", "seats"].map((name) => html.indexOf(`name="${name}"`));
+    const order = ["plan", "company", "email", "phone", "trade", "seats"].map((name) => html.indexOf(`name="${name}"`));
     expect(order.every((at) => at >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    expect(html.indexOf("<button")).toBeGreaterThan(order[5]);
+    expect(html.indexOf('type="submit"')).toBeGreaterThan(order[5]);
     expect(attrsOf(html, "email")).toContain('type="email"');
     expect(attrsOf(html, "email")).toContain('autoComplete="email"');
     expect(attrsOf(html, "company")).toContain('autoComplete="organization"');
@@ -145,7 +150,7 @@ describe("the contact fields (register-seats)", () => {
     expect(attrsOf(html, "phone")).toContain('value="604-555-0199"');
     expect(attrsOf(html, "seats")).toContain('value="12"');
     expect(inputs(html, "checkbox").filter((attrs) => attrs.includes("checked")).map(value)).toEqual(["plumbing"]);
-    expect(planRadios(html).filter((attrs) => attrs.includes("checked")).map(value)).toEqual(["business"]);
+    expect(chosenPlan(html)).toEqual(["business"]);
   });
 
   test.each([
@@ -176,12 +181,12 @@ describe("the contact fields (register-seats)", () => {
     expect(attrsOf(html, "company")).toContain('value="Shop Ltd"');
     expect(attrsOf(html, "phone")).toContain('value="604-555-0199"');
     expect(attrsOf(html, "seats")).toContain('value="4"');
-    expect(planRadios(html).filter((attrs) => attrs.includes("checked")).map(value)).toEqual(["starter"]);
+    expect(chosenPlan(html)).toEqual(["starter"]);
     expect(inputs(html, "checkbox").filter((attrs) => attrs.includes("checked")).map(value)).toEqual(["hvac", "other"]);
   });
 
   test("C2618: while a submit is pending the button is disabled and reads Starting…", () => {
-    const [button] = [...renderFields(IDLE, true).matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)];
+    const [button] = submitButton(renderFields(IDLE, true));
     expect(button[1]).toMatch(/\sdisabled=""/);
     expect(textOf(button[2])).toContain("Starting…");
   });
@@ -205,7 +210,7 @@ describe("the contact fields (register-seats)", () => {
     expect(attrsOf(html, "company")).toContain('value="Shop Ltd"');
     expect(attrsOf(html, "phone")).toContain('value="604-555-0199"');
     expect(attrsOf(html, "seats")).toContain('value="4"');
-    expect(planRadios(html).filter((attrs) => attrs.includes("checked")).map(value)).toEqual(["starter"]);
+    expect(chosenPlan(html)).toEqual(["starter"]);
     expect(inputs(html, "checkbox").filter((attrs) => attrs.includes("checked")).map(value)).toEqual(["hvac", "other"]);
     expect(attrsOf(html, "company")).not.toContain("aria-invalid");
   });
@@ -220,20 +225,19 @@ describe("the contact fields (register-seats)", () => {
 
 describe("the billing interval (monthly or annual)", () => {
   const render = (initialInterval?: "month" | "year") => renderToStaticMarkup(createElement(RegisterFields, { state: IDLE, pending: false, initialInterval }));
-  const intervalRadios = (html: string) => inputs(html, "radio").filter((attrs) => attrs.includes('name="interval"'));
+  /** The interval comes from the pricing page (?billing=annual) and is posted as a hidden field. */
+  const intervalField = (html: string) => inputs(html, "hidden").filter((attrs) => attrs.includes('name="interval"')).map(value);
 
-  test("the form offers monthly and annual, monthly chosen by default, and quotes monthly prices", () => {
+  test("monthly is posted by default, and the form quotes monthly prices", () => {
     const html = render();
-    const radios = intervalRadios(html);
-    expect(radios.map(value)).toEqual(["month", "year"]);
-    expect(radios.filter((attrs) => attrs.includes("checked")).map(value)).toEqual(["month"]);
+    expect(intervalField(html)).toEqual(["month"]);
     expect(textOf(html)).toContain("$149 CAD");
     expect(textOf(html)).toContain("billed monthly");
   });
 
   test("arriving from the annual pricing page chooses annual and quotes the yearly price per month", () => {
     const html = render("year");
-    expect(intervalRadios(html).filter((attrs) => attrs.includes("checked")).map(value)).toEqual(["year"]);
+    expect(intervalField(html)).toEqual(["year"]);
     // Team: $149 x 12 less 20% = $1,430.40 a year, $119 a month.
     expect(textOf(html)).toContain("$119 CAD");
     expect(textOf(html)).toContain("billed $1,430 yearly");

@@ -16,7 +16,7 @@ export default async function NewAssetPage({ params }: PageProps<"/sites/[siteId
   const cancelHref = cancelHrefFor("new-asset", { siteId });
 
   return (
-    <RecordPage title="New asset" canWrite={canWriteRecords(role)}>
+    <RecordPage title="New asset" trail={[{ href: "/sites", label: "Sites" }, { href: `/sites/${siteId}`, label: "Site" }]} canWrite={canWriteRecords(role)}>
       {types.length === 0 ? (
         <EmptyPanel title={itemText("Your equipment catalog is empty.", words)} text={itemText("Equipment types come from your starter catalog.", words)}>
           <LinkButton href={cancelHref}>Back to site</LinkButton>

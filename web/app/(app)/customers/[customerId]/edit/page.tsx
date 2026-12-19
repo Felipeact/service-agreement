@@ -13,7 +13,7 @@ export default async function EditCustomerPage({ params }: PageProps<"/customers
   const { role, customer } = await loadCustomer(customerId);
 
   return (
-    <RecordPage title="Edit customer" canWrite={canWriteRecords(role)}>
+    <RecordPage title="Edit customer" trail={[{ href: "/customers", label: "Customers" }, { href: `/customers/${customerId}`, label: customer.name }]} canWrite={canWriteRecords(role)}>
       <CustomerForm
         initial={{ name: customer.name, billingContactId: customer.billingContactId ?? "" }}
         contacts={customer.contacts}

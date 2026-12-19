@@ -16,22 +16,20 @@ type SectionPanelProps = {
 };
 
 /**
- * A framed section: a header bar with the title (and a note under it) at the left and an action at the right, a hairline, then the
- * body. The one pattern every list, table and group of fields in the staff app sits in (docs/DESIGN.md "Components").
+ * A framed section in the approved redesign mockup's `.box` (docs/redesign-mockup, `box`): a header with the title (and a
+ * note under it) at the left and an action at the right, a hairline, then the body.
  */
 export function SectionPanel({ id, title, note, action, children, flush = false, className }: SectionPanelProps) {
   return (
-    <section aria-labelledby={id} className={cn("rounded-panel bg-surface shadow-card ring-1 ring-ink/5", className)}>
-      <div className="flex flex-wrap items-center gap-2 border-b border-hairline px-5 py-4 sm:px-6">
-        <div className="mr-auto min-w-0">
-          <h2 id={id} className="text-[17px] font-medium tracking-[-0.01em]">
-            {title}
-          </h2>
-          {note && <p className="text-label-sm text-ink-2">{note}</p>}
+    <section aria-labelledby={id} className={cn("box", className)}>
+      <header>
+        <div>
+          <h2 id={id}>{title}</h2>
+          {note && <p>{note}</p>}
         </div>
         {action}
-      </div>
-      <div className={flush ? "" : "p-5 sm:p-6"}>{children}</div>
+      </header>
+      <div className={flush ? "" : "in-box"}>{children}</div>
     </section>
   );
 }

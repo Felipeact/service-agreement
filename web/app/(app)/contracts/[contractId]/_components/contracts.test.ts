@@ -64,7 +64,7 @@ describe("the contract view", () => {
   test("C1630: heading, signer, links, term, total, agreement link and the PDF download", () => {
     const html = view();
     const out = text(html);
-    expect(html).toContain(">Contract · AG-1052</h1>");
+    expect(html).toContain('>AG-1052</a><span>/</span><span>Contract</span>');
     expect(out).toContain("Pat Lee");
     expect(out).toContain("pat@example.com");
     expect(html).toMatch(/<a[^>]*href="\/customers\/cust-1"[^>]*>Fernwood Dental<\/a>/);
@@ -116,7 +116,7 @@ describe("the contract view", () => {
   // The page takes no role: it has no write control to hide, so every role reads the same markup.
   test.each<MemberRole>(["owner", "admin", "estimator", "viewer"])("C1633: a %s sees a page with no form and no button", () => {
     const html = view(contract(), agreement());
-    expect(html).toContain(">Contract · AG-1052</h1>");
+    expect(html).toContain('>AG-1052</a><span>/</span><span>Contract</span>');
     expect(html).not.toContain("<form");
     expect(html).not.toContain("<button");
   });
@@ -128,7 +128,7 @@ describe("the contract view", () => {
     expect(out).not.toContain("Pat Lee");
     expect(out).not.toContain("pat@example.com");
     expect(html).not.toContain("Download PDF");
-    expect(html).toContain(">Contract · AG-1052</h1>");
+    expect(html).toContain('>AG-1052</a><span>/</span><span>Contract</span>');
     expect(html).toContain("Pending signature");
   });
 });

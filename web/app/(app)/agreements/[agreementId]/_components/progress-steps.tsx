@@ -13,7 +13,7 @@ export function ProgressSteps({ stage }: { stage: PipelineStage }) {
   const reached = STEPS.findIndex((step) => step.stage === stage);
   if (reached === -1) return null;
   return (
-    <ol aria-label="Progress" className="grid grid-cols-4 gap-1 rounded-panel bg-surface ring-1 ring-ink/5 p-3 shadow-card">
+    <ol aria-label="Progress" className="grid grid-cols-4 gap-1 box p-3 shadow-card">
       {STEPS.map((step, index) => (
         <li key={step.stage} aria-current={index === reached ? "step" : undefined} className="flex flex-col items-center gap-1.5 text-center">
           <span className={`flex size-7 items-center justify-center rounded-full text-label-sm font-bold ${index <= reached ? "bg-action text-surface" : "bg-board text-ink-2"}`}>

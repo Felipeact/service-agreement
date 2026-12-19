@@ -22,7 +22,7 @@ export function DraftSummary({ report, photos }: { report: ReportRecord; photos:
   const meta = [report.siteAddress, workDay.format(new Date(`${report.workDate}T00:00:00Z`)), KIND_LABELS[report.kind]].filter(Boolean).join(" · ");
   return (
     <div className="flex flex-col gap-3.5 pb-24">
-      <section aria-label="Report" className="flex flex-col gap-1.5 rounded-panel bg-surface ring-1 ring-ink/5 p-4">
+      <section aria-label="Report" className="flex flex-col gap-1.5 box p-4">
         <span className="flex items-center gap-2">
           <span className="rounded-full bg-action-tint px-2 py-1 text-label-sm leading-4 font-semibold text-action-press">Draft</span>
           <span className="text-label-sm font-semibold text-ink-2">{formatReportNumber(report.number)}</span>
@@ -30,7 +30,7 @@ export function DraftSummary({ report, photos }: { report: ReportRecord; photos:
         <h1 className="text-[20px] leading-tight font-medium tracking-tight">{report.clientName}</h1>
         <p className="text-body-md text-ink-2">{meta}</p>
       </section>
-      <dl className="overflow-hidden rounded-panel bg-surface ring-1 ring-ink/5">
+      <dl className="overflow-hidden box">
         {rows.map((row) => (
           <div key={row.label} className="flex justify-between gap-3 border-b border-hairline px-4 py-3.5 text-[15px] last:border-0">
             <dt className="text-ink-2">{row.label}</dt>
@@ -43,7 +43,7 @@ export function DraftSummary({ report, photos }: { report: ReportRecord; photos:
         Preview PDF
       </a>
       {(report.summary || report.description) && (
-        <section className="rounded-panel bg-surface ring-1 ring-ink/5 p-4 text-[15px] leading-normal">
+        <section className="box p-4 text-[15px] leading-normal">
           <h2 className="mb-1 font-bold">What you found and did</h2>
           {report.summary && <p>{report.summary}</p>}
           {report.description && <p className="mt-1 whitespace-pre-wrap text-ink-2">{report.description}</p>}
@@ -63,7 +63,7 @@ export function DraftSummary({ report, photos }: { report: ReportRecord; photos:
         </section>
       )}
       {report.recommendedWork.length > 0 && (
-        <section aria-label="Recommended work" className="rounded-panel bg-surface ring-1 ring-ink/5 p-4 text-[15px] leading-normal">
+        <section aria-label="Recommended work" className="box p-4 text-[15px] leading-normal">
           <h2 className="mb-1 font-bold">Recommended work</h2>
           <ul className="list-disc pl-5 text-ink-2">{report.recommendedWork.map((line, index) => <li key={index}>{line}</li>)}</ul>
         </section>

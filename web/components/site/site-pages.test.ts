@@ -84,11 +84,11 @@ describe("the seat answer (register-seats)", () => {
   });
 
   test.each([["home", Home]] as [string, ComponentType][])(
-    "C2624: %s shows the seats included per plan and 'Extra seats $19 CAD a month'",
+    "C2624: %s shows the seats included per plan and '$19 per extra seat'",
     (_name, Home) => {
       const text = renderToStaticMarkup(createElement(Home)).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
       for (const included of ["2 seats included", "5 seats included", "10 seats included"]) expect(text).toContain(included);
-      expect(text).toContain("Extra seats $19 CAD a month");
+      expect(text).toContain("$19 per extra seat");
     },
   );
 });

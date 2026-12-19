@@ -41,36 +41,44 @@ export function ContractView({ contract, agreement, signing }: ContractViewProps
   const terms = agreement.terms ? termsOf(agreement.terms, agreement.term.months) : [];
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-6">
-        <Link href={`/agreements/${contract.agreementId}`} className="inline-flex min-h-11 items-center gap-1 text-body-md font-semibold text-action hover:underline lg:min-h-8">
-          <span aria-hidden="true">←</span> {`Agreement ${contract.number}`}
-        </Link>
-        <PageHeader
-          title={`Contract · ${contract.number}`}
-          badge={<StatusPill tone={meta.tone} label={meta.label} />}
-          subtitle={
-            <span className="flex flex-wrap gap-x-3">
-              <Link href={`/customers/${agreement.customer.id}`} className={link}>
-                {parties?.customer.name ?? agreement.customer.name}
-              </Link>
-              <Link href={`/sites/${agreement.site.id}`} className={link}>
-                {parties?.site.name ?? agreement.site.name}
-              </Link>
-            </span>
-          }
-          action={
-            parties ? (
+    <>
+      <PageHeader
+        crumbs={
+          <>
+            <Link href="/agreements">Agreements</Link>
+            <span>/</span>
+            <Link href={`/agreements/${contract.agreementId}`}>{contract.number}</Link>
+            <span>/</span>
+            <span>Contract</span>
+          </>
+        }
+        title={parties?.site.name ?? agreement.site.name}
+        subtitle={
+          <>
+            {`Contract from ${contract.number} · `}
+            <Link href={`/customers/${agreement.customer.id}`} className="hover:underline">
+              {parties?.customer.name ?? agreement.customer.name}
+            </Link>
+            {" · "}
+            <Link href={`/sites/${agreement.site.id}`} className="hover:underline">
+              {parties?.site.name ?? agreement.site.name}
+            </Link>
+          </>
+        }
+        action={
+          <>
+            <span data-tone={meta.tone} className={`pill ${contract.status === "completed" ? "ok" : contract.status === "declined" ? "bad" : "warn"} self-center`}>{meta.label}</span>
+            {parties && (
               // A file download, not a page: a plain anchor so the browser saves it.
-              <a href={`/contracts/${contract.id}/pdf`} className={buttonClass("secondary", "")}>
+              <a href={`/contracts/${contract.id}/pdf`} className="btn white sm">
                 Download PDF
               </a>
-            ) : undefined
-          }
-        />
-      </div>
+            )}
+          </>
+        }
+      />
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="split items-start">
       <div className="flex min-w-0 flex-col gap-6">
       <SectionPanel id="contract-parties" title="Parties">
         {parties ? (
@@ -108,7 +116,7 @@ export function ContractView({ contract, agreement, signing }: ContractViewProps
         </p>
       </SectionPanel>
 
-      <section aria-label="Service lines" className="overflow-hidden rounded-panel bg-surface ring-1 ring-ink/5 shadow-card">
+      <section aria-label="Service lines" className="overflow-hidden box">
         <h2 className="border-b border-hairline px-4 py-3 text-[15px] font-semibold tracking-tight">Service lines</h2>
         {shown.lines.length === 0 ? (
           <p className="px-4 py-6 text-center text-body-md text-ink-2">No service lines.</p>
@@ -152,6 +160,6 @@ export function ContractView({ contract, agreement, signing }: ContractViewProps
         )}
       </aside>
       </div>
-    </div>
+    </>
   );
 }

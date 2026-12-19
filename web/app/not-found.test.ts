@@ -12,8 +12,9 @@ const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 test("the public 404 says what happened: a tab title, one h1, and the way back home", () => {
   expect(metadata.title).toBe("Page not found");
   expect(html.match(/<h1\b/g)).toHaveLength(1);
-  expect(text).toContain("There is no page at this address.");
-  expect(text).toContain("Back to the home page");
+  expect(text).toContain("This page isn't on the plan.");
+  expect(text).toContain("The address may be old or mistyped.");
+  expect(html).toMatch(/<a [^>]*href="\/"[^>]*>\s*Go home\s*<\/a>/);
 });
 
 test("every internal link on the 404 goes to a page that exists", () => {

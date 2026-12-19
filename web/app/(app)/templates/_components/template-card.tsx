@@ -38,19 +38,15 @@ export function TemplateCard({ template, canWrite, canUse, now, actions, onUse }
   const description = body.description || (system ? SYSTEM_DESCRIPTION : "");
   const small = "h-11 lg:h-8";
   return (
-    <article data-template={id} className="flex h-full flex-col gap-4 rounded-panel bg-surface ring-1 ring-ink/5 p-5 shadow-card">
+    <article data-template={id} className="tile h-full">
       <TemplateThumb body={body} />
-      <div>
-        <div className="flex items-center gap-2">
-          <h3 className="mr-auto text-[15px] leading-snug font-semibold">{body.name}</h3>
-          <span className="inline-flex h-[22px] items-center rounded-full bg-action-tint px-2.5 text-label-sm font-semibold whitespace-nowrap text-action-press">Agreement</span>
-        </div>
-        {description && <p className="mt-0.5 line-clamp-2 text-body-md text-ink-2">{description}</p>}
-        <p className="text-label-sm text-ink-2">
-          {frequency ?? "No preset lines"} · {updatedAgo(updatedAt, now)}
-        </p>
-      </div>
-      <div className="mt-auto flex flex-wrap items-start gap-2">
+      <h3 className="m-0 text-[18px] leading-snug font-semibold">{body.name}</h3>
+      {description && <p className="d m-0 line-clamp-2">{description}</p>}
+      <span className="d">
+        {system ? "Default · " : ""}
+        {frequency ?? "No preset lines"} · {updatedAgo(updatedAt, now)}
+      </span>
+      <div className="mt-auto flex flex-wrap items-start gap-2 pt-3">
         {canUse && (
           <Button variant="primary" className={small} onClick={() => onUse?.(versionId)}>
             Use template

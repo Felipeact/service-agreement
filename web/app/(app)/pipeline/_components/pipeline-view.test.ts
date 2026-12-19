@@ -35,14 +35,15 @@ function column(html: string, stage: string) {
 }
 
 /** A card's attention lines are a list in the attention colour (pipeline card redesign), not a pill. */
-const attentionLine = (label: string) => new RegExp(`<ul class="[^"]*text-attention-fg[^"]*">(?:<li>[^<]*</li>)*<li>${label}</li>`);
+/** Since SP-41 a card's attention line is the mockup's warning line under the amount. */
+const attentionLine = (label: string) => new RegExp(`<span class="warnline">[^<]*${label}`);
 
 describe("PipelineView", () => {
   test("C112: a column header shows its count and its annual total", () => {
     const html = render([card({ id: "a", annualCents: 1428050 }), card({ id: "b", annualCents: 2160000 })]);
     const inProgress = column(html, "in_progress");
     expect(inProgress).toMatch(/data-column-count[^>]*>2</);
-    expect(inProgress).toContain("$35,880.50/yr");
+    expect(inProgress).toMatch(/data-column-total[^>]*>\$35,880\.50</);
     expect(column(html, "sent")).toMatch(/data-column-count[^>]*>0</);
   });
 
@@ -68,8 +69,8 @@ describe("PipelineView", () => {
     const html = render([card({ id: "a" }), card({ id: "b", visitsPerYear: 4, annualCents: 400000 })]);
     const inProgress = column(html, "in_progress");
     expect(inProgress).toMatch(/data-column-count[^>]*>2</);
-    expect(inProgress).toContain("$4,000/yr");
-    expect(inProgress.match(/visits\/yr/g)).toHaveLength(1);
+    expect(inProgress).toMatch(/data-column-total[^>]*>\$4,000</);
+    expect(inProgress).toContain("No service lines yet");
   });
 
   test("C117: an attention label renders as an attention pill", () => {
@@ -115,13 +116,13 @@ describe("PipelineView", () => {
     expect(cards.map((tag) => /\bhref="([^"]*)"/.exec(tag)?.[1])).toEqual(["/agreements/a1", "/agreements/a2", "/agreements/a3"]);
   });
 
-  test("C1054: the card opens with its number and age, then the site as its heading with the customer on the next line", () => {
+  test("C1054: the card opens with the site in bold, the customer on the next line, then the amount and the number with its age (mockup)", () => {
     const html = render([card({ site: "Harbourview Tower A", customer: "Harbourview Towers Strata", number: "AG-1048", versionNo: 3 })]);
-    const heading = /<h3\b[^>]*>([^<]*)<\/h3>/.exec(html);
+    const heading = /<a[^>]*data-card[^>]*><b>([^<]*)<\/b>/.exec(html);
     expect(heading?.[1]).toBe("Harbourview Tower A");
-    expect(html.indexOf("AG-1048 · v3")).toBeLessThan(heading?.index ?? 0);
+    expect(html.indexOf("AG-1048 · v3")).toBeGreaterThan(heading?.index ?? 0);
     const afterHeading = html.slice((heading?.index ?? 0) + (heading?.[0].length ?? 0));
-    expect(afterHeading).toMatch(/^<[^>]+>Harbourview Towers Strata</);
+    expect(afterHeading).toMatch(/^<small>Harbourview Towers Strata</);
   });
 
   test("C1055: a long site name is never truncated", () => {
@@ -129,10 +130,8 @@ describe("PipelineView", () => {
     const site = `${longSite}${"x".repeat(120 - longSite.length)}`;
     expect(site).toHaveLength(120);
     const html = render([card({ site })]);
-    const heading = /<h3\b([^>]*)>([^<]*)<\/h3>/.exec(html);
-    expect(heading?.[2]).toBe(site);
-    const classes = /class="([^"]*)"/.exec(heading?.[1] ?? "")?.[1].split(/\s+/) ?? [];
-    expect(classes.filter((name) => /^(truncate|line-clamp-.*|whitespace-nowrap|overflow-hidden)$/.test(name))).toEqual([]);
+    const heading = /<a[^>]*data-card[^>]*><b>([^<]*)<\/b>/.exec(html);
+    expect(heading?.[1]).toBe(site);
   });
 
   test("C119: there is no Sample data badge and no sample data module", () => {
@@ -169,7 +168,7 @@ describe("PipelineView: follow-up", () => {
   });
 
   test("a closed card never asks for a follow-up, however old", () => {
-    expect(column(render(stuck()), "completed")).not.toContain("text-attention-fg");
+    expect(column(render(stuck()), "completed")).not.toContain("warnline");
   });
 
   test("an open column lists the longest-waiting deal first", () => {
@@ -182,31 +181,30 @@ describe("PipelineView: follow-up", () => {
     expect(column(render(stuck()), "in_progress")).not.toContain("data-column-follow-up");
   });
 
-  test("the Follow-ups due card counts the cards that qualify, starts off, and is the board's filter", () => {
+  test("the Needs follow-up filter counts the cards that qualify, starts off, and is the board's filter", () => {
     const html = render(stuck());
     expect(html).toMatch(/<button[^>]*aria-pressed="false"[^>]*data-summary="follow-ups"|<button[^>]*data-summary="follow-ups"[^>]*aria-pressed="false"/);
-    expect(html).toMatch(/Follow-ups due[\s\S]*?<span[^>]*>2</);
+    expect(html).toContain("Needs follow-up (2)");
   });
 
-  test("the first card is the open money with the deals in motion, the second the open deals and how many need follow-up", () => {
+  test("the first tile is the open money with the open agreements, and the head says how many need follow-up (mockup)", () => {
     const html = render([...stuck(), card({ id: "draft", annualCents: 500000, visitsPerYear: 4 })]);
-    expect(html).toMatch(/Pipeline value[\s\S]*?\$5,000/);
-    expect(html).toContain("4 agreements in motion");
-    expect(html).toMatch(/Total deals active[\s\S]*?4[\s\S]*?total/);
-    expect(html).toMatch(/2 need follow-up/);
+    expect(html).toMatch(/Open value[\s\S]*?\$5,000/);
+    expect(html).toContain("4 agreements in progress, sent and accepted");
+    expect(html).toMatch(/Need follow-up<\/small><b>2</);
+    expect(html).toMatch(/2 need follow-up · \$5,000\/yr open/);
   });
 
-  test("the four cards read Pipeline value, Total deals active, Deals won (this month) and Expiring soon", () => {
+  test("the four tiles read Open value, Signed this month, Need follow-up and Renewing in 90 days", () => {
     const html = render([card()]);
-    for (const label of ["Pipeline value", "Total deals active", "Deals won (this month)", "Expiring soon"]) expect(html).toContain(label);
+    for (const label of ["Open value", "Signed this month", "Need follow-up", "Renewing in 90 days"]) expect(html).toContain(label);
   });
 
-  test("the page is titled Sales Pipeline with a Live pill, and the board has a Kanban and a List that opens the agreements list", () => {
+  test("the page is titled Pipeline, offers Import a list, and the board links its List view to the agreements list", () => {
     const html = render([card()]);
-    expect(html).toMatch(/<h1[^>]*>Sales Pipeline</);
-    expect(html).toMatch(/Live CAD<\/span>/);
-    expect(html).toContain("Kanban");
-    expect(html).toMatch(/<a[^>]*href="\/agreements"[^>]*>[\s\S]*?List/);
+    expect(html).toMatch(/<h1[^>]*>Pipeline</);
+    expect(html).toMatch(/<a[^>]*href="\/imports"[^>]*>Import a list</);
+    expect(html).toMatch(/<a[^>]*href="\/agreements"[^>]*>List view</);
   });
 
   test("the page title is the greeting it is given", () => {
@@ -221,7 +219,7 @@ describe("PipelineView: follow-up", () => {
     const expiring = column(html, "expiring");
     expect(expiring).toContain("Harbourview Towers");
     expect(expiring).toContain("$1,199.99/yr");
-    expect(expiring).toContain("30d");
+    expect(expiring).toContain("Ends ");
     expect(expiring).toMatch(/<a[^>]*href="\/pipeline\?view=expiring"[^>]*>Expiring soon<\/a>/);
   });
 
@@ -272,21 +270,22 @@ describe("PipelineView: follow-up", () => {
   });
 
   test("the board's toolbar searches deals by site or company, as in the mockup", () => {
-    expect(render([card()])).toContain('placeholder="Search deal name or company…"');
+    expect(render([card()])).toContain('placeholder="Search deal or company"');
   });
 
   test("with no agreements there are no summary cards", () => {
-    expect(render([])).not.toContain("Follow-ups due");
+    expect(render([])).not.toContain("Need follow-up");
   });
 
-  test("a closed column's total says what the money was", () => {
+  test("a closed column is headed by what happened to the money (Signed, Refused) and its total", () => {
     const html = render([
       ...stuck(),
       card({ id: "no", stage: "refused", status: "refused", annualCents: 3148000, visitsPerYear: 4 }),
     ]);
-    expect(column(html, "completed")).toMatch(/data-column-total[^>]*>\$18,800\/yr<\/span><span[^>]*>signed</);
-    expect(column(html, "refused")).toMatch(/data-column-total[^>]*>\$31,480\/yr<\/span><span[^>]*>not won</);
-    expect(column(html, "sent")).not.toContain("not won");
+    expect(column(html, "completed")).toMatch(/class="pill ok"[^>]*>Signed</);
+    expect(column(html, "completed")).toMatch(/data-column-total[^>]*>\$18,800</);
+    expect(column(html, "refused")).toMatch(/class="pill bad"[^>]*>Refused</);
+    expect(column(html, "refused")).toMatch(/data-column-total[^>]*>\$31,480</);
   });
 
   test("an empty column says what it would hold", () => {
@@ -338,11 +337,11 @@ describe("PipelineView subtitle", () => {
   const renderWith = (words: ItemWords) =>
     renderToStaticMarkup(createElement(ItemWordsProvider as FunctionComponent<{ words: ItemWords }>, { words }, createElement(PipelineView, { cards: [] })));
 
-  test("C2308: with the default item words the subtitle says service agreement and equipment list", () => {
-    expect(renderWith(DEFAULT_ITEM_WORDS)).toContain("Keep every service agreement moving from equipment intake to signed contract.");
+  test("C2308: with the default item words the empty board says equipment list", () => {
+    expect(renderWith(DEFAULT_ITEM_WORDS)).toContain("import the equipment list");
   });
 
-  test("C2309: with the item words station and stations the subtitle says station list", () => {
-    expect(renderWith(itemWords("station", "stations"))).toContain("Keep every service agreement moving from stations intake to signed contract.");
+  test("C2309: with the item words station and stations the empty board says station list", () => {
+    expect(renderWith(itemWords("station", "stations"))).toContain("import the station list");
   });
 });

@@ -45,7 +45,8 @@ const fields = (state: Parameters<typeof ImportUploadFields>[0]["state"], fileNa
 describe("ImportPageView", () => {
   test("C402: a writer sees the site name, the back link, the picker, the hint and Upload", () => {
     const out = writerView();
-    expect(out).toMatch(/<h1[^>]*>Harbourview Towers<\/h1>/);
+    expect(out).toContain("<h1>Import equipment</h1>");
+    expect(out).toContain("Into Harbourview Towers");
     expect(out).toMatch(/<a[^>]*href="\/sites\/s1"/);
     const input = out.match(/<input[^>]*type="file"[^>]*>/)?.[0] ?? "";
     expect(input).toContain('accept=".xlsx,.csv,.docx,.pdf"');

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { ScreenTransition } from "@/components/shell/screen-transition";
 import { notFound } from "next/navigation";
-import { PageHeader } from "@/components/shell/page-header";
+import { Crumbs, PageHeader } from "@/components/shell/page-header";
 import { LinkButton } from "@/components/ui/link-button";
-import { StatusPill } from "@/components/ui/status-pill";
-import { STATUS_LABELS, formatReportNumber, readyToSend } from "@/domain/technical-reports";
+import { KIND_LABELS, STATUS_LABELS, formatReportNumber, readyToSend } from "@/domain/technical-reports";
 import { createVersionAction, emailReportAction, sendReportAction } from "../_actions/report-lifecycle";
 import { EmailAgain } from "../_components/email-again";
 import { redactReportAction } from "../_actions/redact";
@@ -41,10 +40,13 @@ export default async function TechnicalReportPage({ params, searchParams }: Page
   const check = readyToSend(report, "none");
   return (
     <ScreenTransition>
-      <div className="flex flex-col gap-4">
-        <div className={canEdit && view !== "edit" && view !== "send" ? "max-lg:hidden" : ""}>
-          <PageHeader title={formatReportNumber(report.number)} badge={<StatusPill label={isArchived ? "Archived" : STATUS_LABELS[report.status]} tone={report.status === "draft" ? "attention" : "neutral"} />} subtitle={report.clientName} />
-        </div>
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          crumbs={<Crumbs trail={[{ href: "/technical-reports", label: "Reports" }]} current={formatReportNumber(report.number)} />}
+          title={report.clientName || formatReportNumber(report.number)}
+          subtitle={`${formatReportNumber(report.number)} · ${KIND_LABELS[report.kind]} · ${isArchived ? "Archived" : STATUS_LABELS[report.status]}`}
+          badge={<span className={`pill ${isArchived ? "gray" : report.status === "draft" ? "warn" : "ok"}`}>{isArchived ? "Archived" : STATUS_LABELS[report.status]}</span>}
+        />
         {canEdit ? (
           <>
             {view !== "edit" && view !== "send" && <div className="lg:hidden"><DraftSummary report={report} photos={photos} /></div>}

@@ -31,34 +31,27 @@ describe("CustomersView", () => {
     expect(out.indexOf("Alpha")).toBeLessThan(out.indexOf("bravo"));
   });
 
-  test("a card shows the agreement count and the primary contact, as the design draws it", () => {
+  test("a row shows the agreement count and the primary contact, in the mockup's table", () => {
     const out = list([summary("1", "Alpha", { agreementCount: 3, primaryContact: "Dana" })]);
-    expect(out).toMatch(/>3<\/span><span[^>]*>Agreements</);
-  });
-
-  test("the primary contact opens a Contact Details panel; the card's link to the customer page stays", () => {
-    const out = list([summary("1", "Alpha", { primaryContact: "Dana" })]);
-    expect(out).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*>[\s\S]*?Dana/);
-    expect(out).toContain('href="/customers/1"');
-    expect(out).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*>\s*View details/);
+    expect(out).toContain('<th class="num" scope="col">Agreements</th>');
+    expect(out).toMatch(/<div class="s">Dana<\/div>[\s\S]*<td class="num hide-s">3<\/td><td class="num">/);
   });
 
   test("C122: a row shows the site count and what the customer is worth a year", () => {
-    const out = list([summary("1", "Alpha", { siteCount: 2, annualCents: 1234500 })]);
-    expect(out).toMatch(/>2<\/span><span[^>]*>Sites</);
-    expect(out).toMatch(/>\$12,345<\/span><span[^>]*>Per year</);
+    const out = list([summary("1", "Alpha", { siteCount: 2, agreementCount: 0, annualCents: 1234500 })]);
+    expect(out).toMatch(/<td class="num hide-s">2<\/td><td class="num hide-s">0<\/td><td class="num">\$12,345<\/td>/);
   });
 
   test("C124: no contact says so", () => {
-    expect(list([summary("1", "Alpha", { primaryContact: null })])).toMatch(/<span[^>]*>No contact yet<\/span>/);
+    expect(list([summary("1", "Alpha", { primaryContact: null })])).toContain('<div class="s">No contact yet</div>');
   });
 
   test.each([
-    [12, "12 active"],
-    [1, "1 active"],
-  ])("C125: %s customers: the header badge counts the active ones: %s", (count, label) => {
+    [12, "12 customers"],
+    [1, "1 customer"],
+  ])("C125: %s customers: the head counts the active ones: %s", (count, label) => {
     const customers = Array.from({ length: count }, (_, index) => summary(String(index), `Customer ${index}`));
-    expect(list(customers).replace(/<!-- -->/g, "")).toContain(`>${label}<`);
+    expect(list(customers)).toContain(`<p class="sub">${label}</p>`);
   });
 
   test("C127: a search with no match shows the message and Clear search", () => {
@@ -132,7 +125,7 @@ describe("CustomerDetailView", () => {
         sites: [{ id: "s1", name: "Harbourview Towers", address: "2150 Harbour Lane, North Vancouver, BC", contactName: "Dana Whitfield", assetCount: 5, active: true }],
       }),
     );
-    expect(out).toMatch(/<a[^>]*href="\/sites\/s1"[^>]*>Harbourview Towers</);
+    expect(out).toMatch(/<a[^>]*href="\/sites\/s1"[^>]*><span><b>Harbourview Towers</);
     expect(out).toContain("2150 Harbour Lane, North Vancouver, BC");
     expect(out).toContain("Dana Whitfield");
     expect(out).toContain("5 assets");
@@ -187,7 +180,7 @@ describe("record write controls on the customer screens", () => {
   });
 
   test("C306: a writer sees Edit linking to the customer's edit page", () => {
-    expect(detailAs("estimator")).toMatch(/<a[^>]*href="\/customers\/c1\/edit"[^>]*>Edit customer<\/a>/);
+    expect(detailAs("estimator")).toMatch(/<a[^>]*href="\/customers\/c1\/edit"[^>]*>Edit<\/a>/);
   });
 
   test("C308: a writer sees Add contact, and Edit on each contact row", () => {
@@ -213,8 +206,8 @@ describe("record write controls on the customer screens", () => {
 
   test("touch targets: an agreement row link is at least 44px tall and a contact's Edit link at least 44px wide below lg", () => {
     const out = detailAs("estimator");
-    const row = /<a\b[^>]*\bdata-agreement-row\b[^>]*>/.exec(out)?.[0] ?? "";
-    expect(row).toMatch(/class="[^"]*\bmin-h-11\b/);
+    // a `.list-rows` link is 52px tall in the mockup's CSS
+    expect(out).toMatch(/<div class="list-rows"><a[^>]*data-agreement-row/);
     const edit = /<a\b[^>]*href="\/contacts\/ct1\/edit"[^>]*>/.exec(out)?.[0] ?? "";
     expect(edit).toMatch(/class="[^"]*\bmin-w-11\b/);
   });
@@ -222,7 +215,7 @@ describe("record write controls on the customer screens", () => {
   test("C348: a writer still sees every contact, site and agreement row", () => {
     const out = detailAs("estimator");
     expect(out).toContain("dana@example.com");
-    expect(out).toMatch(/<a[^>]*href="\/sites\/s1"[^>]*>Tower A</);
+    expect(out).toMatch(/<a[^>]*href="\/sites\/s1"[^>]*><span><b>Tower A</);
     expect(out).toContain("1 Main St");
     expect(out).toContain("AG-1 · v1");
     expect(out).toContain("$1,200/yr");
@@ -238,13 +231,13 @@ describe("inactive customers and sites", () => {
     const out = html(createElement(CustomersView, { customers }));
     expect(out).toContain("Alpha");
     expect(out).not.toContain("Bravo");
-    expect(out).toMatch(/role="tab"[^>]*>Inactive</);
+    expect(out).toMatch(/aria-pressed="false">Inactive</);
   });
 
   test("C1301: showing inactive lists it with an Inactive pill and links back", () => {
     const out = html(createElement(CustomersView, { customers, showInactive: true }));
     expect(out).toMatch(/Bravo[\s\S]*>Inactive</);
-    expect(out).toMatch(/aria-selected="true"[^>]*>All</);
+    expect(out).toMatch(/aria-pressed="true">All</);
   });
 
   const sites = detail({
