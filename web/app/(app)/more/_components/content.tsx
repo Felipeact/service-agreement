@@ -14,7 +14,7 @@ import { clearInterview } from "@/lib/offline-interview-store";
 const ON_TAB_BAR = new Set(["/pipeline", "/agreements", "/customers"]);
 
 const ROW = "flex min-h-[56px] items-center gap-3 px-4 py-2.5 text-ink transition-[background-color,transform] duration-100 active:scale-[0.985] active:bg-[#f3f4f6] motion-reduce:transition-none";
-const GROUP = "overflow-hidden rounded-2xl bg-white shadow-[0_0_0_1px_rgba(3,7,18,.06)] [&>*+*]:shadow-[inset_60px_1px_0_-59px_rgba(3,7,18,.08)]";
+const GROUP = "overflow-hidden rounded-2xl bg-white shadow-[0_0_0_1px_rgba(3,7,18,.06)] [&>*+*]:bg-[linear-gradient(rgba(3,7,18,.08),rgba(3,7,18,.08))] [&>*+*]:bg-[length:calc(100%-60px)_1px] [&>*+*]:bg-[position:60px_0] [&>*+*]:bg-no-repeat";
 const CAPTION = "px-5 pt-5 pb-2 text-[13px] font-semibold text-[#4b5563]";
 
 function Row({ item }: { item: SideItem }) {

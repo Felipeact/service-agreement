@@ -461,3 +461,35 @@
   .rd .filters { gap: 12px; }
   .rd .split { gap: 32px; }
 }
+
+/* Phone and tablet polish (SP-45): Felipe on his iPhone found the app cramped, some cards broken and some text hard to read.
+   Same mockup layout; only spacing, card fit and contrast change. Below 1024px only, inside the two app frames. */
+/* Filter tabs scroll sideways instead of squeezing their words on top of each other (Agreements, Settings). */
+.rd .seg > a, .rd .seg > button { flex-shrink: 0; }
+@media (max-width: 1023px) {
+  .rd .sp, .rd .fr {
+    /* Grey text a step darker, and the smallest text a step larger, so it reads outdoors on a phone. */
+    --ink2: #374151; --ink3: #4b5563; --color-ink-2: #475569;
+    --text-label-sm: 13px; --text-label-sm--line-height: 18px;
+  }
+  .rd .sp main.app-page, .rd .fr main.app-page { gap: 20px; }
+  .rd .sp .note, .rd .fr .note { font-size: 13px; }
+  .rd .sp .tbl .s, .rd .fr .tbl .s { font-size: 14px; line-height: 1.4; }
+  /* A list row stacked as a card: the name takes the room, the number keeps its own column and its line shortens with an ellipsis. */
+  .rd .tbl.stack tr { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; padding: 16px; }
+  .rd .tbl.stack td.num { grid-column: 2; max-width: 45vw; min-width: 0; }
+  .rd .tbl.stack td.num .s { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rd .list-rows > a, .rd .list-rows > li > a, .rd .list-rows > div.r { padding: 16px 20px; min-height: 60px; }
+  /* Stat tiles scroll as a strip; a list of them keeps each item its own width. */
+  .rd .sp .tiles, .rd .fr .tiles { gap: 10px; }
+  .rd .sp .tiles > li, .rd .fr .tiles > li { flex: 0 0 auto; }
+  /* Template and choice cards stack in a column (two side by side on a tablet) instead of sliding under each other. */
+  .rd .sp .tiles.tile-grid, .rd .fr .tiles.tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 14px; margin: 0; padding: 0; overflow: visible; }
+  .rd .sp .tiles.tile-grid .tile, .rd .fr .tiles.tile-grid .tile { min-width: 0; padding: 16px; }
+  .rd .sp .box > header, .rd .fr .box > header { padding: 16px 20px; }
+  /* Filter tabs stay on one line and scroll, like the mockup's segmented control, instead of wrapping into a block. */
+  .rd .sp .seg, .rd .fr .seg { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  /* A Field Reports tab screen whose page head sits deeper in the page (New report) showed its title twice under the app bar's. */
+  .rd .fr main.app-page[data-field-tab] .phead h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .rd .fr main.app-page[data-field-tab] .phead:not(:has(.sub, .acts)) { display: none; }
+}

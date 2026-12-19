@@ -30,7 +30,7 @@ export function TemplateGrid({ templates, canWrite, canUse, now, actions, dialog
   const [versionId, setVersionId] = useState<string | undefined>();
   return (
     <>
-      <ul aria-label="Templates" className="tiles m-0 list-none p-0">
+      <ul aria-label="Templates" className="tiles tile-grid m-0 list-none p-0">
         {templates.map((template) => (
             <li key={template.id}>
               <TemplateCard
