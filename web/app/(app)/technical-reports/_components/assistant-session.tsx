@@ -5,18 +5,19 @@ import { useRouter } from "next/navigation";
 import { Camera, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LinkButton } from "@/components/ui/link-button";
-import { CameraPanel, ChecklistRow, Dock, DockIcon, DockIcons, Note, Orb, PlateSheet, Pill, ProposedBlock, RecBadge, Screen, ScreenHeader, Shutter } from "./assistant-views";
+import { CameraPanel, ChecklistRow, DiscardDialog, Dock, DockIcon, DockIcons, Note, Orb, PlateSheet, Pill, ProposedBlock, RecBadge, Screen, ScreenHeader, SessionMenu, Shutter } from "./assistant-views";
 import { ASSISTANT_AWAKE_REPLY, ASSISTANT_GREETING, isBargeIn, ASSISTANT_MAX_TURN_CHARS, ASSISTANT_NAME, ASSISTANT_RESUME_GREETING, ASSISTANT_STANDBY_REPLY, applyNameplate, heardWakePhrase, isEcho, isStandbyRequest, isNameplateRequest, isPhotoRequest, type AssistantDraft, type AssistantTurn, type Nameplate } from "@/domain/technical-reports/assistant";
 import { LIMITS } from "@/domain/technical-reports";
 import { fingerprint, writeDraft } from "@/lib/offline-draft";
 import { frameQuality } from "@/lib/frame-quality";
 import { ASK_TO_GIVE_UP, ASK_TO_POINT, CAMERA_REFUSED, LOOK_EVERY_MS, afterLook, canRead, freshLook, askForOverview, isConfirmation, isRejection, newNeedsWork, newUnits, readBack, unitNeedingPlate, type LookOutcome } from "@/domain/technical-reports/camera-coach";
 import { clearSession, isWorthResuming, loadSession, saveSession, type SavedSession } from "@/lib/assistant-session-store";
-import { keepSessionPhoto, listSessionPhotos } from "@/lib/session-photos";
+import { keepSessionPhoto, listSessionPhotos, removeSessionPhotos } from "@/lib/session-photos";
 import { browserMicrophone, keepScreenOn, listMicrophones, loadMicrophoneChoice, saveMicrophoneChoice, sourceOfTrack } from "@/lib/capture-sources";
 import { sourceName, type CaptureSource } from "@/domain/technical-reports/capture-source";
 import type { AssistantSpeechState, AssistantStartState, AssistantTurnState, NameplateState, WriteUpState } from "../_actions/assistant";
 import type { SaveReportPayload, SaveReportState } from "../_actions/save-report";
+import type { ShelfState } from "../_actions/shelf";
 import { conversationPayload } from "./conversation-draft";
 import { STREAM_SAMPLE_RATE, makeChunker, makeResampler, parseStreamMessage, streamUrl } from "./assistant-stream";
 import type { EditorValues } from "./report-editor";
@@ -43,6 +44,8 @@ type Props = {
   readPlate: (input: { mime: "image/jpeg"; base64: string }) => Promise<NameplateState>;
   /** Saves the conversation as a draft report once it knows the client, and keeps it up to date as the talk goes on (SP-10). */
   save: (id: string | null, input: SaveReportPayload) => Promise<SaveReportState>;
+  /** Deletes the draft report this conversation is saved as, when the technician discards it (SP-29). */
+  discard: (id: string) => Promise<ShelfState>;
   /** Writes Summary, Description of work, Recommended work and each needs-work check's work needed from the whole conversation (SP-11). */
   writeUp?: (input: { draft: AssistantDraft; turns: AssistantTurn[] }) => Promise<WriteUpState>;
 };
@@ -114,7 +117,7 @@ export function toEditorValues(blank: EditorValues, draft: AssistantDraft, needs
  * conversation is saved as a draft report, which shows under Drafts and keeps updating (SP-10). Nothing is ever sent: the technician
  * opens the draft, checks it and sends it themselves.
  */
-export function AssistantSession({ blank, isHandsFree = false, start, turn, speak, readPlate, end, save, writeUp }: Props) {
+export function AssistantSession({ blank, isHandsFree = false, start, turn, speak, readPlate, end, save, discard, writeUp }: Props) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("idle");
   const [notice, setNotice] = useState<string | null>(null);
@@ -155,6 +158,13 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
   const savedPayload = useRef("");
   const isSaving = useRef(false);
   const hasMoreToSave = useRef(false);
+  // The photos taken in this conversation, by id: discarding it removes these and leaves any other photo waiting on the phone (SP-29).
+  const photoIds = useRef<string[]>([]);
+  // What a discard would take with it, read when the menu is tapped; null while not asking.
+  const [discardAsk, setDiscardAsk] = useState<{ isSaved: boolean; photoCount: number } | null>(null);
+  const [isDiscarding, setIsDiscarding] = useState(false);
+  // Readable from saves and photos already on their way, so nothing is written back after a discard.
+  const isDiscardingRef = useRef(false);
 
   const draftRef = useRef(draft);
   const turnsRef = useRef<AssistantTurn[]>([]);
@@ -265,6 +275,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
   useEffect(() => teardown, []); // eslint-disable-line react-hooks/exhaustive-deps -- only on leaving the page
 
   const sayAloud = async (text: string) => {
+    if (isOver.current) return;
     lastReply.current = text;
     const outcome = await speak(text).catch(() => ({ success: false, message: "The voice is not available right now. The words are on screen." }) as AssistantSpeechState);
     if (isOver.current) return;
@@ -622,8 +633,14 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     canvas.getContext("2d")?.drawImage(frame, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
     if (!blob) return "That photo didn't come out. Try again.";
-    const isKept = await keepSessionPhoto({ id: crypto.randomUUID(), unit, blob, takenAt: Date.now() });
-    if (!isKept) return "This phone has no room to keep the photo.";
+    if (isDiscardingRef.current) return "";
+    const id = crypto.randomUUID();
+    photoIds.current = [...photoIds.current, id];
+    const isKept = await keepSessionPhoto({ id, unit, blob, takenAt: Date.now() });
+    if (!isKept) {
+      photoIds.current = photoIds.current.filter((kept) => kept !== id);
+      return "This phone has no room to keep the photo.";
+    }
     setKeptUnits((current) => [...current, unit]);
     return "Photo kept.";
   };
@@ -738,14 +755,16 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     setResumable(((saved) => (saved && isWorthResuming(saved) ? saved : null))(loadSession(window.localStorage, Date.now())));
   }, []);
   useEffect(() => {
-    if (lines.some((line) => line.role === "technician")) saveSession(window.localStorage, draft, lines, Date.now(), reportId.current);
-  }, [draft, lines, saveStatus]);
+    if (isDiscardingRef.current) return;
+    if (lines.some((line) => line.role === "technician")) saveSession(window.localStorage, draft, lines, Date.now(), reportId.current, photoIds.current);
+  }, [draft, lines, saveStatus, keptUnits]);
 
   /**
    * Saves the conversation as a draft report, or updates the one it already is. One save at a time: a change that comes in meanwhile
    * is saved right after. With no signal the save fails quietly; the conversation is still kept on the phone and the next change tries again.
    */
   const persistDraft = async (): Promise<boolean> => {
+    if (isDiscardingRef.current) return false;
     const payload = conversationPayload(toEditorValues(blank, draftRef.current, false));
     if (!payload) return false;
     const text = JSON.stringify(payload);
@@ -823,6 +842,7 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
     draftRef.current = resumable.draft;
     setDraft(resumable.draft);
     reportId.current = resumable.reportId ?? null;
+    photoIds.current = resumable.photoIds ?? [];
     if (resumable.reportId) setSaveStatus("saved");
     turnsRef.current = resumable.turns;
     setLines(resumable.turns);
@@ -848,6 +868,35 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
   const handleEnd = () => {
     teardown();
     goTo("ended");
+  };
+
+  /**
+   * Throws the live conversation away (SP-29): the session ends, the draft report it was saved as is deleted, and what the phone kept of
+   * it goes. The delete comes first; if it fails nothing is cleared, so the technician still has everything on the ended screen.
+   */
+  const handleDiscard = async () => {
+    if (isDiscardingRef.current) return;
+    isDiscardingRef.current = true;
+    setIsDiscarding(true);
+    teardown();
+    // A save already on its way finishes first, or it would create the draft after the discard.
+    for (let waited = 0; isSaving.current && waited < 100; waited += 1) await new Promise((resolve) => window.setTimeout(resolve, 100));
+    let problem: string | null = isSaving.current ? "The draft is still being saved." : null;
+    if (!problem && reportId.current) {
+      const outcome = await discard(reportId.current).catch(() => ({ success: false, message: "The draft could not be deleted. Check your signal." }) as ShelfState);
+      if (!outcome.success) problem = outcome.message;
+    }
+    if (problem) {
+      isDiscardingRef.current = false;
+      setIsDiscarding(false);
+      setDiscardAsk(null);
+      setNotice(`${problem} Nothing was discarded. You can delete the draft from Reports.`);
+      goTo("ended");
+      return;
+    }
+    clearSession(window.localStorage);
+    await removeSessionPhotos(photoIds.current);
+    router.push("/technical-reports");
   };
 
   const handleOpenEditor = async (withSpokenNotes = false) => {
@@ -896,13 +945,21 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
   const micPill = micInUse ? <Pill tone={micInUse.kind === "phone" ? "grey" : "blue"}>{sourceName(micInUse)}</Pill> : null;
   const standbyButton = <DockIcon label={isStandby ? "Wake up" : "Stand by"} onClick={() => setStandby(!isStandby)}>{DockIcons.mute}</DockIcon>;
   const sheet = plate ? <PlateSheet plate={plate} onUse={handleUsePlate} onRetake={() => { setPlate(null); void handleReadPlate(); }} onDismiss={() => setPlate(null)} /> : undefined;
+  // Not while connecting: the session is still being set up then, and there is nothing to discard yet.
+  const menu = isSessionLive ? <SessionMenu onDiscard={() => setDiscardAsk({ isSaved: reportId.current !== null, photoCount: photoIds.current.length })} /> : undefined;
+  const overlay = (
+    <>
+      {sheet}
+      <DiscardDialog open={discardAsk !== null} isSaved={discardAsk?.isSaved ?? false} photoCount={discardAsk?.photoCount ?? 0} isDiscarding={isDiscarding} onConfirm={() => void handleDiscard()} onKeep={() => { if (!isDiscarding) setDiscardAsk(null); }} />
+    </>
+  );
   const alert = isStruggling ? fallback : notice ? <p role="alert" className="text-body-md font-medium text-danger">{notice}</p> : null;
 
   // Hands full: the ball, what was said, and three big buttons, on night (SP-21 mockup). For when the technician cannot touch the phone.
   if (isHandsFull && isLive) {
     return (
-      <Screen overlay={sheet} tone="night">
-        <ScreenHeader title={ASSISTANT_NAME} back={{ onClick: () => setIsHandsFull(false), label: "Back to camera view" }} badge={rec} />
+      <Screen overlay={overlay} tone="night">
+        <ScreenHeader title={ASSISTANT_NAME} back={{ onClick: () => setIsHandsFull(false), label: "Back to camera view" }} badge={rec} menu={menu} />
         {isCameraOn && <video ref={video} muted playsInline className="absolute right-3 top-[68px] z-[5] h-[106px] w-20 rounded-card border-2 border-white/20 bg-night object-cover shadow-md" aria-label="What the assistant can see" />}
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-y-auto px-6 text-center">
           <Orb state={orbState} size="lg" level={voiceLevel} />
@@ -932,8 +989,8 @@ export function AssistantSession({ blank, isHandsFree = false, start, turn, spea
   // Live: the camera on top, what the assistant is saying, and the checklist as it fills in.
   if (isLive) {
     return (
-      <Screen overlay={sheet}>
-        <ScreenHeader title={unitLabel || "Field assistant"} badge={remainingMinutes !== null ? <Pill tone="grey">{remainingMinutes} min left after this</Pill> : undefined} />
+      <Screen overlay={overlay}>
+        <ScreenHeader title={unitLabel || "Field assistant"} badge={remainingMinutes !== null ? <Pill tone="grey">{remainingMinutes} min left after this</Pill> : undefined} menu={menu} />
         <CameraPanel videoRef={video} isOn={isCameraOn} isReading={isReading} onReadPlate={() => void handleReadPlate()} rec={rec} />
         <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-2.5">
           <div className="flex items-start gap-2.5 rounded-card border border-pill-in-progress-border bg-action-tint px-3 py-2.5 text-body-md leading-5">

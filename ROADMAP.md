@@ -471,6 +471,7 @@ A service report a technician writes on a phone, signed on site or confirmed fro
 - [x] Field Reports feels like an app on phones and tablets (SP-10, 2026-12-17): tab bar, app top bar, sheets, safe areas, day-grouped cards, pinned editor actions, slide transitions
 - [x] Field Reports write-up and delivery (SP-11 to SP-15, 2026-12-17): the conversation writes Summary, Description of work and Recommended work; needs-work checks say what work is needed; Job Report PDF after the owner's templates with preview; send by typing the email, PDF attached, no confirmation link; Pacts reads nameplates and takes photos by itself
 - [x] Field Reports finish and archive (SP-16 to SP-20, 2026-12-17): technicians finish, the office emails; checklist internal; no signing; Pacts photographs nameplates and units by itself; swipe to delete drafts or archive finished reports (archive migration to apply)
+- [x] Discard a report from the live Pacts session (SP-29, 2026-12-22): the ⋯ menu asks once, ends the session, deletes the saved draft and clears the conversation and its photos from the phone
 - [ ] Open signed-in app pages with no signal (cache signed-in pages, cleared on sign-out) and push notifications: separate decisions
 - [ ] Native app with true offline conversation (on-device speech and AI), with the glasses companion (SP-6)
 - [ ] Owner decisions: speech-to-text vendor, image handling for GPS removal, retention and deletion (PIPEDA, LGPD), whether estimators and viewers see reports, technician seat price

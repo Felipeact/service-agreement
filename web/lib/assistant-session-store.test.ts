@@ -28,6 +28,16 @@ describe("assistant session store", () => {
     expect(loadSession(storage, 2000)?.reportId).toBeUndefined();
   });
 
+  test("remembers which photos were taken in the conversation, and drops anything that is not an id (SP-29)", () => {
+    const storage = memory();
+    saveSession(storage, blankAssistantDraft(), turns, 1000, null, ["a", "b"]);
+    expect(loadSession(storage, 2000)?.photoIds).toEqual(["a", "b"]);
+    storage.setItem("sp-assistant-session", JSON.stringify({ savedAt: 1000, draft: blankAssistantDraft(), turns, photoIds: ["a", 4, null] }));
+    expect(loadSession(storage, 2000)?.photoIds).toEqual(["a"]);
+    storage.setItem("sp-assistant-session", JSON.stringify({ savedAt: 1000, draft: blankAssistantDraft(), turns, photoIds: "a" }));
+    expect(loadSession(storage, 2000)?.photoIds).toBeUndefined();
+  });
+
   test("forgets a session that is old, from the future, malformed, or cleared", () => {
     const storage = memory();
     saveSession(storage, blankAssistantDraft(), turns, 1000);
