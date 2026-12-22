@@ -43,6 +43,11 @@ export async function removeSessionPhoto(id: string): Promise<void> {
   await run<undefined, undefined>("readwrite", undefined, (store) => store.delete(id));
 }
 
+/** Removes only the named photos, so discarding one conversation leaves photos waiting for another report alone (SP-29). */
+export async function removeSessionPhotos(ids: string[]): Promise<void> {
+  for (const id of ids) await removeSessionPhoto(id);
+}
+
 export async function clearSessionPhotos(): Promise<void> {
   await run<undefined, undefined>("readwrite", undefined, (store) => store.clear());
 }

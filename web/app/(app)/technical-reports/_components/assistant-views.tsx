@@ -1,8 +1,10 @@
 import type { ReactNode, RefObject } from "react";
 import Link from "next/link";
-import { Camera, Check, ChevronLeft, Eye, Hand, Info, Mic, MicOff, Sparkles, TriangleAlert } from "lucide-react";
+import { Camera, Check, ChevronLeft, Ellipsis, Eye, Hand, Info, Mic, MicOff, Sparkles, Trash2, TriangleAlert } from "lucide-react";
 import { PactsBall, type BallState } from "./pacts-ball";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Modal } from "@/components/ui/modal";
 import { ASSISTANT_NAME, type AssistantItem, type Nameplate } from "@/domain/technical-reports/assistant";
 
 /**
@@ -24,7 +26,7 @@ export function Screen({ children, overlay, tone = "plain" }: { children: ReactN
   );
 }
 
-export function ScreenHeader({ title, badge, back }: { title: string; badge?: ReactNode; back?: { href: string; label?: string } | { onClick: () => void; label: string } }) {
+export function ScreenHeader({ title, badge, back, menu }: { title: string; badge?: ReactNode; menu?: ReactNode; back?: { href: string; label?: string } | { onClick: () => void; label: string } }) {
   const backClass = "grid size-11 shrink-0 place-items-center rounded-control text-ink hover:bg-board";
   return (
     <header className="flex min-h-14 shrink-0 items-center gap-1 border-b border-hairline px-2">
@@ -33,7 +35,36 @@ export function ScreenHeader({ title, badge, back }: { title: string; badge?: Re
         : <button type="button" aria-label={back.label} onClick={back.onClick} className={backClass}><ChevronLeft className="size-5" /></button>)}
       <h1 className="min-w-0 flex-1 truncate px-1 text-body-lg font-semibold">{title}</h1>
       {badge}
+      {menu}
     </header>
+  );
+}
+
+/** The ⋯ menu of a live session (SP-10 mockup, SP-29). */
+export function SessionMenu({ onDiscard }: { onDiscard: () => void }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button type="button" aria-label="More" className="grid size-11 shrink-0 place-items-center rounded-control text-ink hover:bg-board"><Ellipsis aria-hidden="true" className="size-5" /></button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-60 rounded-xl p-1.5">
+        <DropdownMenuItem variant="destructive" onSelect={onDiscard} className="min-h-11 cursor-pointer gap-2.5 rounded-lg px-2.5 text-body-md font-medium"><Trash2 aria-hidden="true" className="size-4" />Discard this report</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** Asks once before a live conversation is thrown away, and says what goes with it. */
+export function DiscardDialog({ open, isSaved, photoCount, isDiscarding, onConfirm, onKeep }: { open: boolean; isSaved: boolean; photoCount: number; isDiscarding: boolean; onConfirm: () => void; onKeep: () => void }) {
+  const photos = photoCount > 0 ? ` and ${photoCount === 1 ? "the photo" : `the ${photoCount} photos`} you took in it` : "";
+  return (
+    <Modal open={open} onClose={onKeep} title="Discard this report?">
+      <p className="text-body-md text-ink-2">This ends the session and deletes the conversation{photos}.{isSaved ? " The draft saved in Reports is deleted too." : ""} You can&apos;t undo it.</p>
+      <div className="mt-4 flex flex-col gap-2">
+        <Button type="button" variant="danger" size="lg" disabled={isDiscarding} onClick={onConfirm}>{isDiscarding ? "Discarding…" : "Yes, discard it"}</Button>
+        <Button type="button" size="lg" disabled={isDiscarding} onClick={onKeep}>Keep talking</Button>
+      </div>
+    </Modal>
   );
 }
 

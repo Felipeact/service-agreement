@@ -10,6 +10,7 @@ import { blankValues } from "../_components/state";
 import { OfflineCatchUp } from "../_components/offline-catch-up";
 import { dictateAction } from "../_actions/dictate";
 import { saveReportAction } from "../_actions/save-report";
+import { deleteDraftAction } from "../_actions/shelf";
 
 export const metadata: Metadata = { title: "Field assistant" };
 
@@ -25,7 +26,7 @@ export default async function FieldAssistantPage({ searchParams }: PageProps<"/t
       {/* Answers recorded with no signal (SP-8) are offered first, so they are never left behind on the phone. On a phone the
           conversation fills the screen, so they open on their own from the Reports list (`?catch-up=1`). */}
       <OfflineCatchUp blank={blank} dictate={dictateAction} turn={assistantTurnAction} readPlate={readNameplateAction} />
-      {catchUp !== "1" && <AssistantSession blank={blank} isHandsFree={mode === "hands-free"} start={startAssistantAction} turn={assistantTurnAction} speak={speakAssistantAction} readPlate={readNameplateAction} end={endAssistantAction} save={saveReportAction} writeUp={writeUpConversationAction} />}
+      {catchUp !== "1" && <AssistantSession blank={blank} isHandsFree={mode === "hands-free"} start={startAssistantAction} turn={assistantTurnAction} speak={speakAssistantAction} readPlate={readNameplateAction} end={endAssistantAction} save={saveReportAction} discard={deleteDraftAction} writeUp={writeUpConversationAction} />}
     </ScreenTransition>
   );
 }
