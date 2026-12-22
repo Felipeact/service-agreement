@@ -6,16 +6,19 @@ import { ASSISTANT_MAX_TURNS, ASSISTANT_RESUME_MAX_AGE_MS, type AssistantDraft, 
  */
 const KEY = "sp-assistant-session";
 
-/** `reportId` is the draft report the conversation is saved as, once it knows the client (SP-10); absent before that. */
-export type SavedSession = { savedAt: number; draft: AssistantDraft; turns: AssistantTurn[]; reportId?: string };
+/**
+ * `reportId` is the draft report the conversation is saved as, once it knows the client (SP-10); absent before that. `photoIds` are the
+ * photos on the phone that were taken in this conversation, so discarding it removes those and no others (SP-29).
+ */
+export type SavedSession = { savedAt: number; draft: AssistantDraft; turns: AssistantTurn[]; reportId?: string; photoIds?: string[] };
 
 const REPORT_ID = /^[0-9a-f-]{36}$/i;
 
 type Storage = Pick<globalThis.Storage, "getItem" | "setItem" | "removeItem">;
 
-export function saveSession(storage: Storage, draft: AssistantDraft, turns: AssistantTurn[], now: number, reportId: string | null = null): void {
+export function saveSession(storage: Storage, draft: AssistantDraft, turns: AssistantTurn[], now: number, reportId: string | null = null, photoIds: string[] = []): void {
   try {
-    storage.setItem(KEY, JSON.stringify({ savedAt: now, draft, turns: turns.slice(-ASSISTANT_MAX_TURNS), ...(reportId ? { reportId } : {}) } satisfies SavedSession));
+    storage.setItem(KEY, JSON.stringify({ savedAt: now, draft, turns: turns.slice(-ASSISTANT_MAX_TURNS), ...(reportId ? { reportId } : {}), ...(photoIds.length > 0 ? { photoIds } : {}) } satisfies SavedSession));
   } catch {
     // No room on the phone: the session still works, it just cannot be resumed.
   }
@@ -39,7 +42,8 @@ export function loadSession(storage: Storage, now: number): SavedSession | null 
     if (!value.draft || !Array.isArray(value.draft.units) || !Array.isArray(value.turns)) return null;
     if (!value.turns.every((turn) => (turn?.role === "technician" || turn?.role === "assistant") && typeof turn.text === "string")) return null;
     const reportId = typeof value.reportId === "string" && REPORT_ID.test(value.reportId) ? value.reportId : undefined;
-    return { savedAt: value.savedAt, draft: value.draft, turns: value.turns, ...(reportId ? { reportId } : {}) };
+    const photoIds = Array.isArray(value.photoIds) ? value.photoIds.filter((id) => typeof id === "string") : [];
+    return { savedAt: value.savedAt, draft: value.draft, turns: value.turns, ...(reportId ? { reportId } : {}), ...(photoIds.length > 0 ? { photoIds } : {}) };
   } catch {
     return null;
   }
